@@ -2193,6 +2193,43 @@ function handle_(p){
     }
     // ── Doctor directory ─────────────────────────────────────────────────────
     if(action==='getDoctors'){ return json_({ ok:true, doctors:readAll_('Doctors') }); }
+    // LIVE read straight from the shared "HariPrabodham Doctors" Google Sheet, so
+    // edits there show in the app (cached per-device for offline/emergency use).
+    // Doctor Name cell = name on line 1, qualifications/specialty on the rest.
+    if(action==='getDoctorsLive'){
+      var _DOC_SHEET_ID = '18sfPfO2JjD3wGnBc0ALIjg1BJBIx_wg_BuRtfRwnY48';
+      try{
+        var _ss = SpreadsheetApp.openById(_DOC_SHEET_ID);
+        var _sh = _ss.getSheetByName('Doctors') || _ss.getSheets()[0];
+        var _lc = _sh.getLastColumn(), _lr = _sh.getLastRow();
+        if(_lr < 2) return json_({ ok:true, doctors:[], live:true });
+        var _vals = _sh.getRange(1,1,_lr,_lc).getValues();
+        // Locate the header row + columns by name (the sheet has banner rows above).
+        var _hr = -1, _col = {};
+        for(var _i=0;_i<_vals.length && _hr<0;_i++){
+          var _rowL = _vals[_i].map(function(x){ return String(x).trim().toLowerCase(); });
+          if(_rowL.indexOf('doctor name')>=0){ _hr=_i; _rowL.forEach(function(h,j){ _col[h]=j; }); }
+        }
+        if(_hr<0) return json_({ ok:false, error:'header not found' });
+        var _nC=_col['doctor name'], _aC=(_col['address']!=null?_col['address']:-1), _mC=(_col['mobile']!=null?_col['mobile']:-1),
+            _rC=(_col['reference']!=null?_col['reference']:-1), _arC=(_col['area']!=null?_col['area']:-1);
+        var _out=[];
+        for(var _r=_hr+1;_r<_vals.length;_r++){
+          var _raw = String(_vals[_r][_nC]||'').trim(); if(!_raw) continue;
+          var _parts = _raw.split('\n').map(function(s){ return s.trim(); }).filter(String);
+          var _mob = _mC>=0 ? String(_vals[_r][_mC]||'').split(/[\n,;/]+/).map(function(s){ return s.trim(); }).filter(String) : [];
+          _out.push({
+            id:'LIVE-'+(_r+1), name:_parts[0]||_raw, specialty:_parts.slice(1).join(' · '),
+            address:_aC>=0?String(_vals[_r][_aC]||'').trim():'',
+            mobilesJson:JSON.stringify(_mob),
+            reference:_rC>=0?String(_vals[_r][_rC]||'').trim():'',
+            area:_arC>=0?String(_vals[_r][_arC]||'').trim():'',
+            mapsUrl:'', notes:'', featured:''
+          });
+        }
+        return json_({ ok:true, doctors:_out, live:true });
+      }catch(err){ return json_({ ok:false, error:String(err), live:true }); }
+    }
     if(action==='upsertDoctor'){
       var _dc = p.row||{};
       var _dcid = String(_dc.id||('DOC-'+Date.now())).trim();

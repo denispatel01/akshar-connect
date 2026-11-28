@@ -20,7 +20,11 @@ const waHref = (m) => { const d = String(m || '').replace(/\D/g, ''); const to =
 const mapsHref = (d) => d.mapsUrl ? d.mapsUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([d.address, d.area, 'Surat'].filter(Boolean).join(', '))}`;
 
 export default function DoctorsPage({ user }) {
-  const canEdit = user?.role === 'Admin' || user?.role === 'Sevak';
+  const isStaff = user?.role === 'Admin' || user?.role === 'Sevak';
+  // In LIVE mode the Google Sheet is the source of truth — in-app editing is off
+  // (edit the sheet instead). Managed mode allows in-app add/edit/delete.
+  const live = doctorService.isLive();
+  const canEdit = isStaff && !live;
   const [, setTick] = useState(0);
   const [q, setQ] = useState('');
   const [specialty, setSpecialty] = useState('');
@@ -88,6 +92,12 @@ export default function DoctorsPage({ user }) {
         </div>
         {canEdit && <button onClick={startNew} className="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white active:scale-95"><Plus className="h-4 w-4" /> Add</button>}
       </div>
+
+      {isStaff && live && (
+        <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-200">
+          🔄 Live from the <b>HariPrabodham Doctors</b> Google Sheet — edit doctors there and they update here automatically.
+        </div>
+      )}
 
       {/* Emergency quick-dial */}
       <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900 dark:bg-rose-950/30">

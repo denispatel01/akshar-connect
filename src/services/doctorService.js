@@ -9,7 +9,8 @@ import { backendApi, backendOnline, dataService } from './dataService';
 
 const DOCTORS_KEY = 'ac_doctors_v1';
 const FAV_KEY = 'ac_doctor_favs_v1';
-const MEM = { doctors: null, favs: null };
+const LIVE_KEY = 'ac_doctors_live_v1';
+const MEM = { doctors: null, favs: null, live: null };
 
 const nowISO_ = () => new Date().toISOString();
 const actor_ = () => { try { return dataService.currentActor ? dataService.currentActor() : ''; } catch { return ''; } };
@@ -29,11 +30,20 @@ const parse_ = (d) => ({
 });
 
 let inited = false;
+const readLive_ = () => (MEM.live != null ? MEM.live : (MEM.live = read_(LIVE_KEY, false)));
 async function syncDown() {
   if (!backendOnline() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { ok: false, offline: true };
   try {
-    const res = await backendApi('getDoctors', {});
-    if (Array.isArray(res.doctors)) { MEM.doctors = res.doctors; saveDoctors_(); emit_({ synced: true }); }
+    // Prefer the LIVE read from the shared Google Sheet so edits there flow through.
+    // Fall back to the app's own Doctors tab if live isn't reachable.
+    let res = await backendApi('getDoctorsLive', {}).catch(() => null);
+    let live = true;
+    if (!res || !res.ok || !Array.isArray(res.doctors)) { res = await backendApi('getDoctors', {}); live = false; }
+    if (res && Array.isArray(res.doctors)) {
+      MEM.doctors = res.doctors; saveDoctors_();
+      MEM.live = live; write_(LIVE_KEY, live);
+      emit_({ synced: true });
+    }
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }
 }
@@ -81,6 +91,8 @@ const doctorService = {
     if (backendOnline()) { try { await backendApi('deleteDoctor', { id, actor: actor_() }); } catch { /* ignore */ } }
   },
   isOnline: () => backendOnline() && (typeof navigator === 'undefined' || navigator.onLine !== false),
+  // True when the list is read live from the shared Google Sheet (edit there, not in-app).
+  isLive: () => readLive_(),
 };
 
 export { doctorService };
