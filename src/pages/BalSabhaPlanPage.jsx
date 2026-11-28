@@ -225,11 +225,37 @@ export default function BalSabhaPlanPage({ user }) {
   );
 }
 
+// Combobox: click to pick a registered devotee from the dropdown, OR type any
+// name (Enter / blur keeps the typed value). Used for Karyakarta & Snacks Seva.
+function NameCombo({ inputValue, setInputValue, onSelect, options, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const q = String(inputValue || '').toLowerCase().trim();
+  const matches = (q ? options.filter(n => n.toLowerCase().includes(q)) : options).slice(0, 12);
+  return (
+    <div className="relative flex-1">
+      <input value={inputValue}
+        onChange={e => { setInputValue(e.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSelect(inputValue); setOpen(false); } }}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text-main outline-none focus:border-primary" />
+      {open && matches.length > 0 && (
+        <div className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-border-light bg-surface shadow-lg">
+          {matches.map(n => (
+            <button key={n} type="button" onMouseDown={e => e.preventDefault()} onClick={() => { onSelect(n); setOpen(false); }}
+              className="block w-full truncate px-3 py-2 text-left text-sm text-text-main hover:bg-bg-base">{n}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, addKk, removeKk, onSave, onCancel, isNew }) {
   const set = (patch) => setForm(f => ({ ...f, ...patch }));
   return (
     <div className="rounded-2xl border border-primary/40 bg-surface p-4 shadow-sm space-y-3">
-      <datalist id="bal-names">{nameOptions.map(n => <option key={n} value={n} />)}</datalist>
       <div className="flex items-center justify-between">
         <h3 className="font-bold text-text-main">{isNew ? 'Add a week' : 'Edit week'}</h3>
         <button onClick={onCancel} className="text-text-muted hover:text-text-main"><X className="h-5 w-5" /></button>
@@ -249,16 +275,20 @@ function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, ad
           ))}
         </div>
         <div className="mt-1.5 flex gap-2">
-          <input list="bal-names" value={kkInput} onChange={e => setKkInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addKk())}
-            placeholder="Type a name and press Enter" className="flex-1 rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text-main outline-none focus:border-primary" />
-          <button onClick={addKk} className="rounded-xl border border-border-light px-3 py-2 text-sm font-bold text-text-muted active:scale-95">Add</button>
+          <NameCombo inputValue={kkInput} setInputValue={setKkInput} options={nameOptions}
+            placeholder="Pick a devotee or type any name…" onSelect={(n) => { if (n && n.trim()) { if (!form.karyakartas.includes(n.trim())) setForm(f => ({ ...f, karyakartas: [...f.karyakartas, n.trim()] })); setKkInput(''); } }} />
+          <button onClick={addKk} className="shrink-0 rounded-xl border border-border-light px-3 py-2 text-sm font-bold text-text-muted active:scale-95">Add</button>
         </div>
+        <p className="mt-1 text-[11px] text-text-muted">Pick from the list (registered devotees) or type any name — add more than one.</p>
       </div>
 
-      <label className="block text-xs font-bold uppercase tracking-wider text-text-muted">Snacks Seva (who brings)
-        <input list="bal-names" value={form.snacksSeva} onChange={e => set({ snacksSeva: e.target.value })}
-          placeholder="Name" className="mt-1 w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text-main outline-none focus:border-primary" />
-      </label>
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-text-muted">Snacks Seva (who brings)</label>
+        <div className="mt-1">
+          <NameCombo inputValue={form.snacksSeva} setInputValue={(v) => set({ snacksSeva: v })} options={nameOptions}
+            placeholder="Pick a devotee or type any name…" onSelect={(n) => set({ snacksSeva: n })} />
+        </div>
+      </div>
 
       <div>
         <label className="block text-xs font-bold uppercase tracking-wider text-text-muted">Food Item</label>
