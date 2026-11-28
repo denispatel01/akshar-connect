@@ -2413,6 +2413,26 @@ function handle_(p){
       if(beforeRem) devoteeLog_('delete', p.actor||'', beforeRem, null);
       return json_({ ok:true });
     }
+    // Precise duplicate cleanup: delete the ONE Devotees row matching BOTH id and
+    // firstName (so a shared/duplicate id can't take the wrong record). Logged to
+    // DevoteeLog so it stays revertible.
+    if(action==='removeDevoteeDup'){
+      var _rdId=String(p.id||'').trim(), _rdFn=String(p.firstName||'').trim();
+      if(!_rdId || !_rdFn) return json_({ ok:false, error:'id and firstName required' });
+      var _rdSh=tab_('Devotees'); var _rdH=HEADERS.Devotees; var _rdLast=_rdSh.getLastRow();
+      if(_rdLast<2) return json_({ ok:true, deleted:0 });
+      var _rdIdI=_rdH.indexOf('id'), _rdFnI=_rdH.indexOf('firstName');
+      var _rdData=_rdSh.getRange(2,1,_rdLast-1,_rdH.length).getValues();
+      for(var _rdi=0;_rdi<_rdData.length;_rdi++){
+        if(String(_rdData[_rdi][_rdIdI]).trim()===_rdId && String(_rdData[_rdi][_rdFnI]).trim()===_rdFn){
+          var _rdBefore=readRowObj_('Devotees', _rdi+2);
+          _rdSh.deleteRow(_rdi+2);
+          try{ devoteeLog_('delete', p.actor||'dup-cleanup', _rdBefore, null); }catch(_e){}
+          return json_({ ok:true, deleted:1, row:_rdBefore });
+        }
+      }
+      return json_({ ok:true, deleted:0, note:'no row matched id+firstName' });
+    }
     if(action==='getDevoteeLog'){
       var dl = readAll_('DevoteeLog');
       if(p.devoteeId) dl = dl.filter(function(r){ return String(r.devoteeId) === String(p.devoteeId); });
