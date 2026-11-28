@@ -84,6 +84,12 @@ export default function BalSabhaPlanPage({ user }) {
     if (await confirmDialog({ title: 'Delete this week?', text: `Remove the Bal Sabha plan for ${fmtDate(p.date)}?`, confirmText: 'Delete', danger: true })) balSabhaService.deletePlan(p.id);
   };
   const seed = () => { const n = balSabhaService.seedUpcoming({ weeks: 12, weekday: 0 }); if (!n) alertError('Nothing added', 'The next 12 Sundays are already in the list.'); };
+  const repeat = async () => {
+    const plans = balSabhaService.getPlans();
+    if (!plans.length) { alertError('Nothing to repeat', 'Add a schedule first.'); return; }
+    const ok = await confirmDialog({ title: 'Repeat the schedule?', text: `Clone all ${plans.length} week(s) onto the following weeks, continuing after ${plans[plans.length - 1].date}.`, confirmText: 'Repeat' });
+    if (ok) balSabhaService.repeatSchedule();
+  };
 
   const addIdea = () => { const r = balSabhaService.saveIdea(newIdea); if (r) setNewIdea(''); };
 
@@ -119,6 +125,7 @@ export default function BalSabhaPlanPage({ user }) {
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={startNew} className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white active:scale-95"><Plus className="h-4 w-4" /> Add a week</button>
           <button onClick={seed} className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-2 text-sm font-bold text-text-muted active:scale-95"><CalendarPlus className="h-4 w-4" /> Add next 12 Sundays</button>
+          <button onClick={repeat} className="flex items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/5 px-3 py-2 text-sm font-bold text-primary active:scale-95"><RefreshCw className="h-4 w-4" /> Repeat schedule</button>
           <button onClick={() => setShowPast(v => !v)} className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold active:scale-95 ${showPast ? 'border-primary bg-primary/5 text-primary' : 'border-border-light bg-surface text-text-muted'}`}>
             <RefreshCw className="h-4 w-4" /> {showPast ? 'Showing all' : 'Future only'}
           </button>

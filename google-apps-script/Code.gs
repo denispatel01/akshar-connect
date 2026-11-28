@@ -2295,6 +2295,25 @@ function handle_(p){
       if(_bdr>0) tab_('BalSabhaPlan').deleteRow(_bdr);
       return json_({ ok:true });
     }
+    // Replace the WHOLE Bal Sabha plan list in one write (clears existing rows,
+    // then inserts the provided ones) — used to import/reset the rotation.
+    if(action==='bulkReplaceBalSabha'){
+      var _brRows = p.rows; if(typeof _brRows==='string'){ try{ _brRows=JSON.parse(_brRows); }catch(e){ _brRows=[]; } }
+      if(!Array.isArray(_brRows)) return json_({ ok:false, error:'rows required' });
+      var _brSh = tab_('BalSabhaPlan'); var _brH = HEADERS.BalSabhaPlan; var _brLast = _brSh.getLastRow();
+      if(_brLast>1) _brSh.deleteRows(2, _brLast-1);
+      var _brOut = _brRows.map(function(r,ix){
+        return rowFromObj_('BalSabhaPlan', {
+          id:String(r.id||('BSP-'+Date.now()+'-'+ix)), date:String(r.date||''),
+          karyakartasJson: typeof r.karyakartasJson==='string'?r.karyakartasJson:JSON.stringify(r.karyakartas||[]),
+          snacksSeva:String(r.snacksSeva||''), foodItem:String(r.foodItem||''),
+          status:String(r.status||'scheduled'), notes:String(r.notes||''),
+          createdBy:String(p.actor||''), createdOn:new Date().toISOString(), updatedBy:String(p.actor||''), updatedOn:new Date().toISOString()
+        });
+      });
+      if(_brOut.length) _brSh.getRange(2,1,_brOut.length,_brH.length).setValues(_brOut);
+      return json_({ ok:true, count:_brOut.length });
+    }
     if(action==='upsertBalSnackIdea'){
       var _si = p.row||{};
       var _sid = String(_si.id||('IDEA-'+Date.now())).trim();

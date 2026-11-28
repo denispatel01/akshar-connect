@@ -18,6 +18,8 @@ const LOG_CAP = 1000;
 const MEM = { plans: null, ideas: null, outbox: null, log: null };
 
 const nowISO_ = () => new Date().toISOString();
+// LOCAL yyyy-mm-dd (NOT toISOString, which is UTC and shifts the day back in IST).
+const localISO_ = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const actor_ = () => { try { return dataService.currentActor ? dataService.currentActor() : ''; } catch { return ''; } };
 
 function read_(key, fallback) {
@@ -179,11 +181,32 @@ const balSabhaService = {
     d.setDate(d.getDate() + delta);
     let added = 0;
     for (let i = 0; i < weeks; i++) {
-      const iso = d.toISOString().slice(0, 10);
+      const iso = localISO_(d);
       if (!have.has(iso)) { balSabhaService.savePlan({ date: iso, karyakartas: [], snacksSeva: '', foodItem: '', status: 'scheduled', notes: '' }); added++; }
       d.setDate(d.getDate() + 7);
     }
     log_('seed-upcoming', `added ${added} upcoming week(s)`);
+    return added;
+  },
+
+  // Repeat the whole current schedule: clone every plan (in date order) onto the
+  // consecutive weeks AFTER the last planned date. One press = one more cycle.
+  repeatSchedule: () => {
+    const cycle = balSabhaService.getPlans().slice(); // all, date order
+    if (!cycle.length) return 0;
+    const last = new Date(cycle[cycle.length - 1].date);
+    if (isNaN(last.getTime())) return 0;
+    const d = new Date(last);
+    let added = 0;
+    cycle.forEach((p) => {
+      d.setDate(d.getDate() + 7);
+      balSabhaService.savePlan({
+        date: localISO_(d), karyakartas: [...(p.karyakartas || [])],
+        snacksSeva: p.snacksSeva || '', foodItem: p.foodItem || '', status: p.status, notes: p.notes || '',
+      });
+      added++;
+    });
+    log_('repeat-schedule', `cloned ${added} week(s) after ${cycle[cycle.length - 1].date}`);
     return added;
   },
 
