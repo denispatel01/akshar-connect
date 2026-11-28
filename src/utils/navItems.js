@@ -24,6 +24,7 @@ import {
   UserCog,
   Route,
   Baby,
+  Stethoscope,
   Activity as ActivityIcon,
 } from 'lucide-react';
 
@@ -70,6 +71,7 @@ export function getNavGroups(user) {
           { id: 'swadhyay', label: 'Swadhyay', icon: BookOpen },
           { id: 'calendar', label: 'Calendar', icon: CalendarDays },
           { id: 'bus', label: 'Bus Seva', icon: Bus },
+          { id: 'doctors', label: 'Doctors', icon: Stethoscope },
         ],
       },
       {
@@ -123,6 +125,8 @@ export function getNavGroups(user) {
         // New modules go at the END of the menu, never inserted between existing items.
         ...(isAdmin || isSevak ? [{ id: 'seva-route', label: 'Seva Route', icon: Route }] : []),
         ...(isAdmin || isSevak ? [{ id: 'bal-sabha', label: 'Bal Sabha', icon: Baby }] : []),
+        // Doctor directory — visible to everyone, including staff here.
+        { id: 'doctors', label: 'Doctors', icon: Stethoscope },
       ],
     },
     {

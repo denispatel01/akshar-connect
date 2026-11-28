@@ -162,10 +162,13 @@ var HEADERS = {
   // names), who brings snacks, the food item, status ∈ scheduled|cancelled.
   BalSabhaPlan: ['id','date','karyakartasJson','snacksSeva','foodItem','status','notes','createdBy','createdOn','updatedBy','updatedOn'],
   // Reusable snack ideas pool ("Additional Options") to quick-fill the food item.
-  BalSnackIdeas: ['id','label','createdBy','createdOn']
+  BalSnackIdeas: ['id','label','createdBy','createdOn'],
+  // ── Doctor directory (emergency contacts for every devotee) ─────────────────
+  // mobilesJson = JSON array of phone numbers. `featured` flags a go-to doctor.
+  Doctors: ['id','name','specialty','address','mobilesJson','reference','area','mapsUrl','notes','featured','createdBy','createdOn','updatedBy','updatedOn']
 };
 // Bump when HEADERS change so ensureSheets_ re-runs the schema migration once.
-var SCHEMA_VERSION = '2026-11-28-bal-sabha-plan';
+var SCHEMA_VERSION = '2026-11-28-doctors';
 
 // Default email templates — seeded once when the EmailTemplates tab is empty.
 var SEED_EMAIL_TEMPLATES = [
@@ -1596,7 +1599,7 @@ function ensureSheets_(){
   var props = PropertiesService.getScriptProperties();
   if(props.getProperty('ensuredSchema') === SCHEMA_VERSION) return;
   var first = ss_().getSheets()[0];
-  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
+  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas','Doctors'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
   // remove default empty "Sheet1" if it isn't one of ours
   if(first && ['Sheet1','Sheet 1'].indexOf(first.getName())>=0 && HEADERS[first.getName()]===undefined){
     try{ ss_().deleteSheet(first); }catch(e){}
@@ -2187,6 +2190,48 @@ function handle_(p){
         Utilities.sleep(80); // be gentle on the geocoder quota
       }
       return json_({ ok:true, geocoded:_done, skipped:_skipped, failed:_failed, results:_results });
+    }
+    // ── Doctor directory ─────────────────────────────────────────────────────
+    if(action==='getDoctors'){ return json_({ ok:true, doctors:readAll_('Doctors') }); }
+    if(action==='upsertDoctor'){
+      var _dc = p.row||{};
+      var _dcid = String(_dc.id||('DOC-'+Date.now())).trim();
+      var _dcrow = {
+        id:_dcid, name:String(_dc.name||''), specialty:String(_dc.specialty||''),
+        address:String(_dc.address||''),
+        mobilesJson: typeof _dc.mobilesJson==='string' ? _dc.mobilesJson : JSON.stringify(_dc.mobiles||[]),
+        reference:String(_dc.reference||''), area:String(_dc.area||''),
+        mapsUrl:String(_dc.mapsUrl||''), notes:String(_dc.notes||''),
+        featured:(_dc.featured===true||_dc.featured==='true')?'true':'',
+        createdBy:String(_dc.createdBy||p.actor||''), createdOn:String(_dc.createdOn||new Date().toISOString()),
+        updatedBy:String(p.actor||_dc.updatedBy||''), updatedOn:new Date().toISOString()
+      };
+      var _dcr = findRow_('Doctors','id',_dcid);
+      if(_dcr<0) appendRows_('Doctors',[_dcrow]);
+      else tab_('Doctors').getRange(_dcr,1,1,HEADERS.Doctors.length).setValues([rowFromObj_('Doctors',_dcrow)]);
+      return json_({ ok:true, row:_dcrow });
+    }
+    if(action==='deleteDoctor'){
+      var _dcd = findRow_('Doctors','id',String(p.id||''));
+      if(_dcd>0) tab_('Doctors').deleteRow(_dcd);
+      return json_({ ok:true });
+    }
+    if(action==='bulkUpsertDoctors'){
+      var _rows = p.rows; if(typeof _rows==='string'){ try{ _rows=JSON.parse(_rows); }catch(e){ _rows=[]; } }
+      if(!_rows||!_rows.length) return json_({ ok:false, error:'rows required' });
+      var _n=0;
+      _rows.forEach(function(d){
+        var _id=String(d.id||('DOC-'+Date.now()+'-'+Math.floor(Math.random()*1e4)));
+        var _row={ id:_id, name:String(d.name||''), specialty:String(d.specialty||''), address:String(d.address||''),
+          mobilesJson: typeof d.mobilesJson==='string'?d.mobilesJson:JSON.stringify(d.mobiles||[]),
+          reference:String(d.reference||''), area:String(d.area||''), mapsUrl:String(d.mapsUrl||''), notes:String(d.notes||''),
+          featured:(d.featured===true||d.featured==='true')?'true':'',
+          createdBy:String(p.actor||''), createdOn:new Date().toISOString(), updatedBy:String(p.actor||''), updatedOn:new Date().toISOString() };
+        var _r=findRow_('Doctors','id',_id);
+        if(_r<0) appendRows_('Doctors',[_row]); else tab_('Doctors').getRange(_r,1,1,HEADERS.Doctors.length).setValues([rowFromObj_('Doctors',_row)]);
+        _n++;
+      });
+      return json_({ ok:true, count:_n });
     }
     // ── Bal Sabha weekly planning ────────────────────────────────────────────
     if(action==='getBalSabha'){
