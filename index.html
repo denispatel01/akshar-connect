@@ -8,6 +8,13 @@
     <meta name="description" content="Connecting Devotees with Divinity — Swaminarayan Hariprabodham Foundation, Adajan, Surat" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#FF862A" />
+    <!-- Warm up the backend API connection (DNS + TLS) so the first-ever load's
+         bootstrap fetch is faster — the Apps Script /exec redirects to
+         script.googleusercontent.com, so preconnect both. -->
+    <link rel="preconnect" href="https://script.google.com" crossorigin />
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+    <link rel="dns-prefetch" href="https://script.google.com" />
+    <link rel="dns-prefetch" href="https://script.googleusercontent.com" />
     <!-- Brand font: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

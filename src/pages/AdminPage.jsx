@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Settings, Shield, KeyRound, Database, RefreshCw, CheckCircle, Info, UserPlus, Users, Pencil, Trash2, MapPin, Plus, Save, X, Mail, GripVertical, Megaphone, Bell, Eye, ChevronDown, MousePointerClick, Send } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { confirmDialog } from '../utils/sweetAlert';
+import { downloadLogsTxt } from '../utils/logsExport';
 
 export default function AdminPage({ user, onViewAs }) {
   const [users, setUsers] = useState([]);
@@ -33,6 +34,7 @@ export default function AdminPage({ user, onViewAs }) {
   // On-demand Drive backup
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupMsg, setBackupMsg] = useState('');
+  const [logsBusy, setLogsBusy] = useState(false);
   const doBackup = async () => {
     setBackupBusy(true); setBackupMsg('');
     try { const r = await dataService.backupNow(); setBackupMsg(`Backed up ✓ — ${r.kept} copies kept${r.pruned ? `, ${r.pruned} old removed` : ''}.`); }
@@ -265,6 +267,18 @@ export default function AdminPage({ user, onViewAs }) {
               <CheckCircle className="h-4 w-4" /> {backupMsg}
             </p>
           )}
+
+          {/* Date-wise logs as a text file — hand it over when reporting an issue. */}
+          <div className="mt-5 border-t border-border-light pt-5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-text-main">Download logs (.txt)</p>
+              <p className="text-[11px] text-text-muted mt-0.5">Exceptions &amp; recent activity, grouped date-wise, as a plain text file you can share to get an issue resolved.</p>
+            </div>
+            <button onClick={async () => { setLogsBusy(true); try { await downloadLogsTxt(); } finally { setLogsBusy(false); } }} disabled={logsBusy}
+              className="flex shrink-0 items-center gap-2 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
+              <RefreshCw className={`h-4 w-4 ${logsBusy ? 'animate-spin' : ''}`} /> {logsBusy ? 'Preparing…' : 'Download logs'}
+            </button>
+          </div>
         </div>
       )}
 

@@ -532,6 +532,13 @@ export const dataService = {
   },
   logActivity: (action, target, detail) => logActivity_(action, target, detail),
 
+  // Admin: pull the exception/error log (newest first) for the date-wise .txt export.
+  getErrorLog: async ({ status = 'all', limit = 1000 } = {}) => {
+    if (!hasBackend()) return { ok: false, errors: [] };
+    try { const r = await api('getErrorLog', { status, limit }); return r || { ok: false, errors: [] }; }
+    catch (e) { return { ok: false, error: e.message, errors: [] }; }
+  },
+
   // Admin: one fast read of recent activity rows — the App Usage page aggregates
   // counts and drills down from this in memory (no per-click backend calls).
   getUsageDump: async ({ limit = 6000 } = {}) => {
