@@ -1,6 +1,23 @@
 import { INITIAL_DEVOTEES, INITIAL_SABHAS, INITIAL_THOUGHTS, INITIAL_USERS } from './mockData';
 import { normalizeDevotee, toBackendRow, withTag, parseTags } from './devoteeSchema';
 
+// Count non-empty fields — used to keep the "more complete" record when an id
+// appears twice in the sheet.
+function completeness_(d) { let n = 0; for (const k in d) { const v = d[k]; if (v !== '' && v != null && !(Array.isArray(v) && v.length === 0)) n++; } return n; }
+// Collapse duplicate-id devotees to one (the most complete); id-less rows kept.
+function dedupeDevoteesById_(list) {
+  if (!Array.isArray(list)) return list;
+  const byId = new Map(); const noId = [];
+  for (const d of list) {
+    const id = String(d?.id || '').trim();
+    if (!id) { noId.push(d); continue; }
+    const prev = byId.get(id);
+    if (!prev || completeness_(d) > completeness_(prev)) byId.set(id, d);
+  }
+  return [...byId.values(), ...noId];
+}
+let _ddCache = { src: null, out: [] };
+
 // ===== Live backend =====================================================
 // Replaced at build time with the deployed Apps Script /exec URL.
 const API_URL = "https://script.google.com/macros/s/AKfycbw-LyYduU1mUaXwamTGPyh_TtP6pZkO3pTCPPGKMQOhUwJhFa_Z4wFzz83FYXnq9YqAnA/exec";
@@ -1146,7 +1163,14 @@ export const dataService = {
   },
 
   // ---- Devotees ----
-  getDevotees: () => DB.devotees,
+  // Dedupe by id before handing the list out: a duplicate id in the sheet (e.g.
+  // the same devotee entered twice) otherwise produces duplicate React keys,
+  // which leak a phantom row into unrelated searches/lists. Keep the more
+  // complete record. Memoised on DB.devotees identity so the reference is stable.
+  getDevotees: () => {
+    if (_ddCache.src !== DB.devotees) _ddCache = { src: DB.devotees, out: dedupeDevoteesById_(DB.devotees) };
+    return _ddCache.out;
+  },
   getDevoteeById: (id) => DB.devotees.find(d => d.id === id) || null,
 
   addDevotee: (devotee) => {

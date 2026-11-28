@@ -71,6 +71,7 @@ export function getNavGroups(user) {
           { id: 'swadhyay', label: 'Swadhyay', icon: BookOpen },
           { id: 'calendar', label: 'Calendar', icon: CalendarDays },
           { id: 'bus', label: 'Bus Seva', icon: Bus },
+          { id: 'bal-sabha', label: 'Bal Sabha', icon: Baby },
           { id: 'doctors', label: 'Doctors', icon: Stethoscope },
         ],
       },
