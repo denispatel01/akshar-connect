@@ -22,6 +22,7 @@ export default function BalSabhaPlanPage({ user }) {
   const canEdit = user?.role === 'Admin' || user?.role === 'Sevak';
   const [, setTick] = useState(0);
   const [showPast, setShowPast] = useState(false);
+  const [showCancelled, setShowCancelled] = useState(false);
   const [editing, setEditing] = useState(null); // plan id | 'new' | null
   const [form, setForm] = useState(null);
   const [showIdeas, setShowIdeas] = useState(false);
@@ -35,7 +36,10 @@ export default function BalSabhaPlanPage({ user }) {
     return () => window.removeEventListener('ac-bal-changed', on);
   }, []);
 
-  const plans = balSabhaService.getPlans({ futureOnly: !showPast });
+  const allPlans = balSabhaService.getPlans({ futureOnly: !showPast });
+  // Cancelled weeks are hidden from the list by default (toggle to see them).
+  const cancelledCount = allPlans.filter(p => p.status === 'cancelled').length;
+  const plans = showCancelled ? allPlans : allPlans.filter(p => p.status !== 'cancelled');
   const ideas = balSabhaService.getIdeas();
 
   // Devotee names for the name pickers (karyakarta / snacks seva).
@@ -129,6 +133,11 @@ export default function BalSabhaPlanPage({ user }) {
           <button onClick={() => setShowPast(v => !v)} className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold active:scale-95 ${showPast ? 'border-primary bg-primary/5 text-primary' : 'border-border-light bg-surface text-text-muted'}`}>
             <RefreshCw className="h-4 w-4" /> {showPast ? 'Showing all' : 'Future only'}
           </button>
+          {cancelledCount > 0 && (
+            <button onClick={() => setShowCancelled(v => !v)} className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold active:scale-95 ${showCancelled ? 'border-rose-400 bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300' : 'border-border-light bg-surface text-text-muted'}`}>
+              <Ban className="h-4 w-4" /> {showCancelled ? 'Hiding cancelled' : `Cancelled (${cancelledCount})`}
+            </button>
+          )}
         </div>
       )}
 

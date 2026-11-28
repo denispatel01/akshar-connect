@@ -81,7 +81,6 @@ export function downloadInviteImage(p, mandalName = 'Adajan Satsang Mandal') {
     y += 180;
   };
   row('Sabha Karyakarta', kkText(p), NAVY);
-  row('Snacks Seva', p.snacksSeva, '#15803D');
   row('Food Item', p.foodItem, SAFFRON);
   if (p.notes) row('Note', p.notes, INK);
 
@@ -98,6 +97,7 @@ export function downloadScheduleImage(plans, { months = 1, mandalName = 'Adajan 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const until = new Date(today); until.setMonth(until.getMonth() + months);
   const rows = plans
+    .filter(p => p.status !== 'cancelled')
     .filter(p => { const d = new Date(p.date); return d >= today && d < until; })
     .sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
@@ -121,24 +121,18 @@ export function downloadScheduleImage(plans, { months = 1, mandalName = 'Adajan 
   let y = headerH;
   ctx.textAlign = 'left';
   rows.forEach((p, i) => {
-    const cancelled = p.status === 'cancelled';
     roundRect(ctx, padX, y, W - padX * 2, rowH - 30, 28);
     ctx.fillStyle = i % 2 ? '#FFFFFF' : '#FDF1E3'; ctx.fill();
     const d = new Date(p.date);
     // Date block (left)
-    ctx.fillStyle = cancelled ? MUTED : SAFFRON; ctx.font = 'bold 96px Georgia, serif';
+    ctx.fillStyle = SAFFRON; ctx.font = 'bold 96px Georgia, serif';
     ctx.fillText(String(d.getDate()).padStart(2, '0'), padX + 50, y + 118);
     ctx.font = 'bold 40px Arial'; ctx.fillText(`${MO[d.getMonth()]} · ${WD[d.getDay()].slice(0, 3)}`, padX + 45, y + 165);
-    // Details (right of date)
+    // Details (right of date) — karyakarta + food item only (no snacks person).
     const x = padX + 360;
-    if (cancelled) {
-      ctx.fillStyle = '#B91C1C'; ctx.font = 'bold 64px Arial'; ctx.fillText('CANCELLED', x, y + 120);
-    } else {
-      ctx.fillStyle = NAVY; ctx.font = 'bold 54px Arial';
-      ctx.fillText('🙋 ' + (kkText(p) || '—'), x, y + 75, W - x - padX - 40);
-      ctx.fillStyle = '#15803D'; ctx.font = '48px Arial';
-      ctx.fillText('🍎 ' + (p.snacksSeva || '—') + (p.foodItem ? '  ·  ' + p.foodItem : ''), x, y + 145, W - x - padX - 40);
-    }
+    ctx.fillStyle = NAVY; ctx.font = 'bold 54px Arial';
+    ctx.fillText('🙋 ' + (kkText(p) || '—'), x, y + 75, W - x - padX - 40);
+    if (p.foodItem) { ctx.fillStyle = '#B45309'; ctx.font = '48px Arial'; ctx.fillText('🍽️ ' + p.foodItem, x, y + 145, W - x - padX - 40); }
     y += rowH;
   });
   if (!rows.length) { ctx.fillStyle = MUTED; ctx.font = '60px Arial'; ctx.textAlign = 'center'; ctx.fillText('No Bal Sabha scheduled in this period.', W / 2, headerH + 200); }
