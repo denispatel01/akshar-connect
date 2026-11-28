@@ -156,10 +156,16 @@ var HEADERS = {
   // ── Seva drive: karyakarta teams (split areas so cars don't overlap) ─────────
   // One row per team per drive. `areasJson` = JSON array of area names assigned
   // to the team; `color` tints the team in the UI.
-  SevaTeams: ['id','driveId','name','color','areasJson','createdBy','createdOn','updatedBy','updatedOn']
+  SevaTeams: ['id','driveId','name','color','areasJson','createdBy','createdOn','updatedBy','updatedOn'],
+  // ── Bal Sabha weekly planning ───────────────────────────────────────────────
+  // One row per weekly Bal Sabha: who leads (karyakartasJson = JSON array of
+  // names), who brings snacks, the food item, status ∈ scheduled|cancelled.
+  BalSabhaPlan: ['id','date','karyakartasJson','snacksSeva','foodItem','status','notes','createdBy','createdOn','updatedBy','updatedOn'],
+  // Reusable snack ideas pool ("Additional Options") to quick-fill the food item.
+  BalSnackIdeas: ['id','label','createdBy','createdOn']
 };
 // Bump when HEADERS change so ensureSheets_ re-runs the schema migration once.
-var SCHEMA_VERSION = '2026-11-01-home-geocode';
+var SCHEMA_VERSION = '2026-11-28-bal-sabha-plan';
 
 // Default email templates — seeded once when the EmailTemplates tab is empty.
 var SEED_EMAIL_TEMPLATES = [
@@ -1590,7 +1596,7 @@ function ensureSheets_(){
   var props = PropertiesService.getScriptProperties();
   if(props.getProperty('ensuredSchema') === SCHEMA_VERSION) return;
   var first = ss_().getSheets()[0];
-  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
+  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
   // remove default empty "Sheet1" if it isn't one of ours
   if(first && ['Sheet1','Sheet 1'].indexOf(first.getName())>=0 && HEADERS[first.getName()]===undefined){
     try{ ss_().deleteSheet(first); }catch(e){}
@@ -2181,6 +2187,45 @@ function handle_(p){
         Utilities.sleep(80); // be gentle on the geocoder quota
       }
       return json_({ ok:true, geocoded:_done, skipped:_skipped, failed:_failed, results:_results });
+    }
+    // ── Bal Sabha weekly planning ────────────────────────────────────────────
+    if(action==='getBalSabha'){
+      return json_({ ok:true, plans:readAll_('BalSabhaPlan'), ideas:readAll_('BalSnackIdeas') });
+    }
+    if(action==='upsertBalSabhaPlan'){
+      var _bp = p.row||{};
+      var _bid = String(_bp.id||('BSP-'+Date.now())).trim();
+      var _brow = {
+        id:_bid, date:String(_bp.date||''),
+        karyakartasJson: typeof _bp.karyakartasJson==='string' ? _bp.karyakartasJson : JSON.stringify(_bp.karyakartas||[]),
+        snacksSeva:String(_bp.snacksSeva||''), foodItem:String(_bp.foodItem||''),
+        status:String(_bp.status||'scheduled'), notes:String(_bp.notes||''),
+        createdBy:String(_bp.createdBy||p.actor||''), createdOn:String(_bp.createdOn||new Date().toISOString()),
+        updatedBy:String(p.actor||_bp.updatedBy||''), updatedOn:new Date().toISOString()
+      };
+      var _br = findRow_('BalSabhaPlan','id',_bid);
+      if(_br<0) appendRows_('BalSabhaPlan',[_brow]);
+      else tab_('BalSabhaPlan').getRange(_br,1,1,HEADERS.BalSabhaPlan.length).setValues([rowFromObj_('BalSabhaPlan',_brow)]);
+      return json_({ ok:true, row:_brow });
+    }
+    if(action==='deleteBalSabhaPlan'){
+      var _bdr = findRow_('BalSabhaPlan','id',String(p.id||''));
+      if(_bdr>0) tab_('BalSabhaPlan').deleteRow(_bdr);
+      return json_({ ok:true });
+    }
+    if(action==='upsertBalSnackIdea'){
+      var _si = p.row||{};
+      var _sid = String(_si.id||('IDEA-'+Date.now())).trim();
+      var _srow = { id:_sid, label:String(_si.label||''), createdBy:String(_si.createdBy||p.actor||''), createdOn:String(_si.createdOn||new Date().toISOString()) };
+      var _sr = findRow_('BalSnackIdeas','id',_sid);
+      if(_sr<0) appendRows_('BalSnackIdeas',[_srow]);
+      else tab_('BalSnackIdeas').getRange(_sr,1,1,HEADERS.BalSnackIdeas.length).setValues([rowFromObj_('BalSnackIdeas',_srow)]);
+      return json_({ ok:true, row:_srow });
+    }
+    if(action==='deleteBalSnackIdea'){
+      var _sdr = findRow_('BalSnackIdeas','id',String(p.id||''));
+      if(_sdr>0) tab_('BalSnackIdeas').deleteRow(_sdr);
+      return json_({ ok:true });
     }
     // ── Seva drive: visit tracking + per-home GPS pins ───────────────────────
     if(action==='sevaVisitsBootstrap'){

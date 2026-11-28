@@ -23,6 +23,7 @@ import {
   Trophy,
   UserCog,
   Route,
+  Baby,
   Activity as ActivityIcon,
 } from 'lucide-react';
 
@@ -121,6 +122,7 @@ export function getNavGroups(user) {
         ...(isAdmin ? [{ id: 'leaderboard', label: 'Leaderboard', icon: Trophy, adminOnly: true }] : []),
         // New modules go at the END of the menu, never inserted between existing items.
         ...(isAdmin || isSevak ? [{ id: 'seva-route', label: 'Seva Route', icon: Route }] : []),
+        ...(isAdmin || isSevak ? [{ id: 'bal-sabha', label: 'Bal Sabha', icon: Baby }] : []),
       ],
     },
     {

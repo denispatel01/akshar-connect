@@ -20,6 +20,7 @@ const GhariLeadersPage = lazy(() => import('./pages/GhariLeadersPage'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const BusPage = lazy(() => import('./pages/BusPage'));
 const SevaRoutePage = lazy(() => import('./pages/SevaRoutePage'));
+const BalSabhaPlanPage = lazy(() => import('./pages/BalSabhaPlanPage'));
 const AppUsagePage = lazy(() => import('./pages/AppUsagePage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
 const ActivityPage = lazy(() => import('./pages/ActivityPage'));
@@ -376,6 +377,7 @@ export default function App() {
         {activePage === 'leaderboard' && <LeaderboardPage user={effectiveUser} />}
         {activePage === 'bus' && <BusPage user={effectiveUser} />}
         {activePage === 'seva-route' && <SevaRoutePage user={effectiveUser} />}
+        {activePage === 'bal-sabha' && <BalSabhaPlanPage user={effectiveUser} />}
         {activePage === 'app-usage' && <AppUsagePage user={effectiveUser} />}
         {activePage === 'swadhyay' && <SwadhyayPage user={effectiveUser} />}
         {/* Seva is merged into the Calendar — keep the route as a redirect for any
