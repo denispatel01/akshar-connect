@@ -6,6 +6,8 @@ import {
 import { balSabhaService } from '../services/balSabhaService';
 import { dataService } from '../services/dataService';
 import { alertError, confirmDialog } from '../utils/sweetAlert';
+import { draftSabhaMsg, draftSnacksMsg, waLink, downloadInviteImage, downloadScheduleImage } from '../utils/balShare';
+import { MessageCircle, Image as ImageIcon } from 'lucide-react';
 
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -37,10 +39,21 @@ export default function BalSabhaPlanPage({ user }) {
   const ideas = balSabhaService.getIdeas();
 
   // Devotee names for the name pickers (karyakarta / snacks seva).
-  const nameOptions = useMemo(() => {
-    try { return [...new Set((dataService.getDevotees() || []).map(d => d.name).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
-    catch { return []; }
-  }, []);
+  const devoteeList = useMemo(() => { try { return dataService.getDevotees() || []; } catch { return []; } }, []);
+  const nameOptions = useMemo(() => [...new Set(devoteeList.map(d => d.name).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [devoteeList]);
+  // Resolve a free-text name to a mobile (exact, then first+last word match) so a
+  // WhatsApp draft can reach them directly.
+  const nameToMobile = useMemo(() => {
+    const exact = new Map();
+    devoteeList.forEach(d => { if (d.name && d.mobile) exact.set(String(d.name).trim().toLowerCase(), d.mobile); });
+    return (name) => {
+      const q = String(name || '').trim().toLowerCase(); if (!q) return '';
+      if (exact.has(q)) return exact.get(q);
+      const words = q.split(/\s+/).filter(Boolean);
+      const hit = devoteeList.filter(d => d.mobile && d.name && words.every(w => String(d.name).toLowerCase().includes(w)));
+      return hit.length === 1 ? hit[0].mobile : '';
+    };
+  }, [devoteeList]);
 
   const startNew = () => {
     setForm({ id: null, date: todayISO(), karyakartas: [], snacksSeva: '', foodItem: '', status: 'scheduled', notes: '' });
@@ -89,6 +102,17 @@ export default function BalSabhaPlanPage({ user }) {
           </button>
           {canEdit && <button onClick={() => setShowIdeas(true)} className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-2 text-xs font-bold text-text-muted active:scale-95"><Utensils className="h-4 w-4" /> Snack ideas</button>}
         </div>
+      </div>
+
+      {/* Download the whole schedule as a 4K portrait image to share on WhatsApp. */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+        <span className="flex items-center gap-1.5 text-xs font-bold text-text-muted"><ImageIcon className="h-4 w-4" /> Schedule image (4K):</span>
+        {[1, 2, 3].map(m => (
+          <button key={m} onClick={() => downloadScheduleImage(balSabhaService.getPlans(), { months: m })}
+            className="rounded-xl border border-primary/40 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary active:scale-95">
+            {m} month{m > 1 ? 's' : ''}
+          </button>
+        ))}
       </div>
 
       {canEdit && (
@@ -143,6 +167,20 @@ export default function BalSabhaPlanPage({ user }) {
                   </div>
                 )}
               </div>
+              {canEdit && !cancelled && (
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-border-light pt-3">
+                  {(p.karyakartas || []).length > 0 && (
+                    <a href={waLink(nameToMobile(p.karyakartas[0]), draftSabhaMsg(p))} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-xl border border-emerald-500 px-3 py-1.5 text-xs font-bold text-emerald-600 active:scale-95"><MessageCircle className="h-3.5 w-3.5" /> Msg Karyakarta</a>
+                  )}
+                  {p.snacksSeva && (
+                    <a href={waLink(nameToMobile(p.snacksSeva), draftSnacksMsg(p))} target="_blank" rel="noreferrer"
+                      className="flex items-center gap-1.5 rounded-xl border border-amber-500 px-3 py-1.5 text-xs font-bold text-amber-600 active:scale-95"><MessageCircle className="h-3.5 w-3.5" /> Msg Snacks</a>
+                  )}
+                  <button onClick={() => downloadInviteImage(p)}
+                    className="flex items-center gap-1.5 rounded-xl border border-border-light px-3 py-1.5 text-xs font-bold text-text-muted active:scale-95"><ImageIcon className="h-3.5 w-3.5" /> Invite image</button>
+                </div>
+              )}
             </div>
           );
         })}
