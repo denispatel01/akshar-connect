@@ -6,7 +6,7 @@ import {
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
 import { deriveAge, QUALIFICATIONS } from '../services/devoteeSchema';
-import { tagsByCategory, tagChipStyle, tagLabel } from '../services/tagCatalog';
+import { tagsByCategory, tagChipStyle, tagLabel, getMutuallyExclusiveKeys } from '../services/tagCatalog';
 import { devoteeMatches } from '../utils/search';
 import MultiSelect from '../components/MultiSelect';
 import { Filter } from 'lucide-react';
@@ -94,7 +94,10 @@ export default function BulkTagPage() {
   const toggleTag = (id, key) => {
     setDraft(prev => {
       const cur = prev[id] || [];
-      const next = cur.includes(key) ? cur.filter(k => k !== key) : [...cur, key];
+      if (cur.includes(key)) return { ...prev, [id]: cur.filter(k => k !== key) };
+      // Turning a tag ON clears any mutually-exclusive siblings (radio-style).
+      const exclusive = getMutuallyExclusiveKeys(key);
+      const next = [...cur.filter(k => !exclusive.includes(k)), key];
       return { ...prev, [id]: next };
     });
   };

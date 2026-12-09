@@ -45,6 +45,13 @@ export const TAG_CATEGORIES = [
     description: 'Operational flags — location, transport needs, outreach.',
     color: { chipBg: '#F5F0FF', chipText: '#6B21A8', dot: '#6B21A8' },
   },
+  {
+    key: 'reachability',
+    label: 'Reachability / Contactability',
+    short: 'Reach',
+    description: 'How approachable this devotee is — how well we know and can contact them.',
+    color: { chipBg: '#FEF2F2', chipText: '#9F1239', dot: '#9F1239' },
+  },
 ];
 
 // ── Tags ────────────────────────────────────────────────────────────────────
@@ -87,6 +94,12 @@ export const TAGS = [
   // ── Logistics & Special Flags ─────────────────────────────────────────────
   { key: 'out-of-town', label: 'Out of Town',       category: 'logistics', desc: 'Lives outside Surat or is away for an extended period.' },
   { key: 'ride-seva',   label: 'Ride Seva Needed',  category: 'logistics', desc: 'Needs a ride to events — must appear on the pickup/route sheet.' },
+
+  // ── Reachability / Contactability ─────────────────────────────────────────
+  // Exactly one of these applies per devotee (radio-style).
+  { key: 'reach-active',   label: 'Active',             category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Very approachable and well known to us.' },
+  { key: 'reach-moderate', label: 'Moderately Active',  category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Can contact, but not close — sometimes we hesitate.' },
+  { key: 'reach-unknown',  label: 'Unknown',            category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Almost unknown to us.' },
 ];
 
 // ── Lookups ─────────────────────────────────────────────────────────────────
