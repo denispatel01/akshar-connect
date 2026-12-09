@@ -11,6 +11,7 @@ import { sevaVisitService, isCovered } from '../services/sevaVisitService';
 import { hasAnyTag, hasAllTags } from '../services/devoteeSchema';
 import { tagsByCategory, tagChipStyle, tagLabel } from '../services/tagCatalog';
 import { isAdminRole, isSevakRole } from '../utils/navItems';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 import { alertError, alertSuccess, confirmDialog } from '../utils/sweetAlert';
 import {
   hasCoords, haversineKm, formatKm, nearestNeighborOrder, routeLengthKm, googleMapsDirUrls,
@@ -215,6 +216,7 @@ function AreaPinRow({ area, homes, loc, canEdit, onUse, onMap, onGeocode, onClea
 
 export default function SevaRoutePage({ user }) {
   const canEdit = isAdminRole(user) || isSevakRole(user);
+  const { sel: reachSel, passesReach } = useReachFilter();
   const [tab, setTab] = useState('visit'); // visit | pins | plan | nearest
   const [locMap, setLocMap] = useState({}); // area -> { lat, lng }
   const [loading, setLoading] = useState(true);
@@ -263,6 +265,7 @@ export default function SevaRoutePage({ user }) {
     };
     (dataService.getDevotees() || []).forEach((d) => {
       if (String(d.status || 'Active') === 'Deceased') return;
+      if (!passesReach(d)) return; // app-wide Reachability pill filter
       if (!matches(d)) return;
       const a = String(d.area || '').trim();
       if (a && out[a]) out[a].push(d);
@@ -271,7 +274,7 @@ export default function SevaRoutePage({ user }) {
       ((Number(x.areaRoute) || 1e9) - (Number(y.areaRoute) || 1e9)) || String(x.name || '').localeCompare(String(y.name || ''))));
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [areas, driveId, drive && drive.tags && drive.tags.join(','), drive && drive.matchMode]);
+  }, [areas, driveId, drive && drive.tags && drive.tags.join(','), drive && drive.matchMode, reachSel]);
 
   const homesByArea = useMemo(() => {
     const out = {};
@@ -359,6 +362,9 @@ export default function SevaRoutePage({ user }) {
         </select>
         {canEdit && <button onClick={() => setShowDrives(true)} className="flex items-center gap-1 rounded-xl border border-border-light px-3 py-2 text-sm font-bold text-text-muted active:scale-95"><ClipboardList className="h-4 w-4" /> Sevas</button>}
       </div>
+
+      {/* App-wide Reachability filter — narrows this seva's homes by tier. */}
+      <ReachabilityPills className="mb-3" />
 
       {/* Tabs */}
       <div className="mb-3 flex gap-1 rounded-2xl bg-black/5 p-1 text-[13px] font-bold">

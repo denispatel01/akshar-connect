@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { CalendarCheck, Plus, CheckCircle2, Circle, Search, X, UserCheck, Sparkles } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { alertSuccess } from '../utils/sweetAlert';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 
 export default function SabhasPage({ user }) {
+  const { passesReach } = useReachFilter();
   const [sabhas, setSabhas] = useState([]);
   const [devotees, setDevotees] = useState([]);
   const [activeSabha, setActiveSabha] = useState(null);
@@ -75,8 +77,10 @@ export default function SabhasPage({ user }) {
   };
 
   const filteredDevotees = devotees.filter(d =>
-    d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    d.mobile.includes(searchQuery)
+    passesReach(d) && ( // app-wide Reachability pill filter
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.mobile.includes(searchQuery)
+    )
   );
 
   return (
@@ -158,6 +162,8 @@ export default function SabhasPage({ user }) {
                 className="w-full rounded-2xl border border-border-light bg-bg-base pl-10 pr-4 py-2.5 text-xs font-semibold text-text-main outline-none"
               />
             </div>
+
+            <ReachabilityPills className="mb-3" />
 
             {/* Devotee Checklist */}
             <div className="flex-1 overflow-y-auto space-y-2 pr-1">

@@ -6,6 +6,7 @@ import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
 import { alertDevoteeCreated, alertDevoteeSaved, alertDevoteeSaveFailed, alertError, alertInfo, confirmDialog } from '../utils/sweetAlert';
 import { tagsByCategory, tagLabel, tagChipStyle } from '../services/tagCatalog';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 import { isBirthdayToday, isBirthdayWithin } from '../utils/birthdays';
 import { scoreMatch, devoteeSearchText } from '../utils/search';
 import { focusNextOnEnter } from '../utils/formNav';
@@ -379,6 +380,7 @@ function DevoteeHistorySection({ devotee, user, open, onToggle, onReverted }) {
 
 export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false }) {
   const [devotees, setDevotees] = useState(() => dataService.getDevotees());
+  const { sel: reachSel, passesReach } = useReachFilter();
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editWizard, setEditWizard] = useState(null); // devotee being edited in the gradient wizard
@@ -648,6 +650,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
     let base = devotees.filter((d) => {
       if (familyFilter) return d.familyId === familyFilter; // family view: every member
+      if (!passesReach(d)) return false; // app-wide Reachability pill filter
+
       if (isPlainBrowse && d.type !== 'Primary') return false; // default browse: family heads only
       if (filterTypes.length && !filterTypes.includes(d.type === 'Primary' ? 'Primary' : 'Family')) return false;
       if (filterKaryakartas.length && !filterKaryakartas.includes(d.followupKaryakarta)) return false;
@@ -690,7 +694,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     }
     return base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender]);
+  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender, reachSel]);
 
   const familyName = familyFilter
     ? (devotees.find((d) => d.familyId === familyFilter && d.type === 'Primary')?.name
@@ -1080,9 +1084,11 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                </button>
             </div>
           </div>
+          {/* App-wide Reachability pill filter */}
+          <ReachabilityPills className="mt-3" />
         </div>
       </div>
-      
+
       {/* Filter Panel — relative z-30 so its open dropdowns overlay the devotee
           grid below (the slide-up animation creates a stacking context, which
           otherwise let the list paint over a dropdown's lower items). */}

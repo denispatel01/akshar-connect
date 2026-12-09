@@ -10,6 +10,7 @@ import { tagsByCategory, tagChipStyle, tagLabel } from '../services/tagCatalog';
 import { hasAnyTag } from '../services/devoteeSchema';
 import { devoteeMatches } from '../utils/search';
 import { alertSuccess, alertError, confirmDialog } from '../utils/sweetAlert';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 
 // Default outcome options for a normal (attendance) event. Each event can now
 // define its OWN set — e.g. a Ghari Seva drive uses order-focused outcomes.
@@ -144,6 +145,7 @@ function ReminderModal({ event, who, audience, karyakartaMobileFor, onClose }) {
 
 export default function FollowupsPage({ user }) {
   const canManage = user?.role === 'Admin' || user?.role === 'Sevak';
+  const { sel: reachSel, passesReach } = useReachFilter();
   const [showEventModal, setShowEventModal] = useState(false);
   const [eventForm, setEventForm] = useState(emptyEventForm());
   const [editingEventId, setEditingEventId] = useState(null); // null = creating
@@ -330,6 +332,7 @@ export default function FollowupsPage({ user }) {
       return (n === undefined || n === '' || isNaN(parseInt(n, 10))) ? null : parseInt(n, 10);
     };
     return devotees.filter(d => {
+      if (!passesReach(d)) return false; // app-wide Reachability pill filter
       // Manually-added devotees (given prasad / contacted though they lack the event
       // tag) are always part of the drive — they bypass the tag & family-head filters.
       const manual = !!fmap[d.id]?.manual;
@@ -358,7 +361,7 @@ export default function FollowupsPage({ user }) {
       }
       return String(a.name || '').localeCompare(String(b.name || '')); // A→Z
     });
-  }, [devotees, search, selectedTags, viewFilter, fmap, karyakarta, outcomeFilter, sortBy, headsOnly, areaNumMap, sevaReceivedOutcome, sevaLayer]);
+  }, [devotees, search, selectedTags, viewFilter, fmap, karyakarta, outcomeFilter, sortBy, headsOnly, areaNumMap, sevaReceivedOutcome, sevaLayer, reachSel]);
 
   // Name → mobile for karyakartas (so a reminder can reach the karyakartas, not
   // only the devotees). Matches the assigned/default karyakarta name to a devotee
@@ -829,6 +832,7 @@ export default function FollowupsPage({ user }) {
 
       {/* Controls */}
       <div className="space-y-3">
+        <ReachabilityPills />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { alertError, alertSuccess } from '../utils/sweetAlert';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 import Swal from 'sweetalert2';
 
 // ── Completeness model ─────────────────────────────────────────────────────────
@@ -73,6 +74,7 @@ const barColor = (pct) =>
 
 export default function DataQualityPage({ user, setActivePage }) {
   const isAdmin = user?.role === 'Admin';
+  const { sel: reachSel, passesReach } = useReachFilter();
   const [tab, setTab] = useState('complete'); // complete | duplicates | insights
   const [query, setQuery] = useState('');
   const [quick, setQuick] = useState(''); // '' | incomplete | nomobile | nodob
@@ -138,7 +140,7 @@ export default function DataQualityPage({ user, setActivePage }) {
   // Filtered + sorted completeness list (descending — 100% first, as requested).
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let rows = scored;
+    let rows = scored.filter((r) => passesReach(r.d)); // app-wide Reachability pill filter
     if (quick === 'incomplete') rows = rows.filter((r) => r.pct < 100);
     else if (quick === 'nomobile') rows = rows.filter((r) => !last10(r.d.mobile));
     else if (quick === 'nodob') rows = rows.filter((r) => !filled(r.d, 'dob'));
@@ -154,7 +156,7 @@ export default function DataQualityPage({ user, setActivePage }) {
       });
     }
     return [...rows].sort((a, b) => b.pct - a.pct || String(a.d.name).localeCompare(String(b.d.name)));
-  }, [scored, query, quick]);
+  }, [scored, query, quick, reachSel]);
 
   // ── Duplicate detection ──────────────────────────────────────────────────────
   const dupGroups = useMemo(() => {
@@ -388,6 +390,7 @@ export default function DataQualityPage({ user, setActivePage }) {
               className="w-full bg-transparent text-sm text-text-main outline-none placeholder:text-text-muted" />
             {query && <button onClick={() => setQuery('')}><X className="h-4 w-4 text-text-muted" /></button>}
           </div>
+          <ReachabilityPills className="mt-2" />
           <div className="mt-2 flex flex-wrap gap-2">
             {[
               { id: '', label: 'All' },

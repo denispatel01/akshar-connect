@@ -7,6 +7,7 @@ import { dataService } from '../services/dataService';
 import { YUVAK_TYPES, GENDERS } from '../services/devoteeSchema';
 import { devoteeMatches } from '../utils/search';
 import { alertError } from '../utils/sweetAlert';
+import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 import Swal from 'sweetalert2';
 
 const last10 = (m) => String(m || '').replace(/\D/g, '').slice(-10);
@@ -46,6 +47,7 @@ const DEFAULT_TEMPLATES = [
 export default function EmailPage({ user }) {
   const isStaff = user?.role === 'Admin' || user?.role === 'Sevak';
   const isAdmin = user?.role === 'Admin';
+  const { sel: reachSel, passesReach } = useReachFilter();
   const [tab, setTab] = useState('compose');
   const [templates, setTemplates] = useState(DEFAULT_TEMPLATES);
 
@@ -136,11 +138,12 @@ export default function EmailPage({ user }) {
   // Matching devotees for the current filters.
   const matching = useMemo(() => {
     return withEmail.filter((d) =>
+      passesReach(d) &&
       (!fArea || d.area === fArea) &&
       (!fYuvak || d.yuvakType === fYuvak) &&
       (!fGender || d.gender === fGender)
     );
-  }, [withEmail, fArea, fYuvak, fGender]);
+  }, [withEmail, fArea, fYuvak, fGender, reachSel]);
 
   const matchingNew = matching.filter((d) => !emailSet.has(String(d.email).toLowerCase())).length;
 
@@ -148,10 +151,11 @@ export default function EmailPage({ user }) {
     const s = search.trim().toLowerCase();
     if (!s) return [];
     return withEmail
+      .filter((d) => passesReach(d))
       .filter((d) => !emailSet.has(String(d.email).toLowerCase()))
       .filter((d) => devoteeMatches(d, search) || String(d.email).toLowerCase().includes(s))
       .slice(0, 8);
-  }, [search, withEmail, emailSet]);
+  }, [search, withEmail, emailSet, reachSel]);
 
   const applyTemplate = (t) => { setSubject(t.subject); setBody(t.body); };
 
@@ -255,6 +259,7 @@ export default function EmailPage({ user }) {
                 {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
+            <ReachabilityPills className="mt-2" />
             <button onClick={() => addRecipients(matching)} disabled={matchingNew === 0}
               className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary/5 py-2 text-xs font-bold text-primary transition-colors disabled:opacity-40">
               <UserPlus className="h-4 w-4" /> Add {matchingNew} matching {fArea || fYuvak || fGender ? 'devotee' : ''}{matchingNew === 1 ? '' : 's'}

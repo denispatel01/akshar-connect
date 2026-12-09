@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import App from './App.jsx'
+import { ReachabilityProvider } from './context/ReachabilityFilter.jsx'
 import { dataService } from './services/dataService'
 import { ghariService } from './services/ghariService'
 import { busService } from './services/busService'
@@ -70,7 +71,9 @@ dataService.hydrateSync()
 // 2) Render the app right away.
 root.render(
   <StrictMode>
-    <App />
+    <ReachabilityProvider>
+      <App />
+    </ReachabilityProvider>
   </StrictMode>,
 )
 
