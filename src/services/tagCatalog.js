@@ -97,9 +97,9 @@ export const TAGS = [
 
   // ── Reachability / Contactability ─────────────────────────────────────────
   // Exactly one of these applies per devotee (radio-style).
-  { key: 'reach-active',   label: 'Active',             category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Very approachable and well known to us.' },
-  { key: 'reach-moderate', label: 'Moderately Active',  category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Can contact, but not close — sometimes we hesitate.' },
-  { key: 'reach-unknown',  label: 'Unknown',            category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Almost unknown to us.' },
+  { key: 'reach-active',   label: 'Close',          category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Very approachable and well known to us.' },
+  { key: 'reach-moderate', label: 'Reachable',      category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Can contact, but not close — sometimes we hesitate.' },
+  { key: 'reach-unknown',  label: '36 Sabha Only',  category: 'reachability', mutuallyExclusiveGroup: 'reachability', desc: 'Barely known — reach only for the Prabodh Swamiji Sabha (code 36).' },
 ];
 
 // ── Lookups ─────────────────────────────────────────────────────────────────
