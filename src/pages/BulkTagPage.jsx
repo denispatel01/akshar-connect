@@ -33,6 +33,10 @@ export default function BulkTagPage() {
   const [filterTypes, setFilterTypes] = useState([]);
   const [filterOldNews, setFilterOldNews] = useState([]);
   const [filterReach, setFilterReach] = useState([]);
+  // Tag include/exclude filter: pick any tags, then choose to keep devotees that
+  // HAVE one of them (include) or that do NOT have any of them (exclude).
+  const [filterTags, setFilterTags] = useState([]);
+  const [filterTagsMode, setFilterTagsMode] = useState('include'); // 'include' | 'exclude'
   const [allDevotees, setAllDevotees] = useState(
     () => [...dataService.getDevotees()].sort((a, b) => (a.name || '').localeCompare(b.name || '')),
   );
@@ -43,7 +47,12 @@ export default function BulkTagPage() {
   }, [allDevotees]);
   const uniqueAreas = useMemo(() => [...new Set(allDevotees.map(d => d.area).filter(Boolean))].sort(), [allDevotees]);
   const uniqueReferences = useMemo(() => [...new Set(allDevotees.map(d => d.reference).filter(Boolean))].sort(), [allDevotees]);
-  const anyFilter = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length || filterReach.length;
+  const anyFilter = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length || filterReach.length || filterTags.length;
+  // All tags (every category) as options for the include/exclude filter.
+  const allTagOptions = useMemo(
+    () => tagGroups.flatMap(g => g.tags.map(t => ({ value: t.key, label: `${g.category.short}: ${t.label}` }))),
+    [tagGroups],
+  );
 
   // Per-devotee draft tag sets: { [id]: string[] }. Seeded from current tags.
   const [draft, setDraft] = useState(() => {
@@ -77,10 +86,15 @@ export default function BulkTagPage() {
         return String(d.oldNew || '').toLowerCase() === val;
       })) return false;
       if (filterReach.length && !filterReach.some(k => (draft[d.id] || []).includes(k))) return false;
+      if (filterTags.length) {
+        const hasAny = filterTags.some(k => (draft[d.id] || []).includes(k));
+        if (filterTagsMode === 'include' && !hasAny) return false;   // keep only those WITH a selected tag
+        if (filterTagsMode === 'exclude' && hasAny) return false;    // keep only those WITHOUT any selected tag
+      }
       if (pendingOnly && reachKeys.some(k => (draft[d.id] || []).includes(k))) return false;
       return true;
     });
-  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, pendingOnly, reachKeys, draft]);
+  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, filterTags, filterTagsMode, pendingOnly, reachKeys, draft]);
 
   // How many of the (non-pending-filtered) deck still need a rating — for the badge.
   const pendingCount = useMemo(
@@ -98,7 +112,7 @@ export default function BulkTagPage() {
 
   // Reset the pointer when the filtered deck changes (ignore pendingOnly: there the
   // list shrinks under the pointer and we want to stay on the next pending person).
-  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, pendingOnly]);
+  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, filterTags, filterTagsMode, pendingOnly]);
   // Keep the pointer in range as the deck shrinks (e.g. pending-only live filtering).
   useEffect(() => { setIndex(i => (i > deck.length - 1 ? Math.max(deck.length - 1, 0) : i)); }, [deck.length]);
 
@@ -283,7 +297,7 @@ export default function BulkTagPage() {
         )}
         <button type="button" onClick={() => setShowFilters(v => !v)}
           className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${anyFilter ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
-          <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews,filterReach].reduce((n,a)=>n+a.length,0)})` : ''}
+          <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews,filterReach,filterTags].reduce((n,a)=>n+a.length,0)})` : ''}
         </button>
         <button type="button" onClick={() => setPendingOnly(v => !v)}
           title="Show only devotees with no Reachability rating yet"
@@ -306,8 +320,25 @@ export default function BulkTagPage() {
             <MultiSelect label="All (Old/Ref/New)" options={['Old', 'Reference', 'New']} selected={filterOldNews} onChange={setFilterOldNews} />
             <MultiSelect label="All Reachability" options={reachTags.map(t => ({ value: t.key, label: t.label }))} selected={filterReach} onChange={setFilterReach} />
           </div>
+          {/* Tag include / exclude filter — e.g. only devotees WITHOUT the Bal Sabha tag */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+            <div className="inline-flex rounded-xl border border-border-light overflow-hidden text-xs font-bold shrink-0">
+              <button type="button" onClick={() => setFilterTagsMode('include')}
+                className={`px-3 py-2 ${filterTagsMode === 'include' ? 'bg-primary text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
+                Has tag
+              </button>
+              <button type="button" onClick={() => setFilterTagsMode('exclude')}
+                className={`px-3 py-2 border-l border-border-light ${filterTagsMode === 'exclude' ? 'bg-rose-500 text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
+                Missing tag
+              </button>
+            </div>
+            <div className="flex-1 min-w-0">
+              <MultiSelect label={filterTagsMode === 'include' ? 'Has any of these tags…' : 'Missing all of these tags…'}
+                options={allTagOptions} selected={filterTags} onChange={setFilterTags} />
+            </div>
+          </div>
           {anyFilter ? (
-            <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); setFilterReach([]); }}
+            <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); setFilterReach([]); setFilterTags([]); }}
               className="text-xs font-bold text-red-500 hover:underline">Clear all filters</button>
           ) : null}
         </div>
