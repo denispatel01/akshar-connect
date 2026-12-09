@@ -833,6 +833,28 @@ export default function FollowupsPage({ user }) {
       {/* Controls */}
       <div className="space-y-3">
         <ReachabilityPills />
+        {/* Karyakarta filter — pills (single-select), horizontally scrollable */}
+        {karyakartaOptions.length > 0 && (
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5 shrink-0">K.K.</span>
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              <button type="button" onClick={() => setKaryakarta('')}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all ${!karyakarta ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                All
+              </button>
+              {karyakartaOptions.map(k => {
+                const on = karyakarta === k;
+                return (
+                  <button key={k} type="button"
+                    onClick={() => setKaryakarta(on ? '' : k)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all whitespace-nowrap ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                    {firstLastName(k)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
@@ -846,14 +868,6 @@ export default function FollowupsPage({ user }) {
             )}
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
-            {karyakartaOptions.length > 0 && (
-              <select value={karyakarta} onChange={e => setKaryakarta(e.target.value)}
-                title="Filter to one karyakarta's devotees"
-                className={`col-span-2 sm:col-auto w-full sm:w-auto min-w-0 truncate rounded-2xl border px-3 py-2.5 text-sm font-bold outline-none ${karyakarta ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
-                <option value="">All karyakartas</option>
-                {karyakartaOptions.map(k => <option key={k} value={k}>{firstLastName(k)}</option>)}
-              </select>
-            )}
             <select value={sortBy} onChange={e => setSortBy(e.target.value)} title="Sort"
               className={`col-span-2 sm:col-auto w-full sm:w-auto min-w-0 truncate rounded-2xl border px-3 py-2.5 text-sm font-bold outline-none ${sortBy ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
               <option value="">Sort: Name (A–Z)</option>

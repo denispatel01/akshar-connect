@@ -1011,12 +1011,6 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Karyakarta filter — standalone (no need to open Filters) */}
-            {uniqueKaryakartas.length > 0 && (
-              <div className="w-44">
-                <MultiSelect label="All Karyakartas" options={uniqueKaryakartas.map(k => ({ value: k, label: firstLastName(k) }))} selected={filterKaryakartas} onChange={setFilterKaryakartas} />
-              </div>
-            )}
             <button onClick={() => setShowTagFilter((s) => !s)}
               className={'flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ' +
                 (anyFilterActive ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
@@ -1116,6 +1110,28 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               </button>
             </div>
           </div>
+          {/* Karyakarta filter — pills (multi-select), horizontally scrollable */}
+          {uniqueKaryakartas.length > 0 && (
+            <div className="mt-2 flex items-center gap-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5 shrink-0">K.K.</span>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <button type="button" onClick={() => setFilterKaryakartas([])}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all ${filterKaryakartas.length === 0 ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                  All
+                </button>
+                {uniqueKaryakartas.map(k => {
+                  const on = filterKaryakartas.includes(k);
+                  return (
+                    <button key={k} type="button"
+                      onClick={() => setFilterKaryakartas(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k])}
+                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all whitespace-nowrap ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                      {firstLastName(k)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
