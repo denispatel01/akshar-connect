@@ -32,9 +32,8 @@ export default function BulkTagPage() {
   const [filterGenders, setFilterGenders] = useState([]);
   const [filterTypes, setFilterTypes] = useState([]);
   const [filterOldNews, setFilterOldNews] = useState([]);
-  const allDevotees = useMemo(
+  const [allDevotees, setAllDevotees] = useState(
     () => [...dataService.getDevotees()].sort((a, b) => (a.name || '').localeCompare(b.name || '')),
-    [],
   );
   const karyakartaOptions = useMemo(() => {
     const set = new Set();
@@ -216,9 +215,13 @@ export default function BulkTagPage() {
       const entries = allDevotees.map(d => ({ id: d.id, tags: draft[d.id] || [] }));
       const n = await dataService.bulkSetTagsAndSync(entries);
       setSuccessMsg(`Saved tags for ${n} devotee${n === 1 ? '' : 's'}.`);
-      // Reseed draft from the now-updated records so changedCount resets to 0.
+      // Reseed BOTH the baseline (allDevotees) and the draft from the now-updated
+      // records, so changedCount resets to 0 and the Pending filter drops the
+      // just-rated devotees instead of showing them as still pending.
+      const freshList = [...dataService.getDevotees()].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      setAllDevotees(freshList);
       const fresh = {};
-      dataService.getDevotees().forEach(d => { fresh[d.id] = [...(d.tags || [])]; });
+      freshList.forEach(d => { fresh[d.id] = [...(d.tags || [])]; });
       setDraft(fresh);
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (e) {

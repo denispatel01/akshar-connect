@@ -1280,6 +1280,8 @@ export const dataService = {
         toSync.push(DB.devotees[idx]);
       }
     });
+    // New array reference so getDevotees()'s identity cache rebuilds with the new tags.
+    if (toSync.length) DB.devotees = DB.devotees.slice();
     saveCache();
     // One batched background request instead of one per devotee.
     if (toSync.length) { push('bulkUpdateTags', { ids, tagsToAdd, tagsToRemove, updatedBy: user }); logActivity_('bulk-tags', '', `updated tags on ${toSync.length} devotee(s)`); }
@@ -1303,6 +1305,9 @@ export const dataService = {
       DB.devotees[idx] = normalizeDevotee({ ...DB.devotees[idx], tags: nextTags, updatedOn: now, updatedBy: user });
       toSync.push(DB.devotees[idx]);
     });
+    // New array reference so getDevotees()'s identity cache rebuilds with the new
+    // tags — without this, callers re-read stale records right after saving.
+    if (toSync.length) DB.devotees = DB.devotees.slice();
     saveCache();
     // One batched background request instead of one per devotee.
     if (toSync.length) { push('bulkSetTags', { rows: toSync.map(d => ({ id: d.id, tags: toBackendRow(d).tags })), updatedBy: user }); logActivity_('bulk-tags', '', `set tags on ${toSync.length} devotee(s)`); }
