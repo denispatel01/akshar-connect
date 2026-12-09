@@ -381,6 +381,11 @@ function DevoteeHistorySection({ devotee, user, open, onToggle, onReverted }) {
 export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false }) {
   const [devotees, setDevotees] = useState(() => dataService.getDevotees());
   const { sel: reachSel, passesReach } = useReachFilter();
+  // Bal / Yuva Sabha segment pills. The directory is split by the 'bal-sabha'
+  // tag: "Bal Sabha" = devotees WITH it, "Yuva Sabha" = everyone WITHOUT it.
+  // Default hides Bal Sabha (children) — Yuva Sabha shown, Bal Sabha off.
+  const [showYuvaSabha, setShowYuvaSabha] = useState(true);
+  const [showBalSabha, setShowBalSabha] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editWizard, setEditWizard] = useState(null); // devotee being edited in the gradient wizard
@@ -651,6 +656,12 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     let base = devotees.filter((d) => {
       if (familyFilter) return d.familyId === familyFilter; // family view: every member
       if (!passesReach(d)) return false; // app-wide Reachability pill filter
+      // Bal / Yuva Sabha segment pills (Bal Sabha hidden by default).
+      {
+        const isBal = (d.tags || []).includes('bal-sabha');
+        if (isBal && !showBalSabha) return false;
+        if (!isBal && !showYuvaSabha) return false;
+      }
 
       if (isPlainBrowse && d.type !== 'Primary') return false; // default browse: family heads only
       if (filterTypes.length && !filterTypes.includes(d.type === 'Primary' ? 'Primary' : 'Family')) return false;
@@ -694,7 +705,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     }
     return base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender, reachSel]);
+  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender, reachSel, showBalSabha, showYuvaSabha]);
 
   const familyName = familyFilter
     ? (devotees.find((d) => d.familyId === familyFilter && d.type === 'Primary')?.name
@@ -1090,8 +1101,21 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                </button>
             </div>
           </div>
-          {/* App-wide Reachability pill filter */}
-          <ReachabilityPills className="mt-3" />
+          {/* App-wide Reachability pill filter + Bal/Yuva Sabha segment pills */}
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <ReachabilityPills />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Sabha</span>
+              <button type="button" onClick={() => setShowYuvaSabha(v => !v)} aria-pressed={showYuvaSabha}
+                className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${showYuvaSabha ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                Yuva Sabha
+              </button>
+              <button type="button" onClick={() => setShowBalSabha(v => !v)} aria-pressed={showBalSabha}
+                className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${showBalSabha ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                Bal Sabha
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
