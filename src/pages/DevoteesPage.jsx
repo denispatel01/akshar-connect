@@ -1000,6 +1000,12 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {/* Karyakarta filter — standalone (no need to open Filters) */}
+            {uniqueKaryakartas.length > 0 && (
+              <div className="w-44">
+                <MultiSelect label="All Karyakartas" options={uniqueKaryakartas.map(k => ({ value: k, label: firstLastName(k) }))} selected={filterKaryakartas} onChange={setFilterKaryakartas} />
+              </div>
+            )}
             <button onClick={() => setShowTagFilter((s) => !s)}
               className={'flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ' +
                 (anyFilterActive ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
@@ -1097,7 +1103,6 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           {/* Many-option filters stay as searchable dropdowns */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <MultiSelect label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
-            <MultiSelect label="All Karyakartas" options={uniqueKaryakartas.map(k => ({ value: k, label: firstLastName(k) }))} selected={filterKaryakartas} onChange={setFilterKaryakartas} />
             <MultiSelect label="All References" options={uniqueReferences.map(r => ({ value: r, label: firstLastName(r) }))} selected={filterReferences} onChange={setFilterReferences} />
             <MultiSelect label="All Qualifications" options={QUALIFICATIONS} selected={filterQualifications} onChange={setFilterQualifications} />
           </div>
