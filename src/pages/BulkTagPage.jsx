@@ -80,6 +80,54 @@ export default function BulkTagPage() {
 
   const current = deck[index] || null;
 
+  // ── Reachability (one-tap rating) + family grouping ───────────────────────
+  // The reachability tags are a radio group; we expose a mini family panel so a
+  // whole family can be rated in one tap, or each member separately.
+  const reachTags = useMemo(
+    () => tagGroups.find(g => g.category.key === 'reachability')?.tags || [],
+    [tagGroups],
+  );
+  const reachKeys = useMemo(() => reachTags.map(t => t.key), [reachTags]);
+
+  // Members sharing the current devotee's family (head's id = family key).
+  const familyMembers = useMemo(() => {
+    if (!current) return [];
+    const key = current.familyId || current.id;
+    return allDevotees
+      .filter(d => (d.familyId || d.id) === key)
+      // Head first, then by name.
+      .sort((a, b) => {
+        const ah = (a.type === 'Primary' || !a.type) ? 0 : 1;
+        const bh = (b.type === 'Primary' || !b.type) ? 0 : 1;
+        return ah - bh || (a.name || '').localeCompare(b.name || '');
+      });
+  }, [current, allDevotees]);
+
+  // The reachability key currently chosen for a devotee (in the draft), if any.
+  const reachOf = (id) => (draft[id] || []).find(k => reachKeys.includes(k)) || '';
+
+  // Set one reachability key on many devotees at once (radio-style, clears others).
+  const setReachForMany = (ids, key) => {
+    setDraft(prev => {
+      const next = { ...prev };
+      ids.forEach(id => {
+        const cur = next[id] || [];
+        next[id] = [...cur.filter(k => !reachKeys.includes(k)), key];
+      });
+      return next;
+    });
+  };
+
+  // Advance to the next devotee that is NOT part of the current family.
+  const goPastFamily = () => {
+    const famIds = new Set(familyMembers.map(m => m.id));
+    setIndex(i => {
+      let j = i + 1;
+      while (j < deck.length && famIds.has(deck[j].id)) j++;
+      return Math.min(j, Math.max(deck.length - 1, 0));
+    });
+  };
+
   // Count how many devotees have changed vs their stored tags.
   const changedCount = useMemo(() => {
     let n = 0;
@@ -306,6 +354,56 @@ export default function BulkTagPage() {
               ))}
             </div>
           </div>
+
+          {/* Family panel — rate the whole family at once, or each separately */}
+          {familyMembers.length > 1 && (
+            <div className="mt-4 rounded-3xl border border-primary/30 bg-primary/5 p-4 shadow-sm animate-fade-in">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5 mb-2">
+                <User className="h-3.5 w-3.5" /> Family · {familyMembers.length} members
+              </p>
+
+              {/* Whole-family quick set */}
+              <div className="flex flex-wrap items-center gap-1.5 mb-3 pb-3 border-b border-primary/15">
+                <span className="text-xs font-bold text-text-muted mr-1">Set all:</span>
+                {reachTags.map(t => (
+                  <button key={t.key}
+                    onClick={() => { setReachForMany(familyMembers.map(m => m.id), t.key); setTimeout(goPastFamily, 180); }}
+                    style={tagChipStyle(t.key)}
+                    className="rounded-full px-3 py-1.5 text-xs font-bold opacity-90 hover:opacity-100 transition-all">
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Per-member rows */}
+              <div className="space-y-2">
+                {familyMembers.map(m => {
+                  const chosen = reachOf(m.id);
+                  const isCurrent = current && m.id === current.id;
+                  return (
+                    <div key={m.id}
+                      className={`flex flex-wrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 ${isCurrent ? 'bg-surface ring-1 ring-primary/30' : ''}`}>
+                      <span className="text-xs font-bold text-text-main min-w-0 flex-1 truncate">
+                        {m.name || 'Unnamed'}
+                        {(m.type === 'Primary' || !m.type) && <span className="ml-1 text-[9px] font-bold text-primary/70">(head)</span>}
+                      </span>
+                      {reachTags.map(t => {
+                        const on = chosen === t.key;
+                        return (
+                          <button key={t.key}
+                            onClick={() => setReachForMany([m.id], t.key)}
+                            style={on ? tagChipStyle(t.key) : undefined}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
+                            {on && <Check className="inline h-3 w-3 mr-0.5" />}{t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Prev / Next */}
           <div className="mt-4 flex items-center justify-between gap-3">
