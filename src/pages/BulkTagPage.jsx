@@ -85,9 +85,12 @@ export default function BulkTagPage() {
         if (val === 'reference') return String(d.oldNew || '').toLowerCase() === 'reference' || !!String(d.reference || '').trim();
         return String(d.oldNew || '').toLowerCase() === val;
       })) return false;
-      if (filterReach.length && !filterReach.some(k => (draft[d.id] || []).includes(k))) return false;
+      // Tag-based filters match the devotee's SAVED tags (d.tags), not the live
+      // draft — so un-ticking a filtered tag doesn't instantly drop the card out
+      // of the deck mid-edit. It leaves the filtered deck only after Save.
+      if (filterReach.length && !filterReach.some(k => (d.tags || []).includes(k))) return false;
       if (filterTags.length) {
-        const hasAny = filterTags.some(k => (draft[d.id] || []).includes(k));
+        const hasAny = filterTags.some(k => (d.tags || []).includes(k));
         if (filterTagsMode === 'include' && !hasAny) return false;   // keep only those WITH a selected tag
         if (filterTagsMode === 'exclude' && hasAny) return false;    // keep only those WITHOUT any selected tag
       }
