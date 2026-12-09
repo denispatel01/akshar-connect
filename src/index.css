@@ -165,3 +165,19 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* ===========================================================================
+   Full-width pages (desktop) — use the whole content column instead of a
+   narrow centered strip. Each page's ROOT container is a direct child of
+   <main> with `mx-auto max-w-*`; we drop the cap and the auto-centering there
+   so the page fills the available width. Inner cards, modals and toasts are
+   nested deeper, so they keep their own widths. Mobile is already full-width
+   (the max-w-* values exceed the viewport), so this only applies on md+.
+   =========================================================================== */
+@media (min-width: 768px) {
+  main > div[class*="max-w-"] {
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
