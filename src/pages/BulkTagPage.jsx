@@ -285,8 +285,16 @@ export default function BulkTagPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {tags.map(t => {
                       const on = curTags.includes(t.key);
+                      // Reachability is a one-tap rating: selecting a value auto-advances
+                      // to the next devotee so you can race through the whole deck.
+                      const autoAdvance = category.key === 'reachability';
                       return (
-                        <button key={t.key} onClick={() => toggleTag(current.id, t.key)}
+                        <button key={t.key} onClick={() => {
+                          toggleTag(current.id, t.key);
+                          if (autoAdvance && !on && index < deck.length - 1) {
+                            setTimeout(() => go(1), 180);
+                          }
+                        }}
                           style={on ? tagChipStyle(t.key) : undefined}
                           className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
                           {on && <Check className="h-3 w-3" />}{t.label}
