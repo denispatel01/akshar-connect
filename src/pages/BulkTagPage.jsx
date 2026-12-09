@@ -44,6 +44,22 @@ export default function BulkTagPage() {
   const uniqueAreas = useMemo(() => [...new Set(allDevotees.map(d => d.area).filter(Boolean))].sort(), [allDevotees]);
   const uniqueReferences = useMemo(() => [...new Set(allDevotees.map(d => d.reference).filter(Boolean))].sort(), [allDevotees]);
   const anyFilter = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length;
+
+  // Per-devotee draft tag sets: { [id]: string[] }. Seeded from current tags.
+  const [draft, setDraft] = useState(() => {
+    const m = {};
+    allDevotees.forEach(d => { m[d.id] = [...(d.tags || [])]; });
+    return m;
+  });
+
+  // "Pending only" = devotees not yet given any Reachability rating.
+  const [pendingOnly, setPendingOnly] = useState(false);
+  const reachKeys = useMemo(
+    () => (tagGroups.find(g => g.category.key === 'reachability')?.tags || []).map(t => t.key),
+    [tagGroups],
+  );
+  const hasReach = (id) => (draft[id] || []).some(k => reachKeys.includes(k));
+
   const deck = useMemo(() => {
     return allDevotees.filter(d => {
       if (karyakarta && (d.followupKaryakarta || '').trim() !== karyakarta) return false;
@@ -60,23 +76,26 @@ export default function BulkTagPage() {
         if (val === 'reference') return String(d.oldNew || '').toLowerCase() === 'reference' || !!String(d.reference || '').trim();
         return String(d.oldNew || '').toLowerCase() === val;
       })) return false;
+      if (pendingOnly && reachKeys.some(k => (draft[d.id] || []).includes(k))) return false;
       return true;
     });
-  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews]);
+  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, pendingOnly, reachKeys, draft]);
 
-  // Per-devotee draft tag sets: { [id]: string[] }. Seeded from current tags.
-  const [draft, setDraft] = useState(() => {
-    const m = {};
-    allDevotees.forEach(d => { m[d.id] = [...(d.tags || [])]; });
-    return m;
-  });
+  // How many of the (non-pending-filtered) deck still need a rating — for the badge.
+  const pendingCount = useMemo(
+    () => allDevotees.filter(d => !hasReach(d.id)).length,
+    [allDevotees, draft, reachKeys],
+  );
 
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Reset the pointer when the filtered deck changes.
-  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews]);
+  // Reset the pointer when the filtered deck changes (ignore pendingOnly: there the
+  // list shrinks under the pointer and we want to stay on the next pending person).
+  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, pendingOnly]);
+  // Keep the pointer in range as the deck shrinks (e.g. pending-only live filtering).
+  useEffect(() => { setIndex(i => (i > deck.length - 1 ? Math.max(deck.length - 1, 0) : i)); }, [deck.length]);
 
   const current = deck[index] || null;
 
@@ -87,7 +106,6 @@ export default function BulkTagPage() {
     () => tagGroups.find(g => g.category.key === 'reachability')?.tags || [],
     [tagGroups],
   );
-  const reachKeys = useMemo(() => reachTags.map(t => t.key), [reachTags]);
 
   // Members sharing the current devotee's family (head's id = family key).
   const familyMembers = useMemo(() => {
@@ -247,6 +265,12 @@ export default function BulkTagPage() {
           className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${anyFilter ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
           <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews].reduce((n,a)=>n+a.length,0)})` : ''}
         </button>
+        <button type="button" onClick={() => setPendingOnly(v => !v)}
+          title="Show only devotees with no Reachability rating yet"
+          className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${pendingOnly ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-border-light bg-surface text-text-muted'}`}>
+          {pendingOnly ? <Check className="h-4 w-4" /> : <Tag className="h-4 w-4" />}
+          Pending{pendingOnly ? '' : ` (${pendingCount})`}
+        </button>
       </div>
 
       {/* Full Devotee-style filter panel (#141) */}
@@ -339,7 +363,9 @@ export default function BulkTagPage() {
                       return (
                         <button key={t.key} onClick={() => {
                           toggleTag(current.id, t.key);
-                          if (autoAdvance && !on && index < deck.length - 1) {
+                          // In pending-only mode the rated person leaves the deck and the
+                          // pointer already lands on the next one, so don't also advance.
+                          if (autoAdvance && !on && !pendingOnly && index < deck.length - 1) {
                             setTimeout(() => go(1), 180);
                           }
                         }}
@@ -367,7 +393,7 @@ export default function BulkTagPage() {
                 <span className="text-xs font-bold text-text-muted mr-1">Set all:</span>
                 {reachTags.map(t => (
                   <button key={t.key}
-                    onClick={() => { setReachForMany(familyMembers.map(m => m.id), t.key); setTimeout(goPastFamily, 180); }}
+                    onClick={() => { setReachForMany(familyMembers.map(m => m.id), t.key); if (!pendingOnly) setTimeout(goPastFamily, 180); }}
                     style={tagChipStyle(t.key)}
                     className="rounded-full px-3 py-1.5 text-xs font-bold opacity-90 hover:opacity-100 transition-all">
                     {t.label}
