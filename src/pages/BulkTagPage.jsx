@@ -87,6 +87,10 @@ export default function BulkTagPage() {
     [allDevotees, draft, reachKeys],
   );
 
+  // Keep the freshest deck in a ref so advance logic sees it after it re-filters.
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
+
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -144,6 +148,18 @@ export default function BulkTagPage() {
       while (j < deck.length && famIds.has(deck[j].id)) j++;
       return Math.min(j, Math.max(deck.length - 1, 0));
     });
+  };
+
+  // After rating the current devotee: move to the next family member still
+  // unrated (so you finish the family), and only then on to the next devotee.
+  const advanceAfterRating = () => {
+    if (!current) return;
+    const nextMember = familyMembers.find(m => m.id !== current.id && !hasReach(m.id));
+    if (nextMember) {
+      const di = deckRef.current.findIndex(d => d.id === nextMember.id);
+      if (di >= 0) { setIndex(di); return; }
+    }
+    if (!pendingOnly) goPastFamily();
   };
 
   // Count how many devotees have changed vs their stored tags.
@@ -363,11 +379,9 @@ export default function BulkTagPage() {
                       return (
                         <button key={t.key} onClick={() => {
                           toggleTag(current.id, t.key);
-                          // In pending-only mode the rated person leaves the deck and the
-                          // pointer already lands on the next one, so don't also advance.
-                          if (autoAdvance && !on && !pendingOnly && index < deck.length - 1) {
-                            setTimeout(() => go(1), 180);
-                          }
+                          // After rating, advance to the next unrated family member first,
+                          // then (family done) on to the next devotee.
+                          if (autoAdvance && !on) setTimeout(advanceAfterRating, 180);
                         }}
                           style={on ? tagChipStyle(t.key) : undefined}
                           className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
