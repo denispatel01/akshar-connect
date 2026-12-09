@@ -150,11 +150,10 @@ export default function BulkTagPage() {
     });
   };
 
-  // After rating the current devotee: move to the next family member still
-  // unrated (so you finish the family), and only then on to the next devotee.
-  const advanceAfterRating = () => {
-    if (!current) return;
-    const nextMember = familyMembers.find(m => m.id !== current.id && !hasReach(m.id));
+  // After rating a devotee (by id): move to the next family member still unrated
+  // (so you finish the whole family), and only then on to the next devotee.
+  const advanceAfterRating = (justRatedId) => {
+    const nextMember = familyMembers.find(m => m.id !== justRatedId && !hasReach(m.id));
     if (nextMember) {
       const di = deckRef.current.findIndex(d => d.id === nextMember.id);
       if (di >= 0) { setIndex(di); return; }
@@ -381,7 +380,7 @@ export default function BulkTagPage() {
                           toggleTag(current.id, t.key);
                           // After rating, advance to the next unrated family member first,
                           // then (family done) on to the next devotee.
-                          if (autoAdvance && !on) setTimeout(advanceAfterRating, 180);
+                          if (autoAdvance && !on) { const id = current.id; setTimeout(() => advanceAfterRating(id), 180); }
                         }}
                           style={on ? tagChipStyle(t.key) : undefined}
                           className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
@@ -431,7 +430,7 @@ export default function BulkTagPage() {
                         const on = chosen === t.key;
                         return (
                           <button key={t.key}
-                            onClick={() => setReachForMany([m.id], t.key)}
+                            onClick={() => { setReachForMany([m.id], t.key); if (!on) setTimeout(() => advanceAfterRating(m.id), 180); }}
                             style={on ? tagChipStyle(t.key) : undefined}
                             className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
                             {on && <Check className="inline h-3 w-3 mr-0.5" />}{t.label}
