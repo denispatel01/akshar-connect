@@ -32,6 +32,7 @@ export default function BulkTagPage() {
   const [filterGenders, setFilterGenders] = useState([]);
   const [filterTypes, setFilterTypes] = useState([]);
   const [filterOldNews, setFilterOldNews] = useState([]);
+  const [filterReach, setFilterReach] = useState([]);
   const [allDevotees, setAllDevotees] = useState(
     () => [...dataService.getDevotees()].sort((a, b) => (a.name || '').localeCompare(b.name || '')),
   );
@@ -42,7 +43,7 @@ export default function BulkTagPage() {
   }, [allDevotees]);
   const uniqueAreas = useMemo(() => [...new Set(allDevotees.map(d => d.area).filter(Boolean))].sort(), [allDevotees]);
   const uniqueReferences = useMemo(() => [...new Set(allDevotees.map(d => d.reference).filter(Boolean))].sort(), [allDevotees]);
-  const anyFilter = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length;
+  const anyFilter = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length || filterReach.length;
 
   // Per-devotee draft tag sets: { [id]: string[] }. Seeded from current tags.
   const [draft, setDraft] = useState(() => {
@@ -75,10 +76,11 @@ export default function BulkTagPage() {
         if (val === 'reference') return String(d.oldNew || '').toLowerCase() === 'reference' || !!String(d.reference || '').trim();
         return String(d.oldNew || '').toLowerCase() === val;
       })) return false;
+      if (filterReach.length && !filterReach.some(k => (draft[d.id] || []).includes(k))) return false;
       if (pendingOnly && reachKeys.some(k => (draft[d.id] || []).includes(k))) return false;
       return true;
     });
-  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, pendingOnly, reachKeys, draft]);
+  }, [allDevotees, searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, pendingOnly, reachKeys, draft]);
 
   // How many of the (non-pending-filtered) deck still need a rating — for the badge.
   const pendingCount = useMemo(
@@ -96,7 +98,7 @@ export default function BulkTagPage() {
 
   // Reset the pointer when the filtered deck changes (ignore pendingOnly: there the
   // list shrinks under the pointer and we want to stay on the next pending person).
-  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, pendingOnly]);
+  useEffect(() => { setIndex(0); }, [searchQuery, karyakarta, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, filterReach, pendingOnly]);
   // Keep the pointer in range as the deck shrinks (e.g. pending-only live filtering).
   useEffect(() => { setIndex(i => (i > deck.length - 1 ? Math.max(deck.length - 1, 0) : i)); }, [deck.length]);
 
@@ -281,7 +283,7 @@ export default function BulkTagPage() {
         )}
         <button type="button" onClick={() => setShowFilters(v => !v)}
           className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${anyFilter ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
-          <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews].reduce((n,a)=>n+a.length,0)})` : ''}
+          <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews,filterReach].reduce((n,a)=>n+a.length,0)})` : ''}
         </button>
         <button type="button" onClick={() => setPendingOnly(v => !v)}
           title="Show only devotees with no Reachability rating yet"
@@ -302,9 +304,10 @@ export default function BulkTagPage() {
             <MultiSelect label="All Genders" options={['Male', 'Female']} selected={filterGenders} onChange={setFilterGenders} />
             <MultiSelect label="All Members" options={[{ value: 'Primary', label: 'Family Heads' }, { value: 'Family', label: 'Family Members' }]} selected={filterTypes} onChange={setFilterTypes} />
             <MultiSelect label="All (Old/Ref/New)" options={['Old', 'Reference', 'New']} selected={filterOldNews} onChange={setFilterOldNews} />
+            <MultiSelect label="All Reachability" options={reachTags.map(t => ({ value: t.key, label: t.label }))} selected={filterReach} onChange={setFilterReach} />
           </div>
           {anyFilter ? (
-            <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); }}
+            <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); setFilterReach([]); }}
               className="text-xs font-bold text-red-500 hover:underline">Clear all filters</button>
           ) : null}
         </div>
