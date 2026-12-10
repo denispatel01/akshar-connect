@@ -413,7 +413,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     return m;
   }, [devotees]);
   // All directory filters are multi-select (arrays of selected values).
-  const [filterKaryakartas, setFilterKaryakartas] = useState([]);
+  // Karyakarta filter. `null` = ALL selected (no restriction, every pill lit).
+  // An array = the explicit set of karyakartas to include ([] = none).
+  const [filterKaryakartas, setFilterKaryakartas] = useState(null);
   const [filterAreas, setFilterAreas] = useState([]);
   const [filterReferences, setFilterReferences] = useState([]);
   const [filterQualifications, setFilterQualifications] = useState([]);
@@ -540,7 +542,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     if (devoteesPreset && PRESET_META[devoteesPreset]) {
       const { tags } = PRESET_META[devoteesPreset];
       setSelectedTags(tags || []);
-      setFilterKaryakartas([]); setFilterAreas([]); setFilterReferences([]);
+      setFilterKaryakartas(null); setFilterAreas([]); setFilterReferences([]);
       setFilterQualifications([]); setFilterAges([]); setFilterGenders([]);
       setFilterTypes([]); setFilterOldNews([]);
       setSearchQuery('');
@@ -550,7 +552,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
   useEffect(() => {
     if (filterPreset) {
-      setFilterKaryakartas(filterPreset.karyakarta ? [filterPreset.karyakarta] : []);
+      setFilterKaryakartas(filterPreset.karyakarta ? [filterPreset.karyakarta] : null);
       setFilterAreas(filterPreset.area ? [filterPreset.area] : []);
       setSelectedTags(Array.isArray(filterPreset.tags) ? filterPreset.tags : []);
       setSearchQuery('');
@@ -670,7 +672,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       // Members pill: 'heads' → family heads only; 'all' → everyone (default).
       if (membersMode === 'heads' && d.type !== 'Primary') return false;
-      if (filterKaryakartas.length && !filterKaryakartas.includes(d.followupKaryakarta)) return false;
+      if (filterKaryakartas && !filterKaryakartas.includes(d.followupKaryakarta)) return false;
       if (filterAreas.length && !filterAreas.some(a => normArea_(a) === normArea_(d.area))) return false;
       if (filterReferences.length && !filterReferences.includes(d.reference)) return false;
       if (filterQualifications.length && !filterQualifications.includes(d.qualification)) return false;
@@ -744,7 +746,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       const autoTable = autoTableMod.default || autoTableMod.autoTable;
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      const filterDesc = searchQuery ? `Search: "${searchQuery}"` : selectedTags.length ? `Tags: ${selectedTags.join(', ')}` : filterKaryakartas.length ? `Karyakarta: ${filterKaryakartas.join(', ')}` : familyFilter ? `Family: ${familyFilter}` : 'All Devotees';
+      const filterDesc = searchQuery ? `Search: "${searchQuery}"` : selectedTags.length ? `Tags: ${selectedTags.join(', ')}` : (filterKaryakartas && filterKaryakartas.length) ? `Karyakarta: ${filterKaryakartas.join(', ')}` : familyFilter ? `Family: ${familyFilter}` : 'All Devotees';
       const NAVY = [0, 49, 88];
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
@@ -1149,15 +1151,23 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             <div className="mt-2 flex items-center gap-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5 shrink-0">K.K.</span>
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <button type="button" onClick={() => setFilterKaryakartas([])}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all ${filterKaryakartas.length === 0 ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                {/* "All" = every karyakarta selected (null). Toggles all on/off. */}
+                <button type="button"
+                  onClick={() => setFilterKaryakartas(prev => prev === null ? [] : null)}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all ${filterKaryakartas === null ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
                   All
                 </button>
                 {uniqueKaryakartas.map(k => {
-                  const on = filterKaryakartas.includes(k);
+                  const on = filterKaryakartas === null || filterKaryakartas.includes(k);
                   return (
                     <button key={k} type="button"
-                      onClick={() => setFilterKaryakartas(prev => prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k])}
+                      onClick={() => setFilterKaryakartas(prev => {
+                        // Expand "all" (null) to the full list, then toggle this one.
+                        const cur = prev === null ? [...uniqueKaryakartas] : [...prev];
+                        const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
+                        // Back to every karyakarta → collapse to the "all" sentinel.
+                        return next.length === uniqueKaryakartas.length ? null : next;
+                      })}
                       className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all whitespace-nowrap ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
                       {firstLastName(k)}
                     </button>
@@ -1245,16 +1255,16 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       )}
 
       
-      {filterKaryakartas.length > 0 && (
+      {filterKaryakartas && filterKaryakartas.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2.5 mb-2 animate-slide-up">
           <p className="text-sm font-bold text-text-main flex items-center gap-2 min-w-0">
             <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
-            <span className="truncate">Karyakarta: {filterKaryakartas.join(', ')}</span>
+            <span className="truncate">Karyakarta: {filterKaryakartas.length <= 3 ? filterKaryakartas.map(firstLastName).join(', ') : `${filterKaryakartas.length} selected`}</span>
           </p>
           <div className="flex items-center gap-2 text-xs font-bold text-text-main shrink-0">
             <span className="bg-surface px-2 py-1 rounded-md border border-border-light shadow-sm">{filteredDevotees.length} Devotees</span>
             <span className="bg-surface px-2 py-1 rounded-md border border-border-light shadow-sm">{new Set(filteredDevotees.map(d => d.familyId || d.id)).size} Families</span>
-            <button onClick={() => setFilterKaryakartas([])} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded-md ml-1 transition-colors">Clear</button>
+            <button onClick={() => setFilterKaryakartas(null)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded-md ml-1 transition-colors">Clear</button>
           </div>
         </div>
       )}
