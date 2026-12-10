@@ -945,7 +945,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   }, [isDevotee, filteredDevotees.length, familyView]);
 
   return (
-    <div className="w-full max-w-none px-4 py-6 sm:px-6 space-y-6">
+    <div className="w-full max-w-none px-4 pt-3 pb-6 sm:px-6 space-y-3">
 
       {/* Devotee mode — limited view banner */}
       {isDevotee && (
@@ -1001,7 +1001,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         </div>
       )}
 
-      <div className="sticky top-[64px] z-30 bg-bg-base pt-2 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pt-0 border-b sm:border-0 border-border-light shadow-sm sm:shadow-none mb-2">
+      <div className="sticky top-[64px] z-30 bg-bg-base pt-2 pb-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pt-0 border-b sm:border-0 border-border-light shadow-sm sm:shadow-none mb-1">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
@@ -1101,7 +1101,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             </div>
           </div>
           {/* Gender + Members segment pills */}
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Gender</span>
               {['Male', 'Female'].map(g => {
@@ -1130,7 +1130,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             </div>
           </div>
           {/* App-wide Reachability pill filter + Bal/Yuva Sabha segment pills */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2">
             <ReachabilityPills />
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Sabha</span>
@@ -1301,6 +1301,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                 <thead className="sticky top-0 z-10">
                   <tr className="bg-bg-base text-left text-[11px] font-black uppercase tracking-wider text-text-muted">
                     {selectMode && <th className="px-3 py-3 w-10 border-b border-border-light"></th>}
+                    <th className="px-3 py-3 border-b border-border-light w-10 text-right">#</th>
                     <th className="px-4 py-3 border-b border-border-light">👤 Devotee</th>
                     <th className="px-3 py-3 border-b border-border-light">🆔 ID</th>
                     <th className="px-3 py-3 border-b border-border-light">📱 Mobile</th>
@@ -1312,7 +1313,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredDevotees.map((devotee) => {
+                  {filteredDevotees.map((devotee, i) => {
                     const sel = selectedIds.has(devotee.id);
                     const rowClick = () => {
                       if (selectMode) {
@@ -1331,6 +1332,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                             </div>
                           </td>
                         )}
+                        <td className="px-3 py-2.5 text-right font-mono text-[11px] font-bold text-text-muted whitespace-nowrap tabular-nums">{i + 1}</td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=003158&color=fff&bold=true&name=' + encodeURIComponent(devotee.name || '?')}
@@ -1372,7 +1374,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         {/* ── Card view — always on mobile; on desktop only when 'cards' selected ── */}
         <div className={viewMode === 'grid' ? 'md:hidden' : ''}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-          {filteredDevotees.map((devotee) => {
+          {filteredDevotees.map((devotee, i) => {
             const expanded = expandedCard === devotee.id;
             const stop = (e) => e.stopPropagation();
             const Row = ({ icon: Icon, color, text, title, clamp }) => (
@@ -1394,6 +1396,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               }
             }}
               className={`relative group flex flex-col rounded-3xl border p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,40,80,0.05)] transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/30 hover:shadow-[0_10px_28px_rgba(16,40,80,0.12)]'}`}>
+              {/* Dynamic position number (changes with filters/sort) */}
+              <span className="absolute top-2 left-3 text-[11px] font-black text-text-muted/70 tabular-nums select-none">{i + 1}</span>
               {selectMode && (
                 <div className="absolute top-4 right-4 z-10">
                   <div className={`flex h-6 w-6 items-center justify-center rounded-md border ${selectedIds.has(devotee.id) ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface'}`}>
