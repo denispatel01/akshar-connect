@@ -418,10 +418,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const [filterReferences, setFilterReferences] = useState([]);
   const [filterQualifications, setFilterQualifications] = useState([]);
   const [filterAges, setFilterAges] = useState([]); // keys of AGE_BANDS
-  const [filterGenders, setFilterGenders] = useState([]);
-  const [filterTypes, setFilterTypes] = useState([]); // 'Primary' | 'Family'
+  const [filterGenders, setFilterGenders] = useState(['Male']); // Gender pills — default Male
+  const [filterTypes, setFilterTypes] = useState([]); // 'Primary' | 'Family' (legacy; unused now)
+  const [membersMode, setMembersMode] = useState('all'); // Members pills: 'all' | 'heads' — default All Members
   const [filterOldNews, setFilterOldNews] = useState([]); // 'Old' | 'Reference' | 'New'
-  const anyFilterActive = filterKaryakartas.length || filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterGenders.length || filterTypes.length || filterOldNews.length;
+  // Gender, Members and Karyakarta are now pills (always visible), so they don't
+  // count toward the Filters-panel "active" badge.
+  const anyFilterActive = filterAreas.length || filterReferences.length || filterQualifications.length || filterAges.length || filterOldNews.length;
   const [addWhatsappSameAsMobile, setAddWhatsappSameAsMobile] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
@@ -651,7 +654,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     // Gender rule: an explicit gender chip wins; otherwise a search shows everyone
     // (so you can look up anyone by name), and plain browsing defaults to the
     // logged-in user's own gender.
-    const effGenders = filterGenders.length ? filterGenders : ((query || devoteesPreset) ? [] : (userGender ? [userGender] : []));
+    // Gender pills drive the filter directly. A search shows everyone (ignore the
+    // gender pills) so you can always look someone up by name.
+    const effGenders = query ? [] : filterGenders;
 
     let base = devotees.filter((d) => {
       if (familyFilter) return d.familyId === familyFilter; // family view: every member
@@ -663,8 +668,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         if (!isBal && !showYuvaSabha) return false;
       }
 
-      if (isPlainBrowse && d.type !== 'Primary') return false; // default browse: family heads only
-      if (filterTypes.length && !filterTypes.includes(d.type === 'Primary' ? 'Primary' : 'Family')) return false;
+      // Members pill: 'heads' → family heads only; 'all' → everyone (default).
+      if (membersMode === 'heads' && d.type !== 'Primary') return false;
       if (filterKaryakartas.length && !filterKaryakartas.includes(d.followupKaryakarta)) return false;
       if (filterAreas.length && !filterAreas.some(a => normArea_(a) === normArea_(d.area))) return false;
       if (filterReferences.length && !filterReferences.includes(d.reference)) return false;
@@ -705,7 +710,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     }
     return base;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, filterTypes, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender, reachSel, showBalSabha, showYuvaSabha]);
+  }, [devotees, query, sortBy, areaNumMap, selectedTags, filterKaryakartas, filterAreas, filterReferences, filterQualifications, filterAges, filterGenders, membersMode, filterOldNews, familyFilter, devoteesPreset, isPlainBrowse, userGender, reachSel, showBalSabha, showYuvaSabha]);
 
   const familyName = familyFilter
     ? (devotees.find((d) => d.familyId === familyFilter && d.type === 'Primary')?.name
@@ -1095,8 +1100,37 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                </button>
             </div>
           </div>
-          {/* App-wide Reachability pill filter + Bal/Yuva Sabha segment pills */}
+          {/* Gender + Members segment pills */}
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Gender</span>
+              {['Male', 'Female'].map(g => {
+                const on = filterGenders.includes(g);
+                return (
+                  <button key={g} type="button"
+                    onClick={() => setFilterGenders(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g])}
+                    aria-pressed={on}
+                    className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                    {g}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Members</span>
+              {[{ v: 'all', label: 'All Members' }, { v: 'heads', label: 'Family Head' }].map(m => {
+                const on = membersMode === m.v;
+                return (
+                  <button key={m.v} type="button" onClick={() => setMembersMode(m.v)} aria-pressed={on}
+                    className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {/* App-wide Reachability pill filter + Bal/Yuva Sabha segment pills */}
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
             <ReachabilityPills />
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Sabha</span>
@@ -1149,15 +1183,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
           {/* Small fixed sets → quick-tap chips */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-            <ChipGroup label="Gender" options={['Male', 'Female']} selected={filterGenders} onChange={setFilterGenders} />
-            <ChipGroup label="Members" options={[{ value: 'Primary', label: 'Family Heads' }, { value: 'Family', label: 'Family Members' }]} selected={filterTypes} onChange={setFilterTypes} />
             <ChipGroup label="Old / Reference / New" options={['Old', 'Reference', 'New']} selected={filterOldNews} onChange={setFilterOldNews} />
             <ChipGroup label="Age" options={Object.entries(AGE_BANDS).map(([key, b]) => ({ value: key, label: b.label }))} selected={filterAges} onChange={setFilterAges} />
           </div>
 
           {/* Clear all */}
           {anyFilterActive ? (
-            <button onClick={() => { setFilterAreas([]); setFilterKaryakartas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); }}
+            <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterOldNews([]); }}
               className="text-xs font-bold text-red-500 hover:underline">
               Clear all filters
             </button>
@@ -1241,7 +1273,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-semibold text-text-muted">
-          Showing {filteredDevotees.length}{isPlainBrowse ? ' family heads (open a family to see its members)' : ' devotees'}
+          Showing {filteredDevotees.length}{membersMode === 'heads' ? ' family heads (open a family to see its members)' : ' devotees'}
         </p>
         {/* Desktop view switch — grid (table) vs cards. Hidden on mobile. */}
         <div className="hidden md:inline-flex items-center rounded-xl border border-border-light bg-bg-base p-0.5">
