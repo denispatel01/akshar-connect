@@ -6,7 +6,7 @@
 // the Google Sheet backend (tags as one pipe-delimited text column).
 // ===========================================================================
 
-import { TAG_KEYS, isValidTag } from './tagCatalog.js';
+import { TAG_KEYS, isValidTag, collapseExclusiveTags } from './tagCatalog.js';
 
 export const TAGS_DELIMITER = '|';
 
@@ -226,7 +226,9 @@ export function normalizeDevotee(raw) {
     if (f.key === 'tags') continue;
     if (d[f.key] === undefined || d[f.key] === null) d[f.key] = '';
   }
-  d.tags = parseTags(raw.tags);
+  // Keep only one tag per mutually-exclusive group (newest wins) so a devotee is
+  // never shown under two reachability / attendance tiers at once.
+  d.tags = collapseExclusiveTags(parseTags(raw.tags));
   d.name = fullName(d);
   return d;
 }

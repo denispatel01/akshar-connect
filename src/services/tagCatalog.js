@@ -128,6 +128,23 @@ export const tagChipStyle = (key) => {
   return { backgroundColor: cat.color.chipBg, color: cat.color.chipText };
 };
 
+// Collapse any mutually-exclusive group to a SINGLE tag — the last one present
+// (the most recently added, since new tags are appended). This self-heals legacy
+// / out-of-sync records that somehow carry two tags of the same radio group
+// (e.g. both '75%' and '50%' reachability), so filters and displays agree.
+export const collapseExclusiveTags = (keys) => {
+  const arr = Array.isArray(keys) ? keys : [];
+  const lastIdxByGroup = {};
+  arr.forEach((k, i) => {
+    const g = TAG_BY_KEY[k]?.mutuallyExclusiveGroup;
+    if (g) lastIdxByGroup[g] = i;
+  });
+  return arr.filter((k, i) => {
+    const g = TAG_BY_KEY[k]?.mutuallyExclusiveGroup;
+    return !g || lastIdxByGroup[g] === i;
+  });
+};
+
 // Returns the set of tag keys that must be turned OFF when `key` is turned ON.
 // Empty array if `key` is not part of any mutual-exclusion group.
 export const getMutuallyExclusiveKeys = (key) => {
