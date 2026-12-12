@@ -77,8 +77,8 @@ export function useReachFilter() {
 export function ReachabilityPills({ className = '' }) {
   const { sel, toggle } = useReachFilter();
   return (
-    <div className={`flex items-center gap-1.5 flex-wrap ${className}`}>
-      <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Reach</span>
+    <div className={`flex items-center gap-1.5 ${className}`}>
+      <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">Reach</span>
       {REACH_PILLS.map(p => {
         const on = sel.includes(p.key);
         return (
@@ -87,10 +87,10 @@ export function ReachabilityPills({ className = '' }) {
             type="button"
             onClick={() => toggle(p.key)}
             aria-pressed={on}
-            className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all duration-150 ${
               on
                 ? 'bg-primary text-white border-primary shadow-sm'
-                : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'
+                : 'bg-surface text-text-muted border-border-light hover:border-primary/60 hover:text-text-main'
             }`}>
             {p.label}
           </button>

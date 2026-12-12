@@ -378,6 +378,28 @@ function DevoteeHistorySection({ devotee, user, open, onToggle, onReverted }) {
   );
 }
 
+// ── Filter-bar building blocks (shared look for every pill group) ─────────────
+const PILL_ON = 'bg-primary text-white border-primary shadow-sm';
+const PILL_OFF = 'bg-surface text-text-muted border-border-light hover:border-primary/60 hover:text-text-main';
+function Pill({ on, onClick, children, className = '' }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={!!on}
+      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all duration-150 ${on ? PILL_ON : PILL_OFF} ${className}`}>
+      {children}
+    </button>
+  );
+}
+function FilterGroup({ label, children, className = '' }) {
+  return (
+    <div className={`flex items-center gap-1.5 ${className}`}>
+      <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">{label}</span>
+      {children}
+    </div>
+  );
+}
+// Vertical hairline between filter groups (desktop only).
+function GroupSep() { return <span aria-hidden className="hidden xl:block h-5 w-px bg-border-light shrink-0" />; }
+
 export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false }) {
   const [devotees, setDevotees] = useState(() => dataService.getDevotees());
   const { sel: reachSel, passesReach } = useReachFilter();
@@ -1003,9 +1025,10 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         </div>
       )}
 
-      <div className="sticky top-[64px] z-30 bg-bg-base pt-2 pb-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pt-0 border-b sm:border-0 border-border-light shadow-sm sm:shadow-none mb-1">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+      <div className="sticky top-[64px] z-30 bg-bg-base pt-2 pb-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pt-0 border-b sm:border-0 border-border-light shadow-sm sm:shadow-none mb-1 space-y-2.5">
+        {/* Row 1 — search + actions */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative flex-1 lg:min-w-[260px]">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, DOB (dd-MM-yyyy) or mobile"
@@ -1102,81 +1125,62 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                </button>
             </div>
           </div>
-          {/* Gender + Members segment pills */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Gender</span>
-              {['Male', 'Female'].map(g => {
-                const on = filterGenders.includes(g);
-                return (
-                  <button key={g} type="button"
-                    onClick={() => setFilterGenders(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g])}
-                    aria-pressed={on}
-                    className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                    {g}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Members</span>
-              {[{ v: 'all', label: 'All Members' }, { v: 'heads', label: 'Family Head' }].map(m => {
-                const on = membersMode === m.v;
-                return (
-                  <button key={m.v} type="button" onClick={() => setMembersMode(m.v)} aria-pressed={on}
-                    className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                    {m.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {/* App-wide Reachability pill filter + Bal/Yuva Sabha segment pills */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <ReachabilityPills />
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5">Sabha</span>
-              <button type="button" onClick={() => setShowYuvaSabha(v => !v)} aria-pressed={showYuvaSabha}
-                className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${showYuvaSabha ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                Yuva Sabha
-              </button>
-              <button type="button" onClick={() => setShowBalSabha(v => !v)} aria-pressed={showBalSabha}
-                className={`rounded-full px-3 py-1 text-xs font-bold border transition-all ${showBalSabha ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                Bal Sabha
-              </button>
-            </div>
-          </div>
-          {/* Karyakarta filter — pills (multi-select), horizontally scrollable */}
-          {uniqueKaryakartas.length > 0 && (
-            <div className="mt-2 flex items-center gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted mr-0.5 shrink-0">K.K.</span>
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                {/* "All" = every karyakarta selected (null). Toggles all on/off. */}
-                <button type="button"
-                  onClick={() => setFilterKaryakartas(prev => prev === null ? [] : null)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all ${filterKaryakartas === null ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                  All
-                </button>
-                {uniqueKaryakartas.map(k => {
-                  const on = filterKaryakartas === null || filterKaryakartas.includes(k);
-                  return (
-                    <button key={k} type="button"
-                      onClick={() => setFilterKaryakartas(prev => {
-                        // Expand "all" (null) to the full list, then toggle this one.
-                        const cur = prev === null ? [...uniqueKaryakartas] : [...prev];
-                        const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
-                        // Back to every karyakarta → collapse to the "all" sentinel.
-                        return next.length === uniqueKaryakartas.length ? null : next;
-                      })}
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold border transition-all whitespace-nowrap ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                      {firstLastName(k)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
+
+        {/* Row 2 — aligned filter bar (grouped, with dividers on wide screens) */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-border-light bg-surface/70 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,40,80,0.04)]">
+          <FilterGroup label="Gender">
+            {['Male', 'Female'].map(g => (
+              <Pill key={g} on={filterGenders.includes(g)}
+                onClick={() => setFilterGenders(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g])}>
+                {g}
+              </Pill>
+            ))}
+          </FilterGroup>
+          <GroupSep />
+          <FilterGroup label="Members">
+            {[{ v: 'all', label: 'All Members' }, { v: 'heads', label: 'Family Head' }].map(m => (
+              <Pill key={m.v} on={membersMode === m.v} onClick={() => setMembersMode(m.v)}>{m.label}</Pill>
+            ))}
+          </FilterGroup>
+          <GroupSep />
+          <FilterGroup label="Sabha">
+            <Pill on={showYuvaSabha} onClick={() => setShowYuvaSabha(v => !v)}>Yuva Sabha</Pill>
+            <Pill on={showBalSabha} onClick={() => setShowBalSabha(v => !v)}>Bal Sabha</Pill>
+          </FilterGroup>
+          <GroupSep />
+          <ReachabilityPills />
+        </div>
+
+        {/* Row 3 — Karyakarta strip (scrolls on overflow, with an edge fade) */}
+        {uniqueKaryakartas.length > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 shrink-0 select-none">K.K.</span>
+            <div className="relative min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-8">
+                {/* "All" = every karyakarta selected (null). Toggles all on/off. */}
+                <Pill on={filterKaryakartas === null}
+                  onClick={() => setFilterKaryakartas(prev => prev === null ? [] : null)}>
+                  All
+                </Pill>
+                {uniqueKaryakartas.map(k => (
+                  <Pill key={k}
+                    on={filterKaryakartas === null || filterKaryakartas.includes(k)}
+                    className="whitespace-nowrap"
+                    onClick={() => setFilterKaryakartas(prev => {
+                      const cur = prev === null ? [...uniqueKaryakartas] : [...prev];
+                      const next = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
+                      return next.length === uniqueKaryakartas.length ? null : next;
+                    })}>
+                    {firstLastName(k)}
+                  </Pill>
+                ))}
+              </div>
+              {/* Right edge fade — hints there's more to scroll */}
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-bg-base to-transparent" />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Filter Panel — relative z-30 so its open dropdowns overlay the devotee
