@@ -31,22 +31,22 @@ function PersonRow({ d, onOpen, compact = false }) {
   const bi = birthdayInfo(d.dob);
   const soon = bi && bi.daysUntil <= 7;
   const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, !compact && d.area ? d.area : null].filter(Boolean).join(' · ');
+  // Full name always visible (wraps to a 2nd line if long); badges + details below it.
   return (
-    <div className="flex items-center gap-3 py-2.5">
-      <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        <Avatar id={d.id} name={d.name} size={compact ? 'h-9 w-9 text-xs' : 'h-11 w-11 text-sm'} />
-        <span className="min-w-0">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-sm font-bold text-text-main">{d.name}</span>
+    <div className="flex items-center gap-2.5 py-2">
+      <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+        <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{d.name}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
             {isPriority(d) && <PriorityBadge />}
             <ReachBadge k={reachKeyOf(d)} />
-          </span>
-          <span className="block truncate text-[11px] text-text-muted">
-            {soon && <b className="text-violet-600">🎂 {birthdayLabel(bi)} · </b>}{sub || '—'}
+            {soon && <b className="text-violet-600">🎂 {birthdayLabel(bi)}</b>}
+            {sub && <span>{sub}</span>}
           </span>
         </span>
       </button>
-      <ContactButtons d={d} waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
+      <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
     </div>
   );
 }
@@ -243,10 +243,13 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                     className="flex w-full items-center gap-3 py-3 text-left">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-50 text-xl dark:bg-orange-950">🏠</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-black text-text-main">{f.head?.name}</span>
-                      <span className="block truncate text-[11px] text-text-muted">{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>
+                      <span className="block break-words text-[15px] font-black leading-snug text-text-main">{f.head?.name}</span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
+                        {[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}
+                        <span>{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>
+                      </span>
                     </span>
-                    <span className="flex gap-1">{[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}</span>
+                    
                     <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && <div className="divide-y divide-border-light border-t border-border-light">{f.members.map(m => <PersonRow key={m.id} d={m} onOpen={open} compact />)}</div>}

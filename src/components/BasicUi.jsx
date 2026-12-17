@@ -27,18 +27,19 @@ export function Avatar({ id, name, size = 'h-10 w-10 text-sm' }) {
   return <span className={`grid shrink-0 place-items-center rounded-full font-black ${size} ${avatarCls(id)}`}>{initials(name)}</span>;
 }
 
-export function ContactButtons({ d, waText, onCall }) {
+export function ContactButtons({ d, waText, onCall, small = false }) {
+  const btn = small ? 'h-8 w-8 rounded-lg' : 'h-9 w-9 rounded-xl';
   const mob = last10(d.mobile || d.whatsapp);
   const wa = last10(d.whatsapp || d.mobile);
-  if (!mob) return <span className="shrink-0 text-[11px] text-text-muted">No mobile</span>;
+  if (!mob) return <span className="w-[4.25rem] shrink-0 text-center text-[10px] leading-tight text-text-muted">No mobile</span>;
   return (
-    <div className="flex shrink-0 items-center gap-1.5">
+    <div className={`flex shrink-0 items-center ${small ? 'gap-1' : 'gap-1.5'}`}>
       <a href={`tel:${mob}`} onClick={onCall} title={`Call ${mob}`} aria-label={`Call ${d.name}`}
-        className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-sky-600 hover:border-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950">
+        className={`grid ${btn} place-items-center border border-border-light bg-surface text-sky-600 hover:border-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950`}>
         <PhoneCall className="h-4 w-4" />
       </a>
       <a href={`https://wa.me/91${wa}${waText ? `?text=${encodeURIComponent(waText)}` : ''}`} target="_blank" rel="noreferrer" title="WhatsApp" aria-label={`WhatsApp ${d.name}`}
-        className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950">
+        className={`grid ${btn} place-items-center border border-border-light bg-surface text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950`}>
         <MessageCircle className="h-4 w-4" />
       </a>
     </div>

@@ -232,15 +232,18 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
       </div>
       <ul className="divide-y divide-border-light px-4">
         {list.slice(0, limit).map(d => (
-          <li key={d.id} className="flex items-center gap-3 py-2.5">
-            <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-              <Avatar id={d.id} name={d.name} />
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5"><span className="truncate text-sm font-bold text-text-main">{d.name}</span><ReachBadge k={reachKeyOf(d)} /></span>
-                <span className="block truncate text-[11px] text-text-muted">Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>
+          <li key={d.id} className="flex items-center gap-2.5 py-2">
+            <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+              <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{d.name}</span>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
+                  <ReachBadge k={reachKeyOf(d)} />
+                  <span>Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>
+                </span>
               </span>
             </button>
-            <ContactButtons d={d} waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
+            <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
           </li>
         ))}
       </ul>
