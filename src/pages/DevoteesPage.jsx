@@ -10,7 +10,7 @@ import { alertDevoteeCreated, alertDevoteeSaved, alertDevoteeSaveFailed, alertEr
 import { tagsByCategory, tagLabel, tagChipStyle } from '../services/tagCatalog';
 import { useReachFilter, ReachabilityPills, REACH_PILLS, reachKeyOf } from '../context/ReachabilityFilter';
 import { REACH_BY, priorityBy } from '../components/ReachDashboard';
-import { isBirthdayToday, isBirthdayWithin } from '../utils/birthdays';
+import { isBirthdayToday, isBirthdayWithin, birthdayInfo } from '../utils/birthdays';
 import { scoreMatch, devoteeSearchText } from '../utils/search';
 import { focusNextOnEnter } from '../utils/formNav';
 import { telHref, waHref } from '../utils/contact';
@@ -1659,6 +1659,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                 sd.followupKaryakarta ? [User, 'Karyakarta', firstLastName(sd.followupKaryakarta)] : null,
                 sd.reference ? [UserCheck, 'Reference', firstLastName(sd.reference)] : null,
               ].filter(Boolean);
+              const bday = birthdayInfo(sd.dob);
               const facts = [headline, age !== '' ? `${age} yrs` : '', sd.gender, sd.dob ? `🎂 ${dobShort(sd.dob)}` : ''].filter(Boolean);
               return (
                 <div className="mx-auto w-full max-w-4xl space-y-2 px-2.5 pt-2.5 sm:px-6 sm:pt-4">
@@ -1680,6 +1681,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                       </div>
                     </div>
                     <div className="relative mt-2 flex flex-wrap items-center gap-1">
+                      {bday && (bday.isToday
+                        ? <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">🎉 Birthday today · turns {bday.turning}</span>
+                        : <span className={`${chip} bg-white/30`}>🎂 {bday.daysUntil === 1 ? 'Birthday tomorrow' : `${bday.daysUntil} days to birthday`} · turns {bday.turning}</span>)}
                       {reach && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
                       {prio && <span className={chip}>⭐ Priority</span>}
                       {sd.type && <span className={chip}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
