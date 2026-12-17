@@ -150,11 +150,26 @@ export default function FollowupsPage({ user }) {
   const [eventForm, setEventForm] = useState(emptyEventForm());
   const [editingEventId, setEditingEventId] = useState(null); // null = creating
   const [events, setEvents] = useState([]);
-  const [devotees, setDevotees] = useState([]);
+  const [baseDevotees, setDevotees] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [eventMsg, setEventMsg] = useState(''); // transient success toast after create/edit
   const [highlightEventId, setHighlightEventId] = useState(null); // newly created event card to highlight
   const [fmap, setFmap] = useState({});           // devoteeId -> followup record (for selected event)
+  // EXTERNAL entries (devoteeId 'EXT-…') are people tracked in this one drive only —
+  // e.g. a Samaiyo guest or a child — who are deliberately NOT devotee records. They
+  // join the roster as lightweight pseudo-devotees so every filter, count and export
+  // treats them like anyone else.
+  const devotees = useMemo(() => {
+    const ext = Object.values(fmap)
+      .filter(f => String(f?.devoteeId || '').startsWith('EXT-'))
+      .map(f => ({
+        id: f.devoteeId, name: f.extName || 'External entry', mobile: f.extMobile || '', whatsapp: f.extMobile || '',
+        followupKaryakarta: f.extKaryakarta || '', type: 'Primary', tags: [], familyId: '', area: '', status: 'Active', external: true,
+      }));
+    return ext.length ? [...baseDevotees, ...ext] : baseDevotees;
+  }, [baseDevotees, fmap]);
+  const [extForm, setExtForm] = useState(null); // { name, mobile, karyakarta, outcome } while adding an external entry
+  const [extErr, setExtErr] = useState('');
   const [search, setSearch] = useState('');
   const [selectedTags, setSelectedTags] = useState([]);
   const [showTagPanel, setShowTagPanel] = useState(false);
@@ -278,6 +293,21 @@ export default function FollowupsPage({ user }) {
   // Manually add a devotee to THIS drive even if they lack the event's tag — e.g.
   // someone who was given prasad but isn't tagged "Annakutt Seva". Marks a follow-up
   // record as manual so they always appear (and persist across reloads).
+  const addExternal = () => {
+    const name = (extForm?.name || '').trim();
+    const mobile = String(extForm?.mobile || '').replace(/\D/g, '');
+    if (!name) { setExtErr('Enter a name'); return; }
+    if (mobile && mobile.length < 10) { setExtErr('Enter a 10-digit mobile number, or leave it blank'); return; }
+    const rec = dataService.addExternalFollowup(selectedEvent.id, { name, mobile, karyakarta: (extForm.karyakarta || '').trim(), outcome: extForm.outcome || '' });
+    setFmap(prev => ({ ...prev, [rec.devoteeId]: rec }));
+    setExtForm(null); setExtErr('');
+  };
+  const removeExternal = async (d) => {
+    if (!(await confirmDialog({ title: 'Remove entry?', text: `Remove "${d.name}" from this drive? This cannot be undone.`, confirmText: 'Remove', danger: true }))) return;
+    dataService.deleteFollowup(selectedEvent.id, d.id);
+    setFmap(prev => { const n = { ...prev }; delete n[d.id]; return n; });
+  };
+
   const addToDrive = (devId) => {
     save(devId, { manual: true });
     setCollapsedCards(prev => { const n = new Set(prev); n.delete(devId); return n; });
@@ -972,10 +1002,59 @@ export default function FollowupsPage({ user }) {
 
       {/* Manually add a devotee who isn't in this drive (e.g. given prasad but not
           tagged). One tap opens a searchable picker. */}
-      <button onClick={() => { setAddPick(true); setAddQuery(''); }}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-primary/5 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/10 active:scale-[0.99]">
-        <Plus className="h-4 w-4" /> Add a devotee to this drive
-      </button>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <button onClick={() => { setAddPick(true); setAddQuery(''); }}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-primary/5 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/10 active:scale-[0.99]">
+          <Plus className="h-4 w-4" /> Add a devotee to this drive
+        </button>
+        <button onClick={() => { setExtForm({ name: '', mobile: '', karyakarta: karyakarta || '', outcome: '' }); setExtErr(''); }}
+          title="Add someone who is not in the app (e.g. a guest or child) — only for this drive"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-violet-400/60 bg-violet-50 px-4 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-100 active:scale-[0.99]">
+          <UserRound className="h-4 w-4" /> Add external person
+        </button>
+      </div>
+      {extForm && createPortal(
+        <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setExtForm(null)}>
+          <div className="w-full max-w-md overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
+              <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><UserRound className="h-4 w-4 text-violet-600" /> Add external person</h3>
+              <button onClick={() => setExtForm(null)} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-3 p-4">
+              <p className="text-[11px] text-text-muted">For someone not in the app (a guest, a child, a relative). They're tracked in this drive only and are not added as a devotee.</p>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-text-muted">Name *</label>
+                <input autoFocus value={extForm.name} onChange={e => { setExtForm(f => ({ ...f, name: e.target.value })); setExtErr(''); }} placeholder="Ritaben Anilbhai Dumaliya"
+                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-text-muted">Mobile</label>
+                <input value={extForm.mobile} inputMode="numeric" onChange={e => { setExtForm(f => ({ ...f, mobile: e.target.value })); setExtErr(''); }} placeholder="9876543210"
+                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-text-muted">Karyakarta</label>
+                <input value={extForm.karyakarta} list="followup-karyakarta-list" onChange={e => setExtForm(f => ({ ...f, karyakarta: e.target.value }))} placeholder="Prerak Madanlal Ariwala"
+                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-text-muted">Outcome</label>
+                <select value={extForm.outcome} onChange={e => setExtForm(f => ({ ...f, outcome: e.target.value }))}
+                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary">
+                  <option value="">No response yet</option>
+                  {eventOutcomes.map(o => <option key={o} value={o}>{o}</option>)}
+                </select>
+              </div>
+              {extErr && <p className="text-xs font-semibold text-red-600">{extErr}</p>}
+              <button onClick={addExternal}
+                className="w-full rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-700 active:scale-[0.99]">
+                Add to drive
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
       {addPick && createPortal(
         <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setAddPick(false)}>
           <div className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
@@ -1045,7 +1124,9 @@ export default function FollowupsPage({ user }) {
                     <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
                     <p className="text-sm font-bold text-text-main break-words">{d.name}</p>
                     {contacted(f) && <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
-                    {f.manual && <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">Added</span>}
+                    {d.external
+                      ? <span className="shrink-0 rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold text-violet-700" title="Tracked in this drive only — not a devotee record">External</span>
+                      : f.manual && <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">Added</span>}
                     {!expanded && f.outcome && (
                       <span className={`ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${outcomeStyle(f.outcome)}`}>{f.outcome}</span>
                     )}
@@ -1123,6 +1204,12 @@ export default function FollowupsPage({ user }) {
                     {[...new Set([...eventOutcomes, ...(f.outcome ? [f.outcome] : [])])].map(o => <option key={o} value={o}>{o}</option>)}
                   </select>
 
+                  {d.external && (
+                    <button onClick={() => removeExternal(d)} title="Remove this external entry from the drive"
+                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-border-light bg-surface text-text-muted hover:border-red-300 hover:text-red-600">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                   {telLink(d) && (
                     <a href={telLink(d)}
                       className="flex h-8 items-center gap-1 rounded-xl bg-sky-50 px-2.5 text-xs font-bold text-sky-700 hover:bg-sky-100"

@@ -1433,11 +1433,30 @@ export const dataService = {
       call: rec.call, inPerson: rec.inPerson, message: rec.message,
       outcome: rec.outcome, remark: rec.remark, contactedBy: rec.contactedBy,
       manual: !!rec.manual,
+      // External entries (devoteeId 'EXT-…') carry their own name/mobile/karyakarta.
+      ...(String(devoteeId).startsWith('EXT-') ? { extName: rec.extName || '', extMobile: rec.extMobile || '', extKaryakarta: rec.extKaryakarta || '' } : {}),
     });
-    const dev = DB.devotees.find(d => d.id === devoteeId);
+    const dev = DB.devotees.find(d => d.id === devoteeId) || (rec.extName ? { name: rec.extName } : null);
     const ev = DB.sabhas.find(s => s.id === eventId);
     logActivity_('followup', dev?.name || devoteeId, `added follow-up for ${dev?.name || devoteeId}${ev ? ` (${ev.title})` : ''}${rec.outcome ? ` — ${rec.outcome}` : ''}`);
     return rec;
+  },
+
+  // Add an EXTERNAL entry to one drive — a person (e.g. a Samaiyo guest or child)
+  // tracked in this event only, never created as a devotee record.
+  addExternalFollowup: (eventId, { name, mobile = '', karyakarta = '', outcome = '', remark = '' }) => {
+    const devoteeId = `EXT-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    return dataService.saveFollowup(eventId, devoteeId, {
+      manual: true, outcome, remark, assignedTo: karyakarta,
+      extName: String(name || '').trim(), extMobile: String(mobile || '').replace(/\D/g, '').slice(-10), extKaryakarta: karyakarta,
+    });
+  },
+
+  // Remove one follow-up record (used to delete an external entry from a drive).
+  deleteFollowup: (eventId, devoteeId) => {
+    DB.followups = DB.followups.filter(f => !(f.eventId === eventId && f.devoteeId === devoteeId));
+    saveCache();
+    push('deleteFollowup', { eventId, devoteeId });
   },
 
   // A follow-up counts as "contacted" if any channel is ticked or an outcome is set.

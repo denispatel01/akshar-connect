@@ -15,7 +15,10 @@ var HEADERS = {
   Devotees:   ['id','name','firstName','middleName','lastName','gender','dob','bloodGroup','maritalStatus','anniversary','mobile','whatsapp','email','mandal','area','address','education','ambrish','familyId','relation','type','dateOfJoining','attendanceRate','status','tags','qualification','grade','gradeAsOf','educationStatus','school','profession','professionField','companyName','areaRoute','reference','followupKaryakarta','followupKaryakartaMobile','yuvakType','photo','notes','createdBy','createdOn','updatedBy','updatedOn','oldNew'],
   Sabhas:     ['id','title','date','time','venue','presentCount','totalCount','status','type','description','tags','outcomes','familyWise'],
   Attendance: ['id','sabhaId','devoteeId','present','timestamp','markedBy'],
-  Followups:  ['id','eventId','devoteeId','assignedTo','call','inPerson','message','outcome','remark','contactedOn','contactedBy','manual'],
+  // extName/extMobile/extKaryakarta: an EXTERNAL entry (devoteeId 'EXT-…') — a person
+  // added straight into one follow-up drive (e.g. a Samaiyo guest or child) who is
+  // deliberately NOT created as a devotee record.
+  Followups:  ['id','eventId','devoteeId','assignedTo','call','inPerson','message','outcome','remark','contactedOn','contactedBy','manual','extName','extMobile','extKaryakarta'],
   Thoughts:   ['id','author','thought','date'],
   Areas:      ['name','number','notes'],
   Activity:   ['ts','actor','actorMobile','action','target','detail','device'],
@@ -168,7 +171,7 @@ var HEADERS = {
   Doctors: ['id','name','specialty','address','mobilesJson','reference','area','mapsUrl','notes','featured','createdBy','createdOn','updatedBy','updatedOn']
 };
 // Bump when HEADERS change so ensureSheets_ re-runs the schema migration once.
-var SCHEMA_VERSION = '2026-11-28-doctors';
+var SCHEMA_VERSION = '2026-12-18-followup-external';
 
 // Default email templates — seeded once when the EmailTemplates tab is empty.
 var SEED_EMAIL_TEMPLATES = [
@@ -2461,6 +2464,13 @@ function handle_(p){
     if(action==='devoteeRevert') return doDevoteeRevert_(p);
     if(action==='markAttendance') { return doMark_(p); }
     if(action==='saveFollowup') return doSaveFollowup_(p);
+    if(action==='deleteFollowup'){
+      // Remove one follow-up row (used to delete an EXTERNAL entry from a drive).
+      var _dfSh=tab_('Followups'), _dfLast=_dfSh.getLastRow();
+      if(_dfLast>=2){ var _dfV=_dfSh.getRange(2,1,_dfLast-1,3).getValues();
+        for(var _dfi=_dfV.length-1;_dfi>=0;_dfi--){ if(String(_dfV[_dfi][1])===String(p.eventId) && String(_dfV[_dfi][2])===String(p.devoteeId)){ _dfSh.deleteRow(_dfi+2); return json_({ ok:true, deleted:1 }); } } }
+      return json_({ ok:true, deleted:0 });
+    }
     // Managing users and their rights is ADMIN-ONLY — enforced server-side so a
     // non-admin can't grant themselves (or anyone) a role/module via a crafted call.
     if(action==='upsertUser'){ if(!isAdminActor_(p)) return json_({ ok:false, error:'Not allowed — only an Admin can add or change users.' }); return doUpsertUser_(p); }
@@ -2816,6 +2826,13 @@ function doSaveFollowup_(p){
       outcome:p.outcome||'', remark:p.remark||'',
       contactedOn:now, contactedBy:p.contactedBy||'', manual:manualVal
     };
+    // External-entry details: keep what the row already has when a later save
+    // (e.g. only an outcome change) does not send them.
+    ['extName','extMobile','extKaryakarta'].forEach(function(k){
+      var ci=H.indexOf(k);
+      var cur=(found>0 && ci>=0) ? String(sh.getRange(found,ci+1).getValue()||'') : '';
+      row[k]=(p[k]===undefined||p[k]===null) ? cur : String(p[k]);
+    });
     if(found>0){ sh.getRange(found,1,1,H.length).setValues([rowFromObj_('Followups',row)]); }
     else appendRows_('Followups',[row]);
     return json_({ ok:true, row:row });
