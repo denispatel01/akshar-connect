@@ -95,7 +95,8 @@ export default function AttendancePage({ user }) {
                     <button onClick={() => setOpenId(open ? null : s.id)} className="flex w-full items-center gap-3 p-3 text-left">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-text-main">{s.title || fmtDate(s.date)}</p>
-                        <p className="text-[11px] text-text-muted">{fmtDate(s.date)}</p>
+                        <p className="text-[11px] text-text-muted">{fmtDate(s.date)}{s.venue ? ` · ${s.venue}` : ''}
+                          {s.source === 'app' && <span className="ml-1.5 rounded-full bg-orange-50 px-1.5 py-0.5 text-[10px] font-bold text-orange-700 dark:bg-orange-950 dark:text-orange-300">All members</span>}</p>
                         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-bg-base">
                           <div className={`h-full rounded-full ${pct >= 50 ? 'bg-emerald-500' : pct >= 25 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${pct}%` }} />
                         </div>
@@ -107,6 +108,7 @@ export default function AttendancePage({ user }) {
                     </button>
                     {open && (
                       <div className="border-t border-border-light px-3 py-2.5">
+                        {s.source === 'app' && <p className="mb-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">✅ Present ({s.present})</p>}
                         {s.names.length === 0 ? (
                           <p className="text-xs text-text-muted">No one from our group marked present.</p>
                         ) : (
@@ -116,6 +118,14 @@ export default function AttendancePage({ user }) {
                             ))}
                           </div>
                         )}
+                        {s.absent?.length > 0 && (<>
+                          <p className="mb-1.5 mt-3 text-[11px] font-bold text-rose-600 dark:text-rose-300">❌ Absent ({s.absent.length})</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {s.absent.map((n, i) => (
+                              <span key={i} className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{n}</span>
+                            ))}
+                          </div>
+                        </>)}
                       </div>
                     )}
                   </div>

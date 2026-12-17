@@ -1726,11 +1726,38 @@ function doGetGroupAttendance_(){
         var dt = s['Session Date']; var dateStr = (dt instanceof Date) ? dt.toISOString() : String(dt||'');
         return { id:sid, date:dateStr, title:String(s['Session Title']||''), present:names.length, total:ourList.length, names:names.sort() };
       });
+    // Sabhas whose attendance is recorded in Akshar Connect itself (marked in the
+    // app or imported from another attendance app's export) — listed alongside.
+    try { sessions = sessions.concat(appSabhaSessions_()); } catch(e) {}
     sessions.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
     var byDevotee = ourList.map(function(d){ return { id:d.id, name:d.name, attended: attended[d.id]||0 }; })
       .sort(function(a,b){ return b.attended - a.attended || a.name.localeCompare(b.name); });
     return json_({ ok:true, devoteeCount: ourList.length, sessionCount: sessions.length, sessions: sessions, byDevotee: byDevotee });
   }catch(e){ return json_({ ok:false, error:String(e) }); }
+}
+
+// One session per own Sabha that has Attendance rows: present/absent names, out
+// of everyone recorded for it. Not limited to the Digesh group (the import covers
+// every karyakarta's members).
+function appSabhaSessions_(){
+  var atts = readAll_('Attendance'); if(!atts.length) return [];
+  var names = {}; readAll_('Devotees').forEach(function(d){ names[String(d.id)] = String(d.name||d.id); });
+  var by = {};
+  atts.forEach(function(a){ var sid=String(a.sabhaId||''); if(sid) (by[sid]=by[sid]||[]).push(a); });
+  var out = [];
+  readAll_('Sabhas').forEach(function(sb){
+    var rows = by[String(sb.id)]; if(!rows || !rows.length) return;
+    var pres=[], abs=[];
+    rows.forEach(function(a){
+      var n = names[String(a.devoteeId)] || String(a.devoteeId);
+      var on = (a.present===true || String(a.present).toUpperCase()==='TRUE');
+      (on ? pres : abs).push(n);
+    });
+    var dt = sb.date; var dateStr = (dt instanceof Date) ? Utilities.formatDate(dt, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(dt||'');
+    out.push({ id:String(sb.id), date:dateStr, title:String(sb.title||''), venue:String(sb.venue||''), present:pres.length, total:rows.length,
+      names:pres.sort(), absent:abs.sort(), source:'app' });
+  });
+  return out;
 }
 
 function rowFromObj_(name, obj){ return HEADERS[name].map(function(h){ var x=obj[h]; return (x===undefined||x===null)?'':x; }); }
@@ -2693,7 +2720,7 @@ function handle_(p){
     if(action==='busDeleteTally')   return busDelete_('BusTally', p.id);
     if(action==='getVato') return cachedJson_('vato', 1800, function(){ return JSON.parse(doGetVato_().getContent()); });
     if(action==='backupNow') return json_({ ok:true, result: backupSpreadsheet_(Number(p.keep)||90) });
-    if(action==='getGroupAttendance') return cachedJson_('groupAtt', 600, function(){ return JSON.parse(doGetGroupAttendance_().getContent()); });
+    if(action==='getGroupAttendance') return cachedJson_('groupAtt2', 600, function(){ return JSON.parse(doGetGroupAttendance_().getContent()); });
     if(action==='clearBase64Photos') return doClearBase64Photos_();
     if(action==='migrateBase64Photos') return doMigrateBase64Photos_();
     if(action==='logError'){ logErrorRow_(p); sendErrorEmail_(p); return json_({ ok:true }); }
@@ -2800,6 +2827,8 @@ function doMark_(p){
     var atts=readAll_('Attendance').filter(function(a){ return String(a.sabhaId)===String(p.sabhaId) && a.present; });
     var srn=findRow_('Sabhas','id',p.sabhaId);
     if(srn>0){ var pc=HEADERS.Sabhas.indexOf('presentCount')+1; tab_('Sabhas').getRange(srn,pc).setValue(atts.length); }
+    // The Attendance page's feed is cached for 10 min — drop it so this shows now.
+    try { CacheService.getScriptCache().remove('groupAtt2'); } catch(e) {}
     return json_({ ok:true, presentCount:atts.length });
   } finally { lock.releaseLock(); }
 }
