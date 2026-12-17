@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { PhoneCall, MessageCircle, ChevronRight, Users, CalendarCheck, CalendarDays, Sparkles } from 'lucide-react';
+import { PhoneCall, ChevronRight, Users, CalendarCheck, CalendarDays, Sparkles } from 'lucide-react';
 import { dataService } from '../services/dataService';
-import { scopeDevotees, isScopedUser, karyakartaNameMatches } from '../utils/myDevotees';
+import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { upcomingBirthdays, birthdayLabel } from '../utils/birthdays';
-import { hasAnyTag } from '../services/devoteeSchema';
+import { buildDrive, liveEvent } from '../utils/drive';
+import { Card, ContactButtons, avatarCls, initials, firstName, Ring } from '../components/BasicUi';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Basic home — the simple, focused start screen for Basic mode. A karyakarta sees
@@ -11,19 +12,6 @@ import { hasAnyTag } from '../services/devoteeSchema';
 // follow-up drive (with a "Start calling" button), who to call, birthdays, and
 // where their families live. Sevaks see only their own families (utils/myDevotees).
 // ─────────────────────────────────────────────────────────────────────────────
-
-const parseList = (v) => String(v || '').split('|').map(s => s.trim()).filter(Boolean);
-const contacted = (f) => !!(f && (f.call || f.inPerson || f.message || f.outcome));
-const last10 = (m) => String(m || '').replace(/\D/g, '').slice(-10);
-const initials = (name) => String(name || '?').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean)
-  .filter((w, i, a) => i === 0 || i === a.length - 1).map(w => w[0]).join('').toUpperCase().slice(0, 2);
-const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || '';
-const AVATAR = ['bg-orange-100 text-orange-700', 'bg-violet-100 text-violet-700', 'bg-sky-100 text-sky-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700', 'bg-pink-100 text-pink-700'];
-const avatarCls = (id) => AVATAR[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR.length];
-
-function Card({ className = '', children }) {
-  return <div className={`rounded-3xl border border-border-light bg-surface ${className}`}>{children}</div>;
-}
 
 function Kpi({ emoji, tint, label, value, badge, badgeCls, onClick }) {
   return (
@@ -35,23 +23,6 @@ function Kpi({ emoji, tint, label, value, badge, badgeCls, onClick }) {
         {badge && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeCls}`}>{badge}</span>}
       </div>
     </button>
-  );
-}
-
-function ContactButtons({ d, waText }) {
-  const mob = last10(d.mobile || d.whatsapp);
-  if (!mob) return <span className="text-[11px] text-text-muted">No mobile</span>;
-  return (
-    <div className="flex shrink-0 items-center gap-1.5">
-      <a href={`tel:${mob}`} title={`Call ${mob}`} aria-label={`Call ${d.name}`}
-        className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-sky-600 hover:border-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950">
-        <PhoneCall className="h-4 w-4" />
-      </a>
-      <a href={`https://wa.me/91${mob}${waText ? `?text=${encodeURIComponent(waText)}` : ''}`} target="_blank" rel="noreferrer" title="WhatsApp" aria-label={`WhatsApp ${d.name}`}
-        className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950">
-        <MessageCircle className="h-4 w-4" />
-      </a>
-    </div>
   );
 }
 
@@ -71,28 +42,8 @@ export default function BasicHomePage({ user, setActivePage, onSetUiMode }) {
   }, [user, tick]);
   const families = useMemo(() => new Set(mine.map(d => d.familyId || d.id)).size, [mine]);
 
-  // The live drive: the latest event (by date) from the last ~45 days onward; else
-  // the most recent event of all.
-  const drive = useMemo(() => {
-    const evs = [...(dataService.getEvents() || [])].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    const cutoff = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
-    const ev = evs.find(e => String(e.date || '') >= cutoff) || evs[0];
-    if (!ev) return null;
-    const fups = dataService.getFollowupsForEvent(ev.id) || [];
-    const fmap = {}; fups.forEach(f => { fmap[f.devoteeId] = f; });
-    const tags = parseList(ev.tags);
-    const people = mine.filter(d => fmap[d.id]?.manual || hasAnyTag(d, tags));
-    // External (non-devotee) entries in this drive — a Sevak gets only their own.
-    fups.filter(f => String(f.devoteeId).startsWith('EXT-'))
-      .filter(f => !isScopedUser(user) || karyakartaNameMatches(user, f.extKaryakarta))
-      .forEach(f => people.push({ id: f.devoteeId, name: f.extName || 'External entry', mobile: f.extMobile || '', external: true, type: 'Primary' }));
-    const byOutcome = {};
-    let done = 0;
-    people.forEach(d => { const f = fmap[d.id]; if (contacted(f)) done++; if (f?.outcome) byOutcome[f.outcome] = (byOutcome[f.outcome] || 0) + 1; });
-    const pending = people.filter(d => !contacted(fmap[d.id]))
-      .sort((a, b) => (a.type === 'Primary' ? 0 : 1) - (b.type === 'Primary' ? 0 : 1) || String(a.name).localeCompare(String(b.name)));
-    return { ev, total: people.length, done, pending, byOutcome, outcomes: parseList(ev.outcomes) };
-  }, [mine, user, tick]);
+  // The live drive: latest event from the last ~45 days onward (utils/drive).
+  const drive = useMemo(() => { const ev = liveEvent(); return ev ? buildDrive(ev, mine, user) : null; }, [mine, user, tick]);
 
   const birthdays = useMemo(() => upcomingBirthdays(mine, 7), [mine]);
   const todayBirthdays = birthdays.filter(b => b.info.isToday).length;
@@ -238,13 +189,7 @@ export default function BasicHomePage({ user, setActivePage, onSetUiMode }) {
                   <span className="shrink-0 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-700 dark:bg-orange-950 dark:text-orange-300">Live</span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="grid h-28 w-28 shrink-0 place-items-center rounded-full"
-                    style={{ background: `conic-gradient(#10B981 0 ${pct}%, #F59E0B ${pct}% 100%)` }}
-                    role="img" aria-label={`${pct}% contacted`}>
-                    <div className="grid h-[86px] w-[86px] place-items-center rounded-full bg-surface text-center">
-                      <div><p className="text-2xl font-black leading-none text-text-main">{pct}%</p><p className="text-[10px] font-semibold text-text-muted">done</p></div>
-                    </div>
-                  </div>
+                  <Ring pct={pct} />
                   <div className="min-w-0 flex-1 space-y-1.5 text-sm">
                     <p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Contacted <b className="ml-auto text-text-main">{drive.done}</b></p>
                     <p className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> Waiting <b className="ml-auto text-text-main">{drive.pending.length}</b></p>

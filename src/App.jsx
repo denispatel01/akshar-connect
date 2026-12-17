@@ -8,6 +8,9 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import BasicHomePage from './pages/BasicHomePage';
+const BasicDevoteesPage = lazy(() => import('./pages/BasicDevoteesPage'));
+const BasicFollowupPage = lazy(() => import('./pages/BasicFollowupPage'));
+const BasicAttendancePage = lazy(() => import('./pages/BasicAttendancePage'));
 import { getUiMode, setUiMode as saveUiMode, uiModeApplies } from './utils/uiMode';
 // Lazy: every other page is code-split into its own chunk and fetched only when
 // the user opens it, so the initial bundle (and app-open time) stays small.
@@ -376,7 +379,10 @@ export default function App() {
         {activePage === 'dashboard' && (isBasic
           ? <BasicHomePage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} onSetUiMode={changeUiMode} />
           : <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />)}
-        {(activePage === 'devotees' || activePage === 'family') && (
+        {activePage === 'devotees' && isBasic && (
+          <BasicDevoteesPage user={effectiveUser} openDevoteeId={openDevoteeId} onClearOpenDevotee={() => setOpenDevoteeId(null)} />
+        )}
+        {((activePage === 'devotees' && !isBasic) || activePage === 'family') && (
           <DevoteesPage
             key={activePage}
             user={effectiveUser}
@@ -389,7 +395,8 @@ export default function App() {
             refreshing={refreshing}
           />
         )}
-        {activePage === 'followups' && <FollowupsPage user={effectiveUser} refreshing={refreshing} openEventId={followupEventId} />}
+        {activePage === 'followups' && isBasic && <BasicFollowupPage user={effectiveUser} openEventId={followupEventId} />}
+        {activePage === 'followups' && !isBasic && <FollowupsPage user={effectiveUser} refreshing={refreshing} openEventId={followupEventId} />}
         {activePage === 'email' && <EmailPage user={effectiveUser} />}
         {activePage === 'admin' && <AdminPage user={effectiveUser} onViewAs={startViewAs} />}
         {activePage === 'sabhas' && <ComingSoonPage title="Events & Attendance" />}
@@ -411,7 +418,7 @@ export default function App() {
         {(activePage === 'calendar' || activePage === 'seva') && <CalendarPage user={effectiveUser} />}
         {activePage === 'feed' && <FeedPage user={effectiveUser} />}
         {activePage === 'vato' && <VatoPage user={effectiveUser} />}
-        {activePage === 'attendance' && <AttendancePage user={effectiveUser} />}
+        {activePage === 'attendance' && (isBasic ? <BasicAttendancePage user={effectiveUser} /> : <AttendancePage user={effectiveUser} />)}
         {activePage === 'data' && <DataQualityPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'account' && <AccountPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'activity' && <ActivityPage user={effectiveUser} />}

@@ -401,7 +401,7 @@ function FilterGroup({ label, children, className = '' }) {
 // Vertical hairline between filter groups (desktop only).
 function GroupSep() { return <span aria-hidden className="hidden xl:block h-5 w-px bg-border-light shrink-0" />; }
 
-export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false }) {
+export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false, profileOnly = false, onProfileClosed }) {
   const [allDevotees, setDevotees] = useState(() => dataService.getDevotees());
   // A Sevak sees only the families they look after (see utils/myDevotees). Admins
   // see everyone; Devotees are limited to their own family further below.
@@ -973,8 +973,16 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDevotee, filteredDevotees.length, familyView]);
 
+  // Basic mode reuses only this page's full-screen profile: tell it when the
+  // profile closes so it can drop back to its own simple list.
+  const hadProfile = useRef(false);
+  useEffect(() => {
+    if (selectedDevotee) hadProfile.current = true;
+    else if (hadProfile.current) { hadProfile.current = false; onProfileClosed?.(); }
+  }, [selectedDevotee]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
-    <div className="w-full max-w-none px-4 pt-3 pb-6 sm:px-6 space-y-3">
+    <div className={profileOnly ? 'hidden' : 'w-full max-w-none px-4 pt-3 pb-6 sm:px-6 space-y-3'}>
 
       {/* Devotee mode — limited view banner */}
       {isDevotee && (
