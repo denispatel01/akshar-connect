@@ -138,6 +138,11 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
     setReach(prev => (prev === k ? 'all' : k));
     setTimeout(() => document.getElementById('basic-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
+  // Dashboard cards count FAMILIES → open that group in the 🏠 Families view.
+  const pickReachFamilies = (k) => {
+    setReach(k); setView('families'); setArea('');
+    setTimeout(() => document.getElementById('basic-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
   const coordWa = `🙏 Jay Swaminarayan ${COORDINATOR.name}! I am ${user?.name || ''}. There are some devotees in my list whom I don't know personally yet. Please help me get in touch with them so I can meet them. 🙏`;
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
 
@@ -160,7 +165,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">⚙️ Open Advanced view</button>}
         </Card>
       ) : (<>
-        <ReachTiles className="mt-4" counts={counts} active={reach} onPick={pickReach} />
+        <ReachTiles className="mt-4" counts={counts} active={view === 'families' ? reach : null} onPick={pickReachFamilies} />
 
         {/* ── Priority follow-up (Rakeshbhai / Ashishbhai references) ───── */}
         <PriorityCard className="mt-4" list={priorityList} onOpen={open} />
@@ -184,7 +189,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
               </ul>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
-              <button onClick={() => pickReach('sadbhav')}
+              <button onClick={() => pickReachFamilies('sadbhav')}
                 className="w-full whitespace-nowrap rounded-2xl bg-primary px-4 py-3 text-sm font-black text-white hover:bg-primary-hover">
                 🎯 Show them →
               </button>
