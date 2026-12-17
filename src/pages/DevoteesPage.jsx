@@ -479,6 +479,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const toggleSec = (k) => setOpenSec((s) => ({ ...s, [k]: !s[k] }));
   // Profile horizontal tab (Overview / Satsang / Family / …) — resets per devotee.
   const [profTab, setProfTab] = useState('Overview');
+  const swipeRef = useRef(null);
   useEffect(() => { setProfTab('Overview'); }, [selectedDevotee?.id]);
   useEffect(() => { setOpenSec(DEFAULT_OPEN_SECS); /* eslint-disable-next-line */ }, [selectedDevotee?.id]);
   const [qrModalDevotee, setQrModalDevotee] = useState(null);
@@ -1687,8 +1688,22 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               const satsangRows = rowsOf('Satsang', ['followupKaryakarta', 'reference']);
               const eduRows = rowsOf('Education'), workRows = rowsOf('Profession'), sysRows = rowsOf('System');
               const canHistory = user?.role === 'Admin' || user?.role === 'Sevak';
-              const tabs = ['Overview', 'Satsang', 'Family', (eduRows.length || workRows.length) ? 'Work' : null, 'Tags', 'Seva', canHistory ? 'History' : null, 'System'].filter(Boolean);
+              // 4 sections only; swipe left/right on the content to move between them.
+              const tabs = ['Overview', 'Satsang & Seva', 'Family & Work', canHistory ? 'Tags & History' : 'Tags'];
               const tab = tabs.includes(profTab) ? profTab : 'Overview';
+              const goTab = (dir) => {
+                const next = tabs[tabs.indexOf(tab) + dir];
+                if (!next) return;
+                setProfTab(next);
+                requestAnimationFrame(() => document.querySelector(`[data-prof-tab="${next}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
+              };
+              const onSwipeStart = (e) => { const t = e.touches[0]; swipeRef.current = { x: t.clientX, y: t.clientY }; };
+              const onSwipeEnd = (e) => {
+                const st = swipeRef.current; swipeRef.current = null;
+                if (!st) return;
+                const t = e.changedTouches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+                if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goTab(dx < 0 ? 1 : -1);
+              };
               // Birthday box shows the full birthdate + the countdown; it spans 2 columns so dd-MMM-yyyy fits.
               const stats = [['Age', age !== '' ? `${age} yrs` : '—', 'green'], ['Family', String(familyMembers.length || 1), 'purple'], ['Area', sd.area || '—', 'blue']];
               const rows = (tone, list) => list.map(r => <IconRow key={r.f + r.label} tone={tone} icon={FIELD_ICON[r.f] || Info} label={r.label} value={r.value} />);
@@ -1747,27 +1762,29 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   <div className="sticky top-0 z-20 -mx-3 mt-2 border-b border-border-light bg-bg-base/95 px-3 backdrop-blur sm:-mx-6 sm:px-6">
                     <div className="flex gap-4 overflow-x-auto [scrollbar-width:none]">
                       {tabs.map(t => (
-                        <button key={t} onClick={() => setProfTab(t)}
+                        <button key={t} data-prof-tab={t} onClick={(e) => { setProfTab(t); e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}
                           className={`shrink-0 border-b-2 py-2.5 text-[12px] transition-colors ${tab === t ? 'border-primary font-semibold text-primary' : 'border-transparent text-text-muted hover:text-text-main'}`}>{t}</button>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mt-2.5 grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
+                  <div key={tab} onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}
+                    className="mt-2.5 grid min-h-[45vh] grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
                     {tab === 'Overview' && (<>
                       <InfoCard tone="blue" icon={Phone} title="Contact">{contactRows.length ? rows('blue', contactRows) : empty('No contact details yet.')}</InfoCard>
                       <InfoCard tone="pink" icon={User} title="Personal">{personalRows.length ? rows('pink', personalRows) : empty('No personal details yet.')}</InfoCard>
                     </>)}
 
-                    {tab === 'Satsang' && (
+                    {tab === 'Satsang & Seva' && (<>
                       <InfoCard tone="green" icon={Star} title="Satsang">
                         {rows('green', satsangRows)}
                         <IconRow tone="green" icon={Home} label="Family role" value={sd.type === 'Primary' ? 'Head of their own family'
                           : sd.familyId ? `Member of ${familyHeadLabel(sd.familyId)}'s family${sd.relation ? ` · ${sd.relation}` : ''}` : 'Not linked to a family yet'} />
                       </InfoCard>
-                    )}
+                      <SevaSection devotee={sd} open onToggle={() => {}} />
+                    </>)}
 
-                    {tab === 'Family' && (
+                    {tab === 'Family & Work' && (<>
                       <InfoCard tone="purple" icon={Users} title={`Family · ${familyMembers.length}`}
                         right={<span className="font-mono text-[10px] text-text-muted">{sd.familyId || '—'}</span>}>
                         {familyMembers.map((m) => {
@@ -1792,14 +1809,12 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         })}
                         {familyMembers.length <= 1 && empty('No other family members linked yet.')}
                       </InfoCard>
-                    )}
-
-                    {tab === 'Work' && (<>
                       {eduRows.length > 0 && <InfoCard tone="teal" icon={GraduationCap} title="Education">{rows('teal', eduRows)}</InfoCard>}
                       {workRows.length > 0 && <InfoCard tone="orange" icon={Briefcase} title="Profession">{rows('orange', workRows)}</InfoCard>}
+                      {!eduRows.length && !workRows.length && <InfoCard tone="orange" icon={Briefcase} title="Work">{empty('No education or profession details yet.')}</InfoCard>}
                     </>)}
 
-                    {tab === 'Tags' && (
+                    {tab.startsWith('Tags') && (<>
                       <InfoCard tone="orange" icon={Tag} title="Tags">
                         {(sd.tags || []).length > 0 ? (
                           <div className="flex flex-wrap gap-1.5 py-1.5">
@@ -1808,23 +1823,15 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         ) : empty('No tags yet.')}
                         {canEdit && <p className="pb-1 text-[11px] text-text-muted">Edit tags from <b className="font-semibold">Edit Profile</b>.</p>}
                       </InfoCard>
-                    )}
-
-                    {tab === 'Seva' && <div className="sm:col-span-2"><SevaSection devotee={sd} open onToggle={() => {}} /></div>}
-
-                    {tab === 'History' && canHistory && (
-                      <div className="sm:col-span-2">
-                        <DevoteeHistorySection devotee={sd} user={user} open onToggle={() => {}}
-                          onReverted={() => { const fresh = dataService.getDevoteeById(sd.id); if (fresh) setSelectedDevotee(fresh); setDevotees(dataService.getDevotees()); }} />
-                      </div>
-                    )}
-
-                    {tab === 'System' && (
                       <InfoCard tone="slate" icon={Settings} title="System">
                         {rows('slate', sysRows)}
                         <AuditFooter d={sd} />
                       </InfoCard>
-                    )}
+                      {canHistory && <div className="sm:col-span-2">
+                        <DevoteeHistorySection devotee={sd} user={user} open onToggle={() => {}}
+                          onReverted={() => { const fresh = dataService.getDevoteeById(sd.id); if (fresh) setSelectedDevotee(fresh); setDevotees(dataService.getDevotees()); }} />
+                      </div>}
+                    </>)}
                   </div>
                 </div>
               );
