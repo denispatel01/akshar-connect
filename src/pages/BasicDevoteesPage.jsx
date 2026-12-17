@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
-import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle } from 'lucide-react';
+import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
@@ -137,7 +137,13 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pt-4 sm:px-6 sm:pt-6">
+    <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-6 sm:pt-5">
+      {/* Global search — find any devotee (name, mobile, area, family), event or vato directly */}
+      <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
+        className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-border-light bg-surface px-4 py-3 text-left shadow-xs transition-colors hover:border-primary/40">
+        <Search className="h-5 w-5 shrink-0 text-text-muted" />
+        <span className="truncate text-sm text-text-muted">Search devotees, mobile, area, events…</span>
+      </button>
       <ReachHero title={`${firstName(user?.name) || 'Welcome'}, your devotees`} counts={counts}
         stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish']]} />
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { scopeDevotees } from '../utils/myDevotees';
 import { createPortal } from 'react-dom';
 import { Search, X, User, MapPin, Phone, CalendarDays, Quote, Megaphone, ChevronRight } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -46,7 +47,7 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
     const types = [
       {
         key: 'devotee', label: 'Devotees', Icon: User,
-        rows: dataService.getDevotees() || [],
+        rows: scopeDevotees(user, dataService.getDevotees() || []), // sevaks: only their own families
         text: (d) => devoteeGlobalText(d),
         name: (d) => d.name || '',
         open: (d) => { onOpenDevotee?.(d.id); onClose(); },
@@ -81,7 +82,7 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
         .sort((a, b) => b.score - a.score);
       return { ...t, total: scored.length, items: scored.slice(0, PER_GROUP).map((x) => x.r) };
     }).filter((g) => g.items.length > 0);
-  }, [q, isDevotee]);
+  }, [q, isDevotee, user]);
 
   const totalShown = groups.reduce((n, g) => n + g.items.length, 0);
 
