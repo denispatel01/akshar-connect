@@ -441,7 +441,7 @@ function Pill({ on, onClick, children, className = '' }) {
 }
 function FilterGroup({ label, children, className = '' }) {
   return (
-    <div className={`flex items-center gap-1.5 ${className}`}>
+    <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${className}`}>
       <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">{label}</span>
       {children}
     </div>

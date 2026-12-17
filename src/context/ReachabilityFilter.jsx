@@ -77,7 +77,8 @@ export function useReachFilter() {
 export function ReachabilityPills({ className = '' }) {
   const { sel, toggle } = useReachFilter();
   return (
-    <div className={`flex items-center gap-1.5 ${className}`}>
+    // flex-wrap: on phones the pills wrap to a 2nd line instead of running off-screen (unreachable).
+    <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${className}`}>
       <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">Reach</span>
       {REACH_PILLS.map(p => {
         const on = sel.includes(p.key);

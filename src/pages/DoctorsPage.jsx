@@ -121,7 +121,7 @@ export default function DoctorsPage({ user }) {
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setFavOnly(v => !v)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold active:scale-95 ${favOnly ? 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-200' : 'border-border-light bg-surface text-text-muted'}`}><Star className="h-3.5 w-3.5" /> Favourites</button>
           {specialties.length > 0 && (
-            <select value={specialty} onChange={e => setSpecialty(e.target.value)} className={`rounded-full border px-3 py-1.5 text-xs font-bold outline-none ${specialty ? 'border-primary bg-primary/5 text-primary' : 'border-border-light bg-surface text-text-muted'}`}>
+            <select value={specialty} onChange={e => setSpecialty(e.target.value)} className={`min-w-0 max-w-full flex-1 truncate rounded-full border px-3 py-1.5 text-xs font-bold outline-none ${specialty ? 'border-primary bg-primary/5 text-primary' : 'border-border-light bg-surface text-text-muted'}`}>
               <option value="">All specialties</option>
               {specialties.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
