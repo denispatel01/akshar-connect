@@ -19,23 +19,39 @@
   --color-text-muted: var(--text-muted);
   --color-border-light: var(--border-light);
 
-  /* Brand font — Poppins (rounded geometric) for a warm, modern feel */
-  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Professional theme — Inter, small type, calm weights (Dec 2026). */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Smaller type scale across the whole app (labels 11px, body 12.5–14px). */
+  --text-xs: 0.6875rem;   --text-xs--line-height: 1rem;
+  --text-sm: 0.78125rem;  --text-sm--line-height: 1.15rem;
+  --text-base: 0.875rem;  --text-base--line-height: 1.3rem;
+  --text-lg: 1rem;        --text-lg--line-height: 1.4rem;
+  --text-xl: 1.125rem;    --text-xl--line-height: 1.5rem;
+  --text-2xl: 1.3125rem;  --text-2xl--line-height: 1.7rem;
+  --text-3xl: 1.5rem;     --text-3xl--line-height: 1.9rem;
+  --text-4xl: 1.875rem;   --text-4xl--line-height: 2.2rem;
+  --text-5xl: 2.25rem;    --text-5xl--line-height: 1;
+
+  /* Calmer weights — no heavy 800/900 type anywhere. */
+  --font-weight-black: 700;
+  --font-weight-extrabold: 650;
+  --font-weight-bold: 600;
 }
 
 @layer base {
   :root {
     /* Orange is now the primary brand/action colour across the whole app. */
-    --primary: #FF862A;
-    --primary-hover: #E56F18;
-    --accent: #FF862A;
+    --primary: #E8711A;          /* saffron — buttons, active states */
+    --primary-hover: #D2610F;
+    --accent: #E8711A;
     --surface: #FFFFFF;
-    --surface-hover: #FFF7F0;
-    --bg-base: #FBF5EF;          /* warm off-white so the app reads "orange" */
-    --text-main: #26303B;        /* dark slate — readable, pairs with orange */
-    --text-muted: #7A7369;
-    --border-light: #F0E6DC;     /* warm hairline */
+    --surface-hover: #FFF6EE;
+    --bg-base: #F7F8FA;          /* light neutral grey page */
+    --text-main: #1F2328;
+    --text-muted: #7B818B;
+    --border-light: #ECEEF1;     /* hairline */
   }
 
   .dark {

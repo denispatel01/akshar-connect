@@ -150,7 +150,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
     <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-6 sm:pt-5">
       {/* Global search — find any devotee (name, mobile, area, family), event or vato directly */}
       <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
-        className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-border-light bg-surface px-4 py-3 text-left shadow-xs transition-colors hover:border-primary/40">
+        className="mb-3 flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-4 py-3 text-left shadow-xs transition-colors hover:border-primary/40">
         <Search className="h-5 w-5 shrink-0 text-text-muted" />
         <span className="truncate text-sm text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
@@ -160,9 +160,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
           <p className="text-4xl">🙏</p>
-          <h2 className="mt-3 text-lg font-black text-text-main">No devotees are assigned to you yet</h2>
+          <h2 className="mt-3 text-[14px] font-semibold text-text-main">No devotees are assigned to you yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-muted">Devotees appear here when you are set as their follow-up karyakarta. Please contact {COORDINATOR.name}.</p>
-          {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">⚙️ Open Advanced view</button>}
+          {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">⚙️ Open Advanced view</button>}
         </Card>
       ) : (<>
         <ReachTiles className="mt-4" counts={counts} active={view === 'families' ? reach : null} onPick={pickReachFamilies} />
@@ -176,10 +176,10 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         {/* ── Yuva seva message ────────────────────────────────────────── */}
         <Card className="mt-4 overflow-hidden">
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-3xl dark:bg-orange-950">🎯</div>
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-lg dark:bg-orange-950">🎯</div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-black uppercase tracking-wider text-primary">Your yuva seva</p>
-              <h2 className="text-lg font-black leading-snug text-text-main">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Your yuva seva</p>
+              <h2 className="text-[14px] font-semibold leading-snug text-text-main">
                 {counts.fam?.sadbhav || 0} Sadbhav {counts.fam?.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏
               </h2>
               <ul className="mt-2 space-y-1.5 text-sm text-text-main">
@@ -190,16 +190,16 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             </div>
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
               <button onClick={() => pickReachFamilies('sadbhav')}
-                className="w-full whitespace-nowrap rounded-2xl bg-primary px-4 py-3 text-sm font-black text-white hover:bg-primary-hover">
+                className="w-full whitespace-nowrap rounded-xl bg-primary px-4 py-3 text-sm font-black text-white hover:bg-primary-hover">
                 🎯 Show them →
               </button>
               {!isCoordinator && (
                 <div className="flex gap-2">
-                  <a href={`tel:${COORDINATOR.mobile}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl border border-border-light bg-surface px-3 py-3 text-xs font-bold text-sky-600 hover:border-sky-300">
+                  <a href={`tel:${COORDINATOR.mobile}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-3 text-xs font-bold text-sky-600 hover:border-sky-300">
                     <PhoneCall className="h-4 w-4" /> Call {COORDINATOR.name}
                   </a>
                   <a href={`https://wa.me/91${COORDINATOR.mobile}?text=${encodeURIComponent(coordWa)}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${COORDINATOR.name}`}
-                    className="grid w-12 place-items-center rounded-2xl border border-border-light bg-surface text-emerald-600 hover:border-emerald-300">
+                    className="grid w-12 place-items-center rounded-xl border border-border-light bg-surface text-emerald-600 hover:border-emerald-300">
                     <MessageCircle className="h-4 w-4" />
                   </a>
                 </div>
@@ -213,7 +213,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <div className="sticky top-0 z-10 -mx-3 mt-5 space-y-2.5 bg-bg-base/95 px-3 pb-3 pt-2 backdrop-blur sm:mx-0 sm:px-0">
           <div className="flex gap-2">
             <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="Search name, mobile or area" /></div>
-            <div className="flex shrink-0 rounded-2xl border border-border-light bg-surface p-1">
+            <div className="flex shrink-0 rounded-xl border border-border-light bg-surface p-1">
               {[['people', '👤'], ['families', '🏠']].map(([id, e]) => (
                 <button key={id} onClick={() => setView(id)} aria-pressed={view === id} title={id === 'people' ? 'People' : 'Families'}
                   className={`rounded-xl px-3 text-base ${view === id ? 'bg-primary text-white' : ''}`}>{e}</button>
@@ -289,7 +289,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
         {totalShown > limit && (
           <button onClick={() => setLimit(l => l + PAGE)}
-            className="mt-3 flex w-full items-center justify-center gap-1 rounded-2xl border border-border-light bg-surface py-3 text-sm font-bold text-text-main hover:border-primary">
+            className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-border-light bg-surface py-3 text-sm font-bold text-text-main hover:border-primary">
             Show more <span className="text-text-muted">({totalShown - limit} left)</span> <ChevronRight className="h-4 w-4" />
           </button>
         )}

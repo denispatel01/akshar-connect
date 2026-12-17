@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import PageTitle from '../components/PageTitle';
-import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2 } from 'lucide-react';
+import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2, Cake, Heart, Gift, Mail as MailIcon, Map as MapIcon, Star, Hash, Tag, Activity, BookOpen, Building2, Layers, StickyNote, CalendarCheck, School, Smartphone, Info, Settings } from 'lucide-react';
 import { profileInviteLink } from '../utils/profileInvite';
 import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
@@ -52,6 +52,48 @@ const SECTION_EMOJI = {
   Personal: '👤', Contact: '📞', Satsang: '🙏', Family: '👨‍👩‍👧', Education: '🎓',
   Profession: '💼', Tags: '🏷️', System: '⚙️',
 };
+
+// ── Professional profile theme: soft tinted cards with an icon on every label ──
+const TONE = {
+  blue:   { card: 'bg-[#EEF4FD] dark:bg-sky-950/30',     title: 'text-[#2A63B0] dark:text-sky-300',     chip: 'bg-[#2A63B0]', ic: 'bg-white text-[#2A63B0] dark:bg-sky-900/50 dark:text-sky-300',         line: 'border-[#DCE7FA] dark:border-sky-900/50' },
+  pink:   { card: 'bg-[#FDEEF3] dark:bg-rose-950/30',    title: 'text-[#B8325A] dark:text-rose-300',    chip: 'bg-[#B8325A]', ic: 'bg-white text-[#B8325A] dark:bg-rose-900/50 dark:text-rose-300',       line: 'border-[#F8DCE5] dark:border-rose-900/50' },
+  green:  { card: 'bg-[#ECF7F1] dark:bg-emerald-950/30', title: 'text-[#16794C] dark:text-emerald-300', chip: 'bg-[#16794C]', ic: 'bg-white text-[#16794C] dark:bg-emerald-900/50 dark:text-emerald-300', line: 'border-[#D3ECDD] dark:border-emerald-900/50' },
+  purple: { card: 'bg-[#F5EEFC] dark:bg-violet-950/30',  title: 'text-[#7A3FB0] dark:text-violet-300',  chip: 'bg-[#7A3FB0]', ic: 'bg-white text-[#7A3FB0] dark:bg-violet-900/50 dark:text-violet-300',   line: 'border-[#E8DCF7] dark:border-violet-900/50' },
+  orange: { card: 'bg-[#FDF3E8] dark:bg-orange-950/30',  title: 'text-[#B75B12] dark:text-orange-300',  chip: 'bg-[#E8711A]', ic: 'bg-white text-[#B75B12] dark:bg-orange-900/50 dark:text-orange-300',   line: 'border-[#F8E2CB] dark:border-orange-900/50' },
+  teal:   { card: 'bg-[#E8F6F7] dark:bg-teal-950/30',    title: 'text-[#167680] dark:text-teal-300',    chip: 'bg-[#167680]', ic: 'bg-white text-[#167680] dark:bg-teal-900/50 dark:text-teal-300',       line: 'border-[#D2ECEE] dark:border-teal-900/50' },
+  slate:  { card: 'bg-[#F1F3F5] dark:bg-slate-900/60',   title: 'text-[#4B5563] dark:text-slate-300',   chip: 'bg-[#4B5563]', ic: 'bg-white text-[#4B5563] dark:bg-slate-800 dark:text-slate-300',        line: 'border-[#E3E6EA] dark:border-slate-800' },
+};
+const FIELD_ICON = {
+  mobile: Smartphone, whatsapp: MessageCircle, mobileWhatsapp: Smartphone, email: MailIcon, address: MapPin, area: MapIcon,
+  followupKaryakarta: User, reference: UserCheck, followupKaryakartaMobile: Phone,
+  gender: User, dob: Cake, age: Calendar, bloodGroup: Droplet, maritalStatus: Heart, anniversary: Gift,
+  qualification: GraduationCap, grade: BookOpen, education: BookOpen, educationStatus: Activity, school: School,
+  profession: Briefcase, professionField: Layers, companyName: Building2,
+  yuvakType: Star, id: Hash, oldNew: Tag, status: Activity, dateOfJoining: CalendarCheck, notes: StickyNote,
+};
+function InfoCard({ tone, icon: Icon, title, right, children }) {
+  const t = TONE[tone];
+  return (
+    <div className={`rounded-xl px-3 py-2 ${t.card}`}>
+      <div className="flex items-center justify-between gap-2 pb-1">
+        <span className={`flex items-center gap-2 text-[12.5px] font-semibold ${t.title}`}>
+          <span className={`grid h-5 w-5 place-items-center rounded-md text-white ${t.chip}`}><Icon className="h-3 w-3" /></span>{title}
+        </span>{right}
+      </div>
+      {children}
+    </div>
+  );
+}
+function IconRow({ tone, icon: Icon, label, value }) {
+  const t = TONE[tone];
+  return (
+    <div className={`flex items-center gap-2.5 border-b py-1.5 last:border-0 ${t.line}`}>
+      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md ${t.ic}`}><Icon className="h-3 w-3" /></span>
+      <span className="w-24 shrink-0 text-[11px] text-text-muted">{label}</span>
+      <span className="min-w-0 flex-1 break-words whitespace-pre-wrap text-right text-[12px] font-medium leading-snug text-text-main">{value}</span>
+    </div>
+  );
+}
 
 // Multi-select dropdown (checkbox list). `options` is an array of strings or
 // {value,label}. `selected` is an array of values. Used for every directory filter.
@@ -294,7 +336,11 @@ function SevaSection({ devotee, open, onToggle }) {
       </Collapsible>
     );
   }
-  if (done.length === 0 && received.length === 0) return null;
+  if (done.length === 0 && received.length === 0) return (
+    <Collapsible title={<span className="flex items-center gap-2">🤝 Seva</span>} open={open} onToggle={onToggle}>
+      <p className="py-4 text-center text-[11px] text-text-muted">No seva recorded yet.</p>
+    </Collapsible>
+  );
   const total = done.length + received.length;
   return (
     <Collapsible title={<span className="flex items-center gap-2">🤝 Seva <span className="font-bold text-text-muted">· {total}</span></span>} open={open} onToggle={onToggle}>
@@ -431,6 +477,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const DEFAULT_OPEN_SECS = { Personal: true }; // compact: the contact card above already shows mobile / address
   const [openSec, setOpenSec] = useState(DEFAULT_OPEN_SECS);
   const toggleSec = (k) => setOpenSec((s) => ({ ...s, [k]: !s[k] }));
+  // Profile horizontal tab (Overview / Satsang / Family / …) — resets per devotee.
+  const [profTab, setProfTab] = useState('Overview');
+  useEffect(() => { setProfTab('Overview'); }, [selectedDevotee?.id]);
   useEffect(() => { setOpenSec(DEFAULT_OPEN_SECS); /* eslint-disable-next-line */ }, [selectedDevotee?.id]);
   const [qrModalDevotee, setQrModalDevotee] = useState(null);
   const [activeTab, setActiveTab] = useState('Personal');
@@ -1634,236 +1683,203 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               .ac-sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);animation:acSweep 1.15s infinite}
             `}</style>
 
-            {/* Floating close — stays visible while the whole profile (header included) scrolls */}
-            <button onClick={() => setSelectedDevotee(null)}
-              className="absolute right-5 z-30 grid h-9 w-9 place-items-center rounded-full bg-black/20 text-white hover:bg-black/40 backdrop-blur-sm transition-colors sm:right-8"
-              style={{ top: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)' }}>
-              <X className="h-5 w-5" />
+            {/* Floating close */}
+            <button onClick={() => setSelectedDevotee(null)} aria-label="Close profile"
+              className="absolute right-4 z-30 grid h-8 w-8 place-items-center rounded-full border border-border-light bg-surface/90 text-text-main shadow-sm backdrop-blur-sm hover:bg-surface sm:right-8"
+              style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.85rem)' }}>
+              <X className="h-4 w-4" />
             </button>
 
-            {/* Everything scrolls — nothing is pinned */}
             <div ref={profileScrollRef} className="flex-1 min-h-0 overflow-y-auto bg-bg-base">
-            {/* Header — same look as Home: brand-orange hero card with photo,
-                name, chips and key facts, then action buttons and a contact card. */}
             {(() => {
               const sd = selectedDevotee;
               const age = deriveAge(sd.dob);
-              const headline = [sd.yuvakType, sd.professionField || sd.profession].filter(Boolean).join('  ·  ');
               const reach = REACH_BY[reachKeyOf(sd)];
               const prio = priorityBy(sd);
               const showMob = canSeeMobileOf(sd) && val(sd.mobile) !== '—';
-              const chip = 'rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold text-white';
-              const infoRows = [
-                showMob && sd.mobile ? [Phone, 'Mobile', sd.mobile] : null,
-                sd.address ? [MapPin, 'Address', sd.address] : null,
-                sd.followupKaryakarta ? [User, 'Karyakarta', firstLastName(sd.followupKaryakarta)] : null,
-                sd.reference ? [UserCheck, 'Reference', firstLastName(sd.reference)] : null,
-              ].filter(Boolean);
               const bday = birthdayInfo(sd.dob);
-              const facts = [headline, age !== '' ? `${age} yrs` : '', sd.gender, sd.dob ? `🎂 ${dobShort(sd.dob)}` : ''].filter(Boolean);
+              const facts = [sd.yuvakType, sd.professionField || sd.profession, age !== '' ? `${age} yrs` : '', sd.gender].filter(Boolean);
+              const pill = 'whitespace-nowrap rounded px-1.5 py-px text-[10px] font-medium';
+              const has = (v) => v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== '—';
+              const row = (f, label, value) => ({ f, label, value });
+              // Field rows for a section (only filled values), same filters as before.
+              const rowsOf = (sec, skip = []) => {
+                const isBalP = sd.yuvakType === 'Bal';
+                const showGradeP = isBalP || sd.educationStatus === 'Pursuing';
+                return (TABS[sec] || []).filter(([f]) => {
+                  if (skip.includes(f) || SATSANG_ROLE_FIELDS.has(f)) return false;
+                  if (sec === 'Education') {
+                    if (isBalP && (f === 'qualification' || f === 'education' || f === 'educationStatus')) return false;
+                    if (f === 'grade' && !showGradeP) return false;
+                  }
+                  return has(val(fieldDisplay(sd, f), f));
+                }).map(([f, label]) => row(f, label, String(val(fieldDisplay(sd, f), f))));
+              };
+              const mob = mobileOf(sd), wa = whatsappOf(sd);
+              const contactRows = [
+                mob && row('mobile', 'Mobile', mob),
+                wa && wa !== mob && row('whatsapp', 'WhatsApp', wa),
+                has(sd.email) && row('email', 'Email', sd.email),
+                has(sd.address) && row('address', 'Address', sd.address),
+                has(sd.area) && row('area', 'Area', sd.area),
+                has(sd.followupKaryakarta) && row('followupKaryakarta', 'Karyakarta', firstLastName(sd.followupKaryakarta)),
+                has(sd.reference) && row('reference', 'Reference', firstLastName(sd.reference)),
+              ].filter(Boolean);
+              const personalRows = [
+                has(sd.gender) && row('gender', 'Gender', sd.gender),
+                has(sd.dob) && row('dob', 'Birthday', dobShort(sd.dob) + (bday ? ` · turns ${bday.turning}` : '')),
+                age !== '' && row('age', 'Age', `${age} yrs`),
+                ...rowsOf('Personal', ['name', 'gender', 'dob']),
+              ].filter(Boolean);
+              const satsangRows = rowsOf('Satsang', ['followupKaryakarta', 'reference']);
+              const eduRows = rowsOf('Education'), workRows = rowsOf('Profession'), sysRows = rowsOf('System');
+              const canHistory = user?.role === 'Admin' || user?.role === 'Sevak';
+              const tabs = ['Overview', 'Satsang', 'Family', (eduRows.length || workRows.length) ? 'Work' : null, 'Tags', 'Seva', canHistory ? 'History' : null, 'System'].filter(Boolean);
+              const tab = tabs.includes(profTab) ? profTab : 'Overview';
+              const bdayTxt = !bday ? '—' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `${bday.daysUntil} days`;
+              const stats = [['Birthday', bdayTxt, 'pink'], ['Age', age !== '' ? `${age} yrs` : '—', 'green'], ['Family', String(familyMembers.length || 1), 'purple'], ['Area', sd.area || '—', 'blue']];
+              const rows = (tone, list) => list.map(r => <IconRow key={r.f + r.label} tone={tone} icon={FIELD_ICON[r.f] || Info} label={r.label} value={r.value} />);
+              const empty = (t) => <p className="py-4 text-center text-[11px] text-text-muted">{t}</p>;
               return (
-                <div className="mx-auto w-full max-w-4xl space-y-2 px-2.5 pt-2.5 sm:px-6 sm:pt-4">
-                  {/* Compact hero: photo + name + one line of facts + chips */}
-                  <div className="relative overflow-hidden rounded-2xl bg-primary p-3 pr-11 text-white shadow-md sm:p-4 sm:pr-14">
-                    <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full opacity-25"
-                      style={{ background: 'radial-gradient(circle, rgba(255,210,170,1) 0%, transparent 70%)' }} />
-                    <div className="relative flex items-center gap-3 sm:gap-4">
-                      <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=ffffff&color=E56F18&bold=true&size=200&name=' + encodeURIComponent(sd.name || '?')}
-                        alt={sd.name}
-                        className="h-14 w-14 shrink-0 rounded-xl bg-white object-cover shadow ring-2 ring-white/40 sm:h-16 sm:w-16" />
+                <div className="mx-auto w-full max-w-4xl px-3 pt-3 pb-6 sm:px-6 sm:pt-4" data-enter-nav onKeyDown={focusNextOnEnter}>
+                  {/* ── Profile card ── */}
+                  <div className="rounded-2xl border border-[#F8DCC1] bg-gradient-to-b from-[#FFF1E4] to-surface p-3 pr-11 dark:border-orange-950 dark:from-orange-950/40 sm:p-4">
+                    <div className="flex items-center gap-3">
+                      <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=E8711A&color=ffffff&bold=true&size=200&name=' + encodeURIComponent(sd.name || '?')}
+                        alt={sd.name} className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white sm:h-14 sm:w-14" />
                       <div className="min-w-0">
-                        <h2 className="font-display text-lg font-bold leading-tight break-words sm:text-xl">{sd.name}</h2>
-                        {facts.length > 0 && (
-                          <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-[13px] font-semibold text-white/90">
-                            {facts.map((f, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <span className="mr-1.5 opacity-60">·</span>}{f}</span>)}
-                          </p>
-                        )}
+                        <h2 className="text-[15px] font-semibold leading-snug text-text-main break-words sm:text-base">{sd.name}</h2>
+                        {facts.length > 0 && <p className="mt-0.5 text-[11px] text-text-muted">{facts.join(' · ')}</p>}
+                        <div className="mt-1.5 flex flex-wrap gap-1">
+                          {reach && <span className={`${pill} ${reach.chip}`}>{reach.name}</span>}
+                          {prio && <span className={`${pill} bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300`}>⭐ Priority</span>}
+                          {(sd.tags || []).includes('swayam-sevak') && <span className={`${pill} bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300`}>Swayam Sevak</span>}
+                          {sd.type && <span className={`${pill} bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
+                          <span className={`${pill} bg-slate-100 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.id}</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="relative mt-2 flex flex-wrap items-center gap-1">
-                      {bday && (bday.isToday
-                        ? <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">🎉 Birthday today · turns {bday.turning}</span>
-                        : <span className={`${chip} bg-white/30`}>🎂 {bday.daysUntil === 1 ? 'Birthday tomorrow' : `${bday.daysUntil} days to birthday`} · turns {bday.turning}</span>)}
-                      {reach && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
-                      {prio && <span className={chip}>⭐ Priority</span>}
-                      {(sd.tags || []).includes('swayam-sevak') && <span className={chip}>🤝 Swayam Sevak</span>}
-                      {sd.type && <span className={chip}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
-                      {sd.area && <span className={chip}>📍 {sd.area}</span>}
-                      <span className={chip}>{sd.id}</span>
-                    </div>
-                  </div>
-
-                  {/* Action buttons — one slim row */}
-                  {showMob && (
-                    <div className={`grid gap-2 ${profileInviteLink(sd) ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                      <a href={`tel:${sd.mobile}`}
-                        className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-sky-300">
-                        <Phone className="h-4 w-4 text-sky-600" /> Call
-                      </a>
-                      <a href={`https://wa.me/${String(sd.whatsapp || sd.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer"
-                        className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-emerald-300">
-                        <MessageSquare className="h-4 w-4 text-emerald-600" /> WhatsApp
-                      </a>
-                      {profileInviteLink(sd) && (
-                        <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
-                          className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface px-1 text-sm font-bold text-text-main hover:border-violet-300">
-                          <ShieldCheck className="h-4 w-4 shrink-0 text-violet-600" /> <span className="truncate">Invite</span>
-                        </a>
-                      )}
-                    </div>
-                  )}
-
-                  {prio && (
-                    <div className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50/60 px-3 py-2 text-[13px] text-text-main dark:border-violet-900 dark:bg-violet-950/30">
-                      <span>⭐</span>
-                      <p><b>{prio} told you to follow up on priority.</b> Contact and meet ASAP. 🙏</p>
-                    </div>
-                  )}
-
-                  {/* Contact & satsang — compact 2-column grid */}
-                  {infoRows.length > 0 && (
-                    <div className="grid grid-cols-1 gap-x-6 rounded-2xl border border-border-light bg-surface px-3 py-1 sm:grid-cols-2 sm:px-4">
-                      {infoRows.map(([Icon, label, v]) => (
-                        <div key={label} className={`flex items-start gap-2 border-b border-border-light/70 py-1.5 last:border-0 ${label === 'Address' ? 'sm:col-span-2' : ''}`}>
-                          <span className="flex w-24 shrink-0 items-center gap-1 pt-px text-xs text-text-muted"><Icon className="h-3 w-3" />{label}</span>
-                          <span className="min-w-0 flex-1 break-words text-[13px] font-semibold leading-snug text-text-main">{v}</span>
+                    {showMob && (
+                      <div className={`mt-3 grid gap-2 ${profileInviteLink(sd) ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                        <a href={`tel:${sd.mobile}`} className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12px] font-medium text-white hover:bg-primary-hover"><Phone className="h-3.5 w-3.5" /> Call</a>
+                        <a href={`https://wa.me/${String(sd.whatsapp || sd.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer"
+                          className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 text-[12px] font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"><MessageSquare className="h-3.5 w-3.5" /> WhatsApp</a>
+                        {profileInviteLink(sd) && (
+                          <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
+                            className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-violet-50 text-[12px] font-medium text-violet-700 hover:bg-violet-100 dark:bg-violet-950/50 dark:text-violet-300"><ShieldCheck className="h-3.5 w-3.5" /> Invite</a>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                      {stats.map(([k, v, t]) => (
+                        <div key={k} className={`min-w-0 rounded-lg px-2 py-1.5 ${TONE[t].card}`}>
+                          <p className={`text-[10px] ${TONE[t].title} opacity-80`}>{k}</p>
+                          <p className={`truncate text-[12px] font-semibold ${TONE[t].title}`}>{v}</p>
                         </div>
                       ))}
                     </div>
+                  </div>
+
+                  {prio && (
+                    <div className="mt-2 rounded-xl bg-violet-50 px-3 py-2 text-[11.5px] text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">
+                      ⭐ <b className="font-semibold">{prio} told you to follow up on priority.</b> Contact and meet ASAP. 🙏
+                    </div>
                   )}
+
+                  {/* ── Horizontal tabs (sticky) — no long scrolling ── */}
+                  <div className="sticky top-0 z-20 -mx-3 mt-2 border-b border-border-light bg-bg-base/95 px-3 backdrop-blur sm:-mx-6 sm:px-6">
+                    <div className="flex gap-4 overflow-x-auto [scrollbar-width:none]">
+                      {tabs.map(t => (
+                        <button key={t} onClick={() => setProfTab(t)}
+                          className={`shrink-0 border-b-2 py-2.5 text-[12px] transition-colors ${tab === t ? 'border-primary font-semibold text-primary' : 'border-transparent text-text-muted hover:text-text-main'}`}>{t}</button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2">
+                    {tab === 'Overview' && (<>
+                      <InfoCard tone="blue" icon={Phone} title="Contact">{contactRows.length ? rows('blue', contactRows) : empty('No contact details yet.')}</InfoCard>
+                      <InfoCard tone="pink" icon={User} title="Personal">{personalRows.length ? rows('pink', personalRows) : empty('No personal details yet.')}</InfoCard>
+                    </>)}
+
+                    {tab === 'Satsang' && (
+                      <InfoCard tone="green" icon={Star} title="Satsang">
+                        {rows('green', satsangRows)}
+                        <IconRow tone="green" icon={Home} label="Family role" value={sd.type === 'Primary' ? 'Head of their own family'
+                          : sd.familyId ? `Member of ${familyHeadLabel(sd.familyId)}'s family${sd.relation ? ` · ${sd.relation}` : ''}` : 'Not linked to a family yet'} />
+                      </InfoCard>
+                    )}
+
+                    {tab === 'Family' && (
+                      <InfoCard tone="purple" icon={Users} title={`Family · ${familyMembers.length}`}
+                        right={<span className="font-mono text-[10px] text-text-muted">{sd.familyId || '—'}</span>}>
+                        {familyMembers.map((m) => {
+                          const mAge = deriveAge(m.dob);
+                          const isThis = m.id === sd.id;
+                          return (
+                            <button key={m.id} onClick={() => { if (!isThis) openProfile(m); }}
+                              className={`flex w-full items-center gap-2.5 border-b py-1.5 text-left last:border-0 ${TONE.purple.line} ${isThis ? 'cursor-default' : ''}`}>
+                              <img src={m.photo || m.avatar || 'https://ui-avatars.com/api/?background=F4EEFC&color=7A3FB0&bold=true&name=' + encodeURIComponent(m.name || '?')}
+                                alt={m.name} className="h-7 w-7 shrink-0 rounded-full object-cover" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[12px] font-medium text-text-main break-words">{shortName(m)}{isThis && <span className="ml-1 text-[10px] text-primary">(this profile)</span>}</span>
+                                <span className="block text-[11px] text-text-muted">{m.type === 'Primary' ? 'Head of family' : (m.relation || 'Member')}{mAge !== '' ? ` · ${mAge} yrs` : ''}</span>
+                              </span>
+                              {mobileOf(m) && (
+                                <a href={`tel:${mobileOf(m)}`} onClick={(e) => e.stopPropagation()} title={mobileOf(m)}
+                                  className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border-light bg-surface text-text-muted hover:text-primary"><Phone className="h-3 w-3" /></a>
+                              )}
+                              {!isThis && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-muted" />}
+                            </button>
+                          );
+                        })}
+                        {familyMembers.length <= 1 && empty('No other family members linked yet.')}
+                      </InfoCard>
+                    )}
+
+                    {tab === 'Work' && (<>
+                      {eduRows.length > 0 && <InfoCard tone="teal" icon={GraduationCap} title="Education">{rows('teal', eduRows)}</InfoCard>}
+                      {workRows.length > 0 && <InfoCard tone="orange" icon={Briefcase} title="Profession">{rows('orange', workRows)}</InfoCard>}
+                    </>)}
+
+                    {tab === 'Tags' && (
+                      <InfoCard tone="orange" icon={Tag} title="Tags">
+                        {(sd.tags || []).length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5 py-1.5">
+                            {(sd.tags || []).map((key) => <span key={key} style={tagChipStyle(key)} className="rounded-full px-2 py-0.5 text-[11px] font-medium">{tagLabel(key)}</span>)}
+                          </div>
+                        ) : empty('No tags yet.')}
+                        {canEdit && <p className="pb-1 text-[11px] text-text-muted">Edit tags from <b className="font-semibold">Edit Profile</b>.</p>}
+                      </InfoCard>
+                    )}
+
+                    {tab === 'Seva' && <div className="sm:col-span-2"><SevaSection devotee={sd} open onToggle={() => {}} /></div>}
+
+                    {tab === 'History' && canHistory && (
+                      <div className="sm:col-span-2">
+                        <DevoteeHistorySection devotee={sd} user={user} open onToggle={() => {}}
+                          onReverted={() => { const fresh = dataService.getDevoteeById(sd.id); if (fresh) setSelectedDevotee(fresh); setDevotees(dataService.getDevotees()); }} />
+                      </div>
+                    )}
+
+                    {tab === 'System' && (
+                      <InfoCard tone="slate" icon={Settings} title="System">
+                        {rows('slate', sysRows)}
+                        <AuditFooter d={sd} />
+                      </InfoCard>
+                    )}
+                  </div>
                 </div>
               );
             })()}
-
-            {/* Body — section cards (continues the same scroll as the header) */}
-              <div className="mx-auto w-full max-w-4xl space-y-2 px-2.5 pb-6 pt-2 sm:px-6" data-enter-nav onKeyDown={focusNextOnEnter}>
-                <div className="flex items-center justify-end gap-1.5">
-                  <button type="button" onClick={() => setOpenSec(Object.fromEntries(ALL_PROFILE_SECS.map((k) => [k, true])))}
-                    className="rounded-lg border border-border-light bg-surface px-2.5 py-1 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Expand all</button>
-                  <button type="button" onClick={() => setOpenSec({})}
-                    className="rounded-lg border border-border-light bg-surface px-2.5 py-1 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Collapse all</button>
-                </div>
-                {PROFILE_SECTION_ORDER.map((sec) => {
-                  // ── Family members card ──
-                  if (sec === 'Family') {
-                    return (
-                      <Collapsible key="Family" open={!!openSec.Family} onToggle={() => toggleSec('Family')}
-                        title={<span className="flex items-center gap-2">👨‍👩‍👧 Family <span className="text-text-muted font-bold">· {familyMembers.length}</span><span className="font-mono text-[10px] font-bold text-text-muted bg-bg-base border border-border-light rounded-lg px-2 py-0.5">ID: {selectedDevotee.familyId || '—'}</span></span>}>
-                        <div className="space-y-1.5 py-1.5">
-                          {familyMembers.map((m) => {
-                            const mAge = deriveAge(m.dob);
-                            const isThis = m.id === selectedDevotee.id;
-                            return (
-                              <button key={m.id} onClick={() => { if (!isThis) openProfile(m); }}
-                                className={`w-full flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left transition-all ${isThis ? 'border-primary bg-primary/5 cursor-default' : 'border-border-light bg-surface hover:border-primary/40 hover:shadow-sm'}`}>
-                                <img src={m.photo || m.avatar || 'https://ui-avatars.com/api/?background=EAF0F7&color=003158&bold=true&name=' + encodeURIComponent(m.name || '?')}
-                                  alt={m.name} className="h-8 w-8 rounded-lg object-cover border border-border-light shrink-0" />
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-[13px] font-bold leading-snug text-text-main break-words">
-                                    {shortName(m)}{isThis && <span className="ml-1.5 text-[10px] font-bold text-primary">(this profile)</span>}
-                                  </p>
-                                  <p className="text-xs font-semibold text-text-muted truncate">
-                                    {m.type === 'Primary' ? '★ Head of family' : (m.relation || 'Member')}{mAge !== '' ? ` · ${mAge} yrs` : ''}
-                                  </p>
-                                </div>
-                                {mobileOf(m) && (
-                                  <a href={`tel:${mobileOf(m)}`} onClick={(e) => e.stopPropagation()}
-                                    className="shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-bg-base text-primary hover:bg-primary hover:text-white transition-colors" title={mobileOf(m)}>
-                                    <Phone className="h-4 w-4" />
-                                  </a>
-                                )}
-                                {!isThis && <ChevronRight className="h-4 w-4 text-text-muted shrink-0" />}
-                              </button>
-                            );
-                          })}
-                          {familyMembers.length <= 1 && (
-                            <p className="text-center text-xs font-semibold text-text-muted py-6">No other family members linked yet. Link members by setting this person as their Family Head.</p>
-                          )}
-                        </div>
-                      </Collapsible>
-                    );
-                  }
-
-                  // ── Tags card ──
-                  if (sec === 'Tags') {
-                    const activeTags = selectedDevotee.tags || [];
-                    return (
-                      <Collapsible key="Tags" open={!!openSec.Tags} onToggle={() => toggleSec('Tags')} title={<span>🏷️ Tags</span>}>
-                        <div className="mb-1">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted mb-2">Active Tags</div>
-                          {activeTags.length > 0 ? (
-                            <div className="flex flex-wrap gap-1.5">
-                              {activeTags.map((key) => (
-                                <span key={key} style={tagChipStyle(key)} className="rounded-full px-2.5 py-0.5 text-[11px] font-bold">{tagLabel(key)}</span>
-                              ))}
-                            </div>
-                          ) : (
-                            <p className="text-sm font-semibold text-text-muted">No tags yet.</p>
-                          )}
-                        </div>
-                        {canEdit && <p className="mt-3 text-[11px] font-semibold text-text-muted">Edit tags from <strong>Edit Profile</strong>.</p>}
-                      </Collapsible>
-                    );
-                  }
-
-                  // ── Field section card (Personal / Contact / Satsang / Education / Profession / System) ──
-                  const pdata = selectedDevotee;
-                  const isBalP = pdata.yuvakType === 'Bal';
-                  const showGradeP = isBalP || pdata.educationStatus === 'Pursuing';
-                  const fields = (TABS[sec] || []).filter(([f]) => {
-                    if (sec === 'Satsang' && SATSANG_ROLE_FIELDS.has(f)) return false;
-                    // Bal: no college qualification/stream/status; Grade only for Bal or students (#90/#97)
-                    if (sec === 'Education') {
-                      if (isBalP && (f === 'qualification' || f === 'education' || f === 'educationStatus')) return false;
-                      if (f === 'grade' && !showGradeP) return false;
-                    }
-                    return true;
-                  });
-                  // Profile view mirrors the Add/Edit wizard Review tab (#106):
-                  // single-column (two on wide screens) icon-chip tiles, for fields
-                  // that have a value. Editing happens in the gradient wizard.
-                  const filled = fields.filter(([f]) => {
-                    if (sec === 'Personal' && (f === 'name' || f === 'gender' || f === 'dob')) return false; // already in the header
-                    if (sec === 'Contact' && (f === 'address' || f === 'area')) return false;                     // in the contact card / chips
-                    if (sec === 'Satsang' && (f === 'followupKaryakarta' || f === 'reference')) return false;      // in the contact card
-                    const v = val(fieldDisplay(selectedDevotee, f), f);
-                    return v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== '—';
-                  });
-                  const showFamily = sec === 'Satsang';
-                  if (!filled.length && !showFamily && sec !== 'System') return null;
-                  return (
-                    <Collapsible key={sec} open={!!openSec[sec]} onToggle={() => toggleSec(sec)}
-                      title={<span>{SECTION_EMOJI[sec] ? `${SECTION_EMOJI[sec]} ` : ''}{sec}</span>}>
-                      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-                        {filled.map(([f, label]) => {
-                          const v = String(val(fieldDisplay(selectedDevotee, f), f));
-                          return (
-                            <div key={f} className={`flex items-start gap-2 border-b border-border-light/70 py-1.5 text-left last:border-0 ${FULL_WIDTH_FIELDS.has(f) ? 'sm:col-span-2' : ''}`}>
-                              <span className="w-28 shrink-0 pt-px text-xs text-text-muted">{label}</span>
-                              <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-text-main break-words whitespace-pre-wrap">{v}</span>
-                            </div>
-                          );
-                        })}
-                        {showFamily && renderFamilyRoleView()}
-                      </div>
-                      {sec === 'System' && <AuditFooter d={selectedDevotee} />}
-                    </Collapsible>
-                  );
-                })}
-                <SevaSection devotee={selectedDevotee} open={!!openSec.Seva} onToggle={() => toggleSec('Seva')} />
-                {(user?.role === 'Admin' || user?.role === 'Sevak') && (
-                  <DevoteeHistorySection devotee={selectedDevotee} user={user} open={!!openSec.History} onToggle={() => toggleSec('History')}
-                    onReverted={() => { const fresh = dataService.getDevoteeById(selectedDevotee.id); if (fresh) setSelectedDevotee(fresh); setDevotees(dataService.getDevotees()); }} />
-                )}
-              </div>
             </div>
 
             {/* Footer actions — safe-area handled by the overlay padding now */}
             {canEditProfile && (
-              <div className="flex items-center gap-2 px-4 py-3.5 border-t border-border-light bg-surface shrink-0">
-                <button onClick={() => setEditWizard(selectedDevotee)} className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-bold text-white hover:bg-primary-hover"><Pencil className="h-4 w-4" /> Edit Profile</button>
+              <div className="flex items-center gap-2 px-3 py-2 border-t border-border-light bg-surface shrink-0">
+                <button onClick={() => setEditWizard(selectedDevotee)} className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12.5px] font-medium text-white hover:bg-primary-hover"><Pencil className="h-3.5 w-3.5" /> Edit Profile</button>
                 {canDelete && (
-                  <button onClick={() => handleDelete(selectedDevotee.id)} className="rounded-2xl bg-red-50 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-100"><Trash2 className="h-4 w-4" /></button>
+                  <button onClick={() => handleDelete(selectedDevotee.id)} className="grid h-9 w-10 place-items-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100"><Trash2 className="h-3.5 w-3.5" /></button>
                 )}
               </div>
             )}

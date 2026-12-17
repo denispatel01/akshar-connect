@@ -113,24 +113,22 @@ export const greetingPart = () => { const h = new Date().getHours(); return h < 
 // action, and a subtle reach distribution bar (white shades on brand orange).
 export function ReachHero({ title, stats = [], counts, action, className = '' }) {
   return (
-    <div className={`relative overflow-hidden rounded-3xl bg-primary p-5 text-white shadow-md sm:p-7 ${className}`}>
-      <div className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 rounded-full opacity-25"
-        style={{ background: 'radial-gradient(circle, rgba(255,210,170,1) 0%, transparent 70%)' }} />
+    <div className={`relative overflow-hidden rounded-xl border border-[#F8DCC1] bg-gradient-to-br from-[#FFF3E8] to-[#FDE6D0] p-4 text-[#7C3D0C] dark:border-orange-950 dark:from-orange-950/50 dark:to-orange-950/20 dark:text-orange-100 sm:p-5 ${className}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-white/85">{greetingPart()} · Jay Swaminarayan 🙏</p>
-          <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          <p className="text-[11px] text-[#A2612A] dark:text-orange-300">{greetingPart()} · Jay Swaminarayan 🙏</p>
+          <h1 className="text-base font-semibold sm:text-lg">{title}</h1>
         </div>
         {action}
       </div>
       {stats.length > 0 && (
-        <div className={`relative mt-4 ${stats.length > 3 ? 'grid grid-cols-4 gap-2' : 'flex flex-wrap gap-x-6 gap-y-3'} items-end sm:flex sm:flex-wrap sm:gap-x-10`}>
+        <div className={`relative mt-2.5 ${stats.length > 3 ? 'grid grid-cols-4 gap-2' : 'flex flex-wrap gap-x-6 gap-y-3'} items-end sm:flex sm:flex-wrap sm:gap-x-10`}>
           {stats.map(([v, l, onClick]) => {
             const Tag = onClick ? 'button' : 'div';
             return (
               <Tag key={l} onClick={onClick} className={`text-left ${onClick ? 'rounded-xl transition-opacity hover:opacity-85' : ''}`}>
-                <p className={`${stats.length > 3 ? 'text-2xl' : 'text-3xl'} font-black leading-none sm:text-4xl`}>{v}</p>
-                <p className="mt-1 truncate text-[11px] font-semibold text-white/80 sm:text-xs">{l}</p>
+                <p className={`${stats.length > 3 ? 'text-xl' : 'text-2xl'} font-semibold leading-none sm:text-3xl`}>{v}</p>
+                <p className="mt-1 truncate text-[11px] capitalize text-[#A2612A] dark:text-orange-300">{l}</p>
               </Tag>
             );
           })}
@@ -144,8 +142,7 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
 function GroupNums({ f, cls }) {
   return (
     <div className="mt-2">
-      <p className={`text-4xl font-black leading-none ${cls}`}>{f ?? 0}</p>
-      <p className="mt-1 text-[11px] font-bold text-text-muted">families</p>
+      <p className="flex items-baseline gap-1"><span className={`text-2xl font-semibold leading-none ${cls}`}>{f ?? 0}</span><span className="text-[11px] text-text-muted">families</span></p>
     </div>
   );
 }
@@ -159,19 +156,19 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
   const share = (n) => (counts.families ? Math.min(100, Math.round((n / counts.families) * 100)) : 0);
   const reg = REACH_BY['reach-active'];
   const sadOn = active === 'sadbhav' || SADBHAV_KEYS.includes(active);
-  const card = (on) => `rounded-3xl border bg-surface p-4 text-left transition-colors hover:border-primary sm:p-5 ${on ? 'border-primary ring-2 ring-primary/30' : 'border-border-light'}`;
+  const card = (on, tint) => `rounded-xl border p-3 text-left transition-colors hover:border-primary sm:p-4 ${tint} ${on ? 'border-primary ring-2 ring-primary/30' : ''}`;
   return (
     <div className={className}>
       <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active')}>
-          <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-emerald-500" />Regular</span>
+        <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active', 'border-[#D3ECDD] bg-[#EEF8F2] dark:border-emerald-900 dark:bg-emerald-950/30')}>
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#16794C] dark:text-emerald-300"><i className="h-2 w-2 rounded-full bg-emerald-600" />Regular</span>
           <GroupNums f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
           <p className="mt-1.5 text-[11px] text-text-muted">{reg.sub}</p>
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#D3ECDD] dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
           <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
         </button>
-        <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn)}`}>
-          <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" />Sadbhav</span>
+        <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn, 'border-[#F8E0C8] bg-[#FFF5EB] dark:border-orange-900 dark:bg-orange-950/30')}`}>
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#B75B12] dark:text-orange-300"><i className="h-2 w-2 rounded-full bg-amber-500" />Sadbhav</span>
           <GroupNums f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
           <p className="mt-1.5 text-[11px] text-text-muted">Have sadbhav — need your personal touch</p>
           {/* 75% / 50% split — tap one to see just those */}
@@ -181,8 +178,8 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
               const on = active === k;
               return (
                 <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
-                  className={`rounded-xl px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-bg-base hover:bg-orange-50 dark:hover:bg-orange-950'}`}>
-                  <span className={`block text-base font-black leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
+                  className={`rounded-lg px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-white/80 hover:bg-white dark:bg-orange-950/50'}`}>
+                  <span className={`block text-sm font-semibold leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
                   <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
                 </button>
               );
@@ -196,7 +193,7 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
             {more ? 'Hide details ▴' : 'More details ▾'}
           </button>
           {more && (
-            <div className="mt-1 divide-y divide-border-light rounded-3xl border border-border-light bg-surface px-4">
+            <div className="mt-1 divide-y divide-border-light rounded-xl border border-border-light bg-surface px-4">
               {counts['reach-unknown'] > 0 && (
                 <button onClick={() => onPick?.('reach-unknown')} className="flex w-full items-center gap-3 py-3 text-left">
                   <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400" />
@@ -229,13 +226,13 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
   const by = [...new Set(list.map(priorityBy))].join(' / ');
   const limit = all ? list.length : max;
   return (
-    <div className={`overflow-hidden rounded-3xl border border-violet-200 bg-surface dark:border-violet-900 ${className}`}>
-      <div className="flex items-start gap-3 border-b border-violet-100 bg-violet-50/60 p-4 dark:border-violet-900 dark:bg-violet-950/30 sm:p-5">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-100 text-2xl dark:bg-violet-900/60">⭐</span>
+    <div className={`overflow-hidden rounded-xl border border-violet-100 bg-[#FAF7FE] dark:border-violet-900 ${className}`}>
+      <div className="flex items-start gap-3 border-b border-violet-100 p-3 dark:border-violet-900 dark:bg-violet-950/30 sm:p-5">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-100 text-base dark:bg-violet-900/60">⭐</span>
         <div className="min-w-0">
-          <p className="text-[11px] font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">Priority follow-up · {list.length}</p>
-          <h2 className="text-base font-black leading-snug text-text-main">{by} told you to follow up {list.length === 1 ? 'this yuvak' : 'these yuvaks'} on priority</h2>
-          <p className="mt-0.5 text-sm text-text-muted">Please contact them as soon as possible and meet them in person ASAP. 🙏</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">Priority follow-up · {list.length}</p>
+          <h2 className="text-[13px] font-semibold leading-snug text-text-main">{by} told you to follow up {list.length === 1 ? 'this yuvak' : 'these yuvaks'} on priority</h2>
+          <p className="mt-0.5 text-[11.5px] text-text-muted">Please contact them as soon as possible and meet them in person ASAP. 🙏</p>
         </div>
       </div>
       <ul className="divide-y divide-border-light px-4">
@@ -275,16 +272,16 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
   const names = list.map(d => firstName(d.name));
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   return (
-    <div className={`overflow-hidden rounded-3xl border border-sky-200 bg-surface dark:border-sky-900 ${className}`}>
-      <div className="flex items-start gap-3 border-b border-sky-100 bg-sky-50/60 p-4 dark:border-sky-900 dark:bg-sky-950/30 sm:p-5">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-100 text-2xl dark:bg-sky-900/60">🤝</span>
+    <div className={`overflow-hidden rounded-xl border border-sky-100 bg-[#F6FAFE] dark:border-sky-900 ${className}`}>
+      <div className="flex items-start gap-3 border-b border-sky-100 p-3 dark:border-sky-900 dark:bg-sky-950/30 sm:p-5">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-100 text-base dark:bg-sky-900/60">🤝</span>
         <div className="min-w-0">
-          <p className="text-[11px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">Swayam Sevak · {list.length}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">Swayam Sevak · {list.length}</p>
           {whole ? (
-            <h2 className="text-base font-black leading-snug text-text-main">These devotees help their karyakartas in seva — future karyakartas</h2>
+            <h2 className="text-[13px] font-semibold leading-snug text-text-main">These devotees help their karyakartas in seva — future karyakartas</h2>
           ) : (<>
-            <h2 className="text-base font-black leading-snug text-text-main">{who} can help you in seva</h2>
-            <ul className="mt-1 space-y-0.5 text-sm text-text-muted">
+            <h2 className="text-[13px] font-semibold leading-snug text-text-main">{who} can help you in seva</h2>
+            <ul className="mt-1 space-y-0.5 text-[11.5px] text-text-muted">
               <li>🙌 Take their help to call and meet your devotees.</li>
               <li>🌱 Give them small seva and keep them close — they are your future karyakartas.</li>
             </ul>
