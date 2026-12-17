@@ -942,6 +942,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     if (f === 'mobile') return mobileOf(d);
     if (f === 'whatsapp') return whatsappOf(d);
     if (f === 'grade') return gradeDisplay(d.grade, d.gradeAsOf); // current grade + as-on date (#138/#139)
+    if ((f === 'dob' || f === 'anniversary') && /^\d{4}-\d{2}-\d{2}/.test(String(d[f] || ''))) return dobShort(d[f]); // dd-MMM-yyyy
     return d[f];
   };
 
@@ -1680,14 +1681,14 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         </div>
                       </div>
                     </div>
-                    <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 sm:max-w-md">
+                    <div className="relative mt-5 flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-white/20 pt-4 sm:gap-x-10">
                       {[
                         [age === '' ? '—' : age, age === '' ? 'Age' : 'years'],
                         [sd.gender || '—', 'Gender'],
-                        [sd.dob ? sd.dob.replace(/(\d{4})-(\d{2})-(\d{2})/, '$3-$2-$1') : '—', 'Birthday'],
+                        [sd.dob ? dobShort(sd.dob) : '—', 'Birthday'],
                       ].map(([v, l]) => (
-                        <div key={l} className="min-w-0">
-                          <p className="truncate text-xl font-black leading-none sm:text-2xl">{v}</p>
+                        <div key={l} className="shrink-0">
+                          <p className="whitespace-nowrap text-lg font-black leading-none min-[400px]:text-xl sm:text-2xl">{v}</p>
                           <p className="mt-1 text-[11px] font-semibold text-white/80">{l}</p>
                         </div>
                       ))}
