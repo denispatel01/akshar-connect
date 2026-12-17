@@ -85,6 +85,7 @@ export const TAGS = [
   { key: 'ambrish',     label: 'Ambrish',          category: 'classification', desc: 'Satsang Diksha initiated devotee.' },
   { key: 'sahradyi',    label: 'Sahradyi',         category: 'classification', desc: 'Sahradyi devotee.' },
   { key: 'karyakarta',  label: 'Karyakarta',        category: 'classification', desc: 'Active volunteer / worker.' },
+  { key: 'swayam-sevak', label: 'Swayam Sevak',     category: 'classification', desc: 'Helps their karyakarta in seva — a future karyakarta.' },
   { key: 'yuvak',       label: 'Yuvak',             category: 'classification', desc: 'Youth (Yuva Wing) member.' },
   { key: 'vadil',       label: 'Vadil',             category: 'classification', desc: 'Senior / elder devotee.' },
   { key: 'vip',         label: 'VIP',               category: 'classification', desc: 'Special / prominent devotee.' },

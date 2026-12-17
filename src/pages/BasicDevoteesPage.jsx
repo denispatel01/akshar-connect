@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard } from '../components/ReachDashboard';
 
 // The full profile (edit, tags, QR, timeline) is reused from the Advanced page.
 const DevoteesPage = lazy(() => import('./DevoteesPage'));
@@ -41,6 +41,7 @@ function PersonRow({ d, onOpen, compact = false }) {
           <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
           <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
             {isPriority(d) && <PriorityBadge />}
+            {isSwayamSevak(d) && <SwayamSevakBadge />}
             <ReachBadge k={reachKeyOf(d)} />
             {soon && <b className="text-violet-600">🎂 {birthdayLabel(bi)}</b>}
             {sub && <span>{sub}</span>}
@@ -163,6 +164,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
         {/* ── Priority follow-up (Rakeshbhai / Ashishbhai references) ───── */}
         <PriorityCard className="mt-4" list={priorityList} onOpen={open} />
+
+        {/* ── Swayam Sevaks: devotees who can help this karyakarta in seva ── */}
+        <SwayamSevakCard className="mt-4" list={mine.filter(isSwayamSevak).sort((a, b) => String(a.name).localeCompare(String(b.name)))} onOpen={open} />
 
         {/* ── Yuva seva message ────────────────────────────────────────── */}
         <Card className="mt-4 overflow-hidden">

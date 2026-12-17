@@ -73,6 +73,8 @@ export const priorityBy = (d) => {
   return '';
 };
 export const isPriority = (d) => !!priorityBy(d);
+// Swayam Sevak: helps their karyakarta in seva — a future karyakarta.
+export const isSwayamSevak = (d) => (d?.tags || []).includes('swayam-sevak');
 
 // Counts per reach key (+ none, touch, priority, all) for a devotee list.
 export function reachCounts(list) {
@@ -132,20 +134,6 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
               </Tag>
             );
           })}
-        </div>
-      )}
-      {counts && counts.total > 0 && (
-        <div className="relative mt-5">
-          <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15">
-            {(() => { const r = counts.fam?.['reach-active'] || 0, sd = counts.fam?.sadbhav || 0, t = (r + sd) || 1; return (<>
-            <div className="h-full rounded-l-full bg-white" style={{ width: `${(r / t) * 100}%` }} />
-            <div className="h-full rounded-r-full bg-white/55" style={{ width: `${(sd / t) * 100}%` }} />
-            </>); })()}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-white/85">
-            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white" />Regular · {counts.fam?.['reach-active'] || 0} families</span>
-            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white/55" />Sadbhav · {counts.fam?.sadbhav || 0} families</span>
-          </div>
         </div>
       )}
     </div>
@@ -272,6 +260,54 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
           Show all {list.length} →
         </button>
       )}
+    </div>
+  );
+}
+
+export function SwayamSevakBadge() {
+  return <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[10px] font-bold text-sky-700 dark:bg-sky-950 dark:text-sky-300">🤝 Swayam Sevak</span>;
+}
+
+// Swayam Sevak card: devotees who can help the karyakarta in seva. The sevak
+// should take their help and keep them close so they grow into karyakartas.
+export function SwayamSevakCard({ list, onOpen, whole = false, className = '' }) {
+  if (!list.length) return null;
+  const names = list.map(d => firstName(d.name));
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return (
+    <div className={`overflow-hidden rounded-3xl border border-sky-200 bg-surface dark:border-sky-900 ${className}`}>
+      <div className="flex items-start gap-3 border-b border-sky-100 bg-sky-50/60 p-4 dark:border-sky-900 dark:bg-sky-950/30 sm:p-5">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-100 text-2xl dark:bg-sky-900/60">🤝</span>
+        <div className="min-w-0">
+          <p className="text-[11px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300">Swayam Sevak · {list.length}</p>
+          {whole ? (
+            <h2 className="text-base font-black leading-snug text-text-main">These devotees help their karyakartas in seva — future karyakartas</h2>
+          ) : (<>
+            <h2 className="text-base font-black leading-snug text-text-main">{who} can help you in seva</h2>
+            <ul className="mt-1 space-y-0.5 text-sm text-text-muted">
+              <li>🙌 Take their help to call and meet your devotees.</li>
+              <li>🌱 Give them small seva and keep them close — they are your future karyakartas.</li>
+            </ul>
+          </>)}
+        </div>
+      </div>
+      <ul className="divide-y divide-border-light px-4">
+        {list.map(d => (
+          <li key={d.id} className="flex items-center gap-2.5 py-1.5">
+            <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+              <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
+                <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight text-text-muted">
+                  <ReachBadge k={reachKeyOf(d)} />
+                  <span>{[d.area, whole && d.followupKaryakarta ? `helps K.K. ${firstName(d.followupKaryakarta)}` : ''].filter(Boolean).join(' · ')}</span>
+                </span>
+              </span>
+            </button>
+            <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

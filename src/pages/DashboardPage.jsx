@@ -30,7 +30,7 @@ import {
 import { dataService } from '../services/dataService';
 import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
-import { ReachHero, ReachTiles, PriorityCard, reachCounts, isPriority, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
@@ -391,6 +391,8 @@ export default function DashboardPage({ setActivePage, user }) {
           <ReachTiles counts={reach} onPick={openReach} ofLabel={isScopedUser(user) ? 'of your devotees' : 'of all devotees'} />
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}
           <PriorityCard list={devotees.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name)))}
+            onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+          <SwayamSevakCard whole={!isScopedUser(user)} list={devotees.filter(isSwayamSevak).sort((a, b) => String(a.followupKaryakarta || '').localeCompare(String(b.followupKaryakarta || '')) || String(a.name).localeCompare(String(b.name)))}
             onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
         </div>
       ) : (

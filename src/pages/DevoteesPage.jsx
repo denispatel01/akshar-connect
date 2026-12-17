@@ -1686,6 +1686,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         : <span className={`${chip} bg-white/30`}>🎂 {bday.daysUntil === 1 ? 'Birthday tomorrow' : `${bday.daysUntil} days to birthday`} · turns {bday.turning}</span>)}
                       {reach && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
                       {prio && <span className={chip}>⭐ Priority</span>}
+                      {(sd.tags || []).includes('swayam-sevak') && <span className={chip}>🤝 Swayam Sevak</span>}
                       {sd.type && <span className={chip}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
                       {sd.area && <span className={chip}>📍 {sd.area}</span>}
                       <span className={chip}>{sd.id}</span>
