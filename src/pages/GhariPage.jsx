@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Plus, Minus, Search, X, Check, Trash2, Download, RefreshCw, Settings as SettingsIcon,
@@ -3734,12 +3735,7 @@ export default function GhariPage({ user }) {
     <div className="mx-auto max-w-5xl px-3 py-4 sm:px-5">
       {/* Header */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-black text-text-main">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow">🪔</span>
-            Ghari Seva <span className="text-base font-bold text-text-muted">{season}</span>
-          </h1>
-        </div>
+        <PageTitle emoji="🪔" title={<>Ghari Seva <span className="text-base font-bold text-text-muted">{season}</span></>} />
         <SyncStrip />
       </div>
 

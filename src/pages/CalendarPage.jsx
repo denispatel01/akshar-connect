@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   ChevronLeft, ChevronRight, X, Plus, Check, Trash2, Music, Headphones,
@@ -270,10 +271,7 @@ export default function CalendarPage({ user }) {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#FF862A]/10 text-[#FF862A]"><CalendarDays className="h-5 w-5" /></span>
-          <h1 className="text-xl font-black text-text-main">{headingLabel}</h1>
-        </div>
+        <PageTitle emoji="📅" title={headingLabel} />
         <div className="flex items-center gap-2">
           {/* Month / Week toggle */}
           <div className="inline-flex rounded-xl border border-border-light bg-bg-base p-0.5 text-xs font-bold">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Database, Search, AlertTriangle, Trash2, Phone, CalendarDays, CheckCircle2,
   ChevronRight, Copy, X, Users, TrendingUp, ShieldAlert, HeartPulse, MapPin, Wand2,
@@ -309,15 +310,7 @@ export default function DataQualityPage({ user, setActivePage }) {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-5 sm:px-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30">
-          <Database className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="font-display text-xl font-bold text-text-main leading-tight">Data Quality</h1>
-          <p className="text-xs text-text-muted">Complete profiles · find duplicates · health insights</p>
-        </div>
-      </div>
+      <PageTitle emoji="🧹" title="Data Quality" sub={<>Complete profiles · find duplicates · health insights</>} />
 
       {/* Tabs */}
       <div className="mt-4 flex gap-1 rounded-2xl border border-border-light bg-bg-base p-1">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   PhoneCall, Phone, Users2, Users, ArrowLeft, Search, Filter, X, Check,
@@ -482,12 +483,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
       {eventToast}
       <div className="w-full mx-auto max-w-[1600px] px-4 py-6 sm:px-6 space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-text-main">📞 Event Follow-ups</h1>
-            <p className="text-sm font-medium text-text-muted">
-              Pick an event to run a follow-up drive — call, meet, or message devotees and track who is coming.
-            </p>
-          </div>
+          <PageTitle emoji="📞" title="Event Follow-ups" sub={<>Pick an event to run a follow-up drive — call, meet, or message devotees and track who is coming.</>} />
           {canManage && (
             <button
               onClick={openNewEvent}

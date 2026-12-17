@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Mail, Send, Search, X, Users, History, Check, ShieldAlert,
   Sparkles, Eye, EyeOff, Loader2, AlertTriangle, UserPlus, FileText, Pencil, Trash2, Plus,
@@ -212,15 +213,7 @@ export default function EmailPage({ user }) {
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30">
-          <Mail className="h-5 w-5" />
-        </div>
-        <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold text-text-main leading-tight">Email</h1>
-          <p className="truncate text-xs text-text-muted">From Akshar Connect &lt;aksharconnect01@gmail.com&gt;{quota != null ? ` · ${quota} left today` : ''}</p>
-        </div>
-      </div>
+      <PageTitle emoji="✉️" title="Email" sub={<>From Akshar Connect &lt;aksharconnect01@gmail.com&gt;{quota != null ? ` · ${quota} left today` : ''}</>} />
 
       {/* Tabs */}
       <div className="mt-4 flex gap-1 rounded-2xl border border-border-light bg-bg-base p-1">

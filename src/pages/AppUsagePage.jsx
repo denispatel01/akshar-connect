@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Activity, Users, LogIn, PhoneCall, Bell, Cookie, Bus, Sparkles, Mail, HandHeart,
@@ -138,11 +139,7 @@ export default function AppUsagePage({ user }) {
   return (
     <div className="mx-auto max-w-5xl p-4 sm:p-6">
       <div className="mb-5 flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow"><Activity className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-black text-text-main">App Usage</h1>
-          <p className="text-[11px] font-semibold text-text-muted">Who’s using Akshar Connect, and how much</p>
-        </div>
+        <PageTitle emoji="📈" title="App Usage" sub={<>Who’s using Akshar Connect, and how much</>} className="flex-1" />
         <button onClick={load} disabled={busy} title="Refresh"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-light bg-surface text-text-muted hover:text-text-main">
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />

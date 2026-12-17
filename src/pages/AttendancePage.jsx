@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { CalendarCheck, Users, ChevronDown, Trophy, ShieldAlert, Loader2 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 
@@ -37,15 +38,7 @@ export default function AttendancePage({ user }) {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-6">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30">
-          <CalendarCheck className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="font-display text-xl font-bold text-text-main leading-tight">Attendance</h1>
-          <p className="text-xs text-text-muted">Sabha attendance — our group</p>
-        </div>
-      </div>
+      <PageTitle emoji="✅" title="Attendance" sub={<>Sabha attendance — our group</>} />
 
       {loading && (
         <div className="mt-10 flex items-center justify-center gap-2 text-sm text-text-muted"><Loader2 className="h-4 w-4 animate-spin" /> Loading attendance…</div>

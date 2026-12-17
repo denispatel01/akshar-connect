@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { Phone, ShieldCheck, Lock, KeyRound, Check, AlertCircle, UserCircle, Pencil, Bell } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import PinDigitInput from '../components/PinDigitInput';
@@ -57,10 +58,7 @@ export default function AccountPage({ user, setActivePage }) {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-6">
-      <div>
-        <h1 className="text-2xl font-black text-text-main tracking-tight">My Account</h1>
-        <p className="text-sm font-semibold text-text-muted mt-1">Your profile and sign-in settings.</p>
-      </div>
+      <PageTitle emoji="👤" title="My Account" sub={<>Your profile and sign-in settings.</>} />
 
       {/* ── Section 1 · My Details ───────────────────────────────────────── */}
       <section className="mt-6">

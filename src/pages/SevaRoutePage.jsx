@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   MapPin, Crosshair, Map as MapIcon, Navigation, Route, Trash2, X, Check,
@@ -342,12 +343,7 @@ export default function SevaRoutePage({ user }) {
     <div className="mx-auto max-w-2xl p-3 sm:p-4">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-black text-text">
-            <Route className="h-6 w-6 text-sky-500" /> Seva Route
-          </h1>
-          <p className="text-xs text-text-muted">Pick a seva — visit every home & find the shortest path</p>
-        </div>
+        <PageTitle emoji="🗺️" title="Seva Route" sub={<>Pick a seva — visit every home & find the shortest path</>} />
         <button onClick={refresh} className="rounded-full border border-border-light p-2 text-text-muted active:scale-95" title="Refresh">
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>

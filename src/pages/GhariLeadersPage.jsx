@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Users, Cookie, IndianRupee, RefreshCw, Plus, Pencil, Trash2, X, Check,
@@ -365,15 +366,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
     <div className="w-full mx-auto max-w-[1600px] px-4 py-5 sm:px-6 space-y-5 pb-28">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="grid place-items-center h-10 w-10 rounded-xl bg-primary/15 text-primary shrink-0">
-            <UserCog className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-semibold text-text-main leading-tight">Mandal Leaders</h1>
-            <p className="text-xs text-text-muted">Which buyer comes under which leader</p>
-          </div>
-        </div>
+        <PageTitle emoji="👑" title="Mandal Leaders" sub={<>Which buyer comes under which leader</>} />
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
           <button onClick={() => refresh().then(reload)}
             className="grid place-items-center h-9 w-9 rounded-lg border border-border-light text-text-muted hover:bg-surface-hover shrink-0"

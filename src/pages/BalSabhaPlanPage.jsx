@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Calendar, Plus, Trash2, Pencil, X, Check, Download, Users, Utensils,
   RefreshCw, CalendarPlus, Ban,
@@ -101,10 +102,7 @@ export default function BalSabhaPlanPage({ user }) {
     <div className="w-full max-w-3xl mx-auto px-4 py-6 sm:px-6 space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-text-main"><Calendar className="h-6 w-6 text-primary" /> Bal Sabha Planning</h1>
-          <p className="text-xs font-semibold text-text-muted mt-0.5">Weekly karyakarta &amp; snacks schedule.{!balSabhaService.isOnline() && ' · Offline — saved on this device.'}</p>
-        </div>
+        <PageTitle emoji="🧒" title="Bal Sabha Planning" sub={<>Weekly karyakarta &amp; snacks schedule.{!balSabhaService.isOnline() && ' · Offline — saved on this device.'}</>} />
         <div className="flex items-center gap-2">
           <button onClick={() => balSabhaService.downloadLog()} title="Download the activity log (.txt) for troubleshooting"
             className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-2 text-xs font-bold text-text-muted active:scale-95">

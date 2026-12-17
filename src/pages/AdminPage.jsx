@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageTitle from '../components/PageTitle';
 import { Settings, Shield, KeyRound, Database, RefreshCw, CheckCircle, Info, UserPlus, Users, Pencil, Trash2, MapPin, Plus, Save, X, Mail, GripVertical, Megaphone, Bell, Eye, ChevronDown, MousePointerClick, Send } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { confirmDialog } from '../utils/sweetAlert';
@@ -94,10 +95,7 @@ export default function AdminPage({ user, onViewAs }) {
 
   return (
     <div className="w-full mx-auto max-w-[1400px] px-4 py-6 sm:px-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-text-main">⚙️ Admin</h1>
-        <p className="text-sm font-medium text-text-muted">Manage announcements, users, areas, notifications and system settings.</p>
-      </div>
+      <PageTitle emoji="⚙️" title="Admin" sub={<>Manage announcements, users, areas, notifications and system settings.</>} />
 
       {/* Admin-only tab navigation */}
       {isAdmin && (

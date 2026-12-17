@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Plus, ArrowLeft, Trophy, Pencil, Trash2, Share2, Download, X, Check,
@@ -764,10 +765,7 @@ export default function LeaderboardPage({ user }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-5">
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Trophy className="h-6 w-6 text-primary" />
-          <h1 className="text-xl font-black text-text-main">Leaderboard</h1>
-        </div>
+        <PageTitle emoji="🏆" title="Leaderboard" />
         {canEdit && (
           <button onClick={() => setCreating(true)} className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-black text-white">
             <Plus className="h-4 w-4" /> New

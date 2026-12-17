@@ -29,6 +29,9 @@ import {
 import { dataService } from '../services/dataService';
 import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
+import { ReachHero, ReachTiles, reachCounts } from '../components/ReachDashboard';
+import { useReachFilter } from '../context/ReachabilityFilter';
+import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
 
 import { pickRotatingThought, displayThoughtDate } from '../utils/thoughtRotation';
@@ -231,7 +234,8 @@ export default function DashboardPage({ setActivePage, user }) {
   const [showTodayBdays, setShowTodayBdays] = useState(false);
 
   useEffect(() => {
-    const read = () => { setDevotees(dataService.getDevotees()); setThoughts(dataService.getThoughts()); };
+    // A Sevak's numbers cover only the families they look after (utils/myDevotees).
+    const read = () => { setDevotees(scopeDevotees(user, dataService.getDevotees())); setThoughts(dataService.getThoughts()); };
     read();
     // Refresh counts in place when the background live-refresh finishes (#147).
     window.addEventListener('ac-data-refreshed', read);
@@ -339,6 +343,10 @@ export default function DashboardPage({ setActivePage, user }) {
   const scrollToKaryakartas = () => { try { document.getElementById('kk-panes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
 
   const isDevotee = user?.role === 'Devotee';
+  // Reach tiles → open the directory filtered to that reach tier.
+  const { setSel: setReachSel } = useReachFilter();
+  const reach = reachCounts(devotees);
+  const openReach = (key) => { setReachSel([key]); openDevotees('total'); };
 
   // Mobile: single column (grid-cols-1 = identical stack). Desktop: a real
   // multi-column dashboard via lg:col-span / lg:order — DOM order is unchanged so
@@ -355,7 +363,28 @@ export default function DashboardPage({ setActivePage, user }) {
         <span className="truncate text-sm text-text-muted">Search devotees, vato, events &amp; more…</span>
       </button>
 
-      {/* Welcome Banner */}
+      {/* Welcome — staff get the reach hero + tiles (same look as Basic mode). */}
+      {!isDevotee ? (
+        <div className="space-y-3 lg:col-span-3 lg:order-1">
+          <ReachHero
+            title={`${String(user?.name || '').split(' ')[0] || 'Welcome'}, ${isScopedUser(user) ? 'your devotees' : 'our mandal'}`}
+            counts={reach}
+            stats={[
+              [totalDevotees, 'devotees', () => openDevotees('total')],
+              [familiesCount, 'families', () => openDevotees('families')],
+              [ambrishCount, 'ambrish', () => openDevotees('ambrish')],
+              [karyakartaPanes.male.length + karyakartaPanes.female.length, 'karyakartas', scrollToKaryakartas],
+            ]}
+            action={(
+              <button onClick={() => setActivePage('devotees')}
+                className="hidden sm:flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-black text-[#E56F18] shadow-md transition-all hover:bg-white/90 active:scale-95">
+                <Users className="h-4 w-4" /> Devotees
+              </button>
+            )}
+          />
+          <ReachTiles counts={reach} onPick={openReach} ofLabel={isScopedUser(user) ? 'of your devotees' : 'of all devotees'} />
+        </div>
+      ) : (
       <div className="relative overflow-hidden rounded-3xl bg-primary p-6 text-white shadow-lg sm:p-8 lg:col-span-3 lg:order-1">
         <div
           className="absolute -right-10 -top-10 h-64 w-64 rounded-full opacity-25 z-0"
@@ -382,6 +411,8 @@ export default function DashboardPage({ setActivePage, user }) {
           </button>
         </div>
       </div>
+
+      )}
 
       {/* Darshan + Today's Inspiration — side by side on desktop (half each),
           stacked full-width on mobile. Darshan sits first, right after the banner. */}
@@ -474,60 +505,7 @@ export default function DashboardPage({ setActivePage, user }) {
           labels only make sense per gender. Total Devotees & Families appear in both. */}
       <div className="lg:col-span-2 lg:order-4 space-y-6">
         {!isDevotee ? (<>
-        {/* Common — not gender-specific */}
-        <section>
-          <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FF862A]">
-            <Users className="h-4 w-4" /> Overview
-          </h3>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <button type="button" onClick={() => openDevotees('total')} className={statCardCls} title="View all devotees">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Total Devotees</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-text-main">
-              <Users className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-2xl font-extrabold text-text-main">{totalDevotees}</p>
-          <p className="text-[11px] font-semibold text-emerald-600 mt-1 flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" /> Tap to open full directory
-          </p>
-        </button>
-
-        <button type="button" onClick={() => openDevotees('families')} className={statCardCls} title="View family heads">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Families</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <Home className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-2xl font-extrabold text-text-main">{familiesCount}</p>
-          <p className="text-[11px] font-semibold text-emerald-600 mt-1">Tap to view primary family members</p>
-        </button>
-
-        <button type="button" onClick={() => openDevotees('ambrish')} className={statCardCls} title="View Ambrish devotees">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Ambrish</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#FF862A]">
-              <Award className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-2xl font-extrabold text-text-main">{ambrishCount}</p>
-          <p className="text-[11px] font-semibold text-amber-600 mt-1">Tap to view tagged Ambrish</p>
-        </button>
-
-        <button type="button" onClick={scrollToKaryakartas} className={statCardCls} title="View male karyakartas">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Male Karyakartas</span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950">
-              <UserCheck className="h-5 w-5" />
-            </div>
-          </div>
-          <p className="text-2xl font-extrabold text-text-main">{karyakartaPanes.male.length}</p>
-          <p className="text-[11px] font-semibold text-teal-600 mt-1">Tap to view the list</p>
-        </button>
-          </div>
-        </section>
-
+        {/* Overview numbers now live in the hero above. */}
         {/* Families by tag — every tag, categorized + collapsible, family count */}
         <TagCounts devotees={devotees} onOpenTag={openByTag} />
         </>) : (

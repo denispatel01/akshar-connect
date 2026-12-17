@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Stethoscope, Search, Phone, MessageCircle, Navigation, Star, Plus, Pencil,
   Trash2, X, Check, MapPin, Siren, Share2,
@@ -86,10 +87,7 @@ export default function DoctorsPage({ user }) {
   return (
     <div className="w-full max-w-3xl mx-auto px-4 py-6 sm:px-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-text-main"><Stethoscope className="h-6 w-6 text-primary" /> Doctor Directory</h1>
-          <p className="text-xs font-semibold text-text-muted mt-0.5">Trusted doctors — one tap to call or navigate.{!doctorService.isOnline() && ' · Offline — showing saved list.'}</p>
-        </div>
+        <PageTitle emoji="🩺" title="Doctor Directory" sub={<>Trusted doctors — one tap to call or navigate.{!doctorService.isOnline() && ' · Offline — showing saved list.'}</>} />
         {canEdit && <button onClick={startNew} className="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white active:scale-95"><Plus className="h-4 w-4" /> Add</button>}
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { Download, Users, MapPin, Activity, Calendar, ShieldCheck, User, FileText, Loader2 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
@@ -184,10 +185,7 @@ export default function ReportsPage({ setActivePage }) {
   return (
     <div className="w-full mx-auto max-w-[1500px] px-4 py-6 sm:px-6 animate-slide-up">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-black text-text-main tracking-tight">📊 Reports & Insights</h1>
-          <p className="text-sm font-semibold text-text-muted mt-1">Analytics and data export for your mandal.</p>
-        </div>
+        <PageTitle emoji="📊" title="Reports & Insights" sub={<>Analytics and data export for your mandal.</>} />
         <button
           onClick={exportCSV}
           className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary-hover shadow-sm transition-all"

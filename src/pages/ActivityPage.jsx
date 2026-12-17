@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { Activity, User, Users } from 'lucide-react';
 import ActivityFeed from '../components/ActivityFeed';
 
@@ -11,12 +12,7 @@ export default function ActivityPage({ user }) {
   return (
     <div className="w-full max-w-[1100px] mx-auto px-4 py-6 sm:px-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-main flex items-center gap-2"><Activity className="h-6 w-6 text-primary" /> 📋 Activity</h1>
-          <p className="text-sm font-medium text-text-muted">
-            {scope === 'all' ? "Everyone's actions across the Mandal — adds, edits, follow-ups, logins and more." : "Everything you've done in the app — adds, edits, follow-ups, logins and more."}
-          </p>
-        </div>
+        <PageTitle emoji="📋" title="Activity" sub={<>{scope === 'all' ? "Everyone's actions across the Mandal — adds, edits, follow-ups, logins and more." : "Everything you've done in the app — adds, edits, follow-ups, logins and more."}</>} />
 
         {isAdmin && (
           <div className="inline-flex shrink-0 rounded-2xl border border-border-light bg-bg-base p-1 text-sm font-bold">

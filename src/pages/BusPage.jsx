@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Plus, X, Check, Trash2, RefreshCw, ArrowLeft, User, Users, Bus, Calendar, MapPin,
@@ -635,11 +636,7 @@ export default function BusPage({ user }) {
   return (
     <div className="mx-auto max-w-2xl p-3 sm:p-4">
       <div className="mb-4 flex items-center gap-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow"><Bus className="h-5 w-5" /></span>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-black text-text-main">Bus Seva</h1>
-          <p className="text-[11px] font-semibold text-text-muted">Bus bookings & seats for every trip</p>
-        </div>
+        <PageTitle emoji="🚌" title="Bus Seva" sub={<>Bus bookings & seats for every trip</>} className="flex-1" />
         <SyncStrip />
       </div>
 

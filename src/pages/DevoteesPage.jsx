@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import PageTitle from '../components/PageTitle';
 import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2 } from 'lucide-react';
 import { profileInviteLink } from '../utils/profileInvite';
 import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
 import { alertDevoteeCreated, alertDevoteeSaved, alertDevoteeSaveFailed, alertError, alertInfo, confirmDialog } from '../utils/sweetAlert';
 import { tagsByCategory, tagLabel, tagChipStyle } from '../services/tagCatalog';
-import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
+import { useReachFilter, ReachabilityPills, REACH_PILLS } from '../context/ReachabilityFilter';
 import { isBirthdayToday, isBirthdayWithin } from '../utils/birthdays';
 import { scoreMatch, devoteeSearchText } from '../utils/search';
 import { focusNextOnEnter } from '../utils/formNav';
@@ -408,6 +409,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const devotees = useMemo(() => scopeDevotees(user, allDevotees), [user, allDevotees]);
   const scopedToMe = isScopedUser(user);
   const { sel: reachSel, passesReach } = useReachFilter();
+  // Phones: the quick filters fold into a one-line summary until tapped open.
+  const [quickOpen, setQuickOpen] = useState(false);
   // Bal / Yuva Sabha segment pills. The directory is split by the 'bal-sabha'
   // tag: "Bal Sabha" = devotees WITH it, "Yuva Sabha" = everyone WITHOUT it.
   // Default hides Bal Sabha (children) — Yuva Sabha shown, Bal Sabha off.
@@ -997,16 +1000,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       {!isDevotee && (
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-main">🧑‍🤝‍🧑 {scopedToMe ? 'My Devotees' : 'Devotee Directory'}</h1>
-          {scopedToMe && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">Showing only the families you look after.</p>}
-          <p className="text-sm font-medium text-text-muted">
+        <PageTitle emoji="👥" title={scopedToMe ? 'My Devotees' : 'Devotee Directory'}
+          sub={<>
             {filteredDevotees.length === devotees.length
               ? `${devotees.length} members`
               : `${filteredDevotees.length} of ${devotees.length} members`}
-            {' '}· view profiles, edit details, generate QR passes.
-          </p>
-        </div>
+            {scopedToMe ? ' · only the families you look after' : ' · view profiles, edit details, QR passes'}
+          </>} />
         {canEdit && (
           <button onClick={() => { setFormData(blankForm); setShowAddModal(true); }}
             className="flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00223f]">
@@ -1141,6 +1141,23 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           </div>
         </div>
 
+        {/* Phones: one-line summary of the quick filters; tap to show/hide them. */}
+        <button type="button" onClick={() => setQuickOpen(v => !v)} aria-expanded={quickOpen}
+          className="sm:hidden flex w-full items-center gap-2 rounded-2xl border border-border-light bg-surface px-3.5 py-2.5 text-left">
+          <span className="text-base">🎛️</span>
+          <span className="min-w-0 flex-1 truncate text-xs font-bold text-text-main">
+            {[
+              filterGenders.length === 1 ? filterGenders[0] : 'All genders',
+              membersMode === 'heads' ? 'Family heads' : 'All members',
+              [showYuvaSabha && 'Yuva', showBalSabha && 'Bal'].filter(Boolean).join(' + ') || 'No sabha',
+              REACH_PILLS.filter(r => reachSel.includes(r.key)).map(r => r.label).join('/') || 'No reach',
+              filterKaryakartas === null ? 'All K.K.' : `${filterKaryakartas.length} K.K.`,
+            ].join(' · ')}
+          </span>
+          <span className="shrink-0 text-[11px] font-black text-primary">{quickOpen ? 'Hide ▴' : 'Change ▾'}</span>
+        </button>
+
+        <div className={`${quickOpen ? 'block' : 'hidden'} space-y-3 sm:block`}>
         {/* Row 2 — aligned filter bar (grouped, with dividers on wide screens) */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-border-light bg-surface/70 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,40,80,0.04)]">
           <FilterGroup label="Gender">
@@ -1195,6 +1212,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Filter Panel — relative z-30 so its open dropdowns overlay the devotee

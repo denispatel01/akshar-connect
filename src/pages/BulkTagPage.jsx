@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Tag, Save, Search, ChevronLeft, ChevronRight, User, UserCheck,
   Calendar, MapPin, Phone, Check, X,
@@ -258,9 +259,7 @@ export default function BulkTagPage() {
       {/* Header + sticky Save */}
       <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-bg-base/95 backdrop-blur border-b border-border-light">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg sm:text-xl font-black text-text-main tracking-tight flex items-center gap-2">
-            <Tag className="h-5 w-5 text-primary" /> Bulk Tagger
-          </h1>
+          <PageTitle emoji="🏷️" title="Bulk Tagger" />
           <button
             disabled={changedCount === 0 || saving}
             onClick={handleSaveAll}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import {
   Image as ImageIcon, Video, X, Send, Heart, MessageCircle, Trash2,
   Loader2, Sparkles, ChevronLeft, ChevronRight, Camera, Film, Pencil,
@@ -182,15 +183,7 @@ export default function FeedPage({ user }) {
     <div className="mx-auto w-full max-w-[1100px] px-4 py-5 sm:px-6">
       <div className="lg:max-w-2xl">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30">
-          <Sparkles className="h-5 w-5" />
-        </div>
-        <div>
-          <h1 className="font-display text-xl font-bold text-text-main leading-tight">Feed</h1>
-          <p className="text-xs text-text-muted">Share moments with the Mandal</p>
-        </div>
-      </div>
+      <PageTitle emoji="✨" title="Feed" sub={<>Share moments with the Mandal</>} />
 
       {/* Composer */}
       <div className="mt-4 rounded-3xl border border-border-light bg-surface p-3 shadow-sm">

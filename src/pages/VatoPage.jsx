@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageTitle from '../components/PageTitle';
 import { ChevronLeft, ChevronRight, Share2, Sparkles, CalendarDays, Shuffle, BookOpen, Copy, Check } from 'lucide-react';
 
 import { dataService } from '../services/dataService';
@@ -102,15 +103,7 @@ export default function VatoPage({ user }) {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30">
-            <BookOpen className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="font-display text-xl font-bold text-text-main leading-tight">Vato · વાતો</h1>
-            <p className="text-xs text-text-muted">Daily teachings to read & reflect</p>
-          </div>
-        </div>
+        <PageTitle emoji="📖" title="Vato · વાતો" sub={<>Daily teachings to read & reflect</>} />
         {/* Language toggle */}
         <div className="flex rounded-full border border-border-light bg-bg-base p-0.5 text-[11px] font-bold">
           {[['both', 'ગુ+EN'], ['gu', 'ગુજ'], ['en', 'EN']].map(([k, label]) => (

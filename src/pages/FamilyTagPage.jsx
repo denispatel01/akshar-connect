@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import PageTitle from '../components/PageTitle';
 import { Users, Search, Tag, CheckSquare, Square, ChevronDown, ChevronUp, Save, X, ShieldCheck, UserCheck, User, Calendar, MapPin, Filter } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { tagsByCategory, tagLabel, tagChipStyle, getMutuallyExclusiveKeys, TAG_CATEGORIES } from '../services/tagCatalog';
@@ -207,16 +208,9 @@ export default function FamilyTagPage({ user }) {
 
       {/* Page header */}
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-red-500 bg-red-50 px-2 py-0.5 rounded-full">Admin Only</span>
-          </div>
-          <h1 className="text-2xl font-black text-text-main">Family Tag Manager</h1>
-          <p className="text-sm text-text-muted mt-0.5">
-            Update tags on primary family heads — {primaryDevotees.length} families total.
-          </p>
-        </div>
-        <Users className="h-8 w-8 text-primary shrink-0 mt-1" />
+        <PageTitle emoji="🏠" title="Family Tag Manager"
+          badge={<span className="mb-1 inline-block rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-red-500">Admin Only</span>}
+          sub={<>Update tags on primary family heads — {primaryDevotees.length} families total.</>} />
       </div>
 
       {/* Toast */}
