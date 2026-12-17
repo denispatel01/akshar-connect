@@ -29,7 +29,7 @@ import {
 import { dataService } from '../services/dataService';
 import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
-import { ReachHero, ReachTiles, reachCounts } from '../components/ReachDashboard';
+import { ReachHero, ReachTiles, PriorityCard, reachCounts, isPriority } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
@@ -383,6 +383,9 @@ export default function DashboardPage({ setActivePage, user }) {
             )}
           />
           <ReachTiles counts={reach} onPick={openReach} ofLabel={isScopedUser(user) ? 'of your devotees' : 'of all devotees'} />
+          {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}
+          <PriorityCard list={devotees.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name)))}
+            onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
         </div>
       ) : (
       <div className="relative overflow-hidden rounded-3xl bg-primary p-6 text-white shadow-lg sm:p-8 lg:col-span-3 lg:order-1">

@@ -5,7 +5,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH, REACH_BY, NEEDS_TOUCH, ReachBadge, ReachHero, ReachTiles, reachCounts } from '../components/ReachDashboard';
+import { REACH, REACH_BY, NEEDS_TOUCH, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority } from '../components/ReachDashboard';
 
 // The full profile (edit, tags, QR, timeline) is reused from the Advanced page.
 const DevoteesPage = lazy(() => import('./DevoteesPage'));
@@ -13,7 +13,8 @@ const DevoteesPage = lazy(() => import('./DevoteesPage'));
 // ─────────────────────────────────────────────────────────────────────────────
 // Basic mode = this ONE screen. A sevak sees every devotee in the families they
 // look after, a dashboard of how close each one is (reach tags 100/75/50/10%),
-// and their yuva seva: give a personal touch to the 75/50/10% devotees, and get
+// priority devotees (introduced by Rakeshbhai / Ashishbhai) to contact first,
+// and their yuva seva: give a personal touch to the 75/50% devotees, and get
 // introduced (via Digeshbhai) to anyone they don't know yet.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ function PersonRow({ d, onOpen, compact = false }) {
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
             <span className="truncate text-sm font-bold text-text-main">{d.name}</span>
+            {isPriority(d) && <PriorityBadge />}
             <ReachBadge k={reachKeyOf(d)} />
           </span>
           <span className="block truncate text-[11px] text-text-muted">
@@ -86,6 +88,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
     return mine.filter(d => {
       const k = reachKeyOf(d);
       if (reach === 'touch' && !NEEDS_TOUCH.includes(k)) return false;
+      if (reach === 'priority' && !isPriority(d)) return false;
       if (reach === 'none' && REACH_BY[k]) return false;
       if (REACH_BY[reach] && k !== reach) return false;
       if (area && String(d.area || '').trim() !== area) return false;
@@ -107,6 +110,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   }, [view, filtered, mine]);
 
   const open = (d) => setProfileId(d.id);
+  const priorityList = useMemo(() => mine.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name))), [mine]);
   const shown = view === 'families' ? families.slice(0, limit) : filtered.slice(0, limit);
   const totalShown = view === 'families' ? families.length : filtered.length;
   const pickReach = (k) => {
@@ -132,6 +136,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         <ReachTiles className="mt-4" counts={counts} active={reach} onPick={pickReach} />
 
+        {/* ── Priority follow-up (Rakeshbhai / Ashishbhai references) ───── */}
+        <PriorityCard className="mt-4" list={priorityList} onOpen={open} onShowAll={() => pickReach('priority')} />
+
         {/* ── Yuva seva message ────────────────────────────────────────── */}
         <Card className="mt-4 overflow-hidden">
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -142,7 +149,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                 {counts.touch} {counts.touch === 1 ? 'devotee needs' : 'devotees need'} your personal touch 🙏
               </h2>
               <ul className="mt-2 space-y-1.5 text-sm text-text-main">
-                <li>📞 Contact your <b>75%</b> ({counts['reach-moderate']}), <b>50%</b> ({counts['reach-50']}) and <b>10%</b> ({counts['reach-unknown']}) devotees more often. Call them, meet them, and give them a personal touch.</li>
+                <li>📞 Contact your <b>75%</b> ({counts['reach-moderate']}) and <b>50%</b> ({counts['reach-50']}) devotees more often. Call them, meet them, and give them a personal touch.</li>
                 {!isCoordinator && <li>🤝 Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</li>}
                 <li className="font-semibold text-primary">✨ Every devotee you bring closer is your yuva seva.</li>
               </ul>
@@ -181,6 +188,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           </div>
           <Chips value={reach} onChange={setReach} items={[
             ['all', 'All', counts.all],
+            ...(counts.priority ? [['priority', '⭐ Priority', counts.priority]] : []),
             ['touch', '🎯 Needs touch', counts.touch],
             ...REACH.map(r => [r.key, `${r.emoji} ${r.pct}`, counts[r.key]]),
             ...(counts.none ? [['none', '⚪ Not rated', counts.none]] : []),
@@ -199,7 +207,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         </div>
 
         <p className="mb-2 px-1 text-xs font-semibold text-text-muted">
-          {REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].pct} · ${REACH_BY[reach].title} — ${REACH_BY[reach].sub}` : reach === 'touch' ? '🎯 75%, 50% and 10% devotees — call and meet them' : reach === 'none' ? 'Not rated yet' : 'Everyone'}
+          {REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].pct} · ${REACH_BY[reach].title} — ${REACH_BY[reach].sub}` : reach === 'touch' ? '🎯 75% and 50% devotees — call and meet them' : reach === 'priority' ? '⭐ Introduced by Rakeshbhai / Ashishbhai — contact them first' : reach === 'none' ? 'Not rated yet' : 'Everyone'}
           {' · '}{totalShown} {view === 'families' ? 'families' : 'people'}
         </p>
 
