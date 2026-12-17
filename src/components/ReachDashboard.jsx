@@ -120,12 +120,14 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
       {counts && counts.total > 0 && (
         <div className="relative mt-5">
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-l-full bg-white" style={{ width: `${(counts['reach-active'] / counts.total) * 100}%` }} />
-            <div className="h-full rounded-r-full bg-white/55" style={{ width: `${(counts.sadbhav / counts.total) * 100}%` }} />
+            {(() => { const r = counts.fam?.['reach-active'] || 0, sd = counts.fam?.sadbhav || 0, t = (r + sd) || 1; return (<>
+            <div className="h-full rounded-l-full bg-white" style={{ width: `${(r / t) * 100}%` }} />
+            <div className="h-full rounded-r-full bg-white/55" style={{ width: `${(sd / t) * 100}%` }} />
+            </>); })()}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-white/85">
-            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white" />Regular · {counts['reach-active']}</span>
-            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white/55" />Sadbhav · {counts.sadbhav}</span>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white" />Regular · {counts.fam?.['reach-active'] || 0} families</span>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white/55" />Sadbhav · {counts.fam?.sadbhav || 0} families</span>
           </div>
         </div>
       )}
@@ -133,12 +135,12 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
   );
 }
 
-// Big devotee number with the family count beside it.
-function GroupNums({ n, f, cls }) {
+// Category cards count FAMILIES only (simpler than devotees + families).
+function GroupNums({ f, cls }) {
   return (
-    <div className="mt-2 flex flex-wrap items-end gap-x-4 gap-y-1">
-      <div><p className={`text-4xl font-black leading-none ${cls}`}>{n}</p><p className="mt-1 text-[11px] font-bold text-text-muted">devotees</p></div>
-      <div><p className="text-2xl font-black leading-none text-text-main">{f ?? 0}</p><p className="mt-1 text-[11px] font-bold text-text-muted">🏠 families</p></div>
+    <div className="mt-2">
+      <p className={`text-4xl font-black leading-none ${cls}`}>{f ?? 0}</p>
+      <p className="mt-1 text-[11px] font-bold text-text-muted">families</p>
     </div>
   );
 }
@@ -149,7 +151,7 @@ function GroupNums({ n, f, cls }) {
 // 'reach-moderate' | 'reach-50' | 'reach-unknown' | 'none'.
 export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees', className = '' }) {
   const [more, setMore] = useState(false);
-  const share = (n) => (counts.total ? Math.round((n / counts.total) * 100) : 0);
+  const share = (n) => (counts.families ? Math.min(100, Math.round((n / counts.families) * 100)) : 0);
   const reg = REACH_BY['reach-active'];
   const sadOn = active === 'sadbhav' || SADBHAV_KEYS.includes(active);
   const card = (on) => `rounded-3xl border bg-surface p-4 text-left transition-colors hover:border-primary sm:p-5 ${on ? 'border-primary ring-2 ring-primary/30' : 'border-border-light'}`;
@@ -158,14 +160,14 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active')}>
           <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-emerald-500" />Regular</span>
-          <GroupNums n={counts['reach-active']} f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
+          <GroupNums f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
           <p className="mt-1.5 text-[11px] text-text-muted">{reg.sub}</p>
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts['reach-active'])}%` }} /></div>
-          <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts['reach-active'])}% {ofLabel}</p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
+          <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
         </button>
         <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn)}`}>
           <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" />Sadbhav</span>
-          <GroupNums n={counts.sadbhav} f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
+          <GroupNums f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
           <p className="mt-1.5 text-[11px] text-text-muted">Have sadbhav — need your personal touch</p>
           {/* 75% / 50% split — tap one to see just those */}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -175,8 +177,8 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
               return (
                 <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
                   className={`rounded-xl px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-bg-base hover:bg-orange-50 dark:hover:bg-orange-950'}`}>
-                  <span className={`block text-base font-black leading-none ${on ? '' : r.text}`}>{counts[k]}</span>
-                  <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short} · 🏠 {counts.fam?.[k] ?? 0}</span>
+                  <span className={`block text-base font-black leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
+                  <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
                 </button>
               );
             })}
@@ -193,8 +195,8 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
               {counts['reach-unknown'] > 0 && (
                 <button onClick={() => onPick?.('reach-unknown')} className="flex w-full items-center gap-3 py-3 text-left">
                   <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400" />
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Darshan only · {counts['reach-unknown']}</span>
-                    <span className="block text-[11px] text-text-muted">{counts.fam?.['reach-unknown'] ?? 0} families · only for Prabodh Swamiji darshan in Surat — not counted in your total</span></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Darshan only · {counts.fam?.['reach-unknown'] ?? 0} families</span>
+                    <span className="block text-[11px] text-text-muted">Only for Prabodh Swamiji darshan in Surat — not counted in your total</span></span>
                   <span className="text-xs font-bold text-primary">Show →</span>
                 </button>
               )}

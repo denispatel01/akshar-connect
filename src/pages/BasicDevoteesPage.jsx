@@ -161,10 +161,10 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-black uppercase tracking-wider text-primary">Your yuva seva</p>
               <h2 className="text-lg font-black leading-snug text-text-main">
-                {counts.sadbhav} Sadbhav {counts.sadbhav === 1 ? 'devotee needs' : 'devotees need'} your personal touch 🙏
+                {counts.fam?.sadbhav || 0} Sadbhav {counts.fam?.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏
               </h2>
               <ul className="mt-2 space-y-1.5 text-sm text-text-main">
-                <li>📞 Contact your <b>Sadbhav</b> devotees ({counts['reach-moderate']} at 75%, {counts['reach-50']} at 50%) more often. Call them, meet them, and give them a personal touch.</li>
+                <li>📞 Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</li>
                 {!isCoordinator && <li>🤝 Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</li>}
                 <li className="font-semibold text-primary">✨ Every devotee you bring closer is your yuva seva.</li>
               </ul>
@@ -172,7 +172,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
               <button onClick={() => pickReach('sadbhav')}
                 className="w-full whitespace-nowrap rounded-2xl bg-primary px-4 py-3 text-sm font-black text-white hover:bg-primary-hover">
-                🎯 Show the {counts.sadbhav} →
+                🎯 Show them →
               </button>
               {!isCoordinator && (
                 <div className="flex gap-2">
