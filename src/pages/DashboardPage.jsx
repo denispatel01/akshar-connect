@@ -429,28 +429,6 @@ export default function DashboardPage({ setActivePage, user }) {
 
       {/* Darshan + Today's Inspiration — side by side on desktop (half each),
           stacked full-width on mobile. Darshan sits first, right after the banner. */}
-      {/* Quick tools — Groww-style row of coloured icon shortcuts (only pages this user can open). */}
-      {(() => {
-        const want = ['attendance', 'followups', 'calendar', 'swadhyay', 'reports', 'bus', 'vato', 'feed'];
-        const items = getAllNavItems(user, 'advanced');
-        const tools = want.map(id => items.find(i => i.id === id)).filter(Boolean).slice(0, 8);
-        if (tools.length < 3) return null;
-        const tints = ['green', 'pink', 'blue', 'purple', 'teal', 'amber', 'orange', 'slate'];
-        return (
-          <div className="rounded-xl border border-border-light bg-surface p-3 lg:col-span-3 lg:order-2">
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><LayoutGrid className="h-3.5 w-3.5" /> Quick tools</p>
-            <div className="grid grid-cols-4 gap-y-3 sm:grid-cols-8">
-              {tools.map((t, i) => (
-                <button key={t.id} onClick={() => setActivePage(t.id)} className="flex flex-col items-center gap-1 text-center">
-                  <IconTile icon={t.icon} tone={tints[i % tints.length]} size="lg" />
-                  <span className="text-[10.5px] leading-tight text-text-main">{t.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:col-span-3 lg:order-2 lg:items-start">
         <DarshanSlider />
         <div className="rounded-xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col">
@@ -500,50 +478,9 @@ export default function DashboardPage({ setActivePage, user }) {
         </div>
       </div>
 
-      {/* Needs attention — actionable data gaps (staff only) */}
-      {!isDevotee && (() => {
-        const isAdmin = user?.role === 'Admin';
-        const chips = [];
-        if (birthdaysToday.length) chips.push({ key: 'bday', label: `${birthdaysToday.length} birthday${birthdaysToday.length === 1 ? '' : 's'} today`, icon: Cake, cls: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900', onClick: () => setShowTodayBdays(true) });
-        // Ghari seva season is over — the "to collect" chip is hidden. Re-enable
-        // by restoring this push when Ghari collection is active again.
-        // if (ghariPendingKg > 0) chips.push({ key: 'ghari', label: `${fmtKg(ghariPendingKg)} Ghari to collect`, icon: TrendingUp, cls: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-900', onClick: () => setActivePage('ghari') });
-        const roseCls = 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-900';
-        const amberCls = 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900';
-        // Separate male / female chips so each list goes to the right karyakarta.
-        if (isAdmin && nMissingMobileM) chips.push({ key: 'mob-m', label: `${nMissingMobileM} missing mobile (male)`, icon: Phone, cls: roseCls, onClick: () => setActivePage('data') });
-        // Female mobiles are intentionally not collected — don't flag them as missing.
-        if (isAdmin && nMissingMobileU) chips.push({ key: 'mob-u', label: `${nMissingMobileU} missing mobile (unspecified)`, icon: Phone, cls: roseCls, onClick: () => setActivePage('data') });
-        if (isAdmin && nMissingDobM) chips.push({ key: 'dob-m', label: `${nMissingDobM} missing DOB (male)`, icon: Star, cls: amberCls, onClick: () => setActivePage('data') });
-        if (isAdmin && nMissingDobF) chips.push({ key: 'dob-f', label: `${nMissingDobF} missing DOB (female)`, icon: Star, cls: amberCls, onClick: () => setActivePage('data') });
-        if (isAdmin && nMissingDobU) chips.push({ key: 'dob-u', label: `${nMissingDobU} missing DOB (unspecified)`, icon: Star, cls: amberCls, onClick: () => setActivePage('data') });
-        if (!chips.length) return null;
-        return (
-          <div className="rounded-xl border border-border-light bg-surface p-4 shadow-xs lg:col-span-3 lg:order-3">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">
-              <TrendingUp className="h-4 w-4 text-[#FF862A]" /> Needs attention
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {chips.map((c) => (
-                <button key={c.key} onClick={c.onClick}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-transform active:scale-95 ${c.cls}`}>
-                  <c.icon className="h-3.5 w-3.5" /> {c.label}
-                  <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* Stats Summary Cards — bifurcated into Male & Female sections because some
-          labels only make sense per gender. Total Devotees & Families appear in both. */}
+      {/* Birthdays today card (devotee view) */}
+      {isDevotee && (
       <div className="lg:col-span-2 lg:order-4 space-y-6">
-        {!isDevotee ? (<>
-        {/* Overview numbers now live in the hero above. */}
-        {/* Families by tag — every tag, categorized + collapsible, family count */}
-        <TagCounts devotees={devotees} onOpenTag={openByTag} />
-        </>) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           <button type="button" onClick={() => setShowTodayBdays(true)} className={statCardCls} title="View birthdays today">
             <div className="flex items-center justify-between mb-3">
@@ -556,12 +493,12 @@ export default function DashboardPage({ setActivePage, user }) {
             <p className="text-[11px] font-semibold text-purple-600 mt-1">Tap to view celebrating today</p>
           </button>
         </div>
-        )}
       </div>
+      )}
 
-      {/* Karyakartas — split into Male & Female panes. Tap a name to open the
-          devotees under that karyakarta. */}
-      {!isDevotee && (karyakartaPanes.male.length > 0 || karyakartaPanes.female.length > 0 || karyakartaPanes.other.length > 0) && (
+      {/* Karyakartas panes removed from Home for a calmer layout — still reachable
+          by tapping the "karyakarta" stat or from the Devotees directory. */}
+      {false && (
         <div id="kk-panes" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:col-span-3 lg:order-6">
           {[
             { key: 'male', title: 'Male Karyakartas', rows: karyakartaPanes.male, tone: 'text-blue-600', chip: 'bg-blue-50 text-blue-600 dark:bg-blue-950' },
@@ -717,8 +654,8 @@ export default function DashboardPage({ setActivePage, user }) {
         )}
       </div>
 
-      {/* Quick Actions */}
-      {!isDevotee && (
+      {/* Quick Actions removed from Home for a calmer layout (use the bottom nav / Menu). */}
+      {false && (
       <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs lg:col-span-3 lg:order-7">
         <h2 className="text-base font-bold text-text-main mb-4">⚡ Quick Actions</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
