@@ -95,11 +95,17 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
   // Area pills follow the other filters: only areas (and counts) of the people
   // currently matching — e.g. pick "Distant" and you see the Distant devotees' areas.
+  // Counts follow the 👤/🏠 toggle: people in People view, families in Families view.
   const areas = useMemo(() => {
     const m = new Map();
-    beforeArea.forEach(d => { const k = String(d.area || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); });
-    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [beforeArea]);
+    beforeArea.forEach(d => {
+      const k = String(d.area || '').trim(); if (!k) return;
+      if (!m.has(k)) m.set(k, new Set());
+      m.get(k).add(view === 'families' ? (d.familyId || d.id) : d.id);
+    });
+    return [...m.entries()].map(([a, set]) => [a, set.size]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [beforeArea, view]);
+  const allAreasCount = useMemo(() => (view === 'families' ? new Set(beforeArea.map(d => d.familyId || d.id)).size : beforeArea.length), [beforeArea, view]);
   // A picked area that no longer has anyone in it resets to "All areas".
   useEffect(() => { if (area && !areas.some(([a]) => a === area)) setArea(''); }, [areas, area]);
 
@@ -216,7 +222,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {areas.length > 0 && (
             <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0 [scrollbar-width:none]">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
-              {[['', `All areas ${beforeArea.length}`], ...areas.map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
+              {[['', `All areas ${allAreasCount}`], ...areas.map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
                 <button key={id || 'all'} onClick={() => setArea(id)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${area === id ? 'bg-text-main text-bg-base' : 'text-text-muted hover:text-text-main'}`}>
                   {label}
