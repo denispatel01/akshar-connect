@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
@@ -1090,7 +1091,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                     <button key={d.id} disabled={already} onClick={() => addToDrive(d.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface p-2.5 text-left transition-colors ${already ? 'opacity-50' : 'hover:border-primary'} mb-1.5`}>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-text-main">{d.name}</p>
+                        <p className="truncate text-sm font-bold text-text-main">{shortName(d)}</p>
                         <p className="truncate text-[11px] text-text-muted">{d.area || 'No area'}{d.mobile ? ` · 📱 ${d.mobile}` : ''}</p>
                       </div>
                       {already ? <span className="shrink-0 text-[11px] font-bold text-emerald-600">In drive ✓</span>
@@ -1131,7 +1132,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                 <div className="min-w-0 flex-1 cursor-pointer" onClick={() => toggleCard(d.id)}>
                   <div className="flex items-center gap-2">
                     <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                    <p className="text-sm font-bold text-text-main break-words">{d.name}</p>
+                    <p className="text-sm font-bold text-text-main break-words">{shortName(d)}</p>
                     {contacted(f) && <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
                     {d.external
                       ? <span className="shrink-0 rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold text-violet-700" title="Tracked in this drive only — not a devotee record">External</span>
@@ -1258,7 +1259,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                       return (
                         <div key={member.id} className="flex items-center gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12px] font-semibold text-text-main">{member.name}</p>
+                            <p className="truncate text-[12px] font-semibold text-text-main">{shortName(member)}</p>
                             {mf.contactedBy && <p className="truncate text-[10px] text-text-muted">by {mf.contactedBy}</p>}
                           </div>
                           <select value={mf.outcome || ''} onChange={e => save(member.id, { outcome: e.target.value })}

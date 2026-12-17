@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import PageTitle from '../components/PageTitle';
 import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2 } from 'lucide-react';
@@ -480,13 +481,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     .sort((a, b) => (a.name || '').localeCompare(b.name || '')), [devotees]);
   const headNameByFamilyId = useMemo(() => {
     const m = new Map();
-    familyHeads.forEach(h => m.set(h.familyId, h.name));
+    familyHeads.forEach(h => m.set(h.familyId, h)); // whole head record → shortName uses first/last fields
     return m;
   }, [familyHeads]);
   const familyHeadLabel = (fid) => {
     if (!fid) return '—';
     const nm = headNameByFamilyId.get(fid);
-    return nm ? `${nm} · ${fid}` : fid;
+    return nm ? shortName(nm) : fid; // "Member of Ravi Papoliwala's family"
   };
 
   const uniqueKaryakartas = useMemo(() => [...new Set(devotees.map(d => d.followupKaryakarta).filter(Boolean))].sort(), [devotees]);
@@ -1386,7 +1387,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                             <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=003158&color=fff&bold=true&name=' + encodeURIComponent(devotee.name || '?')}
                               alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-border-light" />
                             <div className="min-w-0">
-                              <p className="font-bold text-text-main truncate max-w-[220px]">{devotee.name}</p>
+                              <p className="font-bold text-text-main truncate max-w-[220px]" title={devotee.name}>{shortName(devotee)}</p>
                               {devotee.yuvakType && <p className="text-[11px] font-semibold text-text-muted truncate">{devotee.yuvakType}</p>}
                             </div>
                           </div>
@@ -1458,7 +1459,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   alt={devotee.name} className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-2xl object-cover ring-2 ring-[#EAF0F7] group-hover:ring-[#003158]/20 transition" />
                 <div className="min-w-0 flex-1">
                   {devotee.wing && <span className="text-[9.5px] font-bold text-accent uppercase tracking-wider block mb-0.5">{devotee.wing}</span>}
-                  <h3 className="text-[15px] font-bold text-text-main leading-tight truncate">{devotee.name}</h3>
+                  <h3 className="text-[15px] font-bold text-text-main leading-tight truncate" title={devotee.name}>{shortName(devotee)}</h3>
 
                   {/* First-glance priority: contact, full address, DOB, karyakarta */}
                   <div className="mt-2 space-y-1.5">
@@ -1754,7 +1755,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                                   alt={m.name} className="h-8 w-8 rounded-lg object-cover border border-border-light shrink-0" />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-[13px] font-bold leading-snug text-text-main break-words">
-                                    {m.name}{isThis && <span className="ml-1.5 text-[10px] font-bold text-primary">(this profile)</span>}
+                                    {shortName(m)}{isThis && <span className="ml-1.5 text-[10px] font-bold text-primary">(this profile)</span>}
                                   </p>
                                   <p className="text-xs font-semibold text-text-muted truncate">
                                     {m.type === 'Primary' ? '★ Head of family' : (m.relation || 'Member')}{mAge !== '' ? ` · ${mAge} yrs` : ''}

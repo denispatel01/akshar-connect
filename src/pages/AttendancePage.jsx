@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { CalendarCheck, Users, ChevronDown, Trophy, ShieldAlert, Loader2 } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -134,7 +135,7 @@ export default function AttendancePage({ user }) {
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>
                     {i < 3 ? <Trophy className="h-3.5 w-3.5" /> : i + 1}
                   </span>
-                  <p className="min-w-0 flex-1 truncate text-sm font-bold text-text-main">{d.name}</p>
+                  <p className="min-w-0 flex-1 truncate text-sm font-bold text-text-main">{shortName(d)}</p>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-black text-text-main">{d.attended}<span className="text-xs font-semibold text-text-muted">/{data.sessionCount}</span></p>
                     <p className="text-[10px] font-semibold text-text-muted">{data.sessionCount ? Math.round((d.attended / data.sessionCount) * 100) : 0}%</p>

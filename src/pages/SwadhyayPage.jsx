@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import { Music, Headphones, BookOpen, Check, Flame, Minus, Plus, Sparkles, ChevronLeft, ChevronRight, BarChart3, X, Trophy, Bell } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -133,7 +134,7 @@ function SwadhyayGroupReport({ onClose }) {
                 <div key={p.id} className="flex items-center gap-3 border-b border-border-light/60 px-3 py-2.5 last:border-0">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>{i < 3 ? <Trophy className="h-3.5 w-3.5" /> : i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-text-main">{p.name}</p>
+                    <p className="truncate text-sm font-bold text-text-main">{shortName(p)}</p>
                     <div className="mt-0.5 flex items-center gap-1">
                       {last7Keys.slice().reverse().map((k) => (
                         <span key={k} className={`h-1.5 w-4 rounded-full ${p.days.has(k) ? 'bg-emerald-500' : 'bg-bg-base border border-border-light'}`} />

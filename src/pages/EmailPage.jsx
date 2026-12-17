@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import {
   Mail, Send, Search, X, Users, History, Check, ShieldAlert,
@@ -267,7 +268,7 @@ export default function EmailPage({ user }) {
                 <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-2xl border border-border-light bg-surface shadow-xl">
                   {searchResults.map((d) => (
                     <button key={d.id} onClick={() => { addRecipients([d]); setSearch(''); }} className="block w-full px-3.5 py-2.5 text-left text-sm hover:bg-bg-base">
-                      <span className="font-bold text-text-main">{d.name}</span>
+                      <span className="font-bold text-text-main">{shortName(d)}</span>
                       <span className="text-xs text-text-muted"> · {d.email}</span>
                     </button>
                   ))}

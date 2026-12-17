@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { shortName } from '../utils/names';
 import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
@@ -37,7 +38,7 @@ function PersonRow({ d, onOpen, compact = false }) {
       <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
         <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{d.name}</span>
+          <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{shortName(d)}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
             {isPriority(d) && <PriorityBadge />}
             <ReachBadge k={reachKeyOf(d)} />
@@ -249,7 +250,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                     className="flex w-full items-center gap-3 py-3 text-left">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-50 text-xl dark:bg-orange-950">🏠</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-[15px] font-black leading-snug text-text-main">{f.head?.name}</span>
+                      <span className="block break-words text-[15px] font-black leading-snug text-text-main">{shortName(f.head)}</span>
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
                         {[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}
                         <span>{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>

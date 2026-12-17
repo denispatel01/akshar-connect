@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
 
@@ -236,7 +237,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
             <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
               <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
               <span className="min-w-0 flex-1">
-                <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{d.name}</span>
+                <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{shortName(d)}</span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
                   <span>Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>

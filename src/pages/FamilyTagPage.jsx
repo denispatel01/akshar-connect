@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { Users, Search, Tag, CheckSquare, Square, ChevronDown, ChevronUp, Save, X, ShieldCheck, UserCheck, User, Calendar, MapPin, Filter } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -423,7 +424,7 @@ export default function FamilyTagPage({ user }) {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-text-main truncate">{d.name}</p>
+                  <p className="text-sm font-bold text-text-main truncate">{shortName(d)}</p>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
                     {d.mobile && <span className="text-[11px] text-text-muted">{d.mobile}</span>}
                     {d.area && <span className="text-[11px] text-text-muted">{d.area}</span>}

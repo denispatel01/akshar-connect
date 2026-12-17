@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import { Bell, X, Cake, MessageSquare, CalendarClock, PhoneCall, UserPlus, Megaphone, Check } from 'lucide-react';
 import { dataService } from '../services/dataService';
@@ -210,7 +211,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                     <div key={d.id} role="button" tabIndex={0}
                       onClick={() => go('devotees', { openDevoteeId: d.id })}
                       className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10 px-3 py-2.5 transition-colors hover:bg-rose-100 dark:hover:bg-rose-500/20">
-                      <span className="text-sm font-bold text-text-main truncate">{d.name}</span>
+                      <span className="text-sm font-bold text-text-main truncate">{shortName(d)}</span>
                       {wa && (
                         <a href={wa} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
                           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600">
@@ -234,7 +235,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <div key={devotee.id} role="button" tabIndex={0}
                     onClick={() => go('devotees', { devoteesPreset: 'upcomingBirthdays', openDevoteeId: devotee.id })}
                     className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-bg-base px-3 py-2 transition-colors hover:bg-surface">
-                    <span className="text-sm font-semibold text-text-main truncate">{devotee.name}</span>
+                    <span className="text-sm font-semibold text-text-main truncate">{shortName(devotee)}</span>
                     <span className="text-[11px] font-bold text-text-muted shrink-0">{birthdayDate(info)}</span>
                   </div>
                 ))}
@@ -273,7 +274,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <div key={d.id} role="button" tabIndex={0}
                     onClick={() => go('devotees', { openDevoteeId: d.id })}
                     className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 px-3 py-2 transition-colors hover:bg-emerald-100 dark:hover:bg-emerald-500/20">
-                    <span className="text-sm font-semibold text-text-main truncate">{d.name}</span>
+                    <span className="text-sm font-semibold text-text-main truncate">{shortName(d)}</span>
                     <span className="text-[11px] font-bold text-text-muted shrink-0">{String(d.createdOn || '').slice(0, 10)}</span>
                   </div>
                 ))}

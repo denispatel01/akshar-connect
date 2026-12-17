@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { shortName } from '../utils/names';
 import {
   Users,
   TrendingUp,
@@ -640,7 +641,7 @@ export default function DashboardPage({ setActivePage, user }) {
                         <Cake className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-text-main leading-snug break-words">{devotee.name}</p>
+                        <p className="text-sm font-bold text-text-main leading-snug break-words">{shortName(devotee)}</p>
                         <p className="text-[11px] text-text-muted">{birthdayDate(info)}{info.turning ? ` · turning ${info.turning}` : ''}</p>
                       </div>
                     </div>
@@ -752,7 +753,7 @@ export default function DashboardPage({ setActivePage, user }) {
                       <div className="flex items-center gap-3 mb-2">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white shrink-0"><Cake className="h-5 w-5" /></div>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-text-main truncate">{d.name}</p>
+                          <p className="text-sm font-bold text-text-main truncate">{shortName(d)}</p>
                           <p className="text-[11px] font-semibold text-purple-600">🎂 Turning {new Date().getFullYear() - new Date(d.dob).getFullYear()} today</p>
                         </div>
                       </div>

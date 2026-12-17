@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
@@ -72,7 +73,7 @@ function DevoteePicker({ value, name, onPick }) {
           {results.map((d) => (
             <button key={d.id} onClick={() => { onPick(d); setQ(''); setOpen(false); }}
               className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
-              <span className="font-bold text-text-main">{d.name}</span>
+              <span className="font-bold text-text-main">{shortName(d)}</span>
               {d.mobile ? <span className="text-xs text-text-muted"> · {d.mobile}</span> : null}
               {d.area ? <span className="text-xs text-text-muted"> · {d.area}</span> : null}
             </button>
@@ -145,7 +146,7 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
             {results.map((d) => (
               <button key={d.id} onClick={() => addDevotee(d)}
                 className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
-                <span className="font-bold text-text-main">{d.name}</span>
+                <span className="font-bold text-text-main">{shortName(d)}</span>
                 {d.area ? <span className="text-xs text-text-muted"> · {d.area}</span> : null}
               </button>
             ))}

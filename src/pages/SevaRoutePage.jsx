@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
@@ -991,7 +992,7 @@ function VisitReport({ areas, devoteesByArea, visits, driveName, onBack }) {
           <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs font-bold text-text-muted">New devotees (joined &lt; 120 days) — {newOnes.length}</div>
           {newOnes.slice(0, 50).map((d, i) => (
             <div key={`${d.id}-${i}`} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-sm last:border-0">
-              <span className="flex-1 truncate font-semibold text-text">{d.name}</span>
+              <span className="flex-1 truncate font-semibold text-text">{shortName(d)}</span>
               <span className="text-xs text-text-muted">{d.area || '—'}</span>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${statusOf(d) === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}`}>{statusOf(d) === 'done' ? 'done' : 'not yet'}</span>
             </div>

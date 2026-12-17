@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
@@ -93,7 +94,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
               className="flex w-full items-center gap-3 border-b border-border-light px-3 py-2.5 text-left last:border-0 hover:bg-bg-base">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold text-white">{d.name?.[0] || '?'}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-text-main">{d.name}</span>
+                <span className="block truncate text-sm font-bold text-text-main">{shortName(d)}</span>
                 <span className="block truncate text-[11px] text-text-muted">{[d.area, d.mobile].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
