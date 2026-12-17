@@ -1777,9 +1777,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
                     {tab === 'Satsang & Seva' && (<>
                       <InfoCard tone="green" icon={Star} title="Satsang">
-                        {rows('green', satsangRows)}
-                        <IconRow tone="green" icon={Home} label="Family role" value={sd.type === 'Primary' ? 'Head of their own family'
-                          : sd.familyId ? `Member of ${familyHeadLabel(sd.familyId)}'s family${sd.relation ? ` · ${sd.relation}` : ''}` : 'Not linked to a family yet'} />
+                        {satsangRows.length ? rows('green', satsangRows) : empty('No satsang details yet.')}
                       </InfoCard>
                       <SevaSection devotee={sd} open onToggle={() => {}} />
                     </>)}
@@ -1787,6 +1785,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                     {tab === 'Family & Work' && (<>
                       <InfoCard tone="purple" icon={Users} title={`Family · ${familyMembers.length}`}
                         right={<span className="font-mono text-[10px] text-text-muted">{sd.familyId || '—'}</span>}>
+                        <IconRow tone="purple" icon={Home} label="Family role" value={sd.type === 'Primary' ? 'Head of their own family'
+                          : sd.familyId ? `Member of ${familyHeadLabel(sd.familyId)}'s family${sd.relation ? ` · ${sd.relation}` : ''}` : 'Not linked to a family yet'} />
                         {familyMembers.map((m) => {
                           const mAge = deriveAge(m.dob);
                           const isThis = m.id === sd.id;
