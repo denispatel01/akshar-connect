@@ -34,12 +34,12 @@ function PersonRow({ d, onOpen, compact = false }) {
   const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, !compact && d.area ? d.area : null].filter(Boolean).join(' · ');
   // Full name always visible (wraps to a 2nd line if long); badges + details below it.
   return (
-    <div className="flex items-center gap-2.5 py-2">
+    <div className="flex items-center gap-2.5 py-1.5">
       <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
+        <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
         <span className="min-w-0 flex-1">
-          <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{shortName(d)}</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
+          <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
             {isPriority(d) && <PriorityBadge />}
             <ReachBadge k={reachKeyOf(d)} />
             {soon && <b className="text-violet-600">🎂 {birthdayLabel(bi)}</b>}
@@ -247,11 +247,11 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
               return (
                 <Card key={f.id} className="px-4">
                   <button onClick={() => setOpenFam(prev => { const n = new Set(prev); n.has(f.id) ? n.delete(f.id) : n.add(f.id); return n; })}
-                    className="flex w-full items-center gap-3 py-3 text-left">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-50 text-xl dark:bg-orange-950">🏠</span>
+                    className="flex w-full items-center gap-2.5 py-2 text-left">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-base dark:bg-orange-950">🏠</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words text-[15px] font-black leading-snug text-text-main">{shortName(f.head)}</span>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
+                      <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(f.head)}</span>
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                         {[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}
                         <span>{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>
                       </span>

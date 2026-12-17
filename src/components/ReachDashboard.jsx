@@ -81,11 +81,11 @@ export function reachCounts(list) {
 export function ReachBadge({ k }) {
   const r = REACH_BY[k];
   if (!r) return <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">Not rated</span>;
-  return <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${r.chip}`}>{r.name}</span>;
+  return <span className={`shrink-0 rounded px-1.5 py-px text-[10px] font-bold ${r.chip}`}>{r.name}</span>;
 }
 
 export function PriorityBadge() {
-  return <span className="shrink-0 rounded-full bg-violet-50 px-1.5 py-0.5 text-[10px] font-black text-violet-700 dark:bg-violet-950 dark:text-violet-300">⭐ Priority</span>;
+  return <span className="shrink-0 rounded bg-violet-50 px-1.5 py-px text-[10px] font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">⭐ Priority</span>;
 }
 
 export const greetingPart = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -233,12 +233,12 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
       </div>
       <ul className="divide-y divide-border-light px-4">
         {list.slice(0, limit).map(d => (
-          <li key={d.id} className="flex items-center gap-2.5 py-2">
+          <li key={d.id} className="flex items-center gap-2.5 py-1.5">
             <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-              <Avatar id={d.id} name={d.name} size="h-9 w-9 text-xs" />
+              <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
               <span className="min-w-0 flex-1">
-                <span className="block break-words text-[15px] font-bold leading-snug text-text-main">{shortName(d)}</span>
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-text-muted">
+                <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
+                <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
                   <span>Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>
                 </span>
