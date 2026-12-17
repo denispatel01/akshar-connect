@@ -213,12 +213,12 @@ function AuditFooter({ d }) {
 // Collapsible card used for each profile section so a long profile stays tidy.
 function Collapsible({ title, open, onToggle, children }) {
   return (
-    <div className="overflow-hidden rounded-3xl border border-border-light bg-surface">
-      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-bg-base/50 sm:px-5">
-        <span className="text-[15px] font-black text-text-main">{title}</span>
+    <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-bg-base/50 sm:px-4">
+        <span className="text-sm font-black text-text-main">{title}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="border-t border-border-light px-4 py-3 sm:px-5">{children}</div>}
+      {open && <div className="border-t border-border-light px-3 py-1.5 sm:px-4">{children}</div>}
     </div>
   );
 }
@@ -951,17 +951,17 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
     const d = selectedDevotee;
     const isSelf = d.type === 'Primary';
     return (
-      <div className="col-span-full">
-        <div className="text-xs font-semibold text-text-muted">Family role</div>
+      <div className="col-span-full flex items-start gap-2 py-1.5 text-[13px]">
+        <div className="w-28 shrink-0 pt-px text-xs text-text-muted">Family role</div>
         {isSelf ? (
-          <p className="text-sm font-bold text-text-main">★ Head of their own family</p>
+          <p className="text-[13px] font-semibold text-text-main">★ Head of their own family</p>
         ) : d.familyId ? (
-          <div className="text-sm font-semibold text-text-main">
+          <div className="text-[13px] font-semibold text-text-main">
             <p>Member of <span className="text-primary font-bold">{familyHeadLabel(d.familyId)}</span>'s family</p>
             {d.relation && <p className="mt-0.5 text-xs text-text-muted">Relation: {d.relation}</p>}
           </div>
         ) : (
-          <p className="text-sm font-semibold text-text-muted">Not linked to a family yet</p>
+          <p className="text-[13px] font-semibold text-text-muted">Not linked to a family yet</p>
         )}
       </div>
     );
@@ -1651,7 +1651,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               const reach = REACH_BY[reachKeyOf(sd)];
               const prio = priorityBy(sd);
               const showMob = canSeeMobileOf(sd) && val(sd.mobile) !== '—';
-              const chip = 'rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white';
+              const chip = 'rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold text-white';
               const infoRows = [
                 showMob && sd.mobile ? [Phone, 'Mobile', sd.mobile] : null,
                 sd.address ? [MapPin, 'Address', sd.address] : null,
@@ -1660,26 +1660,26 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               ].filter(Boolean);
               const facts = [headline, age !== '' ? `${age} yrs` : '', sd.gender, sd.dob ? `🎂 ${dobShort(sd.dob)}` : ''].filter(Boolean);
               return (
-                <div className="mx-auto w-full max-w-4xl space-y-2.5 px-3 pt-3 sm:px-6 sm:pt-5">
+                <div className="mx-auto w-full max-w-4xl space-y-2 px-2.5 pt-2.5 sm:px-6 sm:pt-4">
                   {/* Compact hero: photo + name + one line of facts + chips */}
-                  <div className="relative overflow-hidden rounded-3xl bg-primary p-4 pr-12 text-white shadow-md sm:p-5 sm:pr-14">
+                  <div className="relative overflow-hidden rounded-2xl bg-primary p-3 pr-11 text-white shadow-md sm:p-4 sm:pr-14">
                     <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full opacity-25"
                       style={{ background: 'radial-gradient(circle, rgba(255,210,170,1) 0%, transparent 70%)' }} />
                     <div className="relative flex items-center gap-3 sm:gap-4">
                       <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=ffffff&color=E56F18&bold=true&size=200&name=' + encodeURIComponent(sd.name || '?')}
                         alt={sd.name}
-                        className="h-16 w-16 shrink-0 rounded-2xl bg-white object-cover shadow ring-2 ring-white/40 sm:h-20 sm:w-20" />
+                        className="h-14 w-14 shrink-0 rounded-xl bg-white object-cover shadow ring-2 ring-white/40 sm:h-16 sm:w-16" />
                       <div className="min-w-0">
-                        <h2 className="font-display text-xl font-bold leading-tight break-words sm:text-2xl">{sd.name}</h2>
+                        <h2 className="font-display text-lg font-bold leading-tight break-words sm:text-xl">{sd.name}</h2>
                         {facts.length > 0 && (
-                          <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm font-semibold text-white/90">
+                          <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-[13px] font-semibold text-white/90">
                             {facts.map((f, i) => <span key={i} className="whitespace-nowrap">{i > 0 && <span className="mr-1.5 opacity-60">·</span>}{f}</span>)}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="relative mt-3 flex flex-wrap items-center gap-1.5">
-                      {reach && <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
+                    <div className="relative mt-2 flex flex-wrap items-center gap-1">
+                      {reach && <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
                       {prio && <span className={chip}>⭐ Priority</span>}
                       {sd.type && <span className={chip}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
                       {sd.area && <span className={chip}>📍 {sd.area}</span>}
@@ -1691,16 +1691,16 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   {showMob && (
                     <div className={`grid gap-2 ${profileInviteLink(sd) ? 'grid-cols-3' : 'grid-cols-2'}`}>
                       <a href={`tel:${sd.mobile}`}
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-sky-300">
+                        className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-sky-300">
                         <Phone className="h-4 w-4 text-sky-600" /> Call
                       </a>
                       <a href={`https://wa.me/${String(sd.whatsapp || sd.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer"
-                        className="flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-emerald-300">
+                        className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface text-sm font-bold text-text-main hover:border-emerald-300">
                         <MessageSquare className="h-4 w-4 text-emerald-600" /> WhatsApp
                       </a>
                       {profileInviteLink(sd) && (
                         <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
-                          className="flex h-11 items-center justify-center gap-1.5 rounded-2xl border border-border-light bg-surface px-1 text-sm font-bold text-text-main hover:border-violet-300">
+                          className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface px-1 text-sm font-bold text-text-main hover:border-violet-300">
                           <ShieldCheck className="h-4 w-4 shrink-0 text-violet-600" /> <span className="truncate">Invite</span>
                         </a>
                       )}
@@ -1708,7 +1708,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   )}
 
                   {prio && (
-                    <div className="flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50/60 px-3 py-2.5 text-sm text-text-main dark:border-violet-900 dark:bg-violet-950/30">
+                    <div className="flex items-start gap-2 rounded-xl border border-violet-200 bg-violet-50/60 px-3 py-2 text-[13px] text-text-main dark:border-violet-900 dark:bg-violet-950/30">
                       <span>⭐</span>
                       <p><b>{prio} told you to follow up on priority.</b> Contact and meet ASAP. 🙏</p>
                     </div>
@@ -1716,11 +1716,11 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
                   {/* Contact & satsang — compact 2-column grid */}
                   {infoRows.length > 0 && (
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-3xl border border-border-light bg-surface p-4">
+                    <div className="grid grid-cols-1 gap-x-6 rounded-2xl border border-border-light bg-surface px-3 py-1 sm:grid-cols-2 sm:px-4">
                       {infoRows.map(([Icon, label, v]) => (
-                        <div key={label} className={`min-w-0 ${label === 'Address' ? 'col-span-2' : ''}`}>
-                          <p className="flex items-center gap-1 text-xs font-semibold text-text-muted"><Icon className="h-3.5 w-3.5" />{label}</p>
-                          <p className="mt-0.5 break-words text-[15px] font-bold leading-snug text-text-main">{v}</p>
+                        <div key={label} className={`flex items-start gap-2 border-b border-border-light/70 py-1.5 last:border-0 ${label === 'Address' ? 'sm:col-span-2' : ''}`}>
+                          <span className="flex w-24 shrink-0 items-center gap-1 pt-px text-xs text-text-muted"><Icon className="h-3 w-3" />{label}</span>
+                          <span className="min-w-0 flex-1 break-words text-[13px] font-semibold leading-snug text-text-main">{v}</span>
                         </div>
                       ))}
                     </div>
@@ -1730,7 +1730,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             })()}
 
             {/* Body — section cards (continues the same scroll as the header) */}
-              <div className="mx-auto w-full max-w-4xl space-y-2.5 px-3 pb-6 pt-2.5 sm:px-6" data-enter-nav onKeyDown={focusNextOnEnter}>
+              <div className="mx-auto w-full max-w-4xl space-y-2 px-2.5 pb-6 pt-2 sm:px-6" data-enter-nav onKeyDown={focusNextOnEnter}>
                 <div className="flex items-center justify-end gap-1.5">
                   <button type="button" onClick={() => setOpenSec(Object.fromEntries(ALL_PROFILE_SECS.map((k) => [k, true])))}
                     className="rounded-lg border border-border-light bg-surface px-2.5 py-1 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Expand all</button>
@@ -1743,17 +1743,17 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                     return (
                       <Collapsible key="Family" open={!!openSec.Family} onToggle={() => toggleSec('Family')}
                         title={<span className="flex items-center gap-2">👨‍👩‍👧 Family <span className="text-text-muted font-bold">· {familyMembers.length}</span><span className="font-mono text-[10px] font-bold text-text-muted bg-bg-base border border-border-light rounded-lg px-2 py-0.5">ID: {selectedDevotee.familyId || '—'}</span></span>}>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5 py-1.5">
                           {familyMembers.map((m) => {
                             const mAge = deriveAge(m.dob);
                             const isThis = m.id === selectedDevotee.id;
                             return (
                               <button key={m.id} onClick={() => { if (!isThis) openProfile(m); }}
-                                className={`w-full flex items-center gap-3 rounded-2xl border p-3 text-left transition-all ${isThis ? 'border-primary bg-primary/5 cursor-default' : 'border-border-light bg-surface hover:border-primary/40 hover:shadow-sm'}`}>
+                                className={`w-full flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left transition-all ${isThis ? 'border-primary bg-primary/5 cursor-default' : 'border-border-light bg-surface hover:border-primary/40 hover:shadow-sm'}`}>
                                 <img src={m.photo || m.avatar || 'https://ui-avatars.com/api/?background=EAF0F7&color=003158&bold=true&name=' + encodeURIComponent(m.name || '?')}
-                                  alt={m.name} className="h-11 w-11 rounded-xl object-cover border border-border-light shrink-0" />
+                                  alt={m.name} className="h-8 w-8 rounded-lg object-cover border border-border-light shrink-0" />
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-bold text-text-main truncate">
+                                  <p className="text-[13px] font-bold leading-snug text-text-main break-words">
                                     {m.name}{isThis && <span className="ml-1.5 text-[10px] font-bold text-primary">(this profile)</span>}
                                   </p>
                                   <p className="text-xs font-semibold text-text-muted truncate">
@@ -1762,7 +1762,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                                 </div>
                                 {mobileOf(m) && (
                                   <a href={`tel:${mobileOf(m)}`} onClick={(e) => e.stopPropagation()}
-                                    className="shrink-0 grid h-9 w-9 place-items-center rounded-xl bg-bg-base text-primary hover:bg-primary hover:text-white transition-colors" title={mobileOf(m)}>
+                                    className="shrink-0 grid h-8 w-8 place-items-center rounded-lg bg-bg-base text-primary hover:bg-primary hover:text-white transition-colors" title={mobileOf(m)}>
                                     <Phone className="h-4 w-4" />
                                   </a>
                                 )}
@@ -1817,6 +1817,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   // single-column (two on wide screens) icon-chip tiles, for fields
                   // that have a value. Editing happens in the gradient wizard.
                   const filled = fields.filter(([f]) => {
+                    if (sec === 'Personal' && (f === 'name' || f === 'gender' || f === 'dob')) return false; // already in the header
+                    if (sec === 'Contact' && (f === 'address' || f === 'area')) return false;                     // in the contact card / chips
+                    if (sec === 'Satsang' && (f === 'followupKaryakarta' || f === 'reference')) return false;      // in the contact card
                     const v = val(fieldDisplay(selectedDevotee, f), f);
                     return v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== '—';
                   });
@@ -1825,14 +1828,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   return (
                     <Collapsible key={sec} open={!!openSec[sec]} onToggle={() => toggleSec(sec)}
                       title={<span>{SECTION_EMOJI[sec] ? `${SECTION_EMOJI[sec]} ` : ''}{sec}</span>}>
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                         {filled.map(([f, label]) => {
                           const v = String(val(fieldDisplay(selectedDevotee, f), f));
-                          const wide = FULL_WIDTH_FIELDS.has(f) || v.length > 28;
                           return (
-                            <div key={f} className={`min-w-0 text-left ${wide ? 'col-span-2 sm:col-span-3' : ''}`}>
-                              <div className="text-xs font-semibold text-text-muted">{FIELD_EMOJI[f] ? `${FIELD_EMOJI[f]} ` : ''}{label}</div>
-                              <div className="mt-0.5 text-[15px] font-bold leading-snug text-text-main break-words whitespace-pre-wrap">{v}</div>
+                            <div key={f} className={`flex items-start gap-2 border-b border-border-light/70 py-1.5 text-left last:border-0 ${FULL_WIDTH_FIELDS.has(f) ? 'sm:col-span-2' : ''}`}>
+                              <span className="w-28 shrink-0 pt-px text-xs text-text-muted">{label}</span>
+                              <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-text-main break-words whitespace-pre-wrap">{v}</span>
                             </div>
                           );
                         })}
