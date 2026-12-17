@@ -14,7 +14,8 @@ const DevoteesPage = lazy(() => import('./DevoteesPage'));
 // Basic mode = this ONE screen. A sevak sees every devotee in the families they
 // look after, a dashboard of how close each one is (reach tags 100/75/50/10%),
 // priority devotees (introduced by Rakeshbhai / Ashishbhai) to contact first,
-// and their yuva seva: give a personal touch to the 75/50% devotees, and get
+// and their yuva seva: give a personal touch to Warm (75%) / Distant (50%)
+// devotees, and get
 // introduced (via Digeshbhai) to anyone they don't know yet.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -76,13 +77,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   // Reach counts — the heart of the dashboard.
   const counts = useMemo(() => ({ ...reachCounts(mine), families: new Set(mine.map(d => d.familyId || d.id)).size }), [mine]);
 
-  const areas = useMemo(() => {
-    const m = new Map();
-    mine.forEach(d => { const k = String(d.area || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); });
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  }, [mine]);
-
-  const filtered = useMemo(() => {
+  // Everyone matching the reach chip + search (every filter except area).
+  const beforeArea = useMemo(() => {
     const t = norm(q).trim();
     const digits = t.replace(/\D/g, '');
     return mine.filter(d => {
@@ -91,12 +87,25 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       if (reach === 'priority' && !isPriority(d)) return false;
       if (reach === 'none' && REACH_BY[k]) return false;
       if (REACH_BY[reach] && k !== reach) return false;
-      if (area && String(d.area || '').trim() !== area) return false;
       if (!t) return true;
       return norm(d.name).includes(t) || norm(d.area).includes(t) || norm(d.id).includes(t)
         || (digits.length >= 3 && (String(d.mobile || '').includes(digits) || String(d.whatsapp || '').includes(digits)));
-    }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  }, [mine, q, reach, area]);
+    });
+  }, [mine, q, reach]);
+
+  // Area pills follow the other filters: only areas (and counts) of the people
+  // currently matching — e.g. pick "Distant" and you see the Distant devotees' areas.
+  const areas = useMemo(() => {
+    const m = new Map();
+    beforeArea.forEach(d => { const k = String(d.area || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [beforeArea]);
+  // A picked area that no longer has anyone in it resets to "All areas".
+  useEffect(() => { if (area && !areas.some(([a]) => a === area)) setArea(''); }, [areas, area]);
+
+  const filtered = useMemo(() => beforeArea
+    .filter(d => !area || String(d.area || '').trim() === area)
+    .sort((a, b) => String(a.name).localeCompare(String(b.name))), [beforeArea, area]);
 
   const families = useMemo(() => {
     if (view !== 'families') return [];
@@ -149,7 +158,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                 {counts.touch} {counts.touch === 1 ? 'devotee needs' : 'devotees need'} your personal touch 🙏
               </h2>
               <ul className="mt-2 space-y-1.5 text-sm text-text-main">
-                <li>📞 Contact your <b>75%</b> ({counts['reach-moderate']}) and <b>50%</b> ({counts['reach-50']}) devotees more often. Call them, meet them, and give them a personal touch.</li>
+                <li>📞 Contact your 💛 <b>Warm</b> ({counts['reach-moderate']}) and 🧡 <b>Distant</b> ({counts['reach-50']}) devotees more often. Call them, meet them, and give them a personal touch.</li>
                 {!isCoordinator && <li>🤝 Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</li>}
                 <li className="font-semibold text-primary">✨ Every devotee you bring closer is your yuva seva.</li>
               </ul>
@@ -190,13 +199,13 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             ['all', 'All', counts.all],
             ...(counts.priority ? [['priority', '⭐ Priority', counts.priority]] : []),
             ['touch', '🎯 Needs touch', counts.touch],
-            ...REACH.map(r => [r.key, `${r.emoji} ${r.pct}`, counts[r.key]]),
+            ...REACH.map(r => [r.key, `${r.emoji} ${r.name}`, counts[r.key]]),
             ...(counts.none ? [['none', '⚪ Not rated', counts.none]] : []),
           ]} />
-          {areas.length > 1 && (
+          {areas.length > 0 && (
             <div className="-mx-3 flex items-center gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0 [scrollbar-width:none]">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
-              {[['', 'All areas'], ...areas.slice(0, 12).map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
+              {[['', `All areas ${beforeArea.length}`], ...areas.map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
                 <button key={id || 'all'} onClick={() => setArea(id)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${area === id ? 'bg-text-main text-bg-base' : 'text-text-muted hover:text-text-main'}`}>
                   {label}
@@ -207,7 +216,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         </div>
 
         <p className="mb-2 px-1 text-xs font-semibold text-text-muted">
-          {REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].pct} · ${REACH_BY[reach].title} — ${REACH_BY[reach].sub}` : reach === 'touch' ? '🎯 75% and 50% devotees — call and meet them' : reach === 'priority' ? '⭐ Introduced by Rakeshbhai / Ashishbhai — contact them first' : reach === 'none' ? 'Not rated yet' : 'Everyone'}
+          {REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].name} — ${REACH_BY[reach].sub}` : reach === 'touch' ? '🎯 Warm and Distant devotees — call and meet them' : reach === 'priority' ? '⭐ Introduced by Rakeshbhai / Ashishbhai — contact them first' : reach === 'none' ? 'Not rated yet' : 'Everyone'}
           {' · '}{totalShown} {view === 'families' ? 'families' : 'people'}
         </p>
 

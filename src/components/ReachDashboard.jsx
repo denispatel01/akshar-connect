@@ -12,13 +12,13 @@ import { Avatar, ContactButtons, firstName } from './BasicUi';
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const REACH = [
-  { key: 'reach-active', pct: '100%', title: 'Active', sub: 'Regular in satsang', emoji: '💚',
+  { key: 'reach-active', pct: '100%', name: 'Regular', sub: 'Comes to satsang regularly', emoji: '💚',
     dot: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400', seg: 'bg-white', chip: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
-  { key: 'reach-moderate', pct: '75%', title: 'More sadbhav', sub: 'Reachable, warm', emoji: '💛',
+  { key: 'reach-moderate', pct: '75%', name: 'Warm', sub: 'Good sadbhav, easy to reach', emoji: '💛',
     dot: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400', seg: 'bg-white/75', chip: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
-  { key: 'reach-50', pct: '50%', title: 'Less sadbhav', sub: 'Hard to reach', emoji: '🧡',
+  { key: 'reach-50', pct: '50%', name: 'Distant', sub: 'Less sadbhav, hard to reach', emoji: '🧡',
     dot: 'bg-orange-500', text: 'text-orange-600 dark:text-orange-400', seg: 'bg-white/50', chip: 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300' },
-  { key: 'reach-unknown', pct: '10%', title: 'Darshan only', sub: 'Registered for Prabodh Swamiji darshan in Surat', emoji: '🤍',
+  { key: 'reach-unknown', pct: '10%', name: 'Darshan only', sub: 'Only for Prabodh Swamiji darshan in Surat', emoji: '🤍',
     dot: 'bg-slate-400', text: 'text-slate-500 dark:text-slate-400', seg: 'bg-white/25', chip: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
 ];
 export const REACH_BY = Object.fromEntries(REACH.map(r => [r.key, r]));
@@ -53,7 +53,7 @@ export function reachCounts(list) {
 export function ReachBadge({ k }) {
   const r = REACH_BY[k];
   if (!r) return <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">Not rated</span>;
-  return <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${r.chip}`}>{r.pct}</span>;
+  return <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${r.chip}`}>{r.name}</span>;
 }
 
 export function PriorityBadge() {
@@ -93,11 +93,11 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
         <div className="relative mt-5">
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15">
             {REACH.map(r => counts[r.key] > 0 && (
-              <div key={r.key} className={`${r.seg} h-full first:rounded-l-full last:rounded-r-full`} style={{ width: `${(counts[r.key] / counts.all) * 100}%` }} title={`${r.pct}: ${counts[r.key]}`} />
+              <div key={r.key} className={`${r.seg} h-full first:rounded-l-full last:rounded-r-full`} style={{ width: `${(counts[r.key] / counts.all) * 100}%` }} title={`${r.name}: ${counts[r.key]}`} />
             ))}
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-white/85">
-            {REACH.map(r => <span key={r.key} className="flex items-center gap-1.5"><i className={`inline-block h-2 w-2 rounded-full ${r.seg}`} />{r.pct} · {counts[r.key]}</span>)}
+            {REACH.map(r => <span key={r.key} className="flex items-center gap-1.5"><i className={`inline-block h-2 w-2 rounded-full ${r.seg}`} />{r.name} · {counts[r.key]}</span>)}
             {counts.none > 0 && <span>Not rated · {counts.none}</span>}
           </div>
         </div>
@@ -118,12 +118,10 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
           <button key={r.key} onClick={() => onPick?.(r.key)} aria-pressed={on}
             className={`rounded-3xl border bg-surface p-4 text-left transition-colors hover:border-primary active:scale-[0.99] ${on ? 'border-primary ring-2 ring-primary/30' : 'border-border-light'}`}>
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-black text-text-main"><i className={`h-2.5 w-2.5 rounded-full ${r.dot}`} />{r.pct}</span>
-              <span className="text-[11px] font-bold text-text-muted">{share}%</span>
+              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-black text-text-main"><i className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.dot}`} />{r.name}</span>
             </div>
             <p className={`mt-2 text-3xl font-black leading-none ${r.text}`}>{n}</p>
-            <p className="mt-1.5 text-sm font-bold text-text-main">{r.title}</p>
-            <p className="line-clamp-2 text-[11px] text-text-muted">{r.sub}</p>
+            <p className="mt-1.5 line-clamp-2 text-[11px] text-text-muted">{r.sub}</p>
             <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${r.dot}`} style={{ width: `${share}%` }} /></div>
             <p className="mt-1 text-[10px] font-semibold text-text-muted">{share}% {ofLabel}</p>
           </button>

@@ -14,10 +14,10 @@ import React, { createContext, useContext, useState, useCallback, useMemo } from
 
 // Reachability tag keys in display order (must match tagCatalog.js).
 export const REACH_PILLS = [
-  { key: 'reach-active',   label: '100%' },
-  { key: 'reach-moderate', label: '75%' },
-  { key: 'reach-50',       label: '50%' },
-  { key: 'reach-unknown',  label: '10%' },
+  { key: 'reach-active',   label: 'Regular' },
+  { key: 'reach-moderate', label: 'Warm' },
+  { key: 'reach-50',       label: 'Distant' },
+  { key: 'reach-unknown',  label: 'Darshan only' },
 ];
 const REACH_KEYS = REACH_PILLS.map(p => p.key);
 const DEFAULT_SEL = ['reach-active'];
