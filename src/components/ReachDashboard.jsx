@@ -7,16 +7,16 @@ import { Avatar, ContactButtons, firstName } from './BasicUi';
 // the hero with big numbers + distribution bar, the four reach cards, and the
 // priority follow-up card. Calm, professional colours (flat brand orange hero,
 // white cards with a small colour accent).
-//   100% = active · 75% = more sadbhav · 50% = less sadbhav ·
-//   10% = registered only for Prabodh Swamiji darshan in Surat
+//   Regular (100%) · Sadbhav = 75% (more) + 50% (less) · Darshan only (10%)
+//   Totals count Regular + Sadbhav only.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const REACH = [
   { key: 'reach-active', pct: '100%', name: 'Regular', sub: 'Comes to satsang regularly', emoji: '💚',
     dot: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400', seg: 'bg-white', chip: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' },
-  { key: 'reach-moderate', pct: '75%', name: 'Warm', sub: 'Good sadbhav, easy to reach', emoji: '💛',
+  { key: 'reach-moderate', pct: '75%', name: 'Sadbhav 75%', short: '75%', sub: 'More sadbhav, easy to reach', emoji: '💛',
     dot: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400', seg: 'bg-white/75', chip: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300' },
-  { key: 'reach-50', pct: '50%', name: 'Distant', sub: 'Less sadbhav, hard to reach', emoji: '🧡',
+  { key: 'reach-50', pct: '50%', name: 'Sadbhav 50%', short: '50%', sub: 'Less sadbhav, harder to reach', emoji: '🧡',
     dot: 'bg-orange-500', text: 'text-orange-600 dark:text-orange-400', seg: 'bg-white/50', chip: 'bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300' },
   { key: 'reach-unknown', pct: '10%', name: 'Darshan only', sub: 'Only for Prabodh Swamiji darshan in Surat', emoji: '🤍',
     dot: 'bg-slate-400', text: 'text-slate-500 dark:text-slate-400', seg: 'bg-white/25', chip: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
@@ -25,6 +25,22 @@ export const REACH_BY = Object.fromEntries(REACH.map(r => [r.key, r]));
 // Personal touch is asked only for 75% and 50% devotees. 10% devotees are
 // registered just for darshan, so sevaks are not asked to chase them.
 export const NEEDS_TOUCH = ['reach-moderate', 'reach-50'];
+// "Sadbhav" = 75% + 50% together. Totals (devotees / families / ambrish) count
+// only Regular + Sadbhav — darshan-only (10%) and not-rated are left out.
+export const SADBHAV_KEYS = NEEDS_TOUCH;
+export const TOTAL_KEYS = ['reach-active', ...SADBHAV_KEYS];
+export const isCounted = (d) => TOTAL_KEYS.includes(reachKeyOf(d));
+export const isAmbrish = (d) => (d.tags || []).includes('ambrish') && !(d.tags || []).includes('sahradyi');
+// Does devotee d pass a group/key filter ('all' = counted, 'sadbhav', a reach key, 'none', 'priority')?
+export const passesGroup = (d, sel) => {
+  const k = reachKeyOf(d);
+  if (sel === 'all') return TOTAL_KEYS.includes(k);
+  if (sel === 'everyone') return true;
+  if (sel === 'sadbhav') return SADBHAV_KEYS.includes(k);
+  if (sel === 'none') return !REACH_BY[k];
+  if (sel === 'priority') return isPriority(d);
+  return k === sel;
+};
 
 // Priority follow-up: devotees introduced by Rakeshbhai (stored as "Rakeshkaka"
 // / "Rakesh Kaka") or Ashishbhai. "Tarak Ashishbhai …" is someone else, so the
@@ -39,14 +55,18 @@ export const isPriority = (d) => !!priorityBy(d);
 
 // Counts per reach key (+ none, touch, priority, all) for a devotee list.
 export function reachCounts(list) {
-  const c = { all: list.length, none: 0, touch: 0, priority: 0 };
+  const c = { all: list.length, none: 0, touch: 0, priority: 0, total: 0, sadbhav: 0, families: 0, ambrish: 0 };
+  const fams = new Set();
   REACH.forEach(r => { c[r.key] = 0; });
   list.forEach(d => {
     const k = reachKeyOf(d);
     if (k in c) c[k]++; else c.none++;
     if (NEEDS_TOUCH.includes(k)) c.touch++;
     if (isPriority(d)) c.priority++;
+    if (TOTAL_KEYS.includes(k)) { c.total++; fams.add(d.familyId || d.id); if (isAmbrish(d)) c.ambrish++; }
   });
+  c.sadbhav = c.touch;
+  c.families = fams.size;
   return c;
 }
 
@@ -89,16 +109,15 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
           })}
         </div>
       )}
-      {counts && counts.all > 0 && (
+      {counts && counts.total > 0 && (
         <div className="relative mt-5">
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/15">
-            {REACH.map(r => counts[r.key] > 0 && (
-              <div key={r.key} className={`${r.seg} h-full first:rounded-l-full last:rounded-r-full`} style={{ width: `${(counts[r.key] / counts.all) * 100}%` }} title={`${r.name}: ${counts[r.key]}`} />
-            ))}
+            <div className="h-full rounded-l-full bg-white" style={{ width: `${(counts['reach-active'] / counts.total) * 100}%` }} />
+            <div className="h-full rounded-r-full bg-white/55" style={{ width: `${(counts.sadbhav / counts.total) * 100}%` }} />
           </div>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-white/85">
-            {REACH.map(r => <span key={r.key} className="flex items-center gap-1.5"><i className={`inline-block h-2 w-2 rounded-full ${r.seg}`} />{r.name} · {counts[r.key]}</span>)}
-            {counts.none > 0 && <span>Not rated · {counts.none}</span>}
+            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white" />Regular · {counts['reach-active']}</span>
+            <span className="flex items-center gap-1.5"><i className="inline-block h-2 w-2 rounded-full bg-white/55" />Sadbhav · {counts.sadbhav}</span>
           </div>
         </div>
       )}
@@ -106,27 +125,74 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
   );
 }
 
-// The four reach cards (white, colour accent). `active` = selected key; onPick(key).
+// Two big cards — Regular and Sadbhav (with its 75% / 50% split) — plus a
+// folded "More details" row for darshan-only and not-rated devotees.
+// `active` = current selection; onPick(sel) with 'reach-active' | 'sadbhav' |
+// 'reach-moderate' | 'reach-50' | 'reach-unknown' | 'none'.
 export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees', className = '' }) {
+  const [more, setMore] = useState(false);
+  const share = (n) => (counts.total ? Math.round((n / counts.total) * 100) : 0);
+  const reg = REACH_BY['reach-active'];
+  const sadOn = active === 'sadbhav' || SADBHAV_KEYS.includes(active);
+  const card = (on) => `rounded-3xl border bg-surface p-4 text-left transition-colors hover:border-primary sm:p-5 ${on ? 'border-primary ring-2 ring-primary/30' : 'border-border-light'}`;
   return (
-    <div className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${className}`}>
-      {REACH.map(r => {
-        const n = counts[r.key] || 0;
-        const share = counts.all ? Math.round((n / counts.all) * 100) : 0;
-        const on = active === r.key;
-        return (
-          <button key={r.key} onClick={() => onPick?.(r.key)} aria-pressed={on}
-            className={`rounded-3xl border bg-surface p-4 text-left transition-colors hover:border-primary active:scale-[0.99] ${on ? 'border-primary ring-2 ring-primary/30' : 'border-border-light'}`}>
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-black text-text-main"><i className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.dot}`} />{r.name}</span>
-            </div>
-            <p className={`mt-2 text-3xl font-black leading-none ${r.text}`}>{n}</p>
-            <p className="mt-1.5 line-clamp-2 text-[11px] text-text-muted">{r.sub}</p>
-            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${r.dot}`} style={{ width: `${share}%` }} /></div>
-            <p className="mt-1 text-[10px] font-semibold text-text-muted">{share}% {ofLabel}</p>
+    <div className={className}>
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active')}>
+          <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-emerald-500" />Regular</span>
+          <p className="mt-2 text-4xl font-black leading-none text-emerald-600 dark:text-emerald-400">{counts['reach-active']}</p>
+          <p className="mt-1.5 text-[11px] text-text-muted">{reg.sub}</p>
+          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-bg-base"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts['reach-active'])}%` }} /></div>
+          <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts['reach-active'])}% {ofLabel}</p>
+        </button>
+        <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn)}`}>
+          <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><i className="h-2.5 w-2.5 rounded-full bg-amber-500" />Sadbhav</span>
+          <p className="mt-2 text-4xl font-black leading-none text-amber-600 dark:text-amber-400">{counts.sadbhav}</p>
+          <p className="mt-1.5 text-[11px] text-text-muted">Have sadbhav — need your personal touch</p>
+          {/* 75% / 50% split — tap one to see just those */}
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {SADBHAV_KEYS.map(k => {
+              const r = REACH_BY[k];
+              const on = active === k;
+              return (
+                <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
+                  className={`rounded-xl px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-bg-base hover:bg-orange-50 dark:hover:bg-orange-950'}`}>
+                  <span className={`block text-base font-black leading-none ${on ? '' : r.text}`}>{counts[k]}</span>
+                  <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {(counts['reach-unknown'] > 0 || counts.none > 0) && (
+        <div className="mt-2">
+          <button onClick={() => setMore(m => !m)} className="w-full py-1.5 text-center text-[11px] font-bold text-text-muted hover:text-text-main">
+            {more ? 'Hide details ▴' : 'More details ▾'}
           </button>
-        );
-      })}
+          {more && (
+            <div className="mt-1 divide-y divide-border-light rounded-3xl border border-border-light bg-surface px-4">
+              {counts['reach-unknown'] > 0 && (
+                <button onClick={() => onPick?.('reach-unknown')} className="flex w-full items-center gap-3 py-3 text-left">
+                  <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400" />
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Darshan only · {counts['reach-unknown']}</span>
+                    <span className="block text-[11px] text-text-muted">Only for Prabodh Swamiji darshan in Surat — not counted in your total</span></span>
+                  <span className="text-xs font-bold text-primary">Show →</span>
+                </button>
+              )}
+              {counts.none > 0 && (
+                <button onClick={() => onPick?.('none')} className="flex w-full items-center gap-3 py-3 text-left">
+                  <i className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-400" />
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Not rated yet · {counts.none}</span>
+                    <span className="block text-[11px] text-text-muted">No reach tag — not counted in your total</span></span>
+                  <span className="text-xs font-bold text-primary">Show →</span>
+                </button>
+              )}
+              <p className="py-2.5 text-[11px] text-text-muted">All registered: <b className="text-text-main">{counts.all}</b> ({counts.total} counted + {counts.all - counts.total} not counted)</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

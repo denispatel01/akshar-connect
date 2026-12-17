@@ -29,7 +29,7 @@ import {
 import { dataService } from '../services/dataService';
 import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
-import { ReachHero, ReachTiles, PriorityCard, reachCounts, isPriority } from '../components/ReachDashboard';
+import { ReachHero, ReachTiles, PriorityCard, reachCounts, isPriority, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
@@ -346,7 +346,12 @@ export default function DashboardPage({ setActivePage, user }) {
   // Reach tiles → open the directory filtered to that reach tier.
   const { setSel: setReachSel } = useReachFilter();
   const reach = reachCounts(devotees);
-  const openReach = (key) => { setReachSel([key]); openDevotees('total'); };
+  const openReach = (key) => {
+    const keys = key === 'sadbhav' ? SADBHAV_KEYS : key === 'none' ? [] : [key];
+    setReachSel(keys); openDevotees('total');
+  };
+  // Totals count Regular + Sadbhav only; open the directory with that reach set.
+  const openCounted = (preset) => { setReachSel(TOTAL_KEYS); openDevotees(preset); };
 
   // Mobile: single column (grid-cols-1 = identical stack). Desktop: a real
   // multi-column dashboard via lg:col-span / lg:order — DOM order is unchanged so
@@ -370,9 +375,9 @@ export default function DashboardPage({ setActivePage, user }) {
             title={`${String(user?.name || '').split(' ')[0] || 'Welcome'}, ${isScopedUser(user) ? 'your devotees' : 'our mandal'}`}
             counts={reach}
             stats={[
-              [totalDevotees, 'devotees', () => openDevotees('total')],
-              [familiesCount, 'families', () => openDevotees('families')],
-              [ambrishCount, 'ambrish', () => openDevotees('ambrish')],
+              [reach.total, 'devotees', () => openCounted('total')],
+              [reach.families, 'families', () => openCounted('families')],
+              [reach.ambrish, 'ambrish', () => openCounted('ambrish')],
               [karyakartaPanes.male.length + karyakartaPanes.female.length, 'karyakartas', scrollToKaryakartas],
             ]}
             action={(
