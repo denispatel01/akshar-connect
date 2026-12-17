@@ -51,22 +51,13 @@ const hasModule = (user, mod) =>
  */
 export function getNavGroups(user, mode = 'advanced') {
   const isDevotee = isDevoteeRole(user);
-  // Basic mode (staff): a short, focused menu. Everything else lives in Advanced.
+  // Basic mode (staff): just "My Devotees". Everything else lives in Advanced.
   if (!isDevotee && mode === 'basic') {
     return [
       {
         label: 'Main',
-        items: [
-          { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-          { id: 'devotees', label: 'My Devotees', icon: Users },
-          { id: 'followups', label: 'Follow-up', icon: PhoneCall },
-          { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
-          { id: 'calendar', label: 'Calendar', icon: CalendarDays },
-        ],
-      },
-      {
-        label: 'Me',
-        items: [{ id: 'activity', label: 'My Activity', icon: Activity }],
+        // Basic = one screen only: the sevak's own devotees with the reach dashboard.
+        items: [{ id: 'dashboard', label: 'My Devotees', icon: Users }],
       },
     ];
   }
@@ -176,12 +167,7 @@ export function getAllNavItems(user, mode = 'advanced') {
 export function getPrimaryMobile(user, mode = 'advanced') {
   const isDevotee = isDevoteeRole(user);
   if (!isDevotee && mode === 'basic') {
-    return [
-      { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-      { id: 'devotees', label: 'Devotees', icon: Users },
-      { id: 'followups', label: 'Follow-up', icon: PhoneCall },
-      { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
-    ];
+    return [{ id: 'dashboard', label: 'My Devotees', icon: Users }];
   }
   if (isDevotee) {
     return [

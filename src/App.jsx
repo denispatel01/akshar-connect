@@ -7,10 +7,7 @@ import Sidebar from './components/Sidebar';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ComingSoonPage from './pages/ComingSoonPage';
-import BasicHomePage from './pages/BasicHomePage';
 const BasicDevoteesPage = lazy(() => import('./pages/BasicDevoteesPage'));
-const BasicFollowupPage = lazy(() => import('./pages/BasicFollowupPage'));
-const BasicAttendancePage = lazy(() => import('./pages/BasicAttendancePage'));
 import { getUiMode, setUiMode as saveUiMode, uiModeApplies } from './utils/uiMode';
 // Lazy: every other page is code-split into its own chunk and fetched only when
 // the user opens it, so the initial bundle (and app-open time) stays small.
@@ -93,6 +90,8 @@ export default function App() {
     // onto the other person's device preference.
     if (!(realIsAdmin && viewAs)) saveUiMode(effectiveUser, m);
     setUiModeState(m);
+    // Basic is a single screen (My Devotees) — land on it.
+    if (m === 'basic') navigate('dashboard');
     try { dataService.breadcrumb(`ui-mode ${m}`); } catch (e) {}
   };
   const isBasic = uiMode === 'basic' && uiModeApplies(effectiveUser);
@@ -376,12 +375,11 @@ export default function App() {
       <main className="flex-1 pb-24 sm:pb-12 animate-fade-in transition-all duration-300" key={`${activePage}-${refreshKey}`}>
         <ErrorBoundary key={activePage} page={activePage}>
         <Suspense fallback={<PageLoading />}>
-        {activePage === 'dashboard' && (isBasic
-          ? <BasicHomePage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} onSetUiMode={changeUiMode} />
-          : <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />)}
-        {activePage === 'devotees' && isBasic && (
-          <BasicDevoteesPage user={effectiveUser} openDevoteeId={openDevoteeId} onClearOpenDevotee={() => setOpenDevoteeId(null)} />
+        {/* Basic mode is ONE screen: the sevak's devotees + reach dashboard. */}
+        {(activePage === 'dashboard' || activePage === 'devotees') && isBasic && (
+          <BasicDevoteesPage user={effectiveUser} openDevoteeId={openDevoteeId} onClearOpenDevotee={() => setOpenDevoteeId(null)} onSetUiMode={changeUiMode} />
         )}
+        {activePage === 'dashboard' && !isBasic && <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />}
         {((activePage === 'devotees' && !isBasic) || activePage === 'family') && (
           <DevoteesPage
             key={activePage}
@@ -395,8 +393,7 @@ export default function App() {
             refreshing={refreshing}
           />
         )}
-        {activePage === 'followups' && isBasic && <BasicFollowupPage user={effectiveUser} openEventId={followupEventId} />}
-        {activePage === 'followups' && !isBasic && <FollowupsPage user={effectiveUser} refreshing={refreshing} openEventId={followupEventId} />}
+        {activePage === 'followups' && <FollowupsPage user={effectiveUser} refreshing={refreshing} openEventId={followupEventId} />}
         {activePage === 'email' && <EmailPage user={effectiveUser} />}
         {activePage === 'admin' && <AdminPage user={effectiveUser} onViewAs={startViewAs} />}
         {activePage === 'sabhas' && <ComingSoonPage title="Events & Attendance" />}
@@ -418,7 +415,7 @@ export default function App() {
         {(activePage === 'calendar' || activePage === 'seva') && <CalendarPage user={effectiveUser} />}
         {activePage === 'feed' && <FeedPage user={effectiveUser} />}
         {activePage === 'vato' && <VatoPage user={effectiveUser} />}
-        {activePage === 'attendance' && (isBasic ? <BasicAttendancePage user={effectiveUser} /> : <AttendancePage user={effectiveUser} />)}
+        {activePage === 'attendance' && <AttendancePage user={effectiveUser} />}
         {activePage === 'data' && <DataQualityPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'account' && <AccountPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'activity' && <ActivityPage user={effectiveUser} />}
