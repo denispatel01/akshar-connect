@@ -1689,8 +1689,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               const canHistory = user?.role === 'Admin' || user?.role === 'Sevak';
               const tabs = ['Overview', 'Satsang', 'Family', (eduRows.length || workRows.length) ? 'Work' : null, 'Tags', 'Seva', canHistory ? 'History' : null, 'System'].filter(Boolean);
               const tab = tabs.includes(profTab) ? profTab : 'Overview';
-              const bdayTxt = !bday ? '—' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `${bday.daysUntil} days`;
-              const stats = [['Birthday', bdayTxt, 'pink'], ['Age', age !== '' ? `${age} yrs` : '—', 'green'], ['Family', String(familyMembers.length || 1), 'purple'], ['Area', sd.area || '—', 'blue']];
+              // Birthday box shows the full birthdate + the countdown; it spans 2 columns so dd-MMM-yyyy fits.
+              const stats = [['Age', age !== '' ? `${age} yrs` : '—', 'green'], ['Family', String(familyMembers.length || 1), 'purple'], ['Area', sd.area || '—', 'blue']];
               const rows = (tone, list) => list.map(r => <IconRow key={r.f + r.label} tone={tone} icon={FIELD_ICON[r.f] || Info} label={r.label} value={r.value} />);
               const empty = (t) => <p className="py-4 text-center text-[11px] text-text-muted">{t}</p>;
               return (
@@ -1723,7 +1723,11 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         )}
                       </div>
                     )}
-                    <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                    <div className="mt-2.5 grid grid-cols-5 gap-1.5">
+                      <div className={`col-span-2 min-w-0 rounded-lg px-2 py-1.5 ${TONE.pink.card}`}>
+                        <p className={`truncate text-[10px] ${TONE.pink.title} opacity-80`}>🎂 {!bday ? 'Birthday' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `in ${bday.daysUntil} days`}</p>
+                        <p className={`whitespace-nowrap text-[12px] font-semibold ${TONE.pink.title}`}>{sd.dob ? dobShort(sd.dob) : '—'}</p>
+                      </div>
                       {stats.map(([k, v, t]) => (
                         <div key={k} className={`min-w-0 rounded-lg px-2 py-1.5 ${TONE[t].card}`}>
                           <p className={`text-[10px] ${TONE[t].title} opacity-80`}>{k}</p>
