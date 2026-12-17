@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Settings, Shield, KeyRound, Database, RefreshCw, CheckCircle, Info, UserPlus, Users, Pencil, Trash2, MapPin, Plus, Save, X, Mail, GripVertical, Megaphone, Bell, Eye, ChevronDown, MousePointerClick, Send,
-  User, Phone, Hash, ShieldCheck, Puzzle, Flame, Map as MapIcon, HardDrive, Download, FileText, EyeOff, Type, AlignLeft, Target, Bookmark, Loader2, AlertTriangle, CalendarClock, Smartphone, CheckCheck, BellRing, BellOff, CircleHelp, HandHeart, BookOpen, Flower2, Cake, MessageCircle, Search, ListOrdered, Inbox, MailCheck, MailX, Archive, UserCog } from 'lucide-react';
+import { Settings, Shield, KeyRound, Database, RefreshCw, CheckCircle, UserPlus, Users, Pencil, Trash2, MapPin, Plus, Save, X, Mail, GripVertical, Megaphone, Bell, Eye, ChevronDown, Send, User, Phone, Hash, ShieldCheck, Puzzle, Flame, Map as MapIcon, HardDrive, Download, FileText, EyeOff, Type, AlignLeft, Target, Loader2, AlertTriangle, Smartphone, CheckCheck, BellRing, BellOff, CircleHelp, HandHeart, BookOpen, Flower2, Cake, MessageCircle, Search, ListOrdered, Inbox, MailCheck, MailX, Archive, UserCog } from 'lucide-react';
 import { SectionTitle, IconTile, TONES } from '../components/Kit';
 
 // Small icon+text field label used in admin forms.
@@ -189,7 +188,7 @@ export default function AdminPage({ user, onViewAs }) {
                 <button type="button" onClick={() => setForm({ ...form, ghari: !form.ghari })}
                   className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-[12.5px] font-semibold transition-colors ${form.ghari ? 'border-[#FF862A] bg-[#FF862A]/10 text-[#E56F18] dark:text-orange-300' : 'border-border-light bg-bg-base text-text-muted'}`}>
                   <span className="flex items-center gap-1.5"><Flame className="h-3.5 w-3.5" /> Ghari Seva <span className="text-[10px] font-normal opacity-70">— can add &amp; edit orders</span></span>
-                  <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${form.ghari ? 'bg-[#FF862A] text-white' : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-gray-300'}`}>{form.ghari ? <><Pencil className="h-2.5 w-2.5" /> Can add/edit</> : <><Eye className="h-2.5 w-2.5" /> Delivery only</>}</span>
+                  <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${form.ghari ? 'bg-[#FF862A] text-white' : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-gray-300'}`}>{form.ghari ? 'Can add/edit' : 'Delivery only'}</span>
                 </button>
               </div>
             )}
@@ -237,7 +236,7 @@ export default function AdminPage({ user, onViewAs }) {
               <p className="text-[12.5px] font-semibold text-text-main">Push every action to my phone</p>
               <p className="text-[11px] text-text-muted mt-0.5">
                 Get a notification whenever any user opens the app or adds/edits/deletes anything. Your own actions don't notify you.
-                {watch.on && !watchIsMine && <span className="mt-1 flex items-start gap-1 text-amber-600 dark:text-amber-400 font-semibold"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" /> Currently sending to another admin's number ({watch.mobile}). Turn on here to send to you instead.</span>}
+                {watch.on && !watchIsMine && <span className="mt-1 block text-amber-600 dark:text-amber-400 font-semibold">Currently sending to another admin's number ({watch.mobile}). Turn on here to send to you instead.</span>}
               </p>
               </div>
             </div>
@@ -247,8 +246,7 @@ export default function AdminPage({ user, onViewAs }) {
               <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${watch.on && watchIsMine ? 'left-[22px]' : 'left-0.5'}`} />
             </button>
           </div>
-          <p className="mt-3 text-[11px] text-text-muted flex items-start gap-1">
-            <Info className="h-3 w-3 mt-0.5 shrink-0" />
+          <p className="mt-3 text-[11px] text-text-muted">
             Make sure notifications are enabled for your account (My Account → Enable Notifications). Only one admin number receives these at a time.
           </p>
         </div>
@@ -312,22 +310,21 @@ export default function AdminPage({ user, onViewAs }) {
               <div className="flex items-start gap-2.5">
                 <div className="h-9 w-9 shrink-0 grid place-items-center rounded-lg bg-primary text-white text-[13px] font-semibold">{(u.name || 'U')[0]}</div>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 text-[12.5px] font-semibold text-text-main break-words">
-                    <User className="h-3 w-3 shrink-0 text-text-muted" /> {u.name || 'User'} {String(u.mobile) === String(user?.mobile) && <span className="text-[10px] font-semibold text-primary">(you)</span>}
+                  <p className="text-[12.5px] font-semibold text-text-main break-words">
+                    {u.name || 'User'} {String(u.mobile) === String(user?.mobile) && <span className="text-[10px] font-semibold text-primary">(you)</span>}
                   </p>
-                  <p className="flex items-center gap-1 text-[11px] text-text-muted"><Phone className="h-3 w-3" /> +91 {u.mobile}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-text-muted break-words">
-                    <span className="inline-flex items-center gap-0.5"><Hash className="h-2.5 w-2.5" /> PIN: <span className="font-mono">{showCreds && isAdmin ? (u.pin || '—') : '••••'}</span></span>
-                    <span className="inline-flex items-center gap-0.5"><KeyRound className="h-2.5 w-2.5" /> Password: <span className="font-mono">{showCreds && isAdmin ? (u.password || '—') : '••••••••'}</span></span>
+                  <p className="text-[11px] text-text-muted">+91 {u.mobile}</p>
+                  <p className="mt-0.5 text-[10.5px] text-text-muted break-words">
+                    PIN: <span className="font-mono">{showCreds && isAdmin ? (u.pin || '—') : '••••'}</span> · Password: <span className="font-mono">{showCreds && isAdmin ? (u.password || '—') : '••••••••'}</span>
                   </p>
                   {u.role !== 'Admin' && String(u.modules || '').toLowerCase().includes('ghari') && (
-                    <span className={`mt-1 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`}><Flame className="h-2.5 w-2.5" /> Ghari Seva</span>
+                    <span className={`mt-1 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`}>Ghari Seva</span>
                   )}
                 </div>
-                <span className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                <span className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                   u.role === 'Admin' ? TONES.red.pill : u.role === 'Sevak' ? TONES.amber.pill : TONES.slate.pill
                 }`}>
-                  {u.role === 'Admin' ? <Shield className="h-3 w-3" /> : u.role === 'Sevak' ? <ShieldCheck className="h-3 w-3" /> : <User className="h-3 w-3" />} {u.role || 'Devotee'}
+                  {u.role || 'Devotee'}
                 </span>
               </div>
               {isAdmin && (
@@ -390,7 +387,7 @@ function AnnouncementSender() {
   return (
     <div className="rounded-xl border border-border-light bg-surface p-4 space-y-3">
       <SectionTitle icon={Megaphone} tone="orange" title="Send Notification" />
-      <p className="flex items-start gap-1 text-[11.5px] text-text-muted -mt-1"><Info className="mt-0.5 h-3 w-3 shrink-0" />{saveInBell ? "Pushes to phones AND shows in everyone's 🔔 list." : 'Pushes to phones only — not saved in the 🔔 list.'}</p>
+      <p className="text-[11.5px] text-text-muted -mt-1">{saveInBell ? "Pushes to phones AND shows in everyone's 🔔 list." : 'Pushes to phones only — not saved in the 🔔 list.'}</p>
       <form onSubmit={send} className="grid grid-cols-1 gap-3">
         <div>
           <FieldLabel icon={Type}>Title</FieldLabel>
@@ -415,7 +412,6 @@ function AnnouncementSender() {
         </div>
         <label className="flex items-center gap-2 rounded-lg border border-border-light bg-bg-base px-3 py-2">
           <input type="checkbox" checked={saveInBell} onChange={(e) => setSaveInBell(e.target.checked)} className="h-4 w-4 accent-[#FF862A]" />
-          <Bookmark className="h-3.5 w-3.5 shrink-0 text-text-muted" />
           <span className="text-[12px] font-semibold text-text-main">Also save in the 🔔 list <span className="font-normal text-text-muted">(uncheck to send a one-off push only)</span></span>
         </label>
         <button type="submit" disabled={busy || !title.trim()}
@@ -491,10 +487,8 @@ function AnnouncementManager() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[12.5px] font-semibold text-text-main">{a.title}</p>
                       {a.body && <p className="text-[12px] text-text-muted whitespace-pre-wrap">{a.body}</p>}
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[10.5px] text-text-muted">
-                        <span className="inline-flex items-center gap-0.5"><CalendarClock className="h-2.5 w-2.5" /> {fmt(a.createdOn)}</span>
-                        <span className="inline-flex items-center gap-0.5"><Target className="h-2.5 w-2.5" /> {a.audience || 'all'}</span>
-                        <span className="inline-flex items-center gap-0.5"><Send className="h-2.5 w-2.5" /> sent to {a.sentCount || 0}</span>
+                      <p className="mt-1 text-[10.5px] text-text-muted">
+                        {fmt(a.createdOn)} · {a.audience || 'all'} · sent to {a.sentCount || 0}
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-1">
@@ -555,15 +549,13 @@ function PushLogPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[12.5px] font-semibold text-text-main">{n.title || '(no title)'}</p>
                   {n.body && <p className="mt-0.5 line-clamp-2 text-[12px] text-text-muted">{n.body}</p>}
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[10.5px] text-text-muted">
-                    <span className="inline-flex items-center gap-0.5"><CalendarClock className="h-2.5 w-2.5" /> {fmt(n.createdOn)}</span>
-                    <span className="inline-flex items-center gap-0.5"><Target className="h-2.5 w-2.5" /> {audLabel(n.audience)}</span>
-                    {n.createdBy && <span className="inline-flex items-center gap-0.5"><User className="h-2.5 w-2.5" /> {String(n.createdBy).replace(/\s*\(.*\)$/, '')}</span>}
+                  <p className="mt-1 text-[10.5px] text-text-muted">
+                    {fmt(n.createdOn)} · {audLabel(n.audience)}{n.createdBy ? ' · ' + String(n.createdBy).replace(/\s*\(.*\)$/, '') : ''}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span title="Sent" className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`}><Send className="h-3 w-3" />{sent}</span>
-                  <span title="Opened" className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}><MousePointerClick className="h-3 w-3" />{clicks}</span>
+                  <span title="Sent" className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`}>{sent} sent</span>
+                  <span title="Opened" className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}>{clicks} opened</span>
                   <ChevronDown className={`h-3.5 w-3.5 text-text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
@@ -573,19 +565,19 @@ function PushLogPanel() {
                   {loadingR !== n.id && list.length === 0 && <p className="flex items-center justify-center gap-1.5 py-3 text-center text-[12px] text-text-muted"><Inbox className="h-3.5 w-3.5" /> No recipient details recorded.</p>}
                   {list.length > 0 && (
                     <>
-                      <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted"><Users className="h-3 w-3" /> {list.length} received · {list.filter((r) => String(r.clicked) === 'yes').length} opened</p>
+                      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">{list.length} received · {list.filter((r) => String(r.clicked) === 'yes').length} opened</p>
                       <div className="max-h-72 space-y-1 overflow-y-auto">
                         {list.slice().sort((a, b) => (String(b.clicked) === 'yes') - (String(a.clicked) === 'yes')).map((r, i) => {
                           const opened = String(r.clicked) === 'yes';
                           return (
                             <div key={i} className="flex items-center gap-2 rounded-lg bg-surface px-2.5 py-1.5">
                               <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-1 truncate text-[12px] font-semibold text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {r.name || r.mobile || r.devoteeId || 'Unknown'}</span>
-                                {r.mobile && <span className="flex items-center gap-1 truncate text-[10px] text-text-muted"><Phone className="h-2.5 w-2.5" /> {r.mobile}{r.platform ? ' · ' + r.platform : ''}</span>}
+                                <span className="block truncate text-[12px] font-semibold text-text-main">{r.name || r.mobile || r.devoteeId || 'Unknown'}</span>
+                                {r.mobile && <span className="block truncate text-[10px] text-text-muted">{r.mobile}{r.platform ? ' · ' + r.platform : ''}</span>}
                               </span>
                               {opened
-                                ? <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}><CheckCheck className="h-2.5 w-2.5" /> Opened</span>
-                                : <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.slate.pill}`}><CheckCircle className="h-2.5 w-2.5" /> Received</span>}
+                                ? <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}>Opened</span>
+                                : <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.slate.pill}`}>Received</span>}
                             </div>
                           );
                         })}
@@ -619,9 +611,9 @@ function NotifReadsPanel() {
             <IconTile icon={User} tone="green" size="xs" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[12px] font-semibold text-text-main">{String(r.name || '').replace(/\s*\(.*\)$/, '') || r.mobile || 'Unknown'}</p>
-              <p className="flex items-center gap-1 truncate text-[11px] text-text-muted"><Bell className="h-2.5 w-2.5 shrink-0" /> <span className="truncate">{r.title || '(notification)'}</span></p>
+              <p className="truncate text-[11px] text-text-muted">{r.title || '(notification)'}</p>
             </div>
-            <span className="flex shrink-0 items-center gap-0.5 text-[10px] font-semibold text-text-muted"><CalendarClock className="h-2.5 w-2.5" /> {fmt(r.readOn)}</span>
+            <span className="shrink-0 text-[10px] font-semibold text-text-muted">{fmt(r.readOn)}</span>
           </div>
         ))}
       </div>
@@ -670,7 +662,7 @@ function NotificationsReport() {
 
       {/* What the app sends — so an admin knows what "Receiving" people actually get. */}
       <div className="rounded-xl border border-border-light bg-bg-base p-3">
-        <p className="mb-2 flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><Info className="h-3 w-3" /> What notifications are sent</p>
+        <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted">What notifications are sent</p>
         <div className="space-y-2">
           {[
             [Megaphone, 'orange', 'Announcements', 'When an admin posts an announcement (to everyone or a chosen audience).'],
@@ -691,7 +683,7 @@ function NotificationsReport() {
         </div>
       </div>
 
-      <p className="flex items-start gap-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /><span><b className="text-emerald-700 dark:text-emerald-400">Receiving</b> = allowed notifications on at least one device. The list below is who responded, newest first.</span></p>
+      <p className="text-[11px] text-text-muted"><b className="text-emerald-700 dark:text-emerald-400">Receiving</b> = allowed notifications on at least one device. The list below is who responded, newest first.</p>
       {rows === null ? <p className="flex items-center gap-1.5 text-[12px] text-text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</p>
         : rows.length === 0 ? <p className="flex items-center gap-1.5 text-[12px] text-text-muted"><Inbox className="h-3.5 w-3.5" /> No responses logged yet. They appear here as devotees open the app.</p>
         : (
@@ -699,15 +691,12 @@ function NotificationsReport() {
             {rows.slice().sort((a, b) => String(b.updatedOn).localeCompare(String(a.updatedOn))).map((r, i) => (
               <div key={i} className="flex items-center justify-between gap-2 rounded-lg border border-border-light bg-bg-base px-3 py-2">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1 truncate text-[12.5px] font-semibold text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {r.name || r.mobile || r.devoteeId || '—'}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 text-[10.5px] text-text-muted">
-                    {r.mobile && <span className="inline-flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" /> +91 {r.mobile}</span>}
-                    {r.platform && <span className="inline-flex items-center gap-0.5"><Smartphone className="h-2.5 w-2.5" /> {r.platform}</span>}
-                    <span className="inline-flex items-center gap-0.5"><CalendarClock className="h-2.5 w-2.5" /> {fmt(r.updatedOn)}</span>
+                  <p className="truncate text-[12.5px] font-semibold text-text-main">{r.name || r.mobile || r.devoteeId || '—'}</p>
+                  <p className="text-[10.5px] text-text-muted">
+                    {[r.mobile && `+91 ${r.mobile}`, r.platform, fmt(r.updatedOn)].filter(Boolean).join(' · ')}
                   </p>
                 </div>
-                <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${badge(r.status)}`}>
-                  {String(r.status || '').toLowerCase() === 'granted' ? <BellRing className="h-2.5 w-2.5" /> : String(r.status || '').toLowerCase() === 'denied' ? <BellOff className="h-2.5 w-2.5" /> : <CircleHelp className="h-2.5 w-2.5" />}
+                <span className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${badge(r.status)}`}>
                   {label(r.status)}
                 </span>
               </div>
@@ -733,8 +722,8 @@ function MailToggle() {
   return (
     <div className="rounded-xl border border-border-light bg-surface p-4">
       <SectionTitle icon={Mail} tone="blue" title="Email Notifications" sub="Change alerts by email" className="mb-3" />
-      <p className="mb-3 flex items-start gap-1 text-[12px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /><span>
-        Send an email to <strong>aksharconnect01@gmail.com</strong> on every add / edit / delete.</span>
+      <p className="mb-3 text-[12px] text-text-muted">
+        Send an email to <strong>aksharconnect01@gmail.com</strong> on every add / edit / delete.
       </p>
       <button onClick={toggle}
         className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 transition-all ${enabled ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/15' : 'border-border-light bg-bg-base'}`}>
@@ -852,8 +841,8 @@ function AreaMaster() {
       <div className="flex flex-wrap items-center gap-2">
         <SectionTitle icon={MapPin} tone="orange" title="Area Master" sub="Number and order every area" className="min-w-0 flex-1" />
         <div className="ml-auto flex items-center gap-1.5">
-          <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.slate.pill}`}><MapIcon className="h-3 w-3" /> {rows.length} areas</span>
-          <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.green.pill}`}><Hash className="h-3 w-3" /> {assignedCount} numbered</span>
+          <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.slate.pill}`}>{rows.length} areas</span>
+          <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.green.pill}`}>{assignedCount} numbered</span>
         </div>
       </div>
 
@@ -879,7 +868,7 @@ function AreaMaster() {
       </div>
 
       {msg && <p className="flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{msg}</p>}
-      {!searching && <p className="flex items-center gap-1 text-[11px] text-text-muted"><GripVertical className="h-3 w-3" /> Drag the handle to reorder (numbers auto-adjust), or edit a number and tap save.</p>}
+      {!searching && <p className="text-[11px] text-text-muted">Drag the handle to reorder (numbers auto-adjust), or edit a number and tap save.</p>}
 
       {/* Area list */}
       <div className="space-y-1.5">
@@ -901,10 +890,10 @@ function AreaMaster() {
                 className="h-8 w-8 shrink-0 rounded-lg border border-border-light bg-surface text-center text-[12.5px] font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
               {/* Name + count */}
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1 break-words text-[12.5px] font-semibold text-text-main leading-snug"><MapPin className="h-3 w-3 shrink-0 text-text-muted" /> {r.name}</p>
+                <p className="break-words text-[12.5px] font-semibold text-text-main leading-snug">{r.name}</p>
                 <div className="mt-0.5 flex items-center gap-2">
-                  <span className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><Users className="h-3 w-3" /> {r.count} devotee{r.count === 1 ? '' : 's'}</span>
-                  {!r.inMaster && <span className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${TONES.amber.pill}`}><AlertTriangle className="h-2.5 w-2.5" /> not numbered</span>}
+                  <span className="text-[11px] text-text-muted">{r.count} devotee{r.count === 1 ? '' : 's'}</span>
+                  {!r.inMaster && <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${TONES.amber.pill}`}>not numbered</span>}
                 </div>
               </div>
               {/* Actions */}

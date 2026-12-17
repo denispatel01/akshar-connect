@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CalendarCheck, Plus, CheckCircle2, Circle, Search, X, UserCheck, Sparkles, CalendarDays, Clock, MapPin, Users, Phone, Save, Type, Tag, Building2, Inbox } from 'lucide-react';
+import { CalendarCheck, Plus, CheckCircle2, Circle, Search, X, UserCheck, CalendarDays, Clock, MapPin, Save, Type, Tag, Inbox } from 'lucide-react';
 import { IconTile, StatusDot, DateBox } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertSuccess } from '../utils/sweetAlert';
@@ -91,8 +91,8 @@ export default function SabhasPage({ user }) {
           <IconTile icon={CalendarCheck} tone="orange" size="md" />
           <div className="min-w-0">
             <h1 className="text-[17px] font-semibold leading-tight text-text-main">Sabhas & Attendance</h1>
-            <p className="flex items-center gap-1 text-[11.5px] text-text-muted">
-              <Sparkles className="h-3 w-3 shrink-0" /> Schedule sabhas, mark manual attendance, and inspect present counts.
+            <p className="text-[11.5px] text-text-muted">
+              Schedule sabhas, mark manual attendance, and inspect present counts.
             </p>
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function SabhasPage({ user }) {
           return groups;
         }, []).map((g) => (
         <div key={g.key || g.items[0].id}>
-          <h4 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-text-main"><CalendarDays className="h-3.5 w-3.5 text-text-muted" />{g.key || 'No date'}</h4>
+          <h4 className="mb-1.5 text-[13px] font-semibold text-text-main">{g.key || 'No date'}</h4>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
         {g.items.map((sabha) => (
           <div
@@ -132,9 +132,8 @@ export default function SabhasPage({ user }) {
               <DateBox date={sabha.date} />
               <div className="min-w-0 flex-1">
                 <h3 className="truncate text-[13px] font-semibold text-text-main">{sabha.title}</h3>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-text-muted">
-                  {sabha.time && <span className="inline-flex items-center gap-0.5"><Clock className="h-3 w-3" />{sabha.time}</span>}
-                  {sabha.venue && <span className="inline-flex min-w-0 items-center gap-0.5"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{sabha.venue}</span></span>}
+                <p className="mt-0.5 truncate text-[11px] text-text-muted">
+                  {[sabha.time, sabha.venue].filter(Boolean).join(' · ')}
                 </p>
               </div>
               <StatusDot tone={sabha.status === 'Completed' ? 'green' : 'amber'} className="shrink-0">{sabha.status}</StatusDot>
@@ -142,7 +141,6 @@ export default function SabhasPage({ user }) {
 
             <div className="mt-2.5 flex items-center justify-between border-t border-border-light pt-2.5">
               <div className="inline-flex items-center gap-1">
-                <Users className="h-3.5 w-3.5 text-text-muted" />
                 <span className="text-[14px] font-semibold text-text-main">{sabha.presentCount}</span>
                 <span className="text-[11px] text-text-muted"> / {sabha.totalCount} Devotees</span>
               </div>
@@ -168,7 +166,7 @@ export default function SabhasPage({ user }) {
             <div className="flex items-center justify-between border-b border-border-light pb-4 mb-4">
               <div>
                 <h2 className="flex items-center gap-2 text-[15px] font-semibold text-text-main"><IconTile icon={UserCheck} tone="green" size="sm" />{activeSabha.title}</h2>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted"><CalendarDays className="h-3 w-3" />{activeSabha.date} • Check mark present devotees</p>
+                <p className="mt-0.5 text-[11px] text-text-muted">{activeSabha.date} • Check mark present devotees</p>
               </div>
               <button onClick={() => setActiveSabha(null)} className="text-text-muted hover:text-text-main">
                 <X className="h-5 w-5" />
@@ -209,7 +207,7 @@ export default function SabhasPage({ user }) {
                       />
                       <div>
                         <p className="text-[12.5px] font-semibold text-text-main">{dev.name}</p>
-                        <p className="flex items-center gap-1.5 text-[10.5px] text-text-muted"><span className="inline-flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" />{dev.mobile}</span><span className="inline-flex items-center gap-0.5"><Building2 className="h-2.5 w-2.5" />{dev.wing}</span></p>
+                        <p className="text-[10.5px] text-text-muted">{[dev.mobile, dev.wing].filter(Boolean).join(' · ')}</p>
                       </div>
                     </div>
 
@@ -224,8 +222,8 @@ export default function SabhasPage({ user }) {
             </div>
 
             <div className="border-t border-border-light pt-4 mt-4 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-text-main">
-                <UserCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />{Object.values(attendanceState).filter(Boolean).length} / {devotees.length} Marked Present
+              <span className="text-[12px] font-semibold text-text-main">
+                {Object.values(attendanceState).filter(Boolean).length} / {devotees.length} Marked Present
               </span>
               <button
                 onClick={handleSaveAttendance}

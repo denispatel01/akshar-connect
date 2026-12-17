@@ -3,7 +3,8 @@ import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import PageTitle from '../components/PageTitle';
 import { ActionPill } from '../components/Kit';
-import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2, Cake, Heart, Gift, Mail as MailIcon, Map as MapIcon, Star, Hash, Tag, Activity, BookOpen, Building2, Layers, StickyNote, CalendarCheck, School, Smartphone, Info, Settings, Landmark, Sparkles, SlidersHorizontal, ArrowUpDown, Tags as TagsIcon, HandHeart, Crown } from 'lucide-react';
+import { longPressActions, devoteeActions } from '../components/Gestures';
+import { Copy, Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2, Cake, Heart, Gift, Mail as MailIcon, Map as MapIcon, Star, Hash, Tag, Activity, BookOpen, Building2, Layers, StickyNote, CalendarCheck, School, Smartphone, Info, Settings, Landmark, Sparkles, SlidersHorizontal, ArrowUpDown, Tags as TagsIcon, HandHeart, Crown } from 'lucide-react';
 import { profileInviteLink } from '../utils/profileInvite';
 import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
@@ -1498,7 +1499,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             const tel = telHref(mobileOf(devotee));
             const wa = waHref(whatsappOf(devotee) || mobileOf(devotee), `Jai Swaminarayan ${devotee.firstName || devotee.name || ''} 🙏`);
             return (
-            <div key={devotee.id}
+            <div key={devotee.id} data-longpress
+              onContextMenu={selectMode ? undefined : longPressActions(() => devoteeActions({ d: devotee, mob: mobileOf(devotee), wa: whatsappOf(devotee), onOpen: openProfile, icons: { User, Phone, MessageCircle, Copy },
+                extra: canEditProfile ? [{ label: 'Edit', icon: Pencil, tone: 'text-sky-600', onClick: () => setEditWizard(devotee) }] : [] }))}
               onClick={() => {
               if (selectMode) {
                 const newSet = new Set(selectedIds);
@@ -1743,17 +1746,35 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {reach && <span className={`${pill} ${reach.chip}`}>{reach.name}</span>}
                           {prio && <span className={`${pill} inline-flex items-center gap-0.5 bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300`}><Star className="h-2.5 w-2.5" />Priority</span>}
-                          {(sd.tags || []).includes('swayam-sevak') && <span className={`${pill} inline-flex items-center gap-0.5 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300`}><HandHeart className="h-2.5 w-2.5" />Swayam Sevak</span>}
-                          {sd.type && <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.type === 'Primary' ? <Crown className="h-2.5 w-2.5" /> : <Users className="h-2.5 w-2.5" />}{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
-                          <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300`}><Hash className="h-2.5 w-2.5" />{sd.id}</span>
+                          {(sd.tags || []).includes('swayam-sevak') && <span className={`${pill} inline-flex items-center gap-0.5 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300`}>Swayam Sevak</span>}
+                          {sd.type && <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
+                          <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.id}</span>
                         </div>
                       </div>
                     </div>
-                    {/* Call / WhatsApp live in the fixed bottom bar; Invite stays here. */}
-                    {showMob && profileInviteLink(sd) && (
-                      <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
-                        className="mt-3 flex h-8 items-center justify-center gap-1.5 rounded-lg bg-violet-50 text-[12px] font-medium text-violet-700 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300"><ShieldCheck className="h-3.5 w-3.5" /> Invite to complete profile</a>
-                    )}
+                    {/* Quick actions — round buttons with a label below (contact-app style). */}
+                    {(() => {
+                      const fn = sd.firstName || String(sd.name || '').split(' ')[0] || '';
+                      const acts = [
+                        mob && { k: 'call', label: 'Call', icon: Phone, href: `tel:${mob}`, cls: 'bg-primary text-white' },
+                        (wa || mob) && { k: 'wa', label: 'WhatsApp', icon: MessageCircle, href: waHref(wa || mob, `Jai Swaminarayan ${fn} 🙏`), blank: true, cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' },
+                        showMob && profileInviteLink(sd) && { k: 'inv', label: 'Invite', icon: ShieldCheck, href: profileInviteLink(sd), blank: true, cls: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
+                        canEditProfile && { k: 'edit', label: 'Edit', icon: Pencil, onClick: () => setEditWizard(selectedDevotee), cls: 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300' },
+                        canEditProfile && canDelete && { k: 'del', label: 'Delete', icon: Trash2, onClick: () => handleDelete(sd.id), cls: 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-300' },
+                      ].filter(Boolean);
+                      if (!acts.length) return null;
+                      return (
+                        <div className="mt-3 flex justify-around gap-1 border-t border-[#F8DCC1]/70 pt-2.5 dark:border-white/10">
+                          {acts.map(a => {
+                            const inner = <><span className={`grid h-9 w-9 place-items-center rounded-full ${a.cls}`}><a.icon className="h-4 w-4" /></span><span className="text-[10.5px] font-medium text-text-main">{a.label}</span></>;
+                            const cls = 'flex min-w-[3.5rem] flex-col items-center gap-1 rounded-lg py-0.5 active:scale-95 transition-transform';
+                            return a.href
+                              ? <a key={a.k} href={a.href} target={a.blank ? '_blank' : undefined} rel={a.blank ? 'noreferrer' : undefined} className={cls} title={a.label}>{inner}</a>
+                              : <button key={a.k} type="button" onClick={a.onClick} className={cls} title={a.label}>{inner}</button>;
+                          })}
+                        </div>
+                      );
+                    })()}
                     <div className="mt-2.5 grid grid-cols-5 gap-1.5">
                       <div className={`col-span-2 min-w-0 rounded-lg px-2 py-1.5 ${TONE.pink.card}`}>
                         <p className={`flex items-center gap-0.5 truncate text-[10px] ${TONE.pink.title} opacity-80`}><Cake className="h-2.5 w-2.5 shrink-0" />{!bday ? 'Birthday' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `in ${bday.daysUntil} days`}</p>
@@ -1855,21 +1876,6 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             </div>
 
             {/* Footer actions — safe-area handled by the overlay padding now */}
-            {(() => {
-              // Fixed bottom action bar (Groww's Sell/Buy bar): Edit · WhatsApp · Call.
-              const fMob = mobileOf(selectedDevotee), fWa = whatsappOf(selectedDevotee) || fMob;
-              if (!canEditProfile && !fMob) return null;
-              return (
-                <div className="flex items-center gap-2 px-3 py-2 border-t border-border-light bg-surface shrink-0">
-                  {canEditProfile && <button onClick={() => setEditWizard(selectedDevotee)} className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg border border-border-light text-[12.5px] font-medium text-text-main hover:bg-bg-base"><Pencil className="h-3.5 w-3.5" /> Edit</button>}
-                  {fWa && <a href={waHref(fWa, `Jai Swaminarayan ${selectedDevotee.firstName || String(selectedDevotee.name || '').split(' ')[0]} 🙏`)} target="_blank" rel="noreferrer" className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 text-[12.5px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>}
-                  {fMob && <a href={`tel:${fMob}`} className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Phone className="h-3.5 w-3.5" /> Call</a>}
-                  {canDelete && (
-                    <button onClick={() => handleDelete(selectedDevotee.id)} title="Delete" className="grid h-9 w-10 place-items-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/15 dark:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
-                  )}
-                </div>
-              );
-            })()}
           </div>
         </div>
       , document.body)}

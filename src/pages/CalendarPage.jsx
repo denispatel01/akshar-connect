@@ -5,8 +5,8 @@ import { createPortal } from 'react-dom';
 import {
   ChevronLeft, ChevronRight, X, Plus, Check, Trash2, Music, Headphones,
   HeartHandshake, CalendarDays, Search, User, Users, Clock, MapPin, Pencil,
-  CalendarRange, CalendarClock, CalendarCheck, CircleDashed, ListTodo, StickyNote, Tag, Bell, Save,
-  Home, UserPlus, Loader2, CalendarX, Sparkles,
+  CalendarRange, CalendarClock, CalendarCheck, ListTodo, StickyNote, Tag, Bell, Save,
+  Home, UserPlus, Loader2, Sparkles,
 } from 'lucide-react';
 import { SectionTitle, ListCard, DateBox, ActionPill, StatBox, IconTile, Label } from '../components/Kit';
 import { dataService } from '../services/dataService';
@@ -59,7 +59,7 @@ function DevoteePicker({ value, name, onPick }) {
   if (name) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5">
-        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-text-main"><User className="h-3.5 w-3.5 text-primary" /> {name}{!value && <span className="inline-flex items-center gap-0.5 rounded-md bg-bg-base px-1.5 py-0.5 text-[10px] font-semibold text-text-muted"><Pencil className="h-2.5 w-2.5" />typed</span>}</span>
+        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-text-main"><User className="h-3.5 w-3.5 text-primary" /> {name}{!value && <span className="rounded-md bg-bg-base px-1.5 py-0.5 text-[10px] font-semibold text-text-muted">typed</span>}</span>
         <button onClick={() => onPick(null)} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
       </div>
     );
@@ -76,9 +76,9 @@ function DevoteePicker({ value, name, onPick }) {
           {results.map((d) => (
             <button key={d.id} onClick={() => { onPick(d); setQ(''); setOpen(false); }}
               className="block w-full border-b border-border-light/60 px-3.5 py-2 text-left text-[12.5px] last:border-0 hover:bg-bg-base">
-              <span className="inline-flex items-center gap-1 font-semibold text-text-main"><User className="h-3 w-3 text-text-muted" />{shortName(d)}</span>
+              <span className="font-semibold text-text-main">{shortName(d)}</span>
               {d.mobile ? <span className="text-[11px] text-text-muted"> · {d.mobile}</span> : null}
-              {d.area ? <span className="text-[11px] text-text-muted"> · <MapPin className="inline h-2.5 w-2.5 align-[-1px]" /> {d.area}</span> : null}
+              {d.area ? <span className="text-[11px] text-text-muted"> · {d.area}</span> : null}
             </button>
           ))}
           {showAddFree && (
@@ -132,7 +132,7 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
         <div className="mb-2 flex flex-wrap gap-1.5">
           {companions.map((c) => (
             <span key={c.id} className="flex items-center gap-1 rounded-lg bg-purple-100 px-2 py-1 text-[11px] font-semibold text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
-              <User className="h-3 w-3" />{c.name}{String(c.id).startsWith('guest-') && <span className="text-[9px] font-bold uppercase text-purple-400">guest</span>}
+              {c.name}{String(c.id).startsWith('guest-') && <span className="text-[9px] font-bold uppercase text-purple-400">guest</span>}
               <button onClick={() => onRemove(c.id)} className="text-purple-500 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
             </span>
           ))}
@@ -149,8 +149,8 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
             {results.map((d) => (
               <button key={d.id} onClick={() => addDevotee(d)}
                 className="block w-full border-b border-border-light/60 px-3.5 py-2 text-left text-[12.5px] last:border-0 hover:bg-bg-base">
-                <span className="inline-flex items-center gap-1 font-semibold text-text-main"><User className="h-3 w-3 text-text-muted" />{shortName(d)}</span>
-                {d.area ? <span className="text-[11px] text-text-muted"> · <MapPin className="inline h-2.5 w-2.5 align-[-1px]" /> {d.area}</span> : null}
+                <span className="font-semibold text-text-main">{shortName(d)}</span>
+                {d.area ? <span className="text-[11px] text-text-muted"> · {d.area}</span> : null}
               </button>
             ))}
             {showAddGuest && (
@@ -275,7 +275,7 @@ export default function CalendarPage({ user }) {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <PageTitle emoji={<CalendarDays className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title={headingLabel} sub={<span className="inline-flex items-center gap-1"><HeartHandshake className="h-3 w-3" /> Seva calendar</span>} />
+        <PageTitle emoji={<CalendarDays className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title={headingLabel} sub="Seva calendar" />
         <div className="flex items-center gap-2">
           {/* Month / Week toggle */}
           <div className="inline-flex rounded-lg border border-border-light bg-bg-base p-0.5 text-[12px] font-semibold">
@@ -296,11 +296,11 @@ export default function CalendarPage({ user }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
         {TYPE_KEYS.map((t) => (
           <span key={t} className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
-            <span className={`h-2 w-2 rounded-full ${TYPES[t].dot}`} />{React.createElement(TYPES[t].icon, { className: `h-3 w-3 ${TYPES[t].text}` })} {TYPES[t].label}
+            <span className={`h-2 w-2 rounded-full ${TYPES[t].dot}`} />{TYPES[t].label}
           </span>
         ))}
         <span className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
-          <span className="h-2 w-2 rounded-full ring-2 ring-text-muted bg-transparent" /><CircleDashed className="h-3 w-3" /> Planned
+          <span className="h-2 w-2 rounded-full ring-2 ring-text-muted bg-transparent" /> Planned
         </span>
       </div>
 
@@ -325,20 +325,19 @@ export default function CalendarPage({ user }) {
                     <span className="text-[16px] font-semibold leading-none">{dt.getDate()}</span>
                   </div>
                   <div className="min-w-0 flex-1 space-y-1 py-0.5">
-                    {sevaList.length === 0 && planned.length === 0 && <p className="flex items-center gap-1 text-[12px] text-text-muted"><CalendarX className="h-3.5 w-3.5" />No seva</p>}
+                    {sevaList.length === 0 && planned.length === 0 && <p className="text-[12px] text-text-muted">No seva</p>}
                     {sevaList.map((s) => {
                       const isPlanned = String(s.planned || '') === '1';
                       return (
                         <p key={s.id} className={`flex items-center gap-1.5 truncate text-[12px] font-semibold ${isPlanned ? 'text-amber-700 dark:text-amber-300' : 'text-purple-700 dark:text-purple-300'}`}>
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isPlanned ? 'bg-transparent ring-[1.5px] ring-amber-500' : 'bg-purple-500'}`} />
-                          {isPlanned ? <CircleDashed className="h-3 w-3 shrink-0" /> : <HeartHandshake className="h-3 w-3 shrink-0" />}
                           {isPlanned ? 'Planned: ' : ''}{s.visitedName || s.category || 'Seva'}{fmtTimeRange(s.fromTime, s.toTime) ? ` · ${fmtTimeRange(s.fromTime, s.toTime)}` : ''}
                         </p>
                       );
                     })}
                     {planned.map((p) => (
                       <p key={p.id} className="flex items-center gap-1.5 truncate text-[12px] font-medium text-text-muted">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-transparent ring-[1.5px] ring-purple-400" /><ListTodo className="h-3 w-3 shrink-0" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-transparent ring-[1.5px] ring-purple-400" />
                         Planned: {(TYPES[p.type]?.label) || p.type}{p.note ? ` — ${p.note}` : ''}
                       </p>
                     ))}
@@ -394,8 +393,8 @@ export default function CalendarPage({ user }) {
         const rows = [];
         Object.keys(byDate).filter((d) => d >= today).sort().forEach((d) => {
           const e = byDate[d];
-          (e.sevaList || []).forEach((sv) => { const pl = String(sv.planned || '') === '1'; rows.push({ key: `s-${sv.id}`, date: d, title: sv.visitedName || sv.category || 'Seva', time: fmtTimeRange(sv.fromTime, sv.toTime), planned: pl, tag: sv.category || 'Seva', tone: pl ? 'amber' : 'purple', icon: HeartHandshake }); });
-          (e.plans || []).forEach((p) => rows.push({ key: `p-${p.id}`, date: d, title: (TYPES[p.type]?.label) || p.type, time: p.note || '', planned: p.status !== 'done', tag: p.status === 'done' ? 'Done' : 'Planned', tone: p.status === 'done' ? 'green' : 'amber', icon: TYPES[p.type]?.icon || ListTodo }));
+          (e.sevaList || []).forEach((sv) => { const pl = String(sv.planned || '') === '1'; rows.push({ key: `s-${sv.id}`, date: d, title: sv.visitedName || sv.category || 'Seva', time: fmtTimeRange(sv.fromTime, sv.toTime), planned: pl, tag: sv.category || 'Seva', tone: pl ? 'amber' : 'purple' }); });
+          (e.plans || []).forEach((p) => rows.push({ key: `p-${p.id}`, date: d, title: (TYPES[p.type]?.label) || p.type, time: p.note || '', planned: p.status !== 'done', tag: p.status === 'done' ? 'Done' : 'Planned', tone: p.status === 'done' ? 'green' : 'amber' }));
         });
         const list = rows.slice(0, 8);
         return (
@@ -408,15 +407,14 @@ export default function CalendarPage({ user }) {
             ) : (
               <ListCard>
                 {list.map((row) => {
-                  const RowIcon = row.icon;
                   return (
                     <div key={row.key} role="button" tabIndex={0} onClick={() => setOpenDay(row.date)} className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
                       <DateBox date={row.date} />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><RowIcon className="h-3.5 w-3.5 shrink-0 text-text-muted" /><span className="truncate">{row.title}</span></span>
-                        {row.time && <span className="flex items-center gap-1 truncate text-[11px] text-text-muted"><Clock className="h-3 w-3 shrink-0" /><span className="truncate">{row.time}</span></span>}
+                        <span className="block truncate text-[12.5px] font-medium text-text-main">{row.title}</span>
+                        {row.time && <span className="block truncate text-[11px] text-text-muted">{row.time}</span>}
                       </span>
-                      <ActionPill tone={row.tone} icon={row.planned ? CircleDashed : Tag} onClick={() => setOpenDay(row.date)}>{row.tag}</ActionPill>
+                      <ActionPill tone={row.tone} onClick={() => setOpenDay(row.date)}>{row.tag}</ActionPill>
                     </div>
                   );
                 })}
@@ -560,7 +558,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
           {/* Done summary chips */}
           {data && data.sevaCount > 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-600 dark:bg-purple-950/40 dark:text-purple-300"><HeartHandshake className="h-3 w-3" /> {data.sevaCount} seva</span>
+              <span className="rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-600 dark:bg-purple-950/40 dark:text-purple-300">{data.sevaCount} seva</span>
             </div>
           )}
 
@@ -579,8 +577,8 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                     <div className="flex items-center gap-1.5">
                       <MapPin className={`h-3.5 w-3.5 shrink-0 ${planned ? 'text-amber-600' : 'text-purple-600'}`} />
                       <p className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-text-main">{s.visitedName || s.category || 'Seva'}</p>
-                      {planned && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase text-amber-700 dark:text-amber-300"><CircleDashed className="h-2.5 w-2.5" />Planned</span>}
-                      {s.category && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-primary"><Tag className="h-2.5 w-2.5" />{s.category}</span>}
+                      {planned && <span className="shrink-0 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase text-amber-700 dark:text-amber-300">Planned</span>}
+                      {s.category && <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-primary">{s.category}</span>}
                       {mine && (
                         <>
                           {planned && <button onClick={() => markSevaDone(s)} className="shrink-0 rounded-lg p-1 text-text-muted hover:text-emerald-600" title="Mark done"><Check className="h-3.5 w-3.5" /></button>}
@@ -589,12 +587,12 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                         </>
                       )}
                     </div>
-                    {time && <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-text-muted"><Clock className="h-3 w-3" /> {time}</p>}
-                    {s.work && <p className="mt-0.5 flex items-start gap-1 whitespace-pre-wrap text-[12px] text-text-main/90"><StickyNote className="mt-0.5 h-3 w-3 shrink-0 text-text-muted" /><span>{s.work}</span></p>}
+                    {time && <p className="mt-0.5 text-[11px] font-medium text-text-muted">{time}</p>}
+                    {s.work && <p className="mt-0.5 whitespace-pre-wrap text-[12px] text-text-main/90">{s.work}</p>}
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {s.karyakartaName && <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200 inline-flex items-center gap-0.5"><User className="h-2.5 w-2.5" /> {s.karyakartaName}</span>}
+                      {s.karyakartaName && <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200">{s.karyakartaName}</span>}
                       {comps.map((c) => (
-                        <span key={c.id || c.name} className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200 inline-flex items-center gap-0.5"><Users className="h-2.5 w-2.5" /> {c.name}</span>
+                        <span key={c.id || c.name} className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200">{c.name}</span>
                       ))}
                     </div>
                   </div>
@@ -615,10 +613,10 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                       <Check className="h-3.5 w-3.5" />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <p className={`flex items-center gap-1 text-[12.5px] font-semibold ${p.status === 'done' ? 'text-emerald-600 dark:text-emerald-400' : 'text-text-main'}`}>{T.icon ? <T.icon className="h-3.5 w-3.5" /> : <ListTodo className="h-3.5 w-3.5" />}{T.label || p.type}</p>
-                      {p.note && <p className="flex items-center gap-1 truncate text-[11px] text-text-muted"><StickyNote className="h-3 w-3 shrink-0" /><span className="truncate">{p.note}</span></p>}
+                      <p className={`text-[12.5px] font-semibold ${p.status === 'done' ? 'text-emerald-600 dark:text-emerald-400' : 'text-text-main'}`}>{T.label || p.type}</p>
+                      {p.note && <p className="truncate text-[11px] text-text-muted">{p.note}</p>}
                     </div>
-                    <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${p.status === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}`}>{p.status === 'done' ? <CalendarCheck className="h-2.5 w-2.5" /> : <CircleDashed className="h-2.5 w-2.5" />}{p.status === 'done' ? 'DONE' : 'PLANNED'}</span>
+                    <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${p.status === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}`}>{p.status === 'done' ? 'DONE' : 'PLANNED'}</span>
                     <button onClick={() => del(p)} disabled={busy} className="shrink-0 rounded-lg p-1 text-text-muted hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 );
@@ -691,7 +689,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                       {SEVA_CATEGORIES.map((c) => (
                         <button key={c} onClick={() => setS('category', sevaForm.category === c ? '' : c)}
                           className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${sevaForm.category === c ? 'border-primary bg-primary text-white' : 'border-border-light bg-bg-base text-text-muted'}`}>
-                          {sevaForm.category === c ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3" />}{c}
+                          {sevaForm.category === c && <Check className="h-3 w-3" />}{c}
                         </button>
                       ))}
                     </div>
@@ -742,8 +740,8 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
               ) : null}
             </div>
             {justSaved && (
-              <div className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1.5 text-[11.5px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <Check className="h-3.5 w-3.5" /> Saved to {dLabel.split(',')[0]} — it's in your list above.
+              <div className="mt-2 rounded-lg bg-emerald-50 py-1.5 text-center text-[11.5px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                Saved to {dLabel.split(',')[0]} — it's in your list above.
               </div>
             )}
           </div>

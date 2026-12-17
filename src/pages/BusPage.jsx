@@ -3,9 +3,9 @@ import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
-  Plus, X, Check, Trash2, RefreshCw, ArrowLeft, User, Users, Bus, Calendar, MapPin,
+  Plus, X, Trash2, RefreshCw, ArrowLeft, User, Users, Bus, Calendar, MapPin,
   CloudOff, Cloud, Pencil, Copy, Armchair, ChevronRight, LayoutList, Table2,
-  Phone, StickyNote, UserCheck, Type, Save, Ticket, PieChart, Inbox, Hash, Sigma, CalendarDays, Smartphone,
+  Phone, StickyNote, UserCheck, Type, Save, Ticket, PieChart, CalendarDays, Smartphone,
 } from 'lucide-react';
 import { IconTile, SectionTitle, StatBox, DateBox, Label } from '../components/Kit';
 import { busService, BUS_SEAT_TYPES, DEFAULT_SEAT_TYPE } from '../services/busService';
@@ -97,7 +97,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold text-white">{d.name?.[0] || '?'}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-semibold text-text-main">{shortName(d)}</span>
-                <span className="flex items-center gap-1 truncate text-[11px] text-text-muted">{d.area && <><MapPin className="h-3 w-3 shrink-0" />{d.area}</>}{d.area && d.mobile && ' · '}{d.mobile && <><Phone className="h-3 w-3 shrink-0" />{d.mobile}</>}</span>
+                <span className="block truncate text-[11px] text-text-muted">{[d.area, d.mobile].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
           ))}
@@ -117,7 +117,7 @@ function SeatTypePicker({ value, onChange }) {
           <button key={t.key} type="button" onClick={() => onChange(t.key)}
             className="flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1.5 text-[11.5px] font-semibold transition-all"
             style={on ? { borderColor: t.color, background: t.color, color: '#fff' } : { borderColor: t.color + '55', background: t.color + '14', color: t.color }}>
-            <Armchair className="h-3.5 w-3.5" /> {t.label}
+            {t.label}
           </button>
         );
       })}
@@ -258,14 +258,12 @@ function EventForm({ initialEvent, onSaved, onCancel }) {
             <div>
               <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><CalendarDays className="h-3 w-3" />Date</label>
               <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
-                <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full bg-transparent text-[13px] font-medium text-text-main outline-none" />
               </div>
             </div>
             <div>
               <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><MapPin className="h-3 w-3" />Destination</label>
               <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
-                <MapPin className="h-4 w-4 shrink-0 text-text-muted" />
                 <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Where to" className="w-full bg-transparent text-[13px] font-medium text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
               </div>
             </div>
@@ -295,11 +293,11 @@ function BookingRow({ booking, seatNos, onOpen, canEdit }) {
       <div className="min-w-0 flex-1">
         <div className="text-[12.5px] font-semibold text-text-main">{names}</div>
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: t.color }}><Armchair className="h-2.5 w-2.5" />{t.label}</span>
-          {booking.karyakarta && <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[#2563EB] dark:text-sky-300"><UserCheck className="h-3 w-3" />via {booking.karyakarta}</span>}
-          {booking.mobile && <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-text-muted"><Phone className="h-3 w-3" />{booking.mobile}</span>}
+          <span className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: t.color }}>{t.label}</span>
+          {booking.karyakarta && <span className="text-[11px] font-medium text-[#2563EB] dark:text-sky-300">via {booking.karyakarta}</span>}
+          {booking.mobile && <span className="text-[11px] font-medium text-text-muted">{booking.mobile}</span>}
         </div>
-        {booking.remarks && <div className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-text-muted"><StickyNote className="h-3 w-3 shrink-0" /><span className="truncate">{booking.remarks}</span></div>}
+        {booking.remarks && <div className="mt-0.5 truncate text-[11px] text-text-muted">{booking.remarks}</div>}
       </div>
       {canEdit && <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />}
     </button>
@@ -378,10 +376,10 @@ function TallyGrid({ eventId, canEdit }) {
       <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         {/* Header */}
         <div className="flex items-center gap-1 border-b border-border-light bg-bg-base px-1.5 py-2 text-[10px] font-semibold uppercase tracking-wide text-text-muted">
-          <span className="flex min-w-0 flex-1 items-center gap-1 pl-1.5"><UserCheck className="h-3 w-3" />Karyakarta</span>
-          <span className="flex w-12 shrink-0 items-center justify-center gap-0.5"><Armchair className="h-2.5 w-2.5" />Single</span>
-          <span className="flex w-12 shrink-0 items-center justify-center gap-0.5"><Armchair className="h-2.5 w-2.5" />Double</span>
-          <span className="flex w-14 shrink-0 items-center justify-center gap-0.5"><Users className="h-2.5 w-2.5" />Bhakto</span>
+          <span className="min-w-0 flex-1 pl-1.5">Karyakarta</span>
+          <span className="w-12 shrink-0 text-center">Single</span>
+          <span className="w-12 shrink-0 text-center">Double</span>
+          <span className="w-14 shrink-0 text-center">Bhakto</span>
           {canEdit && <span className="w-7 shrink-0" />}
         </div>
         {/* Rows */}
@@ -407,7 +405,7 @@ function TallyGrid({ eventId, canEdit }) {
         )}
         {/* Totals */}
         <div className="flex items-center gap-1 border-t-2 border-border-light bg-[#2563EB]/5 px-1.5 py-2 text-[13px] font-semibold text-text-main">
-          <span className="flex min-w-0 flex-1 items-center gap-1 pl-1.5"><Sigma className="h-3.5 w-3.5 text-[#2563EB]" />Total</span>
+          <span className="min-w-0 flex-1 pl-1.5">Total</span>
           <span className="w-12 shrink-0 text-center text-[#2563EB]">{totals.single}</span>
           <span className="w-12 shrink-0 text-center text-[#2563EB]">{totals.double}</span>
           <span className="w-14 shrink-0 text-center text-[#2563EB]">{totals.bhakto}</span>
@@ -415,7 +413,7 @@ function TallyGrid({ eventId, canEdit }) {
         </div>
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <p className="flex items-center gap-1 text-[11px] font-medium text-text-muted"><Users className="h-3 w-3" />{totals.rows} karyakarta{totals.rows === 1 ? '' : 's'} · {totals.bhakto} bhakto</p>
+        <p className="text-[11px] font-medium text-text-muted">{totals.rows} karyakarta{totals.rows === 1 ? '' : 's'} · {totals.bhakto} bhakto</p>
         <button onClick={copyTally} disabled={!rows.length} className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-1.5 text-[12px] font-semibold text-text-muted disabled:opacity-50 hover:text-text-main">
           <Copy className="h-3.5 w-3.5" /> Copy
         </button>
@@ -467,7 +465,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
         <button onClick={onBack} className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-light bg-surface text-text-muted hover:text-text-main"><ArrowLeft className="h-4 w-4" /></button>
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-text-main"><Bus className="h-4 w-4 shrink-0 text-[#2563EB]" /><span className="truncate">{event.title}</span></h2>
-          <p className="flex items-center gap-1 truncate text-[11px] font-medium text-text-muted">{event.destination && <><MapPin className="h-3 w-3 shrink-0" />{event.destination}</>}{event.destination && event.date && ' · '}{event.date && <><Calendar className="h-3 w-3 shrink-0" />{fmtDate(event.date)}</>}{!event.destination && !event.date && <><Calendar className="h-3 w-3 shrink-0" />No date set</>}</p>
+          <p className="truncate text-[11px] font-medium text-text-muted">{[event.destination, event.date && fmtDate(event.date)].filter(Boolean).join(' · ') || 'No date set'}</p>
         </div>
         <SyncStrip />
       </div>
@@ -493,7 +491,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
           <div className="mb-1 flex items-center gap-1 text-[10.5px] text-text-muted"><PieChart className="h-3 w-3 text-[#167680] dark:text-teal-300" />By seat type</div>
           <div className="flex flex-wrap gap-1">
             {Object.values(BUS_SEAT_TYPES).map(t => stats.bySeatType[t.key] > 0 && (
-              <span key={t.key} className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: t.color }}><Armchair className="h-2.5 w-2.5" />{t.short}: {stats.bySeatType[t.key]}</span>
+              <span key={t.key} className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: t.color }}>{t.short}: {stats.bySeatType[t.key]}</span>
             ))}
             {stats.bookings === 0 && <span className="text-[11px] text-text-muted">No bookings yet</span>}
           </div>
@@ -520,13 +518,13 @@ function EventDetail({ eventId, canEdit, onBack }) {
 
       {/* Bookings list */}
       <SectionTitle icon={Ticket} tone="blue" title="Seat bookings" className="mb-2"
-        right={<span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-text-muted"><Hash className="h-3 w-3" />{stats.bookings}</span>} />
+        right={<span className="text-[11px] font-semibold text-text-muted">{stats.bookings}</span>} />
       <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         {bookings.length === 0 ? (
           <div className="py-12 text-center">
             <IconTile icon={Armchair} tone="blue" size="lg" className="mx-auto mb-2" />
             <p className="text-[13px] font-semibold text-text-muted">No seats booked yet</p>
-            {canEdit && <p className="mt-1 flex items-center justify-center gap-1 text-[12px] text-text-muted"><Plus className="h-3.5 w-3.5" />Tap “Add booking” to seat the first person.</p>}
+            {canEdit && <p className="mt-1 text-[12px] text-text-muted">Tap “Add booking” to seat the first person.</p>}
           </div>
         ) : bookings.map(b => (
           <BookingRow key={b.id} booking={b} seatNos={seats[b.id] || []} canEdit={canEdit} onOpen={(bk) => { setAdding(false); setEditing(bk); }} />
@@ -565,11 +563,11 @@ function EventCard({ event, onOpen }) {
     <button onClick={() => onOpen(event)} className="flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface p-3 text-left shadow-sm transition-all hover:border-[#2563EB]/40 hover:shadow-md active:scale-[0.99]">
       {event.date ? <DateBox date={event.date} /> : <IconTile icon={Bus} tone="blue" size="md" />}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 truncate text-[13.5px] font-semibold text-text-main"><Bus className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-sky-300" /><span className="truncate">{event.title}</span></div>
-        <div className="flex items-center gap-1 truncate text-[11.5px] font-medium text-text-muted">{event.destination && <><MapPin className="h-3 w-3 shrink-0" />{event.destination}</>}{event.destination && event.date && ' · '}{event.date && <><Calendar className="h-3 w-3 shrink-0" />{fmtDate(event.date)}</>}{!event.destination && !event.date && <><Calendar className="h-3 w-3 shrink-0" />No date set</>}</div>
+        <div className="truncate text-[13.5px] font-semibold text-text-main">{event.title}</div>
+        <div className="truncate text-[11.5px] font-medium text-text-muted">{[event.destination, event.date && fmtDate(event.date)].filter(Boolean).join(' · ') || 'No date set'}</div>
         <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-text-muted">
-          <span className="inline-flex items-center gap-0.5 rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[#2563EB] dark:text-sky-300"><Users className="h-3 w-3" />{stats.people} people</span>
-          <span className="inline-flex items-center gap-0.5"><Ticket className="h-3 w-3" />{stats.bookings} booking{stats.bookings === 1 ? '' : 's'}</span>
+          <span className="rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[#2563EB] dark:text-sky-300">{stats.people} people</span>
+          <span>{stats.bookings} booking{stats.bookings === 1 ? '' : 's'}</span>
         </div>
       </div>
       <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />
@@ -658,7 +656,7 @@ export default function BusPage({ user }) {
         </div>
       ) : (
         <div className="space-y-2.5">
-          <SectionTitle icon={Calendar} tone="blue" title="Bus seva events" right={<span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-text-muted"><Hash className="h-3 w-3" />{events.length}</span>} />
+          <SectionTitle icon={Calendar} tone="blue" title="Bus seva events" right={<span className="text-[11px] font-semibold text-text-muted">{events.length}</span>} />
           {events.map(ev => <EventCard key={ev.id} event={ev} onOpen={(e) => setOpenId(e.id)} />)}
         </div>
       )}

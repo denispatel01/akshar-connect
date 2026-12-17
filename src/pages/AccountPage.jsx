@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Phone, ShieldCheck, Shield, Lock, KeyRound, Check, AlertCircle, UserCircle, Pencil, Bell, BellRing, User, IdCard, Settings, Info, Save, Loader2, Hash, Smartphone } from 'lucide-react';
+import { Phone, ShieldCheck, Shield, Lock, KeyRound, Check, AlertCircle, UserCircle, Pencil, Bell, User, IdCard, Settings, Save, Loader2, Hash } from 'lucide-react';
 import { SectionTitle, ListCard, ListRow } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import PinDigitInput from '../components/PinDigitInput';
@@ -70,9 +70,9 @@ export default function AccountPage({ user, setActivePage }) {
             <div className="flex items-center gap-3 border-b border-border-light p-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-[15px] font-semibold text-white">{initials}</div>
               <div className="min-w-0">
-                <p className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-text-main"><User className="h-3.5 w-3.5 text-text-muted" /> {user?.name || 'Devotee'}</p>
-                <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
-                  <ShieldCheck className="h-3 w-3" /> {user?.role || 'Devotee'}
+                <p className="truncate text-[14px] font-semibold text-text-main">{user?.name || 'Devotee'}</p>
+                <span className="mt-1 inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                  {user?.role || 'Devotee'}
                 </span>
               </div>
             </div>
@@ -88,15 +88,14 @@ export default function AccountPage({ user, setActivePage }) {
             <SectionTitle icon={UserCircle} tone="blue" title="My Profile" sub="Your devotee record" />
             {myDevotee ? (
               <>
-                <p className="mt-2 flex flex-1 items-start gap-1.5 text-[12px] text-text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Your devotee record — view your full details and edit your profile.</p>
+                <p className="mt-2 flex-1 text-[12px] text-text-muted">Your devotee record — view your full details and edit your profile.</p>
                 <ListCard className="mt-3">
                   <ListRow icon={Pencil} tone="orange" title="View / Edit My Profile" sub="Open your full devotee profile" onClick={openMyProfile} />
                 </ListCard>
               </>
             ) : (
-              <p className="mt-2 flex items-start gap-1.5 text-[12px] text-text-muted">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
-                <span>No devotee record is linked to your mobile number. Ask an admin to add you to the directory with this mobile ({user?.mobile || '—'}) to enable your profile.</span>
+              <p className="mt-2 text-[12px] text-text-muted">
+                No devotee record is linked to your mobile number. Ask an admin to add you to the directory with this mobile ({user?.mobile || '—'}) to enable your profile.
               </p>
             )}
           </div>
@@ -193,7 +192,7 @@ function NotificationCard({ user }) {
   return (
     <div className="space-y-3 rounded-xl border border-border-light bg-surface p-4">
       <SectionTitle icon={Bell} tone="amber" title="Notifications" sub="Mandal announcements" />
-      <p className="flex items-start gap-1.5 text-[12px] text-text-muted"><BellRing className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Get announcements from the Mandal as notifications on this device.</p>
+      <p className="text-[12px] text-text-muted">Get announcements from the Mandal as notifications on this device.</p>
       {on ? (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[12px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
           <Check className="h-4 w-4" /> Notifications are enabled on this device.
@@ -204,8 +203,8 @@ function NotificationCard({ user }) {
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Bell className="h-3.5 w-3.5" />} {busy ? 'Enabling…' : 'Enable Notifications'}
         </button>
       )}
-      {msg && <p className="flex items-start gap-1.5 text-[11.5px] font-semibold text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /> {msg}</p>}
-      <p className="flex items-start gap-1.5 text-[11px] text-text-muted"><Smartphone className="mt-0.5 h-3 w-3 shrink-0" /> iPhone: open the app from your Home Screen icon for notifications to work.</p>
+      {msg && <p className="text-[11.5px] font-semibold text-text-muted">{msg}</p>}
+      <p className="text-[11px] text-text-muted">iPhone: open the app from your Home Screen icon for notifications to work.</p>
     </div>
   );
 }

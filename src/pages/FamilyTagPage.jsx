@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
-import { Users, Search, Tag, CheckSquare, Square, ChevronDown, ChevronUp, Save, X, ShieldCheck, UserCheck, User, Calendar, MapPin, Filter, Home, Phone, Send, HandHeart, ClipboardCheck, Award, Truck, Signal, Tags, Eraser, ListFilter, Loader2, Plus, Minus, Info, Layers, SearchX, Pencil, Undo2, CheckCircle2, Lock, Eye } from 'lucide-react';
+import { Search, Tag, CheckSquare, Square, ChevronDown, ChevronUp, Save, X, ShieldCheck, Filter, Home, Send, HandHeart, ClipboardCheck, Award, Truck, Signal, Eraser, ListFilter, Loader2, Plus, Minus, Layers, SearchX, Undo2, CheckCircle2 } from 'lucide-react';
 import { IconTile, SectionTitle } from '../components/Kit';
 
 // Icon + tone per tag category (presentational only).
@@ -205,7 +205,7 @@ export default function FamilyTagPage({ user }) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 px-4">
         <IconTile icon={ShieldCheck} tone="red" size="lg" />
-        <h2 className="flex items-center gap-1.5 text-[16px] font-semibold text-text-main"><Lock className="h-4 w-4" /> Admin Only</h2>
+        <h2 className="text-[16px] font-semibold text-text-main">Admin Only</h2>
         <p className="text-[12.5px] text-text-muted text-center">You need Admin access to use this feature.</p>
       </div>
     );
@@ -219,8 +219,8 @@ export default function FamilyTagPage({ user }) {
       {/* Page header */}
       <div className="flex items-start justify-between gap-3">
         <PageTitle emoji={<Home className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Family Tag Manager"
-          badge={<span className="mb-1 inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-red-500 dark:bg-red-500/15 dark:text-red-300"><ShieldCheck className="h-3 w-3" />Admin Only</span>}
-          sub={<span className="inline-flex items-center gap-1"><Users className="h-3 w-3" />Update tags on primary family heads — {primaryDevotees.length} families total.</span>} />
+          badge={<span className="mb-1 inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-red-500 dark:bg-red-500/15 dark:text-red-300">Admin Only</span>}
+          sub={`Update tags on primary family heads — ${primaryDevotees.length} families total.`} />
       </div>
 
       {/* Toast */}
@@ -291,7 +291,7 @@ export default function FamilyTagPage({ user }) {
           </div>
 
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted"><Tags className="h-3.5 w-3.5" />Filter by Tags</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Filter by Tags</p>
             <div className="flex flex-wrap gap-1.5">
               {tagsByCategory().flatMap(({ category, tags }) => tags.map(t => ({ ...t, _cat: category.key }))).map((t) => {
                 const active = selectedTags.includes(t.key);
@@ -300,7 +300,7 @@ export default function FamilyTagPage({ user }) {
                     style={active ? tagChipStyle(t.key) : undefined}
                     className={'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold border transition-all ' +
                       (active ? '' : 'border-border-light bg-bg-base text-text-muted hover:border-primary/50 hover:text-text-main')}>
-                    {React.createElement(catMeta(t._cat)[0], { className: 'h-3 w-3' })}{t.label}
+                    {t.label}
                   </button>
                 );
               })}
@@ -327,8 +327,8 @@ export default function FamilyTagPage({ user }) {
             }
           </button>
           {selectedIds.size > 0 && (
-            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-text-main">
-              <CheckCircle2 className="h-3.5 w-3.5 text-primary" />{selectedIds.size} selected
+            <span className="text-[12.5px] font-semibold text-text-main">
+              {selectedIds.size} selected
             </span>
           )}
         </div>
@@ -357,9 +357,9 @@ export default function FamilyTagPage({ user }) {
               <IconTile icon={Layers} tone="orange" size="sm" />
               <div>
               <p className="text-[13px] font-semibold text-text-main">Bulk Tag Operation</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-text-muted">
-                <Info className="h-3 w-3" /> Tap once = <span className="inline-flex items-center gap-0.5 text-emerald-600 font-semibold"><Plus className="h-3 w-3" />Add</span> &nbsp;·&nbsp;
-                Tap again = <span className="inline-flex items-center gap-0.5 text-red-500 font-semibold"><Minus className="h-3 w-3" />Remove</span> &nbsp;·&nbsp;
+              <p className="mt-0.5 text-[11px] text-text-muted">
+                Tap once = <span className="text-emerald-600 font-semibold">Add</span> &nbsp;·&nbsp;
+                Tap again = <span className="text-red-500 font-semibold">Remove</span> &nbsp;·&nbsp;
                 Tap again = Neutral
               </p>
               </div>
@@ -389,7 +389,7 @@ export default function FamilyTagPage({ user }) {
                             ? 'bg-red-100 border-red-300 text-red-600 line-through dark:bg-red-500/15 dark:border-red-500/40 dark:text-red-300'
                             : 'border-border-light bg-bg-base text-text-muted hover:border-primary/50 hover:text-text-main'
                       }`}>
-                      {state === 'add' ? <Plus className="h-3 w-3" /> : state === 'remove' ? <Minus className="h-3 w-3" /> : React.createElement(catMeta(category.key)[0], { className: 'h-3 w-3 opacity-60' })}
+                      {state === 'add' ? <Plus className="h-3 w-3" /> : state === 'remove' ? <Minus className="h-3 w-3" /> : null}
                       {t.label}
                     </button>
                   );
@@ -410,8 +410,8 @@ export default function FamilyTagPage({ user }) {
 
       {/* Devotee list */}
       <div className="space-y-3">
-        <p className="flex items-center gap-1 text-[11px] font-semibold text-text-muted">
-          <Eye className="h-3.5 w-3.5" /> Showing {filtered.length} of {primaryDevotees.length} family heads
+        <p className="text-[11px] font-semibold text-text-muted">
+          Showing {filtered.length} of {primaryDevotees.length} family heads
         </p>
 
         {filtered.map(d => {
@@ -436,49 +436,30 @@ export default function FamilyTagPage({ user }) {
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                  <p className="flex items-center gap-1 text-[13px] font-semibold text-text-main truncate"><User className="h-3.5 w-3.5 shrink-0 text-text-muted" /><span className="truncate">{shortName(d)}</span></p>
+                  <p className="text-[13px] font-semibold text-text-main truncate">{shortName(d)}</p>
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-0.5">
-                    {d.mobile && <span className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><Phone className="h-3 w-3" />{d.mobile}</span>}
-                    {d.area && <span className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><MapPin className="h-3 w-3" />{d.area}</span>}
-                    {familySize > 1 && <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full"><Users className="h-2.5 w-2.5" />{familySize} members</span>}
+                    {(d.mobile || d.area) && <span className="text-[11px] text-text-muted">{[d.mobile, d.area].filter(Boolean).join(' · ')}</span>}
+                    {familySize > 1 && <span className="text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">{familySize} members</span>}
                   </div>
                   {/* Identifying details — helps recognise devotees you don't know by name */}
                   {(d.reference || d.followupKaryakarta || d.dob || d.address) && (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1">
-                      {d.reference && (
-                        <span className="flex items-center gap-1 text-[11px] text-text-muted min-w-0 max-w-full">
-                          <UserCheck className="h-3 w-3 shrink-0 text-primary/70" />
-                          <span className="truncate"><span className="opacity-60">Ref:</span> {d.reference}</span>
-                        </span>
+                    <div className="mt-1 min-w-0 text-[11px] text-text-muted">
+                      {(d.reference || d.followupKaryakarta || d.dob) && (
+                        <p className="truncate">
+                          {[d.reference && `Ref: ${d.reference}`, d.followupKaryakarta && `K.K: ${d.followupKaryakarta}`, d.dob && dobShort(d.dob)].filter(Boolean).join(' · ')}
+                        </p>
                       )}
-                      {d.followupKaryakarta && (
-                        <span className="flex items-center gap-1 text-[11px] text-text-muted min-w-0 max-w-full">
-                          <User className="h-3 w-3 shrink-0 text-primary/70" />
-                          <span className="truncate"><span className="opacity-60">K.K:</span> {d.followupKaryakarta}</span>
-                        </span>
-                      )}
-                      {d.dob && (
-                        <span className="flex items-center gap-1 text-[11px] text-text-muted shrink-0">
-                          <Calendar className="h-3 w-3 shrink-0 text-primary/70" />
-                          {dobShort(d.dob)}
-                        </span>
-                      )}
-                      {d.address && (
-                        <span className="flex items-center gap-1 text-[11px] text-text-muted min-w-0 max-w-full basis-full">
-                          <MapPin className="h-3 w-3 shrink-0 text-primary/70" />
-                          <span className="truncate">{d.address}</span>
-                        </span>
-                      )}
+                      {d.address && <p className="truncate">{d.address}</p>}
                     </div>
                   )}
                   {/* Active tags preview */}
                   {Array.isArray(d.tags) && d.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1.5">
                       {d.tags.slice(0, 4).map(key => (
-                        <span key={key} style={tagChipStyle(key)} className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold"><Tag className="h-2.5 w-2.5" />{tagLabel(key)}</span>
+                        <span key={key} style={tagChipStyle(key)} className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold">{tagLabel(key)}</span>
                       ))}
                       {d.tags.length > 4 && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-semibold text-text-muted border border-border-light"><Plus className="h-2.5 w-2.5" />{d.tags.length - 4}</span>
+                        <span className="inline-flex items-center rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-semibold text-text-muted border border-border-light">+{d.tags.length - 4}</span>
                       )}
                     </div>
                   )}
@@ -500,7 +481,7 @@ export default function FamilyTagPage({ user }) {
                 return (
                   <div className="border-t border-border-light px-4 pb-4 pt-3 space-y-4 animate-slide-up">
                     <div className="flex items-center justify-between">
-                      <p className="flex items-center gap-1 text-[11px] font-semibold text-text-muted uppercase tracking-wider"><Pencil className="h-3 w-3" />Tap tags to toggle · then Save</p>
+                      <p className="text-[11px] font-semibold text-text-muted uppercase tracking-wider">Tap tags to toggle · then Save</p>
                       {changed && (
                         <button onClick={() => discardDraft(d.id)} className="text-[11px] text-text-muted hover:text-text-main flex items-center gap-1">
                           <Undo2 className="h-3 w-3" /> Discard
@@ -532,7 +513,7 @@ export default function FamilyTagPage({ user }) {
                                       ? 'border-red-300 bg-red-50 text-red-400 line-through dark:bg-red-500/15 dark:border-red-500/40'
                                       : 'border-border-light bg-bg-base text-text-muted hover:border-primary hover:text-text-main'
                                 }`}>
-                                {added ? <Plus className="h-3 w-3" /> : removed ? <Minus className="h-3 w-3" /> : active ? <CheckSquare className="h-3 w-3" /> : React.createElement(catMeta(category.key)[0], { className: 'h-3 w-3 opacity-60' })}
+                                {added ? <Plus className="h-3 w-3" /> : removed ? <Minus className="h-3 w-3" /> : active ? <CheckSquare className="h-3 w-3" /> : null}
                                 {t.label}
                               </button>
                             );

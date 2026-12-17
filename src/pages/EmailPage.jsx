@@ -1,12 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
-import {
-  Mail, Send, Search, X, Users, History, Check, ShieldAlert,
-  Sparkles, Eye, EyeOff, Loader2, AlertTriangle, UserPlus, FileText, Pencil, Trash2, Plus,
-  MapPin, Tag, User, AtSign, Type, AlignLeft, Lightbulb, Info, CalendarClock, Target, XCircle,
-  CheckCircle2, Filter, UserCheck, Inbox, Save, Mails, LayoutTemplate,
-} from 'lucide-react';
+import { Mail, Send, Search, X, Users, History, ShieldAlert, Sparkles, Eye, EyeOff, Loader2, AlertTriangle, UserPlus, FileText, Pencil, Trash2, Plus, MapPin, Tag, User, Type, AlignLeft, XCircle, Inbox, Save, Mails, LayoutTemplate } from 'lucide-react';
 import { SectionTitle, IconTile, ListCard, TONES } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { YUVAK_TYPES, GENDERS } from '../services/devoteeSchema';
@@ -237,9 +232,9 @@ export default function EmailPage({ user }) {
           <div className="rounded-xl border border-border-light bg-surface p-4">
             <div className="mb-2 flex items-center justify-between">
               <SectionTitle icon={Users} tone="orange" title="Recipients" className="flex-1" />
-              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary"><UserCheck className="h-3 w-3" /> {recipients.length} selected</span>
+              <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{recipients.length} selected</span>
             </div>
-            <p className="mb-3 flex items-center gap-1 text-[11px] text-text-muted"><AtSign className="h-3 w-3 shrink-0" /> {withEmail.length} of {devotees.length} devotees have an email address on file.</p>
+            <p className="mb-3 text-[11px] text-text-muted">{withEmail.length} of {devotees.length} devotees have an email address on file.</p>
 
             {/* Filters */}
             <div className="mb-1 grid grid-cols-3 gap-2">
@@ -292,13 +287,13 @@ export default function EmailPage({ user }) {
             {recipients.length > 0 && (
               <div className="mt-3">
                 <div className="flex items-center justify-between">
-                  <p className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><UserCheck className="h-3 w-3" /> Selected</p>
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wide text-text-muted">Selected</p>
                   <button onClick={() => setRecipients([])} className="flex items-center gap-0.5 text-[11px] font-semibold text-red-500"><XCircle className="h-3 w-3" /> Clear all</button>
                 </div>
                 <div className="mt-1.5 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
                   {recipients.map((r) => (
                     <span key={r.email} className="flex items-center gap-1 rounded-full bg-bg-base px-2 py-0.5 text-[11.5px] font-medium text-text-main">
-                      <Mail className="h-3 w-3 text-text-muted" /> {r.name || r.email}
+                      {r.name || r.email}
                       <button onClick={() => removeRecipient(r.email)} className="text-text-muted hover:text-red-500"><X className="h-3 w-3" /></button>
                     </span>
                   ))}
@@ -313,8 +308,8 @@ export default function EmailPage({ user }) {
             <div className="flex flex-wrap gap-1.5">
               {templates.map((t) => (
                 <button key={t.id || t.name} onClick={() => applyTemplate(t)}
-                  className="inline-flex items-center gap-1 rounded-full border border-border-light bg-bg-base px-2.5 py-1 text-[11.5px] font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary">
-                  <FileText className="h-3 w-3" /> {t.name}
+                  className="rounded-full border border-border-light bg-bg-base px-2.5 py-1 text-[11.5px] font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary">
+                  {t.name}
                 </button>
               ))}
               {isAdmin && (
@@ -338,7 +333,7 @@ export default function EmailPage({ user }) {
             <span className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><AlignLeft className="h-3 w-3" /> Message</span>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={9} placeholder="Write your message…"
               className="mt-1 w-full resize-y bg-transparent text-[13px] text-text-main outline-none placeholder:text-text-muted" />
-            <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-text-muted"><Lightbulb className="h-3 w-3 text-amber-500" /> Tip: type <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> and each person sees their own name.</p>
+            <p className="mt-1 text-[11px] text-text-muted">Tip: type <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> and each person sees their own name.</p>
 
             <div className="mt-3 flex items-center justify-between">
               <button onClick={() => setShowPreview((v) => !v)} className="flex items-center gap-1.5 rounded-lg border border-border-light px-3 py-1.5 text-[12px] font-semibold text-text-muted hover:text-text-main">
@@ -354,10 +349,10 @@ export default function EmailPage({ user }) {
               <div className="mt-3 overflow-hidden rounded-xl border border-border-light">
                 <div className="flex items-center gap-1.5 bg-primary px-4 py-2 text-[12.5px] font-semibold text-white"><Mail className="h-3.5 w-3.5" /> Akshar Connect</div>
                 <div className="bg-bg-base p-4">
-                  <p className="flex items-center gap-1 text-[11px] text-text-muted"><Type className="h-3 w-3" /> Subject</p>
+                  <p className="text-[11px] text-text-muted">Subject</p>
                   <p className="mb-2 text-[13px] font-semibold text-text-main">{personalize(subject) || '(no subject)'}</p>
                   <p className="whitespace-pre-wrap text-[12.5px] text-text-main">{personalize(body) || '(empty message)'}</p>
-                  {recipients[0] && <p className="mt-3 flex items-center gap-1 text-[11px] text-text-muted"><Eye className="h-3 w-3" /> Preview for {recipients[0].name} &lt;{recipients[0].email}&gt;</p>}
+                  {recipients[0] && <p className="mt-3 text-[11px] text-text-muted">Preview for {recipients[0].name} &lt;{recipients[0].email}&gt;</p>}
                 </div>
               </div>
             )}
@@ -386,14 +381,12 @@ export default function EmailPage({ user }) {
               <div className="flex items-start gap-2.5">
                 <IconTile icon={Mail} tone="blue" />
                 <p className="min-w-0 flex-1 text-[13px] font-semibold text-text-main">{c.subject}</p>
-                <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}><CheckCircle2 className="h-2.5 w-2.5" /> {c.sentCount} sent</span>
+                <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}>{c.sentCount} sent</span>
               </div>
               <p className="mt-1 line-clamp-2 whitespace-pre-wrap pl-[38px] text-[12px] text-text-muted">{c.body}</p>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pl-[38px] text-[11px] text-text-muted">
-                <span className="inline-flex items-center gap-0.5"><CalendarClock className="h-3 w-3" /> {fmtDateTime(c.createdOn)}</span>
-                {c.createdBy && <span className="inline-flex items-center gap-0.5"><User className="h-3 w-3" /> {c.createdBy}</span>}
-                {c.audience && <span className="inline-flex items-center gap-0.5"><Target className="h-3 w-3" /> {c.audience}</span>}
-                {Number(c.failedCount) > 0 && <span className="inline-flex items-center gap-0.5 text-red-500"><XCircle className="h-3 w-3" /> {c.failedCount} failed</span>}
+              <p className="mt-2 pl-[38px] text-[11px] text-text-muted">
+                {[fmtDateTime(c.createdOn), c.createdBy, c.audience].filter(Boolean).join(' · ')}
+                {Number(c.failedCount) > 0 && <span className="text-red-500"> · {c.failedCount} failed</span>}
               </p>
             </div>
           ))}
@@ -427,7 +420,7 @@ export default function EmailPage({ user }) {
               <textarea value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} rows={8}
                 placeholder="Message… use {firstName} to personalize."
                 className="w-full resize-y rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
-              <p className="flex flex-wrap items-center gap-1 text-[11px] text-text-muted"><Lightbulb className="h-3 w-3 text-amber-500" /> Tip: <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> is replaced with each recipient's name.</p>
+              <p className="text-[11px] text-text-muted">Tip: <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> is replaced with each recipient's name.</p>
               <div className="flex justify-end gap-2">
                 <button onClick={() => setEditing(null)} className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12.5px] font-semibold text-text-muted"><X className="h-3.5 w-3.5" /> Cancel</button>
                 <button onClick={saveTpl} disabled={tplSaving}
@@ -445,7 +438,7 @@ export default function EmailPage({ user }) {
                   <IconTile icon={FileText} tone="purple" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold text-text-main">{t.name}</p>
-                    <p className="flex items-center gap-1 truncate text-[12px] text-text-muted"><Type className="h-3 w-3 shrink-0" /> <span className="truncate">{t.subject}</span></p>
+                    <p className="truncate text-[12px] text-text-muted">{t.subject}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button onClick={() => setEditing({ id: t.id || '', name: t.name || '', subject: t.subject || '', body: t.body || '' })}

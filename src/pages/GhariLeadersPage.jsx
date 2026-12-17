@@ -3,10 +3,10 @@ import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
   Users, Cookie, IndianRupee, RefreshCw, Plus, Pencil, Trash2, X, Check,
-  Search, ArrowRightLeft, ChevronDown, ChevronRight, UserCog, Upload,
+  Search, ArrowRightLeft, ChevronDown, ChevronRight, Upload,
   Image as ImageIcon, Download, Share2, Split as SplitIcon, Target,
   ListChecks, ArrowLeft, ArrowRight, SkipForward,
-  Crown, User, Scale, Hash, SearchX, Equal, Info, CheckCircle2, UserX, Layers, ShoppingBag, CircleDashed, Flag, Loader2,
+  Crown, User, Scale, SearchX, Equal, UserX, ShoppingBag, Flag, Loader2,
 } from 'lucide-react';
 import { IconTile, StatBox } from '../components/Kit';
 import {
@@ -368,7 +368,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
     <div className="w-full mx-auto max-w-[1600px] px-4 py-5 sm:px-6 space-y-5 pb-28">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
-        <PageTitle emoji={<Crown className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Mandal Leaders" sub={<span className="inline-flex items-center gap-1"><ArrowRightLeft className="h-3 w-3" />Which buyer comes under which leader</span>} />
+        <PageTitle emoji={<Crown className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Mandal Leaders" sub="Which buyer comes under which leader" />
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
           <button onClick={() => refresh().then(reload)}
             className="grid place-items-center h-9 w-9 rounded-lg border border-border-light text-text-muted hover:bg-surface-hover shrink-0"
@@ -448,11 +448,9 @@ export default function GhariLeadersPage({ user, refreshing }) {
                 <span className="grid place-items-center h-9 w-9 rounded-lg text-white text-xs font-semibold shrink-0"
                   style={{ background: accent }}>{g.leader.id ? initials(g.leader.name) : '—'}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1 text-[13px] font-semibold text-text-main truncate">{g.leader.id ? <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" /> : <UserX className="h-3.5 w-3.5 shrink-0 text-text-muted" />}<span className="truncate">{g.leader.name}</span></div>
-                  <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
-                    <span className="inline-flex items-center gap-0.5"><Users className="h-3 w-3" />{g.buyers} buyer{g.buyers !== 1 ? 's' : ''}</span>
-                    <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(g.kg)} kg</span>
-                    <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(g.amount)}</span>
+                  <div className="text-[13px] font-semibold text-text-main truncate">{g.leader.name}</div>
+                  <div className="truncate text-[11px] text-text-muted">
+                    {g.buyers} buyer{g.buyers !== 1 ? 's' : ''} · {fmtKg(g.kg)} kg · {fmtRs(g.amount)}
                   </div>
                 </div>
                 {isCollapsed ? <ChevronRight className="h-5 w-5 text-text-muted shrink-0" />
@@ -471,10 +469,8 @@ export default function GhariLeadersPage({ user, refreshing }) {
                       <IconTile icon={User} tone="slate" size="sm" />
                       <div className="min-w-0 flex-1">
                         <div className="text-[12.5px] font-medium text-text-main truncate">{b.buyer}</div>
-                        <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
-                          <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(b.ghariKg)} kg</span>
-                          <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{b.orders} order{b.orders !== 1 ? 's' : ''}</span>
-                          <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(b.amount)}</span>
+                        <div className="truncate text-[11px] text-text-muted">
+                          {fmtKg(b.ghariKg)} kg · {b.orders} order{b.orders !== 1 ? 's' : ''} · {fmtRs(b.amount)}
                         </div>
                       </div>
                       {canWrite && (
@@ -506,8 +502,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
       {canWrite && selCount > 0 && (
         <div className="fixed left-0 right-0 bottom-16 z-30 px-3 sm:px-6">
           <div className="mx-auto max-w-[1600px] rounded-xl border border-border-light bg-surface shadow-lg p-2.5 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-text-main shrink-0">
-              <ArrowRightLeft className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium text-text-main shrink-0">
               {selCount} selected
             </span>
             <select value={transferTo} onChange={(e) => setTransferTo(e.target.value)}
@@ -620,7 +615,7 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
         <button onClick={onExit} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover">
           <ArrowLeft className="h-3.5 w-3.5" /> Done
         </button>
-        <div className="ml-auto inline-flex items-center gap-1 text-[12px] text-text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />{assignedCount}/{total} assigned</div>
+        <div className="ml-auto text-[12px] text-text-muted">{assignedCount}/{total} assigned</div>
       </div>
 
       {/* Progress bar */}
@@ -630,19 +625,17 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
 
       {/* Buyer card */}
       <div className="rounded-xl border border-border-light bg-surface p-4 mb-4">
-        <div className="mb-1 inline-flex items-center gap-1 text-[11px] text-text-muted"><Hash className="h-3 w-3" />Buyer {i + 1} of {total}</div>
+        <div className="mb-1 text-[11px] text-text-muted">Buyer {i + 1} of {total}</div>
         {buyer ? (
           <>
             <div className="flex items-center gap-2 text-[17px] font-semibold text-text-main break-words"><IconTile icon={User} tone="orange" size="md" />{buyer.buyer}</div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[12px] text-text-muted">
-              <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(buyer.ghariKg)} kg</span>
-              <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{buyer.orders} order{buyer.orders !== 1 ? 's' : ''}</span>
-              <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(buyer.amount)}</span>
+            <div className="mt-1 text-[12px] text-text-muted">
+              {fmtKg(buyer.ghariKg)} kg · {buyer.orders} order{buyer.orders !== 1 ? 's' : ''} · {fmtRs(buyer.amount)}
             </div>
             <div className="mt-2 text-[12.5px]">
               {curLeaderId
-                ? <span className="inline-flex items-center gap-1 text-text-main"><Crown className="h-3.5 w-3.5 text-amber-500" />Current: <span className="font-medium text-primary">{leaders.find((l) => l.id === curLeaderId)?.name || '—'}</span></span>
-                : <span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3.5 w-3.5" />No leader yet — tap one below</span>}
+                ? <span className="text-text-main">Current: <span className="font-medium text-primary">{leaders.find((l) => l.id === curLeaderId)?.name || '—'}</span></span>
+                : <span className="text-text-muted">No leader yet — tap one below</span>}
             </div>
           </>
         ) : (
@@ -818,10 +811,8 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
         <div className="flex items-center justify-between p-4 border-b border-border-light sticky top-0 bg-surface">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main truncate"><IconTile icon={SplitIcon} tone="purple" size="sm" /><span className="truncate">Split {buyer.buyer}</span></h2>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
-              <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(totKg)} kg</span>
-              <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{totOrd} orders</span>
-              <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(totAmt)}</span>
+            <p className="mt-0.5 text-[11px] text-text-muted">
+              {fmtKg(totKg)} kg · {totOrd} orders · {fmtRs(totAmt)}
             </p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
@@ -838,7 +829,7 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
           {parts.map((p, i) => (
             <div key={i} className="rounded-xl border border-border-light p-2.5 space-y-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex w-12 shrink-0 items-center gap-0.5 text-[11px] text-text-muted"><Layers className="h-3 w-3" />Part {i + 1}</span>
+                <span className="w-12 shrink-0 text-[11px] text-text-muted">Part {i + 1}</span>
                 <select value={p.leaderId} onChange={(e) => setPart(i, 'leaderId', e.target.value)} className="inp flex-1">
                   <option value="">Choose leader…</option>
                   {leaders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -851,11 +842,11 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><Scale className="h-3 w-3" />Kg</span>
+                <label className="block"><span className="mb-0.5 block text-[11px] text-text-muted">Kg</span>
                   <input value={p.ghariKg} onChange={(e) => setPart(i, 'ghariKg', e.target.value)} inputMode="decimal" className="inp" /></label>
-                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><ShoppingBag className="h-3 w-3" />Orders</span>
+                <label className="block"><span className="mb-0.5 block text-[11px] text-text-muted">Orders</span>
                   <input value={p.orders} onChange={(e) => setPart(i, 'orders', e.target.value)} inputMode="numeric" className="inp" /></label>
-                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><IndianRupee className="h-3 w-3" />Amount</span>
+                <label className="block"><span className="mb-0.5 block text-[11px] text-text-muted">Amount</span>
                   <input value={p.amount} onChange={(e) => setPart(i, 'amount', e.target.value)} inputMode="numeric" className="inp" /></label>
               </div>
             </div>
@@ -867,16 +858,16 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
           </button>
 
           <div className="rounded-xl bg-bg-base p-3 text-[12.5px]">
-            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><Scale className="h-3 w-3" />Assigned kg</span>
+            <div className="flex justify-between"><span className="text-text-muted">Assigned kg</span>
               <span className="text-text-main">{fmtKg(sumKg)} / {fmtKg(totKg)}</span></div>
-            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3 w-3" />Remaining kg</span>
+            <div className="flex justify-between"><span className="text-text-muted">Remaining kg</span>
               <span className={remKg === 0 ? 'text-text-main' : 'text-primary font-medium'}>{fmtKg(remKg)}</span></div>
-            <div className="flex justify-between mt-1"><span className="inline-flex items-center gap-1 text-text-muted"><IndianRupee className="h-3 w-3" />Assigned amount</span>
+            <div className="flex justify-between mt-1"><span className="text-text-muted">Assigned amount</span>
               <span className="text-text-main">{fmtRs(sumAmt)} / {fmtRs(totAmt)}</span></div>
-            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3 w-3" />Remaining amount</span>
+            <div className="flex justify-between"><span className="text-text-muted">Remaining amount</span>
               <span className={remAmt === 0 ? 'text-text-main' : 'text-primary font-medium'}>{fmtRs(remAmt)}</span></div>
           </div>
-          <p className="flex items-start gap-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" />Parts don't have to add up exactly — but matching the totals keeps the summary correct.</p>
+          <p className="text-[11px] text-text-muted">Parts don't have to add up exactly — but matching the totals keeps the summary correct.</p>
         </div>
 
         <div className="p-4 flex gap-2 border-t border-border-light sticky bottom-0 bg-surface">
@@ -920,7 +911,7 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
         <div className="flex items-center justify-between p-4 border-b border-border-light">
           <div>
             <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main"><IconTile icon={Target} tone="red" size="sm" />Leader targets (kg)</h2>
-            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted"><Info className="h-3 w-3" />Done is auto-calculated from buyers</p>
+            <p className="mt-0.5 text-[11px] text-text-muted">Done is auto-calculated from buyers</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
             <X className="h-5 w-5" />
@@ -933,8 +924,8 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
             const p = tgt > 0 ? (done / tgt) * 100 : 0;
             return (
               <div key={l.id} className="flex items-center gap-2">
-                <span className="flex flex-1 min-w-0 items-center gap-1 text-[12.5px] text-text-main truncate"><Crown className="h-3 w-3 shrink-0 text-amber-500" /><span className="truncate">{l.name}</span></span>
-                <span className="inline-flex w-20 shrink-0 items-center justify-end gap-0.5 text-[11px] text-text-muted"><CheckCircle2 className="h-3 w-3" />{fmtKg(done)} done</span>
+                <span className="flex-1 min-w-0 text-[12.5px] text-text-main truncate">{l.name}</span>
+                <span className="w-20 shrink-0 text-right text-[11px] text-text-muted">{fmtKg(done)} done</span>
                 <input value={vals[l.id]} onChange={(e) => setVals((v) => ({ ...v, [l.id]: e.target.value }))}
                   inputMode="decimal" placeholder="target"
                   className="w-20 h-9 px-2 rounded-lg border border-border-light bg-surface text-text-main text-sm text-right focus:outline-none focus:ring-2 focus:ring-primary/40 shrink-0" />

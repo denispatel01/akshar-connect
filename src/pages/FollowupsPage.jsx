@@ -6,8 +6,8 @@ import {
   PhoneCall, Phone, Users2, Users, ArrowLeft, Search, Filter, X, Check,
   CalendarCheck, ClipboardList, MessageSquare, UserRound, ChevronRight, ChevronDown, MapPin, Plus, Pencil, Trash2, Download,
   CalendarDays, Clock, Tag, Tags, Type, FileText, ListChecks, Bell, Send, Lock, Hourglass, CheckCircle2, XCircle, CircleHelp,
-  PhoneMissed, PhoneOff, ShoppingBag, ThumbsDown, CircleDot, FileDown, FileSpreadsheet, UserPlus, Save, Info,
-  StickyNote, SearchX, Loader2, Home, Megaphone,
+  PhoneMissed, PhoneOff, ShoppingBag, ThumbsDown, CircleDot, FileDown, FileSpreadsheet, UserPlus, Save,
+  SearchX, Loader2, Home, Megaphone,
 } from 'lucide-react';
 import { IconTile, DateBox } from '../components/Kit';
 import { dataService } from '../services/dataService';
@@ -524,13 +524,12 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   <DateBox date={ev.date} />
                   <button onClick={() => openEvent(ev)} className="min-w-0 flex-1 text-left">
                     <h3 className="break-words text-[13px] font-semibold leading-snug text-text-main">{ev.title}</h3>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-text-muted">
-                      {ev.time && <span className="inline-flex items-center gap-0.5"><Clock className="h-3 w-3" />{ev.time}</span>}
-                      {ev.venue && <span className="inline-flex min-w-0 items-center gap-0.5"><MapPin className="h-3 w-3 shrink-0" /><span className="break-words">{ev.venue}</span></span>}
+                    <p className="mt-0.5 break-words text-[11px] text-text-muted">
+                      {[ev.time, ev.venue].filter(Boolean).join(' · ')}
                     </p>
                   </button>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF0F7] px-2 py-0.5 text-[10.5px] font-semibold text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300"><Tag className="h-3 w-3" />{ev.type || 'Sabha'}</span>
+                    <span className="rounded-md bg-[#EAF0F7] px-2 py-0.5 text-[10.5px] font-semibold text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300">{ev.type || 'Sabha'}</span>
                     {canManage && (
                       <div className="flex items-center">
                         <button onClick={() => openEditEvent(ev)} title="Edit event"
@@ -542,8 +541,8 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   </div>
                 </div>
                 <button onClick={() => openEvent(ev)} className="mt-2.5 flex w-full items-center justify-between border-t border-border-light pt-2 text-left">
-                  <span className="inline-flex items-center gap-1 text-[11.5px] text-text-muted"><PhoneCall className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /><span className="font-semibold text-text-main">{done}</span> contacted</span>
-                  <span className="flex items-center gap-1 text-[11.5px] font-semibold text-[#FF862A]"><ClipboardList className="h-3.5 w-3.5" /> Open drive <ChevronRight className="h-3.5 w-3.5" /></span>
+                  <span className="text-[11.5px] text-text-muted"><span className="font-semibold text-text-main">{done}</span> contacted</span>
+                  <span className="flex items-center gap-1 text-[11.5px] font-semibold text-[#FF862A]">Open drive <ChevronRight className="h-3.5 w-3.5" /></span>
                 </button>
               </div>
             );
@@ -648,7 +647,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   <div className="rounded-xl border border-border-light p-2 space-y-2">
                     {tagsByCategory().map(({ category, tags }) => (
                       <div key={category.key}>
-                        <p className="mb-1 flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wide text-text-muted"><Tags className="h-2.5 w-2.5" />{category.label}</p>
+                        <p className="mb-1 text-[9.5px] font-semibold uppercase tracking-wide text-text-muted">{category.label}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {tags.map(t => {
                             const on = eventForm.tags.includes(t.key);
@@ -657,7 +656,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                                 onClick={() => setEventForm(f => ({ ...f, tags: on ? f.tags.filter(k => k !== t.key) : [...f.tags, t.key] }))}
                                 style={on ? tagChipStyle(t.key) : undefined}
                                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium ${on ? '' : 'border border-border-light text-text-muted'}`}>
-                                {on ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3" />}{t.label}
+                                {on && <Check className="h-3 w-3" />}{t.label}
                               </button>
                             );
                           })}
@@ -844,12 +843,10 @@ export default function FollowupsPage({ user, openEventId = null }) {
       <div className="flex items-start gap-3">
         <DateBox date={selectedEvent.date} className="h-11 w-11" />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="inline-flex w-fit items-center gap-1 rounded-md bg-[#EAF0F7] px-2 py-0.5 text-[10.5px] font-semibold text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300"><Tag className="h-3 w-3" />{selectedEvent.type || 'Sabha'}</span>
+          <span className="w-fit rounded-md bg-[#EAF0F7] px-2 py-0.5 text-[10.5px] font-semibold text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300">{selectedEvent.type || 'Sabha'}</span>
           <h1 className="break-words text-[16px] font-semibold leading-snug text-text-main sm:text-[17px]">{selectedEvent.title}</h1>
-          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 break-words text-[11.5px] text-text-muted">
-            {selectedEvent.date && <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3" />{selectedEvent.date}</span>}
-            {selectedEvent.time && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{selectedEvent.time}</span>}
-            {selectedEvent.venue && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{selectedEvent.venue}</span>}
+          <p className="break-words text-[11.5px] text-text-muted">
+            {[selectedEvent.date, selectedEvent.time, selectedEvent.venue].filter(Boolean).join(' · ')}
           </p>
         </div>
       </div>
@@ -902,7 +899,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               <button type="button" onClick={() => setKaryakarta('')}
                 className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold border transition-all ${!karyakarta ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                <Users className="h-3 w-3" /> All
+                All
               </button>
               {karyakartaOptions.map(k => {
                 const on = karyakarta === k;
@@ -910,7 +907,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   <button key={k} type="button"
                     onClick={() => setKaryakarta(on ? '' : k)}
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-medium border transition-all whitespace-nowrap ${on ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface text-text-muted border-border-light hover:border-primary/50 hover:text-text-main'}`}>
-                    <UserRound className="h-3 w-3" />{firstLastName(k)}
+                    {firstLastName(k)}
                   </button>
                 );
               })}
@@ -991,13 +988,13 @@ export default function FollowupsPage({ user, openEventId = null }) {
               )}
             </div>
             {lockedEventTags.length > 0 && (
-              <p className="flex items-center gap-1.5 rounded-xl bg-[#EAF0F7] px-3 py-2 text-[11px] font-medium text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300">
-                <Lock className="h-3.5 w-3.5 shrink-0" /> This event's tags are fixed and cannot be removed during follow-up. You can add more tags to narrow the list.
+              <p className="rounded-xl bg-[#EAF0F7] px-3 py-2 text-[11px] font-medium text-[#1F3A5F] dark:bg-sky-500/15 dark:text-sky-300">
+                This event's tags are fixed and cannot be removed during follow-up. You can add more tags to narrow the list.
               </p>
             )}
             {tagsByCategory().map(({ category, tags }) => (
               <div key={category.key}>
-                <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted"><Tags className="h-2.5 w-2.5" />{category.label}</p>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-text-muted">{category.label}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {tags.map(t => {
                     const on = selectedTags.includes(t.key);
@@ -1007,7 +1004,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                         title={locked ? "Fixed by this event — can't be removed" : undefined}
                         style={on ? tagChipStyle(t.key) : undefined}
                         className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium ${on ? '' : 'border border-border-light text-text-muted'} ${locked ? 'cursor-not-allowed ring-1 ring-[#1F3A5F]/30' : ''}`}>
-                        {locked ? <Lock className="h-3 w-3" /> : on ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3" />}{t.label}
+                        {locked ? <Lock className="h-3 w-3" /> : on ? <Check className="h-3 w-3" /> : null}{t.label}
                       </button>
                     );
                   })}
@@ -1025,9 +1022,9 @@ export default function FollowupsPage({ user, openEventId = null }) {
         const shownFam = new Set(audience.map(famOf)).size;
         const totalFam = new Set(devotees.map(famOf)).size;
         return (
-          <p className="flex flex-wrap items-center gap-1 text-[12px] font-medium text-text-muted">
-            <Users className="h-3.5 w-3.5" /> Showing <span className="text-text-main">{audience.length}</span> of {devotees.length} devotees
-            {' · '}<Home className="h-3.5 w-3.5" /><span className="text-text-main">{shownFam}</span> of {totalFam} families
+          <p className="text-[12px] font-medium text-text-muted">
+            Showing <span className="text-text-main">{audience.length}</span> of {devotees.length} devotees
+            {' · '}<span className="text-text-main">{shownFam}</span> of {totalFam} families
           </p>
         );
       })()}
@@ -1053,7 +1050,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
               <button onClick={() => setExtForm(null)} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-3 p-4">
-              <p className="flex items-start gap-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" />For someone not in the app (a guest, a child, a relative). They're tracked in this drive only and are not added as a devotee.</p>
+              <p className="text-[11px] text-text-muted">For someone not in the app (a guest, a child, a relative). They're tracked in this drive only and are not added as a devotee.</p>
               <div>
                 <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><UserRound className="h-3 w-3" /> Name *</label>
                 <input autoFocus value={extForm.name} onChange={e => { setExtForm(f => ({ ...f, name: e.target.value })); setExtErr(''); }} placeholder="Ritaben Anilbhai Dumaliya"
@@ -1077,7 +1074,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   {eventOutcomes.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
-              {extErr && <p className="flex items-center gap-1 text-[11.5px] font-medium text-red-600 dark:text-red-400"><Info className="h-3 w-3" />{extErr}</p>}
+              {extErr && <p className="text-[11.5px] font-medium text-red-600 dark:text-red-400">{extErr}</p>}
               <button onClick={addExternal}
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-violet-700 active:scale-[0.99]">
                 <UserPlus className="h-3.5 w-3.5" /> Add to drive
@@ -1113,8 +1110,8 @@ export default function FollowupsPage({ user, openEventId = null }) {
                     <button key={d.id} disabled={already} onClick={() => addToDrive(d.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface p-2.5 text-left transition-colors ${already ? 'opacity-50' : 'hover:border-primary'} mb-1.5`}>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1 truncate text-[12.5px] font-semibold text-text-main"><UserRound className="h-3.5 w-3.5 shrink-0 text-text-muted" /><span className="truncate">{shortName(d)}</span></p>
-                        <p className="flex items-center gap-1 truncate text-[11px] text-text-muted"><MapPin className="h-3 w-3 shrink-0" />{d.area || 'No area'}{d.mobile ? <><Phone className="ml-1 h-3 w-3 shrink-0" />{d.mobile}</> : null}</p>
+                        <p className="truncate text-[12.5px] font-semibold text-text-main">{shortName(d)}</p>
+                        <p className="truncate text-[11px] text-text-muted">{d.area || 'No area'}{d.mobile ? ` · ${d.mobile}` : ''}</p>
                       </div>
                       {already ? <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-3 w-3" />In drive</span>
                         : <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-[#FF862A] px-2 py-1 text-[11px] font-semibold text-white"><Plus className="h-3 w-3" />Add</span>}
@@ -1154,31 +1151,29 @@ export default function FollowupsPage({ user, openEventId = null }) {
                 <div className="min-w-0 flex-1 cursor-pointer" onClick={() => toggleCard(d.id)}>
                   <div className="flex items-center gap-2">
                     <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-text-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                    <UserRound className="h-3.5 w-3.5 shrink-0 text-text-muted" />
                     <p className="text-[12.5px] font-semibold text-text-main break-words">{shortName(d)}</p>
                     {contacted(f) && <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />}
                     {d.external
-                      ? <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-violet-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" title="Tracked in this drive only — not a devotee record"><UserRound className="h-2.5 w-2.5" />External</span>
-                      : f.manual && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-primary"><UserPlus className="h-2.5 w-2.5" />Added</span>}
+                      ? <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[9.5px] font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" title="Tracked in this drive only — not a devotee record">External</span>
+                      : f.manual && <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-primary">Added</span>}
                     {!expanded && f.outcome && (
                       <span className={`ml-auto inline-flex shrink-0 items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${outcomeStyle(f.outcome)}`}>{React.createElement(outcomeIcon(f.outcome), { className: 'h-3 w-3' })}{f.outcome}</span>
                     )}
                   </div>
                   {expanded && <>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-text-muted">
-                    <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" /> {d.mobile || '—'}</span>
+                    <span>{d.mobile || '—'}</span>
                     {/* Assigned karyakarta + who actually did the follow-up (and when). */}
                     {assigned && (
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        <Users className="h-3 w-3" /> Assigned: <span className="text-text-main" title={assigned}>{firstLastName(assigned)}</span>
+                      <span className="font-medium">
+                        Assigned: <span className="text-text-main" title={assigned}>{firstLastName(assigned)}</span>
                       </span>
                     )}
                   </p>
                   {contacted(f) && doneBy && (
                     <p className={`mt-0.5 flex items-center gap-1 text-[11px] font-medium ${coveredBy ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                      <UserRound className="h-3 w-3" />
                       {coveredBy ? <>Done by {firstLastName(doneBy)} <span className="font-normal">(covered for {firstLastName(assigned)})</span></> : <>by {firstLastName(doneBy)}</>}
-                      {f.contactedOn ? <span className="inline-flex items-center gap-0.5 font-normal text-text-muted"> · <CalendarDays className="h-3 w-3" />{new Date(f.contactedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span> : null}
+                      {f.contactedOn ? <span className="font-normal text-text-muted"> · {new Date(f.contactedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span> : null}
                     </p>
                   )}
                   {d.tags?.length > 0 && (() => {
@@ -1192,11 +1187,11 @@ export default function FollowupsPage({ user, openEventId = null }) {
                       <div className="mt-1 flex flex-wrap gap-1">
                         {shown.map(k => (
                           <span key={k} style={tagChipStyle(k)}
-                            className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${selectedTags.includes(k) ? 'ring-1 ring-primary ring-offset-1' : ''}`}>
-                            <Tag className="h-2.5 w-2.5" />{tagLabel(k)}
+                            className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${selectedTags.includes(k) ? 'ring-1 ring-primary ring-offset-1' : ''}`}>
+                            {tagLabel(k)}
                           </span>
                         ))}
-                        {d.tags.length > 3 && <span className="inline-flex items-center gap-0.5 rounded-md bg-bg-base px-1.5 py-0.5 text-[9.5px] font-semibold text-text-muted"><Tags className="h-2.5 w-2.5" />+{d.tags.length - 3}</span>}
+                        {d.tags.length > 3 && <span className="rounded-md bg-bg-base px-1.5 py-0.5 text-[9.5px] font-semibold text-text-muted">+{d.tags.length - 3}</span>}
                       </div>
                     );
                   })()}
@@ -1284,8 +1279,8 @@ export default function FollowupsPage({ user, openEventId = null }) {
                       return (
                         <div key={member.id} className="flex items-center gap-2">
                           <div className="min-w-0 flex-1">
-                            <p className="flex items-center gap-1 truncate text-[12px] font-medium text-text-main"><UserRound className="h-3 w-3 shrink-0 text-text-muted" /><span className="truncate">{shortName(member)}</span></p>
-                            {mf.contactedBy && <p className="flex items-center gap-0.5 truncate text-[10px] text-text-muted"><PhoneCall className="h-2.5 w-2.5 shrink-0" />by {mf.contactedBy}</p>}
+                            <p className="truncate text-[12px] font-medium text-text-main">{shortName(member)}</p>
+                            {mf.contactedBy && <p className="truncate text-[10px] text-text-muted">by {mf.contactedBy}</p>}
                           </div>
                           <select value={mf.outcome || ''} onChange={e => save(member.id, { outcome: e.target.value })}
                             className={`shrink-0 rounded-lg border px-2 py-1 text-[11px] font-semibold outline-none ${outcomeStyle(mf.outcome || '')}`}>
@@ -1303,21 +1298,19 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   Overrides the devotee's default assignee for this event only. */}
               {expanded && <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               <div className="relative">
-              <Users className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
               <input
                 list="followup-karyakarta-list"
                 defaultValue={f.assignedTo || ''}
                 onBlur={e => { if (e.target.value.trim() !== (f.assignedTo || '')) save(d.id, { assignedTo: e.target.value.trim() }); }}
                 placeholder={d.followupKaryakarta ? `Assign karyakarta (default: ${d.followupKaryakarta})` : 'Assign karyakarta…'}
-                className="w-full rounded-lg border border-[#EEF2F7] bg-[#F8FAFC] py-1.5 pl-7 pr-3 text-[11.5px] text-text-main outline-none focus:border-primary dark:border-border-light dark:bg-bg-base" />
+                className="w-full rounded-lg border border-[#EEF2F7] bg-[#F8FAFC] py-1.5 px-3 text-[11.5px] text-text-main outline-none focus:border-primary dark:border-border-light dark:bg-bg-base" />
               </div>
               <div className="relative">
-              <StickyNote className="pointer-events-none absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-text-muted" />
               <input
                 defaultValue={f.remark || ''}
                 onBlur={e => { if (e.target.value !== (f.remark || '')) save(d.id, { remark: e.target.value }); }}
                 placeholder="Remark (notes)…"
-                className="w-full rounded-lg border border-[#EEF2F7] bg-[#F8FAFC] py-1.5 pl-7 pr-3 text-[11.5px] text-text-main outline-none focus:border-primary dark:border-border-light dark:bg-bg-base" />
+                className="w-full rounded-lg border border-[#EEF2F7] bg-[#F8FAFC] py-1.5 px-3 text-[11.5px] text-text-main outline-none focus:border-primary dark:border-border-light dark:bg-bg-base" />
               </div>
               </div>}
             </div>
@@ -1326,7 +1319,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
 
         const shown = audience.slice(0, AUDIENCE_CAP);
         const capNote = audience.length > AUDIENCE_CAP
-          ? <p className="flex items-center justify-center gap-1 text-center text-[12px] text-text-muted"><Info className="h-3.5 w-3.5" />Showing first {AUDIENCE_CAP} of {audience.length}. Use search or tags to narrow the list.</p>
+          ? <p className="text-center text-[12px] text-text-muted">Showing first {AUDIENCE_CAP} of {audience.length}. Use search or tags to narrow the list.</p>
           : null;
         if (audience.length === 0) {
           return <p className="flex items-center justify-center gap-1.5 py-8 text-center text-[12px] text-text-muted"><SearchX className="h-4 w-4" />No devotees match this filter.</p>;
@@ -1363,7 +1356,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                       className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-surface">
                       <span className="flex items-center gap-2 text-[13px] font-semibold text-text-main">
                         <IconTile icon={MapPin} tone="orange" size="xs" /> {area}
-                        <span className="inline-flex items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary"><Users className="h-3 w-3" />{list.length}</span>
+                        <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">{list.length}</span>
                       </span>
                       <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${collapsed ? '' : 'rotate-180'}`} />
                     </button>

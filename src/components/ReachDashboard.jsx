@@ -103,9 +103,8 @@ export function reachCounts(list) {
 
 export function ReachBadge({ k }) {
   const r = REACH_BY[k];
-  if (!r) return <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300"><CircleHelp className="h-2.5 w-2.5" />Not rated</span>;
-  const Ic = { 'reach-active': BadgeCheck, 'reach-moderate': Sun, 'reach-50': CloudSun, 'reach-unknown': Eye }[k] || CircleHelp;
-  return <span className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-px text-[10px] font-semibold ${r.chip}`}><Ic className="h-2.5 w-2.5" />{r.name}</span>;
+  if (!r) return <span className="shrink-0 rounded bg-slate-100 px-1.5 py-px text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300">Not rated</span>;
+  return <span className={`shrink-0 rounded px-1.5 py-px text-[10px] font-semibold ${r.chip}`}>{r.name}</span>;
 }
 
 export function PriorityBadge() {
@@ -133,7 +132,7 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
             const Ic = statIcon(l);
             return (
               <Tag key={l} onClick={onClick} className={`min-w-0 rounded-lg border border-white/70 bg-white/70 px-2.5 py-2 text-left dark:border-white/10 dark:bg-white/5 ${onClick ? 'transition-colors hover:bg-white' : ''}`}>
-                <p className="flex items-center gap-1 truncate text-[10.5px] capitalize text-[#A2612A] dark:text-orange-300"><Ic className="h-3 w-3 shrink-0" />{l}</p>
+                <p className="flex items-start gap-1 text-[10.5px] capitalize leading-tight text-[#A2612A] dark:text-orange-300"><Ic className="mt-px h-3 w-3 shrink-0" /><span className="min-w-0 break-words">{l}</span></p>
                 <p className="mt-0.5 text-lg font-semibold leading-tight text-[#7C3D0C] dark:text-orange-100">{v}</p>
               </Tag>
             );
@@ -185,7 +184,7 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
               return (
                 <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
                   className={`rounded-lg px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-white/80 hover:bg-white dark:bg-orange-950/50'}`}>
-                  <span className={`flex items-center gap-1 text-sm font-semibold leading-none ${on ? '' : r.text}`}>{React.createElement(k === 'reach-moderate' ? Sun : CloudSun, { className: 'h-3 w-3' })}{counts.fam?.[k] ?? 0}</span>
+                  <span className={`block text-sm font-semibold leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
                   <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
                 </button>
               );
@@ -250,7 +249,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
                 <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
                 <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
-                  <span className="inline-flex items-center gap-0.5"><UserCheck className="h-3 w-3" />{priorityBy(d)}</span>{d.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{d.area}</span>}{d.followupKaryakarta && <span className="inline-flex items-center gap-0.5"><Users className="h-3 w-3" />K.K. {firstName(d.followupKaryakarta)}</span>}
+                  <span>Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>
                 </span>
               </span>
             </button>
@@ -268,7 +267,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
 }
 
 export function SwayamSevakBadge() {
-  return <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-sky-50 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300"><HandHeart className="h-2.5 w-2.5" />Swayam Sevak</span>;
+  return <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">Swayam Sevak</span>;
 }
 
 // Swayam Sevak card: devotees who can help the karyakarta in seva. The sevak
@@ -288,8 +287,8 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
           ) : (<>
             <h2 className="text-[13px] font-semibold leading-snug text-text-main">{who} can help you in seva</h2>
             <ul className="mt-1 space-y-0.5 text-[11.5px] text-text-muted">
-              <li className="flex items-start gap-1"><Handshake className="mt-0.5 h-3 w-3 shrink-0 text-sky-600" />Take their help to call and meet your devotees.</li>
-              <li className="flex items-start gap-1"><Sprout className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />Give them small seva and keep them close — they are your future karyakartas.</li>
+              <li>Take their help to call and meet your devotees.</li>
+              <li>Give them small seva and keep them close — they are your future karyakartas.</li>
             </ul>
           </>)}
         </div>
@@ -303,8 +302,7 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
                 <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
                 <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
-                  {d.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{d.area}</span>}
-                  {whole && d.followupKaryakarta && <span className="inline-flex items-center gap-0.5"><UserCheck className="h-3 w-3" />helps K.K. {firstName(d.followupKaryakarta)}</span>}
+                  <span>{[d.area, whole && d.followupKaryakarta ? `helps K.K. ${firstName(d.followupKaryakarta)}` : ''].filter(Boolean).join(' · ')}</span>
                 </span>
               </span>
             </button>

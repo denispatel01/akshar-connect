@@ -42,6 +42,8 @@ import { dataService } from './services/dataService';
 import { initPush } from './services/pushService';
 import { installProperCase } from './utils/properCase';
 import { RefreshCw } from 'lucide-react';
+import { GestureLayer, useSwipeNav } from './components/Gestures';
+import { getPrimaryMobile } from './utils/navItems';
 
 // Shown briefly while a lazily-loaded page's chunk is fetched (usually a flash on
 // first open of that page, then cached). Kept minimal so it never feels heavy.
@@ -196,6 +198,7 @@ export default function App() {
   // The desktop scroll happens inside this content column (not the window), so
   // every navigation resets BOTH so a new page always opens at the top.
   const scrollRef = useRef(null);
+  const mainSwipeRef = useRef(null);
   const scrollTopNow = () => {
     try { window.scrollTo(0, 0); document.scrollingElement && (document.scrollingElement.scrollTop = 0); } catch { /* noop */ }
     try { if (scrollRef.current) scrollRef.current.scrollTop = 0; } catch { /* noop */ }
@@ -240,6 +243,11 @@ export default function App() {
       return h.slice(0, -1);
     });
   };
+
+  // Swipe left/right on the page → next/previous bottom-bar page; from any
+  // other page a right-swipe goes back. (Profile tabs have their own swipe.)
+  const swipeOrder = getPrimaryMobile(effectiveUser, isBasic ? 'basic' : 'advanced').map(i => i.id);
+  useSwipeNav(mainSwipeRef, { order: swipeOrder, active: activePage === 'devotees' && isBasic ? 'dashboard' : activePage, onGo: navigate, onBack: history.length ? goBack : undefined });
 
   const refresh = async () => {
     setRefreshing(true);
@@ -337,6 +345,7 @@ export default function App() {
       )}
       <NotificationsPopup user={effectiveUser} onNavigate={navigate} />
       <GlobalInputClear />
+      <GestureLayer />
       <Navbar
         activePage={activePage}
         setActivePage={navigate}
@@ -372,7 +381,7 @@ export default function App() {
         {/* Content column reserves the fixed sidebar's width on desktop (so the
             sidebar stays put while the page scrolls). */}
         <div ref={scrollRef} className={`flex-1 flex flex-col min-w-0 min-h-0 md:overflow-y-auto transition-[padding] duration-200 ${sidebarCollapsed ? 'md:pl-[72px]' : 'md:pl-60'}`}>
-      <main className="flex-1 pb-24 sm:pb-12 animate-fade-in transition-all duration-300" key={`${activePage}-${refreshKey}`}>
+      <main ref={mainSwipeRef} className="flex-1 pb-24 sm:pb-12 animate-fade-in transition-all duration-300" key={`${activePage}-${refreshKey}`}>
         <ErrorBoundary key={activePage} page={activePage}>
         <Suspense fallback={<PageLoading />}>
         {/* Basic mode is ONE screen: the sevak's devotees + reach dashboard. */}

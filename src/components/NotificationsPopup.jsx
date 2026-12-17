@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
-import { Bell, BellOff, X, Cake, MessageSquare, CalendarClock, CalendarDays, PhoneCall, UserPlus, Megaphone, Check, Clock, Info, ExternalLink, PartyPopper, Gift, Hourglass, Users } from 'lucide-react';
+import { Bell, BellOff, X, Cake, MessageSquare, CalendarClock, CalendarDays, PhoneCall, UserPlus, Megaphone, Check, Gift } from 'lucide-react';
 import { IconTile, SectionTitle, ListCard, ListRow, ActionPill } from './Kit';
 import { dataService } from '../services/dataService';
 import { hasAnyTag } from '../services/devoteeSchema';
@@ -163,7 +163,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-text-muted">
               <IconTile icon={BellOff} tone="slate" size="lg" />
               <p className="text-[12.5px] font-semibold">No notifications yet.</p>
-              <p className="flex items-center gap-1 text-[11px]"><Info className="h-3 w-3" /> Push notifications will appear here, newest first.</p>
+              <p className="text-[11px]">Push notifications will appear here, newest first.</p>
             </div>
           )}
           {unreadAnnouncements.length > 0 && (
@@ -181,11 +181,11 @@ export default function NotificationsPopup({ user, onNavigate }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-[12.5px] font-semibold text-text-main">{a.title}</p>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] text-text-muted"><Clock className="h-3 w-3" />{fmtWhen(a.createdOn)}</span>
+                        <span className="shrink-0 text-[10.5px] text-text-muted">{fmtWhen(a.createdOn)}</span>
                       </div>
                       {a.body && <p className="mt-0.5 whitespace-pre-wrap text-[12px] text-text-main/90">{a.body}</p>}
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        {route ? <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300"><ExternalLink className="h-3 w-3" /> Tap to open</span> : <span />}
+                        {route ? <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Tap to open</span> : <span />}
                         <ActionPill tone="green" icon={Check} onClick={() => markRead(a)}>Mark as read</ActionPill>
                       </div>
                     </div>
@@ -209,7 +209,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                       <IconTile icon={Cake} tone="pink" size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[12.5px] font-medium text-text-main">{shortName(d)}</span>
-                        <span className="flex items-center gap-1 text-[11px] text-text-muted"><PartyPopper className="h-3 w-3" /> Birthday today</span>
+                        <span className="block text-[11px] text-text-muted">Birthday today</span>
                       </span>
                       {wa && <ActionPill tone="green" icon={MessageSquare} href={wa} target="_blank">Wish</ActionPill>}
                     </div>
@@ -227,7 +227,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <ListRow key={devotee.id} icon={Gift} tone="purple"
                     onClick={() => go('devotees', { devoteesPreset: 'upcomingBirthdays', openDevoteeId: devotee.id })}
                     title={shortName(devotee)}
-                    right={<span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-text-muted"><CalendarDays className="h-3 w-3" />{birthdayDate(info)}</span>} />
+                    right={<span className="shrink-0 text-[11px] font-semibold text-text-muted">{birthdayDate(info)}</span>} />
                 ))}
               </ListCard>
             </div>
@@ -241,8 +241,8 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <ListRow key={ev.id} icon={CalendarDays} tone="teal"
                     onClick={() => go('followups')}
                     title={ev.title}
-                    sub={<span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{ev.date}</span>}
-                    right={<span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#FDF3E8] px-2 py-0.5 text-[10.5px] font-semibold text-[#B75B12] dark:bg-orange-500/15 dark:text-orange-300"><Hourglass className="h-3 w-3" />{pending} pending</span>} />
+                    sub={ev.date}
+                    right={<span className="shrink-0 rounded-md bg-[#FDF3E8] px-2 py-0.5 text-[10.5px] font-semibold text-[#B75B12] dark:bg-orange-500/15 dark:text-orange-300">{pending} pending</span>} />
                 ))}
               </ListCard>
             </div>
@@ -256,11 +256,11 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <ListRow key={d.id} icon={UserPlus} tone="green"
                     onClick={() => go('devotees', { openDevoteeId: d.id })}
                     title={shortName(d)}
-                    right={<span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] text-text-muted"><Clock className="h-3 w-3" />{String(d.createdOn || '').slice(0, 10)}</span>} />
+                    right={<span className="shrink-0 text-[11px] text-text-muted">{String(d.createdOn || '').slice(0, 10)}</span>} />
                 ))}
               </ListCard>
               {newDevotees.length > 8 && (
-                <p className="flex items-center justify-center gap-1 text-[11px] text-text-muted text-center"><Users className="h-3 w-3" />+{newDevotees.length - 8} more</p>
+                <p className="text-[11px] text-text-muted text-center">+{newDevotees.length - 8} more</p>
               )}
             </div>
           )}

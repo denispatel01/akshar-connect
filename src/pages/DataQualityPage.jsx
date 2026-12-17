@@ -1,18 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import {
-  Database, Search, AlertTriangle, Trash2, Phone, CalendarDays, CheckCircle2,
-  ChevronRight, Copy, X, Users, TrendingUp, ShieldAlert, HeartPulse, MapPin, Wand2,
-  User, Home, Hash, UserPlus, Clock, Percent, ListChecks, Filter, Inbox, Loader2, PieChart, BarChart3,
-  Camera, Tag, GraduationCap, UserCheck, Sparkles, Mars, Venus, CircleHelp, Layers, ListFilter,
-} from 'lucide-react';
+import { Search, AlertTriangle, Trash2, Phone, CalendarDays, CheckCircle2, ChevronRight, Copy, X, Users, TrendingUp, ShieldAlert, HeartPulse, MapPin, Wand2, Percent, Filter, Inbox, Loader2, PieChart, Layers } from 'lucide-react';
 import { SectionTitle, IconTile, TONES } from '../components/Kit';
 
-// Icon per missing-field chip (presentational only).
-const FIELD_ICON = {
-  firstName: User, lastName: User, mobile: Phone, dob: CalendarDays, gender: Users, area: MapPin,
-  address: Home, yuvakType: Sparkles, eduWork: GraduationCap, karyaRef: UserCheck, photo: Camera, tags: Tag,
-};
 import { dataService } from '../services/dataService';
 import { alertError, alertSuccess } from '../utils/sweetAlert';
 import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
@@ -358,7 +348,7 @@ export default function DataQualityPage({ user, setActivePage }) {
               <div className="mb-2 flex items-center justify-between">
                 <p className="flex items-center gap-1 text-[12px] font-semibold text-text-main">
                   <Layers className="h-3.5 w-3.5 text-primary" /> {BUCKETS.find((x) => x.key === openBucket)?.label} completeness
-                  <span className="ml-1 inline-flex items-center gap-0.5 font-normal text-text-muted"><Users className="h-3 w-3" />· {bucketList.length} devotee{bucketList.length === 1 ? '' : 's'}</span>
+                  <span className="ml-1 font-normal text-text-muted">· {bucketList.length} devotee{bucketList.length === 1 ? '' : 's'}</span>
                 </p>
                 <button onClick={() => setOpenBucket('')} className="text-text-muted hover:text-text-main">
                   <X className="h-4 w-4" />
@@ -373,11 +363,9 @@ export default function DataQualityPage({ user, setActivePage }) {
                       className="flex w-full items-center gap-2.5 rounded-lg border border-border-light bg-surface p-2.5 text-left transition-colors hover:border-primary">
                       <span className={`w-9 shrink-0 text-[12px] font-semibold ${pct >= 100 ? 'text-emerald-600 dark:text-emerald-400' : pct >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>{pct}%</span>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {d.name || '—'}</p>
-                        <p className="flex items-center gap-2 truncate text-[11px] text-text-muted">
-                          <span className="inline-flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" /> {d.area || 'No area'}</span>
-                          {d.mobile && <span className="inline-flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" /> {d.mobile}</span>}
-                          {d.familyId && <span className="inline-flex items-center gap-0.5"><Home className="h-2.5 w-2.5" /> {d.familyId}</span>}
+                        <p className="truncate text-[12.5px] font-medium text-text-main">{d.name || '—'}</p>
+                        <p className="truncate text-[11px] text-text-muted">
+                          {[d.area || 'No area', d.mobile, d.familyId].filter(Boolean).join(' · ')}
                         </p>
                         <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-bg-base">
                           <div className={`h-full rounded-full ${barColor(pct)}`} style={{ width: `${pct}%` }} />
@@ -401,19 +389,19 @@ export default function DataQualityPage({ user, setActivePage }) {
           <ReachabilityPills className="mt-2" />
           <div className="mt-2 flex flex-wrap gap-2">
             {[
-              { id: '', label: 'All', icon: ListFilter },
-              { id: 'incomplete', label: 'Incomplete only', icon: AlertTriangle },
-              { id: 'nomobile', label: `No mobile · ${missingMobile}`, icon: Phone },
-              { id: 'nodob', label: `No DOB · ${missingDob}`, icon: CalendarDays },
-            ].map(({ id, label, icon: Icon }) => (
+              { id: '', label: 'All' },
+              { id: 'incomplete', label: 'Incomplete only' },
+              { id: 'nomobile', label: `No mobile · ${missingMobile}` },
+              { id: 'nodob', label: `No DOB · ${missingDob}` },
+            ].map(({ id, label }) => (
               <button key={id || 'all'} onClick={() => setQuick(id)}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${quick === id ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-muted hover:text-text-main'}`}>
-                {Icon && <Icon className="h-3 w-3" />} {label}
+                className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${quick === id ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-muted hover:text-text-main'}`}>
+                {label}
               </button>
             ))}
           </div>
 
-          <p className="mt-3 flex items-center gap-1 text-[11.5px] text-text-muted"><ListChecks className="h-3.5 w-3.5" /> {list.length} profile{list.length === 1 ? '' : 's'}</p>
+          <p className="mt-3 text-[11.5px] text-text-muted">{list.length} profile{list.length === 1 ? '' : 's'}</p>
 
           {/* List */}
           <div className="mt-2 space-y-2">
@@ -426,12 +414,11 @@ export default function DataQualityPage({ user, setActivePage }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {d.name || '—'}</p>
+                    <p className="truncate text-[12.5px] font-medium text-text-main">{d.name || '—'}</p>
                     {pct >= 100 && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />}
                   </div>
-                  <p className="flex items-center gap-2 truncate text-[11px] text-text-muted">
-                    <span className="inline-flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" /> {d.area || 'No area'}</span>
-                    {d.familyId && <span className="inline-flex items-center gap-0.5"><Home className="h-2.5 w-2.5" /> {d.familyId}</span>}
+                  <p className="truncate text-[11px] text-text-muted">
+                    {d.area || 'No area'}{d.familyId ? ` · ${d.familyId}` : ''}
                   </p>
                   {/* progress bar */}
                   <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-bg-base">
@@ -441,7 +428,7 @@ export default function DataQualityPage({ user, setActivePage }) {
                   {missing.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {missing.slice(0, 6).map((f) => (
-                        <span key={f.key} className="inline-flex items-center gap-0.5 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">{React.createElement(FIELD_ICON[f.key] || CircleHelp, { className: 'h-2.5 w-2.5' })}{f.label}</span>
+                        <span key={f.key} className="inline-flex items-center rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:bg-rose-950/50 dark:text-rose-300">{f.label}</span>
                       ))}
                       {missing.length > 6 && <span className="text-[10px] font-semibold text-text-muted">+{missing.length - 6}</span>}
                     </div>
@@ -479,21 +466,18 @@ export default function DataQualityPage({ user, setActivePage }) {
           {dupGroups.map((g, gi) => (
             <div key={gi} className="rounded-xl border border-border-light bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
-                <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.orange.pill}`}>{g.reason.includes('mobile') ? <Phone className="h-3 w-3" /> : g.reason.includes('date') ? <CalendarDays className="h-3 w-3" /> : <Home className="h-3 w-3" />}{g.reason}</span>
-                <span className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><Copy className="h-3 w-3" /> {g.recs.length} records</span>
+                <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${TONES.orange.pill}`}>{g.reason}</span>
+                <span className="text-[11px] text-text-muted">{g.recs.length} records</span>
               </div>
               <div className="space-y-2">
                 {g.recs.map((d) => (
                   <div key={d.id} className="flex items-center gap-2.5 rounded-lg border border-border-light bg-bg-base p-2.5">
                     <button onClick={() => openProfile(d.id)} className="min-w-0 flex-1 text-left">
-                      <p className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {d.name || '—'}</p>
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-text-muted">
-                        <span className="inline-flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" /> {d.mobile || 'No mobile'}</span>
-                        <span className="inline-flex items-center gap-0.5"><CalendarDays className="h-2.5 w-2.5" /> {fmtDate(d.dob)}</span>
-                        <span className="inline-flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" /> {d.area || 'No area'}</span>
-                        {d.familyId && <span className="inline-flex items-center gap-0.5"><Home className="h-2.5 w-2.5" /> {d.familyId}</span>}
+                      <p className="truncate text-[12.5px] font-medium text-text-main">{d.name || '—'}</p>
+                      <p className="text-[11px] text-text-muted">
+                        {[d.mobile || 'No mobile', fmtDate(d.dob), d.area || 'No area', d.familyId].filter(Boolean).join(' · ')}
                       </p>
-                      <p className="flex items-center gap-0.5 truncate text-[10px] text-text-muted"><UserPlus className="h-2.5 w-2.5 shrink-0" /> Added {fmtDate(d.createdOn)}{d.createdBy ? ` by ${d.createdBy}` : ''}</p>
+                      <p className="truncate text-[10px] text-text-muted">Added {fmtDate(d.createdOn)}{d.createdBy ? ` by ${d.createdBy}` : ''}</p>
                     </button>
                     <button onClick={() => handleDelete(d)} disabled={deleting === d.id}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-100 bg-red-50 text-red-500 transition-colors hover:bg-red-100 disabled:opacity-40 dark:border-red-900 dark:bg-red-950">
@@ -539,8 +523,8 @@ export default function DataQualityPage({ user, setActivePage }) {
             </div>
             <div>
               <div className="flex items-center gap-1.5 text-text-muted"><HeartPulse className="h-3.5 w-3.5 text-rose-500" /><span className="text-[10.5px] font-semibold uppercase tracking-wide">Data health</span></div>
-              <p className="mt-0.5 flex items-start gap-1 text-[12.5px] text-text-main"><BarChart3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-muted" /><span>Average profile completeness <b>{insights.avg}%</b> across <b>{insights.total}</b> devotees.</span></p>
-              <p className="flex items-center gap-1 text-[11.5px] text-text-muted"><Copy className="h-3 w-3" /> {dupGroups.length} possible duplicate group{dupGroups.length === 1 ? '' : 's'}.</p>
+              <p className="mt-0.5 text-[12.5px] text-text-main">Average profile completeness <b>{insights.avg}%</b> across <b>{insights.total}</b> devotees.</p>
+              <p className="text-[11.5px] text-text-muted">{dupGroups.length} possible duplicate group{dupGroups.length === 1 ? '' : 's'}.</p>
             </div>
           </div>
 
@@ -563,13 +547,13 @@ export default function DataQualityPage({ user, setActivePage }) {
           <div className="rounded-xl border border-border-light bg-surface p-4">
             <SectionTitle icon={PieChart} tone="purple" title="Gender split" className="mb-3" />
             <div className="flex gap-2">
-              {[['Male', 'bg-indigo-500', Mars], ['Female', 'bg-rose-500', Venus], ['Other', 'bg-slate-400', CircleHelp]].map(([g, c, GIcon]) => {
+              {[['Male', 'bg-indigo-500'], ['Female', 'bg-rose-500'], ['Other', 'bg-slate-400']].map(([g, c]) => {
                 const n = insights.genders[g] || 0;
                 const pct = Math.round((n / (insights.total || 1)) * 100);
                 return (
                   <div key={g} className="flex-1">
                     <div className="flex items-center justify-between text-[11.5px]">
-                      <span className="inline-flex items-center gap-1 font-semibold text-text-main"><GIcon className="h-3 w-3 text-text-muted" /> {g}</span>
+                      <span className="font-semibold text-text-main">{g}</span>
                       <span className="text-text-muted">{n} · {pct}%</span>
                     </div>
                     <div className="mt-1 h-1 overflow-hidden rounded-full bg-bg-base">
@@ -589,7 +573,7 @@ export default function DataQualityPage({ user, setActivePage }) {
                 const max = insights.areas[0]?.[1] || 1;
                 return (
                   <div key={area} className="flex items-center gap-3">
-                    <span className="flex w-28 shrink-0 items-center gap-1 truncate text-[11.5px] font-semibold text-text-main"><MapPin className="h-3 w-3 shrink-0 text-text-muted" /> <span className="truncate">{area}</span></span>
+                    <span className="w-28 shrink-0 truncate text-[11.5px] font-semibold text-text-main">{area}</span>
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-bg-base">
                       <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((n / max) * 100)}%` }} />
                     </div>

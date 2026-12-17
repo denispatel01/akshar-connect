@@ -2,9 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
 import {
   Stethoscope, Search, Phone, MessageCircle, Navigation, Star, Plus, Pencil,
-  Trash2, X, Check, MapPin, Siren, Share2, Ambulance, ShieldAlert, Flame, PhoneCall,
-  RefreshCw, Filter, Building2, Users, UserCheck, StickyNote, Link2, Hospital, FilterX,
-  CircleAlert, Save,
+  Trash2, X, MapPin, Siren, Share2, Ambulance, ShieldAlert, Flame,
+  RefreshCw, Building2, UserCheck, StickyNote, Link2, Hospital, FilterX, Save,
 } from 'lucide-react';
 import { IconTile, SectionTitle, ActionPill } from '../components/Kit';
 import { doctorService } from '../services/doctorService';
@@ -102,12 +101,12 @@ export default function DoctorsPage({ user }) {
 
       {/* Emergency quick-dial */}
       <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900 dark:bg-rose-950/30">
-        <SectionTitle icon={Siren} tone="red" title="Emergency" sub="Tap to dial" className="mb-2" right={<PhoneCall className="h-3.5 w-3.5 text-rose-500" />} />
+        <SectionTitle icon={Siren} tone="red" title="Emergency" sub="Tap to dial" className="mb-2" />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {EMERGENCY.map(e => (
             <a key={e.num} href={telHref(e.num)} className={`flex flex-col items-center justify-center rounded-xl ${e.tone} px-2 py-2.5 text-white active:scale-95`}>
               <span className="flex items-center gap-1 text-lg font-semibold leading-none"><e.icon className="h-4 w-4" />{e.num}</span>
-              <span className="mt-0.5 flex items-center gap-0.5 text-[10px] font-semibold opacity-90"><Phone className="h-2.5 w-2.5" />{e.label}</span>
+              <span className="mt-0.5 text-[10px] font-semibold opacity-90">{e.label}</span>
             </a>
           ))}
         </div>
@@ -122,7 +121,6 @@ export default function DoctorsPage({ user }) {
           {q && <button onClick={() => setQ('')} className="absolute right-2.5 top-2 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base"><X className="h-4 w-4" /></button>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Filter className="h-3.5 w-3.5 shrink-0 text-text-muted" />
           <button onClick={() => setFavOnly(v => !v)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold active:scale-95 ${favOnly ? 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-200' : 'border-border-light bg-surface text-text-muted'}`}><Star className={`h-3.5 w-3.5 ${favOnly ? 'fill-amber-400' : ''}`} /> Favourites</button>
           {specialties.length > 0 && (
             <select value={specialty} onChange={e => setSpecialty(e.target.value)} className={`min-w-0 max-w-full flex-1 truncate rounded-full border px-3 py-1.5 text-[11px] font-semibold outline-none ${specialty ? 'border-primary bg-primary/5 text-primary' : 'border-border-light bg-surface text-text-muted'}`}>
@@ -144,14 +142,14 @@ export default function DoctorsPage({ user }) {
         <DoctorEditor form={form} setForm={setForm} areas={areas} specialties={specialties} onSave={save} onCancel={cancel} isNew={editing === 'new'} />
       )}
 
-      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-text-muted"><Users className="h-3.5 w-3.5" />{list.length} doctor{list.length === 1 ? '' : 's'}</p>
+      <p className="text-[11px] font-semibold text-text-muted">{list.length} doctor{list.length === 1 ? '' : 's'}</p>
 
       <div className="space-y-2.5">
         {list.length === 0 && (
           <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
             <IconTile icon={Stethoscope} tone="teal" size="lg" className="mx-auto mb-2" />
-            <p className="flex items-center justify-center gap-1 text-[13px] font-semibold text-text-main"><CircleAlert className="h-3.5 w-3.5 text-text-muted" />No doctors{all.length ? ' match your filter' : ' yet'}</p>
-            {canEdit && !all.length && <p className="mt-1 flex items-center justify-center gap-1 text-[12px] text-text-muted"><Plus className="h-3.5 w-3.5" />Tap “Add” to add a doctor.</p>}
+            <p className="text-[13px] font-semibold text-text-main">No doctors{all.length ? ' match your filter' : ' yet'}</p>
+            {canEdit && !all.length && <p className="mt-1 text-[12px] text-text-muted">Tap “Add” to add a doctor.</p>}
           </div>
         )}
         {list.map(d => {
@@ -165,10 +163,10 @@ export default function DoctorsPage({ user }) {
                     <h3 className="text-[13.5px] font-semibold text-text-main break-words">{d.name}</h3>
                     {d.featured && <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />}
                   </div>
-                  {d.specialty && <p className="mt-0.5 flex items-center gap-1 text-[12px] font-semibold text-primary"><Stethoscope className="h-3.5 w-3.5 shrink-0" />{d.specialty}</p>}
-                  {(d.address || d.area) && <p className="mt-1 flex items-start gap-1.5 text-[11.5px] text-text-muted"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{[d.address, d.area].filter(Boolean).join(', ')}</span></p>}
-                  {d.reference && <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-text-muted"><UserCheck className="h-3.5 w-3.5 shrink-0" />Ref: {d.reference}</p>}
-                  {d.notes && <p className="mt-1 flex items-start gap-1.5 text-[11.5px] text-text-muted"><StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0" /><span>{d.notes}</span></p>}
+                  {d.specialty && <p className="mt-0.5 text-[12px] font-semibold text-primary">{d.specialty}</p>}
+                  {(d.address || d.area) && <p className="mt-1 text-[11.5px] text-text-muted">{[d.address, d.area].filter(Boolean).join(', ')}</p>}
+                  {d.reference && <p className="mt-0.5 text-[11px] text-text-muted">Ref: {d.reference}</p>}
+                  {d.notes && <p className="mt-1 text-[11.5px] text-text-muted">{d.notes}</p>}
                 </div>
                 <button onClick={() => doctorService.toggleFav(d.id)} title="Favourite" className="shrink-0 grid h-8 w-8 place-items-center rounded-lg hover:bg-bg-base">
                   <Star className={`h-5 w-5 ${fav ? 'fill-amber-400 text-amber-400' : 'text-text-muted'}`} />

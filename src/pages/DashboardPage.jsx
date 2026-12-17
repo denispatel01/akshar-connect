@@ -382,8 +382,9 @@ export default function DashboardPage({ setActivePage, user }) {
               [reach.total, 'devotees', () => openCounted('total')],
               [reach.families, 'families', () => openCounted('families')],
               [reach.ambrish, 'ambrish', () => openCounted('ambrish')],
-              [devotees.filter(isSwayamSevak).length, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })],
-              [karyakartaPanes.male.length + karyakartaPanes.female.length, 'karyakartas', scrollToKaryakartas],
+              // Karyakarta / Swayam Sevak boxes appear only when there are any.
+              ...(() => { const n = devotees.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta', () => openByTag('karyakarta')]] : []; })(),
+              ...(() => { const n = devotees.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })]] : []; })(),
             ]}
             action={(
               <button onClick={() => setActivePage('devotees')}

@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PageTitle from '../components/PageTitle';
 import {
   Image as ImageIcon, Video, X, Send, Heart, MessageCircle, Trash2,
-  Loader2, Sparkles, ChevronLeft, ChevronRight, Camera, Film, Pencil,
-  Clock, Type, AlignLeft, Save, ChevronDown, Inbox, MessagesSquare, User, Images, PenSquare,
+  Loader2, ChevronLeft, ChevronRight, Camera, Film, Pencil,
+  Save, ChevronDown, Inbox, MessagesSquare, PenSquare,
 } from 'lucide-react';
 import { IconTile, SectionTitle } from '../components/Kit';
 import { dataService } from '../services/dataService';
@@ -196,13 +196,11 @@ export default function FeedPage({ user }) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <Type className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200}
                 placeholder={`What's happening, ${String(myName).split(' ')[0]}?`}
                 className="w-full bg-transparent text-[13px] font-semibold text-text-main outline-none placeholder:text-text-muted" />
             </div>
             <div className="mt-1 flex items-start gap-1.5">
-              <AlignLeft className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-muted" />
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={4000} rows={description ? 3 : 1}
                 placeholder="Add a description (optional)…"
                 className="w-full resize-none bg-transparent text-[13px] text-text-main outline-none placeholder:text-text-muted" />
@@ -275,7 +273,7 @@ export default function FeedPage({ user }) {
         {!loading && posts.length === 0 && (
           <div className="mb-4 break-inside-avoid rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
             <IconTile icon={Inbox} tone="orange" size="lg" className="mx-auto" />
-            <p className="mt-2 flex items-center justify-center gap-1 text-[13px] font-semibold text-text-main"><Sparkles className="h-3.5 w-3.5 text-primary" />No posts yet</p>
+            <p className="mt-2 text-[13px] font-semibold text-text-main">No posts yet</p>
             <p className="text-[12px] text-text-muted">Be the first to share something with the Mandal.</p>
           </div>
         )}
@@ -375,8 +373,8 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
           {String(post.authorName || 'U')[0]}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 truncate text-[13px] font-semibold text-text-main"><User className="h-3.5 w-3.5 shrink-0 text-text-muted" />{post.authorName || 'Member'}</p>
-          <p className="flex items-center gap-1 text-[11px] text-text-muted"><Clock className="h-3 w-3" />{timeAgo(post.createdOn)}{media.length > 0 && <><span className="mx-0.5">·</span><Images className="h-3 w-3" />{media.length}</>}</p>
+          <p className="truncate text-[13px] font-semibold text-text-main">{post.authorName || 'Member'}</p>
+          <p className="text-[11px] text-text-muted">{timeAgo(post.createdOn)}{media.length > 0 && ` · ${media.length} media`}</p>
         </div>
         {canEdit && !editing && (
           <button onClick={startEdit} title="Edit post" className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-bg-base hover:text-primary">
@@ -469,8 +467,8 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
           ) : (
             <>
               <SectionTitle icon={MessagesSquare} tone="blue" title="Comments" className="mb-2"
-                right={<span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><MessageCircle className="h-3 w-3" />{count}</span>} />
-              {comments.length === 0 && <p className="flex items-center gap-1 text-[11.5px] text-text-muted"><Heart className="h-3 w-3" />No comments yet — say something kind.</p>}
+                right={<span className="text-[11px] font-semibold text-text-muted">{count}</span>} />
+              {comments.length === 0 && <p className="text-[11.5px] text-text-muted">No comments yet — say something kind.</p>}
               <div className="space-y-2">
                 {comments.map((c) => (
                   <div key={c.id} className="group flex items-start gap-2">
@@ -482,7 +480,7 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
                         <span className="font-semibold">{c.authorName || 'Member'}</span>{' '}
                         <span className="whitespace-pre-wrap">{c.text}</span>
                       </p>
-                      <p className="flex items-center gap-0.5 text-[10px] text-text-muted"><Clock className="h-2.5 w-2.5" />{timeAgo(c.createdOn)}</p>
+                      <p className="text-[10px] text-text-muted">{timeAgo(c.createdOn)}</p>
                     </div>
                     {(me.isAdmin || (!!me.myId && !!c.authorId && String(c.authorId) === String(me.myId))) && (
                       <button onClick={() => delComment(c)} className="shrink-0 text-text-muted opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100">
@@ -496,7 +494,6 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
           )}
           {/* Add comment */}
           <div className="mt-3 flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 shrink-0 text-text-muted" />
             <input value={cText} onChange={(e) => setCText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') addComment(); }}
               placeholder="Add a comment…" maxLength={1000}

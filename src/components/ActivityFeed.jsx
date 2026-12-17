@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { dataService } from '../services/dataService';
-import { RefreshCw, Activity as ActivityIcon, Smartphone, Clock, GitCommitHorizontal, LayoutList, ChevronDown, ChevronsDown, ChevronsUp, UserPlus, UserPen, UserMinus, CalendarPlus, CalendarCog, CalendarX, PhoneCall, Tags, MapPinned, LogIn, LogOut, Mail, Trash2, PlusCircle, Pencil, KeyRound, CalendarDays, User, AlertCircle, ListPlus } from 'lucide-react';
+import { RefreshCw, Activity as ActivityIcon, GitCommitHorizontal, LayoutList, ChevronDown, ChevronsDown, ChevronsUp, UserPlus, UserPen, UserMinus, CalendarPlus, CalendarCog, CalendarX, PhoneCall, Tags, MapPinned, LogIn, LogOut, Mail, Trash2, PlusCircle, Pencil, KeyRound, ListPlus } from 'lucide-react';
 import { IconTile } from './Kit';
 
 // Icon tile per action kind for quick scanning.
@@ -153,7 +153,7 @@ export default function ActivityFeed({ mine = false }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><ActivityIcon className="h-3 w-3" />{loading ? 'Loading…' : `${rows.length}${hasMore ? '+' : ''} ${mine ? 'of your actions' : 'recent actions'}`}</p>
+        <p className="text-[11px] font-semibold text-text-muted">{loading ? 'Loading…' : `${rows.length}${hasMore ? '+' : ''} ${mine ? 'of your actions' : 'recent actions'}`}</p>
         <div className="flex items-center gap-2">
           {/* Timeline / Grouped toggle */}
           <div className="inline-flex rounded-lg border border-border-light bg-bg-base p-0.5 text-[11px] font-semibold">
@@ -178,7 +178,7 @@ export default function ActivityFeed({ mine = false }) {
         </div>
       </div>
 
-      {err && <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold text-red-500"><AlertCircle className="h-3.5 w-3.5" />{err}</p>}
+      {err && <p className="mb-2 text-[11px] font-semibold text-red-500">{err}</p>}
 
       {!loading && rows.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-2 py-12 text-text-muted">
@@ -197,7 +197,7 @@ export default function ActivityFeed({ mine = false }) {
               <button onClick={() => toggleSec(day.key)}
                 className="mb-2.5 flex w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
-                <IconTile icon={CalendarDays} tone="orange" size="xs" /> {day.key}
+                {day.key}
                 <span className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-semibold text-text-muted">{day.items.length}</span>
               </button>
               {!isCollapsed && (
@@ -209,12 +209,11 @@ export default function ActivityFeed({ mine = false }) {
                       <IconTile icon={actionMeta(r.action)[0]} tone={actionMeta(r.action)[1]} size="sm" />
                     </span>
                     <p className="text-[12.5px] font-medium text-text-main break-words">
-                      {!mine && <span className="inline-flex items-center gap-0.5 font-semibold"><User className="h-3 w-3 text-text-muted" />{actorName(r.actor)} </span>}
+                      {!mine && <span className="font-semibold">{actorName(r.actor)} </span>}
                       {r.detail || r.action}
                     </p>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-text-muted">
-                      <span className="inline-flex items-center gap-1" title={fullTime(r.ts)}><Clock className="h-3 w-3" /> {clockTime(r.ts)} · {timeAgo(r.ts)}</span>
-                      {r.device && <span className="inline-flex items-center gap-1"><Smartphone className="h-3 w-3" /> {r.device}</span>}
+                      <span title={fullTime(r.ts)}>{clockTime(r.ts)} · {timeAgo(r.ts)}{r.device ? ` · ${r.device}` : ''}</span>
                     </div>
                   </li>
                 ))}
@@ -247,12 +246,11 @@ export default function ActivityFeed({ mine = false }) {
                       <IconTile icon={actionMeta(r.action)[0]} tone={actionMeta(r.action)[1]} size="md" />
                       <div className="min-w-0 flex-1">
                         <p className="text-[12.5px] font-medium text-text-main break-words">
-                          {!mine && <span className="inline-flex items-center gap-0.5 font-semibold"><User className="h-3 w-3 text-text-muted" />{actorName(r.actor)} </span>}
+                          {!mine && <span className="font-semibold">{actorName(r.actor)} </span>}
                           {r.detail || r.action}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-semibold text-text-muted">
-                          <span className="inline-flex items-center gap-1" title={fullTime(r.ts)}><Clock className="h-3 w-3" /> {timeAgo(r.ts)}</span>
-                          {r.device && <span className="inline-flex items-center gap-1"><Smartphone className="h-3 w-3" /> {r.device}</span>}
+                          <span title={fullTime(r.ts)}>{timeAgo(r.ts)}{r.device ? ` · ${r.device}` : ''}</span>
                         </div>
                       </div>
                     </li>

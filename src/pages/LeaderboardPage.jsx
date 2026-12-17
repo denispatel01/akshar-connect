@@ -4,10 +4,10 @@ import { createPortal } from 'react-dom';
 import {
   Plus, ArrowLeft, Trophy, Pencil, Trash2, Share2, Download, X, Check,
   Users, Target as TargetIcon, CheckCircle2, Percent, RefreshCw, UserPlus,
-  ListPlus, History, CalendarDays, Medal, Award, Type, AlignLeft, Ruler, Info, Save, Loader2,
-  Hash, User, Sigma, StickyNote, Scale, TrendingUp, Flower2, Inbox, Coins,
+  ListPlus, History, CalendarDays, Medal, Award, Type, AlignLeft, Ruler, Save, Loader2,
+  TrendingUp, Coins,
 } from 'lucide-react';
-import { IconTile, SectionTitle, StatBox } from '../components/Kit';
+import { IconTile, SectionTitle } from '../components/Kit';
 
 // Rank badge: gold trophy / silver medal / bronze award, then the plain number.
 function RankBadge({ i }) {
@@ -280,14 +280,14 @@ function BoardModal({ board, onClose, onSaved, user }) {
         <div className="mb-4 flex flex-wrap gap-2">
           {COMMON_UNITS.map((u) => (
             <button key={u} onClick={() => setUnit(u)}
-              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${unit === u ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-bg-base text-text-muted'}`}><Scale className="h-3 w-3" />{u}</button>
+              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${unit === u ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-bg-base text-text-muted'}`}>{u}</button>
           ))}
           <input value={unit} onChange={(e) => setUnit(e.target.value)} placeholder="unit"
             className="w-20 rounded-full border border-border-light bg-bg-base px-3 py-1.5 text-[11.5px] font-semibold text-text-main outline-none focus:border-primary" />
         </div>
         {!isEdit && (
-          <p className="mb-4 flex items-start gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />All mandal leaders will be added automatically. You just enter Target &amp; Done.
+          <p className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+            All mandal leaders will be added automatically. You just enter Target &amp; Done.
           </p>
         )}
         <button onClick={save} disabled={busy}
@@ -331,7 +331,7 @@ function BoardDetail({ boardId, onBack, onChanged, canEdit, user }) {
   if (!board) {
     return (
       <div className="p-6 text-center text-text-muted">
-        <p className="flex items-center justify-center gap-1 text-[13px] font-semibold"><Info className="h-3.5 w-3.5" />Board not found.</p>
+        <p className="text-[13px] font-semibold">Board not found.</p>
         <button onClick={onBack} className="mx-auto mt-3 flex items-center gap-1 text-[12.5px] font-semibold text-primary"><ArrowLeft className="h-3.5 w-3.5" />Back</button>
       </div>
     );
@@ -388,7 +388,7 @@ function BoardDetail({ boardId, onBack, onChanged, canEdit, user }) {
       {/* Header card */}
       <div className="overflow-hidden rounded-t-2xl bg-gradient-to-b from-green-800 to-green-700 px-4 py-4 text-center text-white">
         <h2 className="flex items-center justify-center gap-1.5 text-[16px] font-semibold"><Trophy className="h-4 w-4 text-amber-300" />{board.title}</h2>
-        {board.subtitle && <p className="mt-0.5 flex items-center justify-center gap-1 text-[11.5px] font-medium text-green-100"><Flower2 className="h-3 w-3 shrink-0" />{board.subtitle}</p>}
+        {board.subtitle && <p className="mt-0.5 text-[11.5px] font-medium text-green-100">{board.subtitle}</p>}
       </div>
       {/* Stat row */}
       <div className="grid grid-cols-4 border-x border-border-light bg-surface">
@@ -408,11 +408,11 @@ function BoardDetail({ boardId, onBack, onChanged, canEdit, user }) {
       {/* Data entry table */}
       <div className="overflow-hidden rounded-b-2xl border border-border-light">
         <div className="grid grid-cols-[32px_1fr_80px_80px_72px] gap-0 bg-green-800 px-2 py-2 text-[11px] font-semibold text-white">
-          <div className="flex items-center justify-center"><Hash className="h-3 w-3" /></div>
-          <div className="flex items-center gap-1"><User className="h-3 w-3" />Katyakarta</div>
-          <div className="flex items-center justify-center gap-0.5"><TargetIcon className="h-3 w-3" />Target</div>
-          <div className="flex items-center justify-center gap-0.5"><CheckCircle2 className="h-3 w-3" />Done</div>
-          <div className="flex items-center justify-center"><Percent className="h-3 w-3" /></div>
+          <div className="text-center">#</div>
+          <div>Katyakarta</div>
+          <div className="text-center">Target</div>
+          <div className="text-center">Done</div>
+          <div className="text-center">%</div>
         </div>
         {entries.map((e, i) => {
           const p = pct(e.done, e.target);
@@ -428,7 +428,7 @@ function BoardDetail({ boardId, onBack, onChanged, canEdit, user }) {
         })}
         {/* Total */}
         <div className="grid grid-cols-[32px_1fr_80px_80px_72px] items-center gap-0 border-t-2 border-green-700 bg-green-700 px-2 py-2 text-white">
-          <div className="flex justify-center"><Sigma className="h-3.5 w-3.5" /></div>
+          <div />
           <div className="text-[13px] font-semibold">TOTAL</div>
           <div className="text-center text-[13px] font-semibold">{fmt(t.target)}</div>
           <div className="text-center text-[13px] font-semibold">{fmt(t.done)}</div>
@@ -461,7 +461,6 @@ function BoardDetail({ boardId, onBack, onChanged, canEdit, user }) {
         <div className="mt-3">
           {addingLeader ? (
             <div className="flex items-center gap-2">
-              <UserPlus className="h-4 w-4 shrink-0 text-text-muted" />
               <input value={newLeader} onChange={(e) => setNewLeader(e.target.value)} autoFocus placeholder="New leader name"
                 onKeyDown={(e) => e.key === 'Enter' && addLeader()}
                 className="flex-1 rounded-xl border border-border-light bg-bg-base px-3 py-2 text-[13px] font-medium text-text-main outline-none focus:border-primary" />
@@ -593,9 +592,8 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
           <div>
             <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><CalendarDays className="h-3 w-3" />Date</label>
             <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted" />
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} max={todayStr_()}
-                className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-[13px] font-semibold text-text-main outline-none focus:border-primary" />
+                className="w-full rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-[13px] font-semibold text-text-main outline-none focus:border-primary" />
             </div>
           </div>
 
@@ -612,19 +610,18 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
                     <button key={e.leaderId} type="button"
                       onClick={() => { setLeaderId(e.leaderId); setTimeout(() => amtRef.current?.focus(), 0); }}
                       className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-colors active:scale-95 ${on ? 'bg-primary text-white shadow' : 'border border-border-light bg-surface text-text-main hover:border-primary'}`}>
-                      {on ? <Check className="h-3 w-3" /> : <User className="h-3 w-3" />}{e.leaderName}
+                      {on && <Check className="h-3 w-3" />}{e.leaderName}
                     </button>
                   );
                 })}
               </div>
               <div className="flex items-stretch gap-2">
                 <div className="relative flex-1">
-                  <Scale className="pointer-events-none absolute left-3 top-3 h-3.5 w-3.5 text-text-muted" />
                   <input ref={amtRef} inputMode="decimal" value={amount}
                     onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))}
                     onKeyDown={(e) => { if (e.key === 'Enter') addLine(); }}
                     placeholder={leaderId ? `Amount for ${leaderName(leaderId)} (${unit})` : `Tap a leader first`}
-                    className="w-full rounded-xl border border-border-light bg-surface pl-8 pr-3 py-2.5 text-[13px] font-semibold text-text-main outline-none focus:border-primary" />
+                    className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-[13px] font-semibold text-text-main outline-none focus:border-primary" />
                 </div>
                 <button onClick={addLine}
                   className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 text-[12.5px] font-semibold text-white active:scale-95">
@@ -632,11 +629,10 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
                 </button>
               </div>
               <div className="relative">
-                <StickyNote className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-text-muted" />
                 <input value={note} onChange={(e) => setNote(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') addLine(); }}
                   placeholder="Note (optional) — e.g. (Tejashbhai)"
-                  className="w-full rounded-xl border border-border-light bg-surface pl-8 pr-3 py-2 text-[12px] font-medium text-text-main outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-[12px] font-medium text-text-main outline-none focus:border-primary" />
               </div>
             </div>
           </div>
@@ -645,13 +641,12 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
           {lines.length > 0 && (
             <div>
               <p className="mb-1 flex flex-wrap items-center gap-x-1.5 text-[11.5px] font-semibold text-text-muted">
-                <span className="inline-flex items-center gap-1"><ListPlus className="h-3 w-3" />{lines.length} line{lines.length === 1 ? '' : 's'} · {fmt(batchTotal)} {unit}</span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"><Check className="h-3 w-3" /> saved — safe to leave the app</span>
+                <span>{lines.length} line{lines.length === 1 ? '' : 's'} · {fmt(batchTotal)} {unit}</span>
+                <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">· saved — safe to leave the app</span>
               </p>
               <div className="divide-y divide-border-light rounded-xl border border-border-light">
                 {lines.map((l, i) => (
                   <div key={i} className="flex items-center gap-2 px-3 py-2">
-                    <User className="h-3.5 w-3.5 shrink-0 text-text-muted" />
                     <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-text-main">{l.leaderName}
                       {l.note && <span className="ml-1 font-normal text-text-muted">· {l.note}</span>}</span>
                     <span className="shrink-0 text-[12.5px] font-semibold text-text-main">{fmt(l.amount)} {unit}</span>
@@ -669,7 +664,7 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
               <div className="space-y-1">
                 {perLeader.map((r) => (
                   <div key={r.leaderId} className="flex items-center justify-between gap-2 text-[13px]">
-                    <span className="flex min-w-0 flex-1 items-center gap-1 truncate font-semibold text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" />{r.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-text-main">{r.name}</span>
                     <span className="shrink-0 font-semibold text-text-muted">{fmt(r.was)} <span className="text-emerald-600">+ {fmt(r.add)}</span> = <span className="font-semibold text-text-main">{fmt(r.now)}</span> {unit}</span>
                   </div>
                 ))}
@@ -724,7 +719,7 @@ function HistoryPanel({ boardId, board, canEdit, onChanged }) {
       <div className="mt-3 rounded-xl border border-dashed border-border-light py-10 text-center">
         <IconTile icon={History} tone="slate" size="lg" className="mx-auto" />
         <p className="mt-2 text-[13px] font-semibold text-text-main">No seva logged yet</p>
-        <p className="mt-1 flex items-center justify-center gap-1 text-[11.5px] text-text-muted"><ListPlus className="h-3 w-3 shrink-0" />Use “Add seva” to log the day's challans — the history builds here.</p>
+        <p className="mt-1 text-[11.5px] text-text-muted">Use “Add seva” to log the day's challans — the history builds here.</p>
       </div>
     );
   }
@@ -736,12 +731,11 @@ function HistoryPanel({ boardId, board, canEdit, onChanged }) {
         <div key={day.date} className="overflow-hidden rounded-xl border border-border-light">
           <div className="flex items-center justify-between bg-bg-base px-3 py-2">
             <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main"><CalendarDays className="h-3.5 w-3.5 text-primary" /> {dayLabel_(day.date)}</span>
-            <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"><TrendingUp className="h-3 w-3" />+{fmt(day.total)} {unit}</span>
+            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">+{fmt(day.total)} {unit}</span>
           </div>
           <div className="divide-y divide-border-light">
             {day.lines.map((l) => (
               <div key={l.id} className="flex items-center gap-2 px-3 py-2">
-                <User className="h-3.5 w-3.5 shrink-0 text-text-muted" />
                 <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-text-main">{l.leaderName}
                   {l.note && <span className="ml-1 font-normal text-text-muted">· {l.note}</span>}</span>
                 <span className="shrink-0 text-[12.5px] font-semibold text-text-main">{fmt(l.amount)} {unit}</span>
@@ -792,7 +786,7 @@ export default function LeaderboardPage({ user }) {
           </button>
         )}
       </div>
-      <p className="mb-5 flex items-center gap-1.5 text-[11.5px] font-medium text-text-muted"><Users className="h-3.5 w-3.5" />Adajan Mandal · <TrendingUp className="h-3.5 w-3.5" />progress board for every seva</p>
+      <p className="mb-5 text-[11.5px] font-medium text-text-muted">Adajan Mandal · progress board for every seva</p>
 
       {boards.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border-light py-14 text-center">
@@ -813,12 +807,12 @@ export default function LeaderboardPage({ user }) {
                 </div>
                 <div className="flex items-center justify-between px-4 py-3">
                   <div>
-                    <div className="flex items-center gap-1 text-[10px] font-semibold uppercase text-text-muted"><TargetIcon className="h-3 w-3" />Done / Target</div>
+                    <div className="text-[10px] font-semibold uppercase text-text-muted">Done / Target</div>
                     <div className="text-[13px] font-semibold text-text-main">{fmt(t.done)} / {fmt(t.target)} <span className="text-[11px] font-medium text-text-muted">{b.unit || 'Kg'}</span></div>
-                    <div className="mt-0.5 flex items-center gap-1 text-[10.5px] text-text-muted"><Users className="h-3 w-3" />{t.count} karyakartas</div>
+                    <div className="mt-0.5 text-[10.5px] text-text-muted">{t.count} karyakartas</div>
                   </div>
                   <div className="text-right">
-                    <div className="flex items-center justify-end gap-1 text-[10px] font-semibold uppercase text-text-muted"><Percent className="h-3 w-3" />Overall</div>
+                    <div className="text-[10px] font-semibold uppercase text-text-muted">Overall</div>
                     <div className={`text-[17px] font-semibold ${t.overall === 0 ? 'text-orange-500' : 'text-green-600'}`}>{fmtPct(t.overall)}</div>
                   </div>
                 </div>

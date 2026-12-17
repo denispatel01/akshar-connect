@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
 import {
-  Calendar, Plus, Trash2, Pencil, X, Check, Download, Users, Utensils,
+  Calendar, Plus, Trash2, Pencil, X, Download, Users, Utensils,
   RefreshCw, CalendarPlus, Ban, Repeat, History, CalendarClock, StickyNote, Lightbulb, Cookie,
-  UserPlus, Save, Images, CalendarDays, Hash, Info, XCircle, CalendarX,
+  UserPlus, Save, Images, CalendarDays,
 } from 'lucide-react';
 import { IconTile, SectionTitle, DateBox } from '../components/Kit';
 import { balSabhaService } from '../services/balSabhaService';
@@ -151,12 +151,12 @@ export default function BalSabhaPlanPage({ user }) {
       {/* Plans list */}
       <div className="space-y-2.5">
         <SectionTitle icon={CalendarDays} tone="orange" title="Weekly schedule" sub={showPast ? 'All weeks' : 'Upcoming weeks'}
-          right={<span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-text-muted"><Hash className="h-3 w-3" />{plans.length}</span>} />
+          right={<span className="text-[11px] font-semibold text-text-muted">{plans.length}</span>} />
         {plans.length === 0 && (
           <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
             <IconTile icon={Calendar} tone="orange" size="lg" className="mx-auto mb-2" />
             <p className="text-[13px] font-semibold text-text-main">No upcoming Bal Sabha yet</p>
-            {canEdit && <p className="mt-1 flex items-center justify-center gap-1 text-[12px] text-text-muted"><CalendarPlus className="h-3.5 w-3.5 shrink-0" />Tap “Add next 12 Sundays”, then fill in the karyakarta and snacks.</p>}
+            {canEdit && <p className="mt-1 text-[12px] text-text-muted">Tap “Add next 12 Sundays”, then fill in the karyakarta and snacks.</p>}
           </div>
         )}
         {plans.map(p => {
@@ -167,14 +167,14 @@ export default function BalSabhaPlanPage({ user }) {
                 <DateBox date={p.date} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className={`flex items-center gap-1 text-[13px] font-semibold text-text-main ${cancelled ? 'line-through' : ''}`}><CalendarDays className="h-3.5 w-3.5 text-primary" />{fmtDate(p.date)}</span>
-                    {cancelled && <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950 dark:text-rose-300"><CalendarX className="h-2.5 w-2.5" />Cancelled</span>}
+                    <span className={`text-[13px] font-semibold text-text-main ${cancelled ? 'line-through' : ''}`}>{fmtDate(p.date)}</span>
+                    {cancelled && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950 dark:text-rose-300">Cancelled</span>}
                   </div>
                   {!cancelled && (
                     <div className="mt-2 space-y-1.5 text-[12.5px]">
-                      <div className="flex items-start gap-2"><IconTile icon={Users} tone="blue" size="xs" /><span className="text-text-main font-medium">{(p.karyakartas || []).length ? p.karyakartas.join(', ') : <span className="text-text-muted font-normal">— no karyakarta set —</span>}</span></div>
-                      <div className="flex items-start gap-2"><IconTile icon={Utensils} tone="amber" size="xs" /><span className="text-text-main">{p.snacksSeva ? <b className="font-semibold">{p.snacksSeva}</b> : <span className="text-text-muted">— snacks seva —</span>}{p.foodItem ? <span className="inline-flex items-center gap-0.5 text-text-muted"> · <Cookie className="h-3 w-3" />{p.foodItem}</span> : ''}</span></div>
-                      {p.notes ? <div className="flex items-start gap-2 text-[11.5px] text-text-muted"><IconTile icon={StickyNote} tone="slate" size="xs" /><span>{p.notes}</span></div> : null}
+                      <div className="flex items-baseline gap-2"><span className="w-16 shrink-0 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted">Karyakarta</span><span className="text-text-main font-medium">{(p.karyakartas || []).length ? p.karyakartas.join(', ') : <span className="text-text-muted font-normal">— no karyakarta set —</span>}</span></div>
+                      <div className="flex items-baseline gap-2"><span className="w-16 shrink-0 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted">Snacks</span><span className="text-text-main">{p.snacksSeva ? <b className="font-semibold">{p.snacksSeva}</b> : <span className="text-text-muted">— snacks seva —</span>}{p.foodItem ? <span className="text-text-muted"> · {p.foodItem}</span> : ''}</span></div>
+                      {p.notes ? <div className="text-[11.5px] text-text-muted">{p.notes}</div> : null}
                     </div>
                   )}
                 </div>
@@ -215,16 +215,15 @@ export default function BalSabhaPlanPage({ user }) {
             </div>
             <div className="p-4 space-y-3 overflow-y-auto">
               <div className="flex items-center gap-2">
-                <Cookie className="h-4 w-4 shrink-0 text-amber-500" />
                 <input value={newIdea} onChange={e => setNewIdea(e.target.value)} onKeyDown={e => e.key === 'Enter' && addIdea()}
                   placeholder="Add an idea (e.g. Aam Panna)" className="flex-1 rounded-xl border border-border-light bg-surface px-3 py-2 text-[13px] text-text-main outline-none focus:border-primary" />
                 <button onClick={addIdea} className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-[12px] font-semibold text-white active:scale-95"><Plus className="h-3.5 w-3.5" />Add</button>
               </div>
-              {ideas.length === 0 ? <p className="flex items-center justify-center gap-1 text-[12.5px] text-text-muted text-center py-6"><Lightbulb className="h-3.5 w-3.5" />No ideas yet — add some above.</p> : (
+              {ideas.length === 0 ? <p className="text-[12.5px] text-text-muted text-center py-6">No ideas yet — add some above.</p> : (
                 <div className="flex flex-wrap gap-2">
                   {ideas.map(i => (
                     <span key={i.id} className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[12px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                      <Cookie className="h-3 w-3" />{i.label}
+                      {i.label}
                       <button onClick={() => balSabhaService.deleteIdea(i.id)} className="text-amber-500 hover:text-rose-500"><X className="h-3.5 w-3.5" /></button>
                     </span>
                   ))}
@@ -257,7 +256,7 @@ function NameCombo({ inputValue, setInputValue, onSelect, options, placeholder }
         <div className="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-border-light bg-surface shadow-lg">
           {matches.map(n => (
             <button key={n} type="button" onMouseDown={e => e.preventDefault()} onClick={() => { onSelect(n); setOpen(false); }}
-              className="flex w-full items-center gap-1.5 truncate px-3 py-2 text-left text-[12.5px] text-text-main hover:bg-bg-base"><Users className="h-3 w-3 shrink-0 text-text-muted" />{n}</button>
+              className="block w-full truncate px-3 py-2 text-left text-[12.5px] text-text-main hover:bg-bg-base">{n}</button>
           ))}
         </div>
       )}
@@ -283,7 +282,7 @@ function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, ad
         <label className="block text-[11px] font-semibold uppercase tracking-wide text-text-muted"><span className="inline-flex items-center gap-1"><Users className="h-3 w-3" />Sabha Karyakarta</span></label>
         <div className="mt-1 flex flex-wrap gap-1.5">
           {form.karyakartas.map(n => (
-            <span key={n} className="flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[12px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-200"><Users className="h-3 w-3" />{n}
+            <span key={n} className="flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[12px] font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-200">{n}
               <button onClick={() => removeKk(n)} className="text-blue-400 hover:text-rose-500"><X className="h-3.5 w-3.5" /></button></span>
           ))}
         </div>
@@ -292,7 +291,7 @@ function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, ad
             placeholder="Pick a devotee or type any name…" onSelect={(n) => { if (n && n.trim()) { if (!form.karyakartas.includes(n.trim())) setForm(f => ({ ...f, karyakartas: [...f.karyakartas, n.trim()] })); setKkInput(''); } }} />
           <button onClick={addKk} className="flex shrink-0 items-center gap-1 rounded-lg border border-border-light px-3 py-2 text-[12px] font-semibold text-text-muted active:scale-95"><UserPlus className="h-3.5 w-3.5" />Add</button>
         </div>
-        <p className="mt-1 flex items-start gap-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" />Pick from the list (registered devotees) or type any name — add more than one.</p>
+        <p className="mt-1 text-[11px] text-text-muted">Pick from the list (registered devotees) or type any name — add more than one.</p>
       </div>
 
       <div>
@@ -309,7 +308,7 @@ function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, ad
           placeholder="e.g. Bhel" className="mt-1 w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-[13px] text-text-main outline-none focus:border-primary" />
         {ideas.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {ideas.map(i => <button key={i.id} onClick={() => set({ foodItem: i.label })} className="flex items-center gap-0.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 active:scale-95 dark:bg-amber-950 dark:text-amber-200"><Cookie className="h-2.5 w-2.5" />{i.label}</button>)}
+            {ideas.map(i => <button key={i.id} onClick={() => set({ foodItem: i.label })} className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 active:scale-95 dark:bg-amber-950 dark:text-amber-200">{i.label}</button>)}
           </div>
         )}
       </div>
@@ -322,7 +321,7 @@ function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, ad
       <div className="flex items-center gap-2">
         <label className="flex items-center gap-2 text-[12.5px] font-medium text-text-main">
           <input type="checkbox" checked={form.status === 'cancelled'} onChange={e => set({ status: e.target.checked ? 'cancelled' : 'scheduled' })} />
-          <Ban className="h-3.5 w-3.5 text-rose-500" />Mark as cancelled
+          Mark as cancelled
         </label>
       </div>
 

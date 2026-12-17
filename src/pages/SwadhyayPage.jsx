@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
-import { Music, Headphones, BookOpen, Check, Flame, Minus, Plus, Sparkles, ChevronLeft, ChevronRight, BarChart3, X, Trophy, Bell, Type, AlignLeft, Users, Send, Loader2, CalendarDays, Clock, Timer, Sun, Sunrise, Sunset, Moon, CloudSun, Activity, Info, Save, Link2Off, Inbox, Medal, CalendarCheck } from 'lucide-react';
+import { Music, Headphones, BookOpen, Check, Flame, Minus, Plus, Sparkles, ChevronLeft, ChevronRight, BarChart3, X, Trophy, Bell, Type, AlignLeft, Users, Send, Loader2, CalendarDays, Clock, Sun, Sunrise, Sunset, Moon, CloudSun, Activity, Save, Link2Off, Inbox, Medal } from 'lucide-react';
 import { IconTile, SectionTitle, StatBox } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertError, alertSuccess } from '../utils/sweetAlert';
@@ -144,13 +144,13 @@ function SwadhyayGroupReport({ onClose }) {
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="flex items-center justify-end gap-1 text-[12.5px] font-semibold text-text-main"><Timer className="h-3 w-3 text-text-muted" />{fmtMin(p.total)}</p>
-                    <p className="flex items-center justify-end gap-1 text-[10px] font-medium text-text-muted"><CalendarCheck className="h-2.5 w-2.5" />{p.daysCount} days{p.streak > 0 && <><Flame className="ml-0.5 h-2.5 w-2.5 text-orange-500" />{p.streak}</>}</p>
+                    <p className="text-[12.5px] font-semibold text-text-main">{fmtMin(p.total)}</p>
+                    <p className="text-[10px] font-medium text-text-muted">{p.daysCount} days{p.streak > 0 && ` · ${p.streak}-day streak`}</p>
                   </div>
                 </div>
               ))}
             </div>
-            <p className="mt-3 flex items-start justify-center gap-1 text-center text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /><span>Sorted by participation in the last 7 days. The row of bars shows this week (left = 6 days ago, right = today).</span></p>
+            <p className="mt-3 text-center text-[11px] text-text-muted">Sorted by participation in the last 7 days. The row of bars shows this week (left = 6 days ago, right = today).</p>
           </>
         )}
       </div>
@@ -382,7 +382,7 @@ export default function SwadhyayPage({ user }) {
           </div>
           <div className="mt-2 flex items-end gap-3">
             <p className="text-5xl font-semibold leading-none">{fmtMin(totalToday)}</p>
-            <p className="mb-1 flex items-center gap-1 text-[12.5px] font-medium text-white/70"><Clock className="h-3.5 w-3.5" />{isToday ? 'today' : dateLabel}</p>
+            <p className="mb-1 text-[12.5px] font-medium text-white/70">{isToday ? 'today' : dateLabel}</p>
           </div>
           <div className="mt-3 flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-semibold backdrop-blur">
@@ -390,7 +390,7 @@ export default function SwadhyayPage({ user }) {
             </span>
           </div>
           {/* Last 7 days */}
-          <p className="mt-4 flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-white/60"><BarChart3 className="h-3 w-3" />Last 7 days</p>
+          <p className="mt-4 text-[10.5px] font-semibold uppercase tracking-wide text-white/60">Last 7 days</p>
           <div className="mt-2 flex items-end justify-between gap-1.5">
             {week.map((w, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1">
@@ -440,7 +440,7 @@ export default function SwadhyayPage({ user }) {
                 );
               })}
             </div>
-            <p className="mt-2 flex flex-wrap items-center justify-center gap-1 text-center text-[11px] text-text-muted"><Info className="h-3 w-3 shrink-0" />Tap a day to log or edit it. <span className="text-emerald-600 font-bold">Green</span> = Swadhyay logged.</p>
+            <p className="mt-2 text-center text-[11px] text-text-muted">Tap a day to log or edit it. <span className="text-emerald-600 font-bold">Green</span> = Swadhyay logged.</p>
           </div>
         )}
       </div>
@@ -465,7 +465,7 @@ export default function SwadhyayPage({ user }) {
                       onChange={(e) => set(p.key, Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
                       onFocus={(e) => e.target.select()}
                       className="w-16 rounded-lg bg-transparent text-right text-2xl font-semibold outline-none focus:bg-bg-base" />
-                    <span className="flex items-center gap-0.5 text-[11px] font-semibold"><Timer className="h-3 w-3" />min</span>
+                    <span className="text-[11px] font-semibold">min</span>
                   </div>
                 </div>
 
@@ -509,7 +509,7 @@ export default function SwadhyayPage({ user }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-light bg-surface/90 p-3 backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex max-w-[1100px] items-center gap-3">
           <div className="flex-1">
-            <p className="flex items-center gap-1 text-[11px] font-medium text-text-muted"><Timer className="h-3 w-3" />{isToday ? "Today's total" : dateLabel + ' total'}</p>
+            <p className="text-[11px] font-medium text-text-muted">{isToday ? "Today's total" : dateLabel + ' total'}</p>
             <p className="text-lg font-semibold text-text-main leading-none">{fmtMin(totalToday)}</p>
           </div>
           <button onClick={save} disabled={saving}

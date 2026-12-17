@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { scopeDevotees } from '../utils/myDevotees';
 import { createPortal } from 'react-dom';
-import { Search, X, User, MapPin, Phone, CalendarDays, Quote, Megaphone, ChevronRight, Home, SearchX, Sparkles, Info } from 'lucide-react';
+import { Search, X, User, CalendarDays, Quote, Megaphone, ChevronRight, SearchX, Sparkles } from 'lucide-react';
 import { IconTile } from './Kit';
 import { dataService } from '../services/dataService';
 import { devoteeGlobalText, scoreMatch } from '../utils/search';
@@ -100,11 +100,9 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
             {String(d.name || 'U')[0]}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1 truncate text-[12.5px] font-semibold text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /><span className="truncate">{d.name || '—'}</span></p>
-            <p className="flex items-center gap-2 truncate text-[11px] text-text-muted">
-              {d.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{d.area}</span>}
-              {showMobile(d) && last10(d.mobile) && <span className="inline-flex items-center gap-0.5"><Phone className="h-3 w-3" />{d.mobile}</span>}
-              {d.familyId && <span className="inline-flex items-center gap-0.5"><Home className="h-3 w-3" />{d.familyId}</span>}
+            <p className="truncate text-[12.5px] font-semibold text-text-main">{d.name || '—'}</p>
+            <p className="truncate text-[11px] text-text-muted">
+              {[d.area, showMobile(d) && last10(d.mobile) ? d.mobile : '', d.familyId].filter(Boolean).join(' · ')}
             </p>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />
@@ -162,8 +160,8 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
               <IconTile icon={Sparkles} tone="orange" size="lg" />
               <p className="text-[12.5px] text-text-muted">Search devotees, Vato, events and announcements.</p>
               <div className="flex flex-wrap justify-center gap-1.5 pt-1">
-                {[[User, 'Devotees', 'orange'], [CalendarDays, 'Events', 'blue'], [Quote, 'Vato', 'purple'], [Megaphone, 'Announcements', 'pink']].map(([I, l, t]) => (
-                  <span key={l} className="inline-flex items-center gap-1 rounded-lg border border-border-light px-2 py-1 text-[11px] text-text-muted"><IconTile icon={I} tone={t} size="xs" />{l}</span>
+                {['Devotees', 'Events', 'Vato', 'Announcements'].map((l) => (
+                  <span key={l} className="rounded-lg border border-border-light px-2 py-1 text-[11px] text-text-muted">{l}</span>
                 ))}
               </div>
             </div>
@@ -184,7 +182,7 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
               {g.items.map((item, i) => renderRow(g, item, i))}
             </div>
           ))}
-          {totalShown >= TOTAL_CAP && <p className="flex items-center justify-center gap-1 px-5 py-3 text-center text-[11px] text-text-muted"><Info className="h-3 w-3" />Showing the top matches — refine your search.</p>}
+          {totalShown >= TOTAL_CAP && <p className="px-5 py-3 text-center text-[11px] text-text-muted">Showing the top matches — refine your search.</p>}
         </div>
       </div>
     </div>,

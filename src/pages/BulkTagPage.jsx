@@ -1,8 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import PageTitle from '../components/PageTitle';
 import {
-  Tag, Save, Search, ChevronLeft, ChevronRight, User, UserCheck,
-  Calendar, MapPin, Phone, Check, X,
+  Tag, Save, Search, ChevronLeft, ChevronRight, User, Check, X,
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
@@ -10,7 +9,7 @@ import { deriveAge, QUALIFICATIONS } from '../services/devoteeSchema';
 import { tagsByCategory, tagChipStyle, tagLabel, getMutuallyExclusiveKeys } from '../services/tagCatalog';
 import { devoteeMatches } from '../utils/search';
 import MultiSelect from '../components/MultiSelect';
-import { Filter, Tags, Loader2, CheckCircle2, Users, Mail, Send, HandHeart, ClipboardCheck, Award, Truck, Signal, ListFilter, Eraser, Hash, Hand, Crown, SearchX, MoveHorizontal, ListOrdered, Layers, UserMinus, UserCheck2 } from 'lucide-react';
+import { Filter, Tags, Loader2, CheckCircle2, Users, Send, HandHeart, ClipboardCheck, Award, Truck, Signal, ListFilter, Eraser, SearchX, UserMinus, UserCheck2 } from 'lucide-react';
 import { IconTile, SectionTitle } from '../components/Kit';
 
 // Icon + tone per tag category (presentational only).
@@ -267,7 +266,7 @@ export default function BulkTagPage() {
       {/* Header + sticky Save */}
       <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-bg-base/95 backdrop-blur border-b border-border-light">
         <div className="flex items-center justify-between gap-3">
-          <PageTitle emoji={<Tags className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Bulk Tagger" sub={<span className="inline-flex items-center gap-1"><Users className="h-3 w-3" />{allDevotees.length} devotees</span>} />
+          <PageTitle emoji={<Tags className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Bulk Tagger" sub={`${allDevotees.length} devotees`} />
           <button
             disabled={changedCount === 0 || saving}
             onClick={handleSaveAll}
@@ -361,8 +360,8 @@ export default function BulkTagPage() {
         <>
           {/* Progress */}
           <div className="mb-3 flex items-center justify-between text-[11px] font-semibold text-text-muted">
-            <span className="inline-flex items-center gap-1"><ListOrdered className="h-3.5 w-3.5" />{index + 1} of {deck.length}</span>
-            <span className="inline-flex items-center gap-1 text-text-muted/70"><MoveHorizontal className="h-3.5 w-3.5" />Swipe or use ← → to move</span>
+            <span>{index + 1} of {deck.length}</span>
+            <span className="text-text-muted/70">Swipe or use ← → to move</span>
           </div>
 
           {/* Devotee card */}
@@ -376,38 +375,34 @@ export default function BulkTagPage() {
               <IconTile icon={User} tone="orange" size="lg" />
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold text-text-main truncate">{current.name || 'Unnamed'}</p>
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-text-muted bg-bg-base border border-border-light rounded-full px-2 py-0.5"><Hash className="h-2.5 w-2.5" />{current.id}</span>
+                <span className="inline-flex items-center text-[10px] font-semibold text-text-muted bg-bg-base border border-border-light rounded-full px-2 py-0.5">{current.id}</span>
               </div>
             </div>
 
             {/* Details */}
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
               {current.mobile && (
-                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
-                  <Phone className="h-3.5 w-3.5 shrink-0 text-primary/70" /><span className="truncate">{current.mobile}</span>
+                <span className="flex items-center text-[12px] font-medium text-text-muted min-w-0">
+                  <span className="truncate">{current.mobile}</span>
                 </span>
               )}
               {current.dob && (
-                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
-                  <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                <span className="flex items-center text-[12px] font-medium text-text-muted min-w-0">
                   <span className="truncate">{current.dob}{age !== '' ? ` (${age} yrs)` : ''}</span>
                 </span>
               )}
               {current.reference && (
-                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
-                  <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                <span className="flex items-center text-[12px] font-medium text-text-muted min-w-0">
                   <span className="truncate"><span className="text-text-muted/70">Ref:</span> {current.reference}</span>
                 </span>
               )}
               {current.followupKaryakarta && (
-                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
-                  <User className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                <span className="flex items-center text-[12px] font-medium text-text-muted min-w-0">
                   <span className="truncate"><span className="text-text-muted/70">K.K:</span> {current.followupKaryakarta}</span>
                 </span>
               )}
               {current.address && (
-                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0 sm:col-span-2">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
+                <span className="flex items-center text-[12px] font-medium text-text-muted min-w-0 sm:col-span-2">
                   <span className="truncate">{current.address}</span>
                 </span>
               )}
@@ -433,7 +428,7 @@ export default function BulkTagPage() {
                         }}
                           style={on ? tagChipStyle(t.key) : undefined}
                           className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-all ${on ? '' : 'border border-border-light text-text-muted hover:border-primary/50 hover:text-text-main'}`}>
-                          {on ? <Check className="h-3 w-3" /> : React.createElement(catMeta(category.key)[0], { className: 'h-3 w-3 opacity-60' })}{t.label}
+                          {on && <Check className="h-3 w-3" />}{t.label}
                         </button>
                       );
                     })}
@@ -450,13 +445,13 @@ export default function BulkTagPage() {
 
               {/* Whole-family quick set */}
               <div className="flex flex-wrap items-center gap-1.5 mb-3 pb-3 border-b border-primary/15">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1"><Layers className="h-3.5 w-3.5" />Set all:</span>
+                <span className="text-[11px] font-semibold text-text-muted mr-1">Set all:</span>
                 {reachTags.map(t => (
                   <button key={t.key}
                     onClick={() => { setReachForMany(familyMembers.map(m => m.id), t.key); if (!pendingOnly) setTimeout(goPastFamily, 180); }}
                     style={tagChipStyle(t.key)}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold opacity-90 hover:opacity-100 transition-all">
-                    <Signal className="h-3 w-3" />{t.label}
+                    className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold opacity-90 hover:opacity-100 transition-all">
+                    {t.label}
                   </button>
                 ))}
               </div>
@@ -470,8 +465,8 @@ export default function BulkTagPage() {
                     <div key={m.id}
                       className={`flex flex-wrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 ${isCurrent ? 'bg-surface ring-1 ring-primary/30' : ''}`}>
                       <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-text-main min-w-0 flex-1 truncate">
-                        <User className="h-3 w-3 shrink-0 text-text-muted" /><span className="truncate">{m.name || 'Unnamed'}</span>
-                        {(m.type === 'Primary' || !m.type) && <span className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-primary/70"><Crown className="h-2.5 w-2.5" />head</span>}
+                        <span className="truncate">{m.name || 'Unnamed'}</span>
+                        {(m.type === 'Primary' || !m.type) && <span className="text-[9.5px] font-semibold text-primary/70">head</span>}
                       </span>
                       {reachTags.map(t => {
                         const on = chosen === t.key;

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
-import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search, Target, Phone, Handshake, Sparkles, User, Home, LayoutList, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, SearchX, Cake, Settings2, UsersRound } from 'lucide-react';
+import { Copy, ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search, Target, Phone, Handshake, Sparkles, User, Home, LayoutList, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, SearchX, Cake, Settings2, UsersRound } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
@@ -27,6 +27,8 @@ const norm = (s) => String(s || '').toLowerCase();
 // Coordinator a sevak contacts to get introduced to devotees they don't know.
 const COORDINATOR = { name: 'Digeshbhai', mobile: '9924598434' };
 
+import { longPressActions, devoteeActions } from '../components/Gestures';
+
 function PersonRow({ d, onOpen, compact = false }) {
   const age = ageOf(d.dob);
   const bi = birthdayInfo(d.dob);
@@ -34,7 +36,8 @@ function PersonRow({ d, onOpen, compact = false }) {
   const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, !compact && d.area ? d.area : null].filter(Boolean).join(' · ');
   // Full name always visible (wraps to a 2nd line if long); badges + details below it.
   return (
-    <div className="flex items-center gap-2.5 py-1.5">
+    <div className="flex items-center gap-2.5 py-1.5" data-longpress
+      onContextMenu={longPressActions(() => devoteeActions({ d, mob: d.mobile || d.whatsapp, wa: d.whatsapp || d.mobile, onOpen, icons: { User, Phone, MessageCircle, Copy } }))}>
       <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
         <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
         <span className="min-w-0 flex-1">
@@ -43,8 +46,8 @@ function PersonRow({ d, onOpen, compact = false }) {
             {isPriority(d) && <PriorityBadge />}
             {isSwayamSevak(d) && <SwayamSevakBadge />}
             <ReachBadge k={reachKeyOf(d)} />
-            {soon && <b className="inline-flex items-center gap-0.5 font-semibold text-violet-600"><Cake className="h-3 w-3" />{birthdayLabel(bi)}</b>}
-            {sub && <span className="inline-flex items-center gap-0.5"><User className="h-3 w-3" />{sub}</span>}
+            {soon && <b className="font-semibold text-violet-600">🎂 {birthdayLabel(bi)}</b>}
+            {sub && <span>{sub}</span>}
           </span>
         </span>
       </button>
@@ -155,7 +158,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <span className="truncate text-[13px] text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
       <ReachHero title={`${firstName(user?.name) || 'Welcome'}, your devotees`} counts={counts}
-        stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish'], [mine.filter(isSwayamSevak).length, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })]]} />
+        stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish'], ...(() => { const n = mine.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta']] : []; })(), ...(() => { const n = mine.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })]] : []; })()]} />
 
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
@@ -189,9 +192,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                   : <>Keep your families close 🙏</>}
               </h2>
               <ul className="mt-2 space-y-1.5 text-[12.5px] text-text-main">
-                {(counts.fam?.sadbhav || 0) > 0 && <li className="flex items-start gap-1.5"><Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" /><span>Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</span></li>}
-                {!isCoordinator && <li className="flex items-start gap-1.5"><Handshake className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-600" /><span>Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</span></li>}
-                <li className="flex items-start gap-1.5 font-semibold text-primary"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />Every devotee you bring closer is your yuva seva.</li>
+                {(counts.fam?.sadbhav || 0) > 0 && <li><span>Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</span></li>}
+                {!isCoordinator && <li><span>Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</span></li>}
+                <li className="font-semibold text-primary">Every devotee you bring closer is your yuva seva.</li>
               </ul>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
@@ -282,7 +285,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                       <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(f.head)}</span>
                       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                         {[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}
-                        <span className="inline-flex items-center gap-0.5"><UsersRound className="h-3 w-3" />{f.members.length} {f.members.length === 1 ? 'member' : 'members'}</span>{f.head?.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{f.head.area}</span>}
+                        <span>{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>
                       </span>
                     </span>
                     

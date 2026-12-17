@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Download, Users, MapPin, Activity, Calendar, ShieldCheck, User, FileText, Loader2, BarChart3, Info, Inbox, UserRound, UsersRound, X, FileDown, Home, Cake } from 'lucide-react';
+import { Download, Users, MapPin, Activity, ShieldCheck, User, Loader2, Inbox, UserRound, UsersRound, X, Cake } from 'lucide-react';
 import { SectionTitle, ListCard, ListRow, IconTile, TONES } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
@@ -47,7 +47,7 @@ function Card({ title, count, icon: Icon, tone = 'orange', onClick, hint }) {
         <span className="truncate">{title}</span>
       </span>
       <span className="mt-1 block text-[17px] font-semibold leading-tight text-text-main">{count}</span>
-      {hint && <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-primary"><FileDown className="h-3 w-3" /> {hint}</span>}
+      {hint && <span className="mt-1 block text-[10px] font-semibold text-primary">{hint}</span>}
     </Tag>
   );
 }
@@ -61,7 +61,7 @@ function StatList({ title, sub, data, icon, tone = 'orange', rowIcon, rowTone = 
   return (
     <div className="flex h-full flex-col animate-fade-in">
       <SectionTitle icon={icon} tone={tone} title={title} sub={sub}
-        right={<span className="inline-flex items-center gap-1 text-[11px] text-text-muted"><BarChart3 className="h-3 w-3" /> {sorted.length}</span>}
+        right={<span className="text-[11px] text-text-muted">{sorted.length}</span>}
         className="mb-2" />
       <ListCard className="max-h-[340px] overflow-auto">
         {sorted.length > 0 ? sorted.map(([key, val]) => (
@@ -69,11 +69,11 @@ function StatList({ title, sub, data, icon, tone = 'orange', rowIcon, rowTone = 
             onClick={onRowClick ? () => onRowClick(key) : undefined}
             right={isComplex ? (
               <span className="flex shrink-0 gap-1">
-                <span className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`} title="Devotees"><User className="h-2.5 w-2.5" />{val.devotees}</span>
-                <span className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.purple.pill}`} title="Families"><Home className="h-2.5 w-2.5" />{val.families.size}</span>
+                <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`} title="Devotees">{val.devotees} dev</span>
+                <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.purple.pill}`} title="Families">{val.families.size} fam</span>
               </span>
             ) : (
-              <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${TONES.orange.pill}`}><Users className="h-2.5 w-2.5" />{val}</span>
+              <span className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${TONES.orange.pill}`}>{val}</span>
             )} />
         )) : (
           <p className="flex items-center justify-center gap-1.5 p-4 text-[12px] text-text-muted"><Inbox className="h-3.5 w-3.5" /> No data available.</p>
@@ -209,8 +209,7 @@ export default function ReportsPage({ setActivePage }) {
         <Card title="Total Areas" count={Object.keys(stats.areaStats).length} icon={MapPin} tone="amber" />
       </div>
 
-      <div className="mb-3 flex items-center gap-1.5 rounded-lg border border-border-light bg-bg-base px-3 py-2">
-        <Info className="h-3.5 w-3.5 shrink-0 text-primary" />
+      <div className="mb-3 rounded-lg border border-border-light bg-bg-base px-3 py-2">
         <p className="text-[11.5px] text-text-muted">Tap any name below to download an attractive PDF report of that group.</p>
       </div>
 
@@ -242,7 +241,6 @@ export default function ReportsPage({ setActivePage }) {
                 className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
                 <IconTile icon={UserRound} tone="orange" />
                 <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium text-text-main">Only family heads</span><span className="block text-[11px] text-text-muted">One row per family</span></span>
-                <FileDown className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               </button>
               <button
                 onClick={() => {
@@ -266,7 +264,6 @@ export default function ReportsPage({ setActivePage }) {
                 className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
                 <IconTile icon={UsersRound} tone="green" />
                 <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium text-text-main">With family members</span><span className="block text-[11px] text-text-muted">Includes a Relation column</span></span>
-                <FileDown className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               </button>
             </ListCard>
             <button onClick={() => setKkChoice(null)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-light bg-bg-base px-4 py-2 text-[12.5px] font-semibold text-text-muted hover:text-text-main"><X className="h-3.5 w-3.5" /> Cancel</button>
@@ -278,7 +275,7 @@ export default function ReportsPage({ setActivePage }) {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
           <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-8 py-6 shadow-2xl">
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
-            <p className="flex items-center gap-1.5 text-[13px] font-semibold text-text-main"><FileText className="h-3.5 w-3.5 text-primary" /> Preparing PDF…</p>
+            <p className="text-[13px] font-semibold text-text-main">Preparing PDF…</p>
             <p className="text-[11.5px] text-text-muted">{busy}</p>
           </div>
         </div>

@@ -1,11 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
-import {
-  Activity, Users, LogIn, PhoneCall, Bell, Cookie, Bus, Sparkles, Mail, HandHeart,
-  UserCog, CalendarCheck, Tag, X, RefreshCw, ChevronRight, Search, Clock, Smartphone,
-  LogOut, LayoutGrid, Phone, User, CalendarClock, Inbox, AlertTriangle, Info, ShieldAlert, Loader2, ListOrdered, MousePointerClick,
-} from 'lucide-react';
+import { Activity, Users, LogIn, PhoneCall, Bell, Cookie, Bus, Sparkles, Mail, HandHeart, UserCog, CalendarCheck, Tag, X, RefreshCw, ChevronRight, Search, Clock, LogOut, LayoutGrid, Inbox, AlertTriangle, ShieldAlert, Loader2 } from 'lucide-react';
 import { SectionTitle, IconTile, ListCard } from '../components/Kit';
 import { dataService } from '../services/dataService';
 
@@ -58,19 +54,19 @@ function DetailModal({ title, rows, onClose }) {
             <p className="flex items-center justify-center gap-1.5 py-10 text-[12.5px] text-text-muted"><Inbox className="h-4 w-4" /> No activity recorded for this yet.</p>
           ) : (
             <>
-              <p className="mb-2 flex items-center gap-1 px-1 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><ListOrdered className="h-3 w-3" /> {rows.length} entr{rows.length === 1 ? 'y' : 'ies'} · newest first</p>
+              <p className="mb-2 px-1 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted">{rows.length} entr{rows.length === 1 ? 'y' : 'ies'} · newest first</p>
               <div className="space-y-1.5">
                 {rows.map((r, i) => (
                   <div key={i} className="rounded-xl border border-border-light bg-bg-base px-3 py-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-1 truncate text-[12.5px] font-semibold text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {cleanName(r.actor)}</p>
-                        {r.actorMobile && <p className="flex items-center gap-1 text-[11px] text-text-muted"><Phone className="h-3 w-3" /> {r.actorMobile}</p>}
+                        <p className="truncate text-[12.5px] font-semibold text-text-main">{cleanName(r.actor)}</p>
+                        {r.actorMobile && <p className="text-[11px] text-text-muted">{r.actorMobile}</p>}
                       </div>
-                      <span className="flex shrink-0 items-center gap-1 text-right text-[10px] font-semibold text-text-muted"><CalendarClock className="h-3 w-3" /> {fmtDateTime(r.ts)}</span>
+                      <span className="shrink-0 text-right text-[10px] font-semibold text-text-muted">{fmtDateTime(r.ts)}</span>
                     </div>
-                    {r.detail && <p className="mt-0.5 flex items-start gap-1 text-[12px] text-text-main/90"><Info className="mt-0.5 h-3 w-3 shrink-0 text-text-muted" /> {r.detail}</p>}
-                    {r.device && <p className="mt-0.5 flex items-center gap-1 text-[10px] text-text-muted"><Smartphone className="h-3 w-3" /> {r.device}</p>}
+                    {r.detail && <p className="mt-0.5 text-[12px] text-text-main/90">{r.detail}</p>}
+                    {r.device && <p className="mt-0.5 text-[10px] text-text-muted">{r.device}</p>}
                   </div>
                 ))}
               </div>
@@ -173,7 +169,7 @@ export default function AppUsagePage({ user }) {
               className="rounded-xl border border-border-light bg-surface p-3 text-left transition-all hover:border-primary/40 active:scale-[0.98]">
               <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><LogIn className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" /> Logins</div>
               <div className="mt-1 text-[19px] font-semibold leading-tight text-text-main">{byAction.login || 0}</div>
-              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-primary"><MousePointerClick className="mr-0.5 h-3 w-3" /> View who <ChevronRight className="h-3 w-3" /></div>
+              <div className="flex items-center gap-0.5 text-[11px] font-semibold text-primary">View who <ChevronRight className="h-3 w-3" /></div>
             </button>
             <div className="rounded-xl border border-border-light bg-surface p-3">
               <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><Activity className="h-3.5 w-3.5 text-[#FF862A]" /> Events</div>
@@ -183,7 +179,7 @@ export default function AppUsagePage({ user }) {
           </div>
 
           {data.truncated && (
-            <p className="mt-2 flex items-center gap-1 text-[11px] text-text-muted"><Info className="h-3 w-3 shrink-0" /> Showing the most recent {rows.length.toLocaleString('en-IN')} actions (of {data.total.toLocaleString('en-IN')} logged).</p>
+            <p className="mt-2 text-[11px] text-text-muted">Showing the most recent {rows.length.toLocaleString('en-IN')} actions (of {data.total.toLocaleString('en-IN')} logged).</p>
           )}
 
           {/* Usage by module — tap a count to see who + when */}
@@ -226,14 +222,13 @@ export default function AppUsagePage({ user }) {
                 className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">{u.name[0] || '?'}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><User className="h-3 w-3 shrink-0 text-text-muted" /> {u.name}</p>
-                  <p className="flex items-center gap-2 truncate text-[11px] text-text-muted">
-                    {u.mobile && <span className="inline-flex items-center gap-0.5"><Phone className="h-2.5 w-2.5" /> {u.mobile}</span>}
-                    <span className="inline-flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" /> last active {timeAgo(u.lastTs)}</span>
+                  <p className="truncate text-[12.5px] font-medium text-text-main">{u.name}</p>
+                  <p className="truncate text-[11px] text-text-muted">
+                    {u.mobile ? `${u.mobile} · ` : ''}last active {timeAgo(u.lastTs)}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="flex items-center justify-end gap-1 text-[13px] font-semibold text-text-main"><Activity className="h-3 w-3 text-primary" /> {u.count}</div>
+                  <div className="text-[13px] font-semibold text-text-main">{u.count}</div>
                   <div className="text-[10px] text-text-muted">actions</div>
                 </div>
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-text-muted" />
