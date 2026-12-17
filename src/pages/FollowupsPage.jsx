@@ -11,6 +11,7 @@ import { hasAnyTag } from '../services/devoteeSchema';
 import { devoteeMatches } from '../utils/search';
 import { alertSuccess, alertError, confirmDialog } from '../utils/sweetAlert';
 import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
+import { scopeDevotees, isScopedUser, karyakartaNameMatches } from '../utils/myDevotees';
 
 // Default outcome options for a normal (attendance) event. Each event can now
 // define its OWN set — e.g. a Ghari Seva drive uses order-focused outcomes.
@@ -143,7 +144,7 @@ function ReminderModal({ event, who, audience, karyakartaMobileFor, onClose }) {
   );
 }
 
-export default function FollowupsPage({ user }) {
+export default function FollowupsPage({ user, openEventId = null }) {
   const canManage = user?.role === 'Admin' || user?.role === 'Sevak';
   const { sel: reachSel, passesReach } = useReachFilter();
   const [showEventModal, setShowEventModal] = useState(false);
@@ -165,9 +166,13 @@ export default function FollowupsPage({ user }) {
       .map(f => ({
         id: f.devoteeId, name: f.extName || 'External entry', mobile: f.extMobile || '', whatsapp: f.extMobile || '',
         followupKaryakarta: f.extKaryakarta || '', type: 'Primary', tags: [], familyId: '', area: '', status: 'Active', external: true,
-      }));
-    return ext.length ? [...baseDevotees, ...ext] : baseDevotees;
-  }, [baseDevotees, fmap]);
+      }))
+      // A Sevak sees only their own external entries (by karyakarta name).
+      .filter(d => !isScopedUser(user) || karyakartaNameMatches(user, d.followupKaryakarta));
+    // A Sevak's drive lists only the families they look after (utils/myDevotees).
+    const mine = scopeDevotees(user, baseDevotees);
+    return ext.length ? [...mine, ...ext] : mine;
+  }, [baseDevotees, fmap, user]);
   const [extForm, setExtForm] = useState(null); // { name, mobile, karyakarta, outcome } while adding an external entry
   const [extErr, setExtErr] = useState('');
   const [search, setSearch] = useState('');
@@ -210,6 +215,14 @@ export default function FollowupsPage({ user }) {
     const seen = new Set();
     setDevotees(dataService.getDevotees().filter(d => (seen.has(d.id) ? false : (seen.add(d.id), true))));
   }, []);
+
+  // Opened from Home ("Start calling") with a specific drive — jump straight into it.
+  const openedPreset = React.useRef(false);
+  useEffect(() => {
+    if (!openEventId || openedPreset.current || !events.length) return;
+    const ev = events.find(e => e.id === openEventId);
+    if (ev) { openedPreset.current = true; openEvent(ev); }
+  }, [openEventId, events]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Distinct follow-up karyakarta names (for the "my devotees" filter).
   const karyakartaOptions = useMemo(() => {

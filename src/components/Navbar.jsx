@@ -20,7 +20,7 @@ import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
 import { isBirthdayToday } from '../utils/birthdays';
 
-export default function Navbar({ activePage, setActivePage, user, onLogout, onBack, canBack, onRefresh, refreshing, isDarkMode, toggleDarkMode, updateAvailable, onHardRefresh, sidebarCollapsed, onToggleSidebar }) {
+export default function Navbar({ activePage, setActivePage, user, onLogout, onBack, canBack, onRefresh, refreshing, isDarkMode, toggleDarkMode, updateAvailable, onHardRefresh, sidebarCollapsed, onToggleSidebar, uiMode = 'advanced', onSetUiMode }) {
   const isAdmin = user?.role === 'Admin';
   const isSevak = user?.role === 'Sevak';
   const [moreOpen, setMoreOpen] = useState(false);
@@ -101,11 +101,11 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
 
   // ── Mobile: 3 core tabs + a Menu (hamburger). Everything else goes in the Menu,
   // so adding modules never makes the bar taller/crowded. ──────────────────────
-  const primaryMobile = getPrimaryMobile(user);
+  const primaryMobile = getPrimaryMobile(user, uiMode);
 
   // The Menu holds every nav item that isn't a primary tab — nothing is lost.
   const primaryIds = new Set(primaryMobile.map((i) => i.id));
-  const moreItems = getAllNavItems(user).filter((i) => !primaryIds.has(i.id));
+  const moreItems = getAllNavItems(user, uiMode).filter((i) => !primaryIds.has(i.id));
 
   // Is the active page inside the "More" sheet?
   const moreActive = moreItems.some((i) => i.id === activePage);
@@ -158,6 +158,20 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
               <Bell className="h-5 w-5" />
               {hasNotifs && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#FF5A3D] ring-2 ring-white dark:ring-[#0B1322]" />}
             </button>
+            {/* Basic / Advanced switch — like the theme toggle, but for how much of
+                the app is shown. Staff only. Desktop: a two-way pill here; on phones
+                the switch lives in the Menu sheet (the header has no room). */}
+            {onSetUiMode && (<>
+              <div className="hidden lg:flex items-center rounded-full border border-black/10 bg-black/[0.04] p-0.5 text-[12px] font-bold dark:border-white/15 dark:bg-white/5" role="group" aria-label="Interface mode">
+                {[['basic', '✨ Basic'], ['advanced', '⚙️ Advanced']].map(([m, label]) => (
+                  <button key={m} onClick={() => onSetUiMode(m)} aria-pressed={uiMode === m}
+                    title={m === 'basic' ? 'Simple view — only what you need' : 'Full app — every module'}
+                    className={`rounded-full px-3 py-1.5 transition-colors ${uiMode === m ? 'bg-white text-[#0A2E52] shadow-sm dark:bg-white/90' : 'text-[#0A2E52]/60 hover:text-[#0A2E52] dark:text-white/60 dark:hover:text-white'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>)}
             {/* Single theme toggle — shows the icon of the theme you'd switch TO
                 (moon in light mode, sun in dark mode). */}
             <button onClick={toggleDarkMode} title={isDarkModeOn ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -286,6 +300,16 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
 
           {/* Footer: theme, refresh, sign out. Refresh = tap to refresh, hold 1.5s
               to clear cache & hard-reload (this is where the header ⟳ moved to). */}
+          {onSetUiMode && (
+            <div className="flex shrink-0 items-center gap-2 border-t border-border-light bg-surface px-3 pt-3">
+              {[['basic', '✨ Basic', 'Simple view'], ['advanced', '⚙️ Advanced', 'Full app']].map(([m, label, sub]) => (
+                <button key={m} onClick={() => { onSetUiMode(m); setMoreOpen(false); }}
+                  className={`flex flex-1 flex-col items-center rounded-2xl border px-3 py-2 text-sm font-bold ${uiMode === m ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-bg-base text-text-main hover:bg-border-light'}`}>
+                  {label}<span className="text-[10px] font-semibold text-text-muted">{sub}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex shrink-0 items-center gap-2 border-t border-border-light bg-surface px-3 py-3">
             <button onClick={toggleDarkMode}
               className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base px-3 py-3 text-sm font-semibold text-text-main hover:bg-border-light">

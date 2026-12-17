@@ -7,6 +7,8 @@ import Sidebar from './components/Sidebar';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ComingSoonPage from './pages/ComingSoonPage';
+import BasicHomePage from './pages/BasicHomePage';
+import { getUiMode, setUiMode as saveUiMode, uiModeApplies } from './utils/uiMode';
 // Lazy: every other page is code-split into its own chunk and fetched only when
 // the user opens it, so the initial bundle (and app-open time) stays small.
 const DevoteesPage = lazy(() => import('./pages/DevoteesPage'));
@@ -78,6 +80,21 @@ export default function App() {
     return 'dashboard';
   })();
   const [activePage, setActivePage] = useState(initialPage);
+  // Basic / Advanced UI mode for whoever the UI is rendering as (Sevak → Basic by
+  // default, Admin → Advanced). Re-read whenever that person changes (login,
+  // logout, View-as), and remembered per user when they flip it.
+  const [uiMode, setUiModeState] = useState(() => getUiMode(effectiveUser));
+  useEffect(() => { setUiModeState(getUiMode(effectiveUser)); }, [effectiveUser?.mobile, effectiveUser?.role, effectiveUser?.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const changeUiMode = (m) => {
+    // While an Admin is "viewing as" someone, flip the preview only — don't save it
+    // onto the other person's device preference.
+    if (!(realIsAdmin && viewAs)) saveUiMode(effectiveUser, m);
+    setUiModeState(m);
+    try { dataService.breadcrumb(`ui-mode ${m}`); } catch (e) {}
+  };
+  const isBasic = uiMode === 'basic' && uiModeApplies(effectiveUser);
+  // Home → "Start calling" opens that drive directly in Follow-up.
+  const [followupEventId, setFollowupEventId] = useState(null);
   // Register for push on launch when a session is already restored.
   useEffect(() => { if (user) { try { initPush(user); } catch (e) {} } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -203,6 +220,7 @@ export default function App() {
       setHistory((h) => [...h, activePage]);
       setActivePage(page);
     }
+    if (page === 'followups') setFollowupEventId(options?.eventId || null);
     if (page === 'devotees') {
       if (options?.openDevoteeId) setOpenDevoteeId(options.openDevoteeId);
       if (options?.devoteesPreset) setDevoteesPreset(options.devoteesPreset);
@@ -332,6 +350,8 @@ export default function App() {
         onHardRefresh={hardRefresh}
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={toggleSidebar}
+        uiMode={isBasic ? 'basic' : 'advanced'}
+        onSetUiMode={uiModeApplies(effectiveUser) ? changeUiMode : undefined}
       />
 
       {/* Desktop app shell: left sidebar + content column. On mobile the sidebar is
@@ -343,6 +363,8 @@ export default function App() {
           user={effectiveUser}
           onLogout={handleLogout}
           collapsed={sidebarCollapsed}
+          uiMode={isBasic ? 'basic' : 'advanced'}
+          onSetUiMode={uiModeApplies(effectiveUser) ? changeUiMode : undefined}
         />
 
         {/* Content column reserves the fixed sidebar's width on desktop (so the
@@ -351,7 +373,9 @@ export default function App() {
       <main className="flex-1 pb-24 sm:pb-12 animate-fade-in transition-all duration-300" key={`${activePage}-${refreshKey}`}>
         <ErrorBoundary key={activePage} page={activePage}>
         <Suspense fallback={<PageLoading />}>
-        {activePage === 'dashboard' && <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />}
+        {activePage === 'dashboard' && (isBasic
+          ? <BasicHomePage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} onSetUiMode={changeUiMode} />
+          : <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />)}
         {(activePage === 'devotees' || activePage === 'family') && (
           <DevoteesPage
             key={activePage}
@@ -365,7 +389,7 @@ export default function App() {
             refreshing={refreshing}
           />
         )}
-        {activePage === 'followups' && <FollowupsPage user={effectiveUser} refreshing={refreshing} />}
+        {activePage === 'followups' && <FollowupsPage user={effectiveUser} refreshing={refreshing} openEventId={followupEventId} />}
         {activePage === 'email' && <EmailPage user={effectiveUser} />}
         {activePage === 'admin' && <AdminPage user={effectiveUser} onViewAs={startViewAs} />}
         {activePage === 'sabhas' && <ComingSoonPage title="Events & Attendance" />}

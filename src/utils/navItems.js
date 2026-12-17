@@ -49,8 +49,27 @@ const hasModule = (user, mod) =>
  * { label, items: [{ id, label, icon, adminOnly? }] }. Empty groups are dropped.
  * Mobile flattens this (see getAllNavItems).
  */
-export function getNavGroups(user) {
+export function getNavGroups(user, mode = 'advanced') {
   const isDevotee = isDevoteeRole(user);
+  // Basic mode (staff): a short, focused menu. Everything else lives in Advanced.
+  if (!isDevotee && mode === 'basic') {
+    return [
+      {
+        label: 'Main',
+        items: [
+          { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+          { id: 'devotees', label: 'My Devotees', icon: Users },
+          { id: 'followups', label: 'Follow-up', icon: PhoneCall },
+          { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
+          { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+        ],
+      },
+      {
+        label: 'Me',
+        items: [{ id: 'activity', label: 'My Activity', icon: Activity }],
+      },
+    ];
+  }
   const isAdmin = isAdminRole(user);
   const isSevak = isSevakRole(user);
   // Admins get full access; all Sevaks see Ghari read-only (GhariPage gates
@@ -149,13 +168,21 @@ export function getNavGroups(user) {
 }
 
 /** Flat list of every nav item (used by the mobile Menu sheet). */
-export function getAllNavItems(user) {
-  return getNavGroups(user).flatMap((g) => g.items);
+export function getAllNavItems(user, mode = 'advanced') {
+  return getNavGroups(user, mode).flatMap((g) => g.items);
 }
 
 /** The core tabs shown directly on the mobile bottom bar. */
-export function getPrimaryMobile(user) {
+export function getPrimaryMobile(user, mode = 'advanced') {
   const isDevotee = isDevoteeRole(user);
+  if (!isDevotee && mode === 'basic') {
+    return [
+      { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+      { id: 'devotees', label: 'Devotees', icon: Users },
+      { id: 'followups', label: 'Follow-up', icon: PhoneCall },
+      { id: 'attendance', label: 'Attendance', icon: CalendarCheck },
+    ];
+  }
   if (isDevotee) {
     return [
       { id: 'dashboard', label: 'Home', icon: LayoutDashboard },

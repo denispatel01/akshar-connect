@@ -13,6 +13,7 @@ import { focusNextOnEnter } from '../utils/formNav';
 import { telHref, waHref } from '../utils/contact';
 import EmptyState from '../components/EmptyState';
 import Timeline from '../components/Timeline';
+import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { ListSkeleton } from '../components/SkeletonLoader';
 import {
   hasAnyTag, deriveAge, QUALIFICATIONS, formatFamilyRecordType, gradeDisplay
@@ -401,7 +402,11 @@ function FilterGroup({ label, children, className = '' }) {
 function GroupSep() { return <span aria-hidden className="hidden xl:block h-5 w-px bg-border-light shrink-0" />; }
 
 export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false }) {
-  const [devotees, setDevotees] = useState(() => dataService.getDevotees());
+  const [allDevotees, setDevotees] = useState(() => dataService.getDevotees());
+  // A Sevak sees only the families they look after (see utils/myDevotees). Admins
+  // see everyone; Devotees are limited to their own family further below.
+  const devotees = useMemo(() => scopeDevotees(user, allDevotees), [user, allDevotees]);
+  const scopedToMe = isScopedUser(user);
   const { sel: reachSel, passesReach } = useReachFilter();
   // Bal / Yuva Sabha segment pills. The directory is split by the 'bal-sabha'
   // tag: "Bal Sabha" = devotees WITH it, "Yuva Sabha" = everyone WITHOUT it.
@@ -985,7 +990,8 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       {!isDevotee && (
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-main">🧑‍🤝‍🧑 Devotee Directory</h1>
+          <h1 className="text-2xl font-bold text-text-main">🧑‍🤝‍🧑 {scopedToMe ? 'My Devotees' : 'Devotee Directory'}</h1>
+          {scopedToMe && <p className="text-xs font-semibold text-amber-700 dark:text-amber-300">Showing only the families you look after.</p>}
           <p className="text-sm font-medium text-text-muted">
             {filteredDevotees.length === devotees.length
               ? `${devotees.length} members`

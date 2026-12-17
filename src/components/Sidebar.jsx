@@ -11,8 +11,8 @@ import { useNewFeed } from '../utils/useNewFeed';
  * hover tooltips). The collapse state is owned by App and toggled from the header
  * hamburger, so the main content can reserve the matching left space.
  */
-export default function Sidebar({ activePage, setActivePage, user, onLogout, collapsed }) {
-  const groups = getNavGroups(user);
+export default function Sidebar({ activePage, setActivePage, user, onLogout, collapsed, uiMode = 'advanced', onSetUiMode }) {
+  const groups = getNavGroups(user, uiMode);
   const [hasNewFeed, clearNewFeed] = useNewFeed();
 
   const isAdmin = user?.role === 'Admin';
@@ -78,6 +78,17 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
 
       {/* Footer: account card + logout */}
       <div className="shrink-0 border-t border-border-light p-2.5">
+        {/* Basic / Advanced switch for medium screens, where the header has no
+            room for it (on wide screens it sits in the header next to the theme). */}
+        {onSetUiMode && (
+          <button onClick={() => onSetUiMode(uiMode === 'basic' ? 'advanced' : 'basic')}
+            title={uiMode === 'basic' ? 'Switch to Advanced (full app)' : 'Switch to Basic (simple view)'}
+            className={`lg:hidden mb-2 w-full flex items-center rounded-xl border border-border-light bg-bg-base text-xs font-bold text-text-main hover:border-primary transition-colors
+              ${collapsed ? 'justify-center p-2' : 'gap-2 px-3 py-2'}`}>
+            <span>{uiMode === 'basic' ? '✨' : '⚙️'}</span>
+            {!collapsed && <span className="flex-1 text-left">{uiMode === 'basic' ? 'Basic view' : 'Advanced view'}<span className="block text-[10px] font-semibold text-text-muted">Tap to switch</span></span>}
+          </button>
+        )}
         <button
           onClick={() => setActivePage('account')}
           title={collapsed ? (user?.name || 'My Account') : undefined}
