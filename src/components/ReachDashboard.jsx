@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
+import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3 } from 'lucide-react';
+
+// Icon for a hero stat by its label (devotees / families / ambrish / …).
+const statIcon = (l) => /famil/i.test(l) ? Home : /ambrish/i.test(l) ? Sparkles : /swayam/i.test(l) ? HandHeart : /karyakarta|sevak/i.test(l) ? UserCheck : Users;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reach dashboard pieces shared by Basic (My Devotees) and Advanced (Home):
@@ -99,12 +103,13 @@ export function reachCounts(list) {
 
 export function ReachBadge({ k }) {
   const r = REACH_BY[k];
-  if (!r) return <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">Not rated</span>;
-  return <span className={`shrink-0 rounded px-1.5 py-px text-[10px] font-bold ${r.chip}`}>{r.name}</span>;
+  if (!r) return <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-slate-100 px-1.5 py-px text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-300"><CircleHelp className="h-2.5 w-2.5" />Not rated</span>;
+  const Ic = { 'reach-active': BadgeCheck, 'reach-moderate': Sun, 'reach-50': CloudSun, 'reach-unknown': Eye }[k] || CircleHelp;
+  return <span className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-px text-[10px] font-semibold ${r.chip}`}><Ic className="h-2.5 w-2.5" />{r.name}</span>;
 }
 
 export function PriorityBadge() {
-  return <span className="shrink-0 rounded bg-violet-50 px-1.5 py-px text-[10px] font-bold text-violet-700 dark:bg-violet-950 dark:text-violet-300">⭐ Priority</span>;
+  return <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-violet-50 px-1.5 py-px text-[10px] font-semibold text-violet-700 dark:bg-violet-950 dark:text-violet-300"><Star className="h-2.5 w-2.5" />Priority</span>;
 }
 
 export const greetingPart = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
@@ -122,13 +127,14 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
         {action}
       </div>
       {stats.length > 0 && (
-        <div className={`relative mt-2.5 ${stats.length > 3 ? 'grid grid-cols-4 gap-2' : 'flex flex-wrap gap-x-6 gap-y-3'} items-end sm:flex sm:flex-wrap sm:gap-x-10`}>
+        <div className={`relative mt-3 grid gap-2 ${stats.length === 4 ? 'grid-cols-4' : stats.length > 4 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3'} sm:max-w-2xl`}>
           {stats.map(([v, l, onClick]) => {
             const Tag = onClick ? 'button' : 'div';
+            const Ic = statIcon(l);
             return (
-              <Tag key={l} onClick={onClick} className={`text-left ${onClick ? 'rounded-xl transition-opacity hover:opacity-85' : ''}`}>
-                <p className={`${stats.length > 3 ? 'text-xl' : 'text-2xl'} font-semibold leading-none sm:text-3xl`}>{v}</p>
-                <p className="mt-1 truncate text-[11px] capitalize text-[#A2612A] dark:text-orange-300">{l}</p>
+              <Tag key={l} onClick={onClick} className={`min-w-0 rounded-lg border border-white/70 bg-white/70 px-2.5 py-2 text-left dark:border-white/10 dark:bg-white/5 ${onClick ? 'transition-colors hover:bg-white' : ''}`}>
+                <p className="flex items-center gap-1 truncate text-[10.5px] capitalize text-[#A2612A] dark:text-orange-300"><Ic className="h-3 w-3 shrink-0" />{l}</p>
+                <p className="mt-0.5 text-lg font-semibold leading-tight text-[#7C3D0C] dark:text-orange-100">{v}</p>
               </Tag>
             );
           })}
@@ -161,16 +167,16 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
     <div className={className}>
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active', 'border-[#D3ECDD] bg-[#EEF8F2] dark:border-emerald-900 dark:bg-emerald-950/30')}>
-          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#16794C] dark:text-emerald-300"><i className="h-2 w-2 rounded-full bg-emerald-600" />Regular</span>
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#16794C] dark:text-emerald-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-emerald-500/15"><BadgeCheck className="h-3.5 w-3.5" /></span>Regular</span>
           <GroupNums f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
           <p className="mt-1.5 text-[11px] text-text-muted">{reg.sub}</p>
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#D3ECDD] dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
           <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
         </button>
         <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn, 'border-[#F8E0C8] bg-[#FFF5EB] dark:border-orange-900 dark:bg-orange-950/30')}`}>
-          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#B75B12] dark:text-orange-300"><i className="h-2 w-2 rounded-full bg-amber-500" />Sadbhav</span>
+          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#B75B12] dark:text-orange-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-orange-500/15"><Sun className="h-3.5 w-3.5" /></span>Sadbhav</span>
           <GroupNums f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
-          <p className="mt-1.5 text-[11px] text-text-muted">Have sadbhav — need your personal touch</p>
+          <p className="mt-1.5 text-[11px] text-text-muted">{counts.fam?.sadbhav ? 'Have sadbhav — need your personal touch' : 'No Sadbhav families right now 🙏'}</p>
           {/* 75% / 50% split — tap one to see just those */}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {SADBHAV_KEYS.map(k => {
@@ -179,7 +185,7 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
               return (
                 <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
                   className={`rounded-lg px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-white/80 hover:bg-white dark:bg-orange-950/50'}`}>
-                  <span className={`block text-sm font-semibold leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
+                  <span className={`flex items-center gap-1 text-sm font-semibold leading-none ${on ? '' : r.text}`}>{React.createElement(k === 'reach-moderate' ? Sun : CloudSun, { className: 'h-3 w-3' })}{counts.fam?.[k] ?? 0}</span>
                   <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
                 </button>
               );
@@ -190,24 +196,24 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
       {(counts['reach-unknown'] > 0 || counts.none > 0) && (
         <div className="mt-2">
           <button onClick={() => setMore(m => !m)} className="w-full py-1.5 text-center text-[11px] font-bold text-text-muted hover:text-text-main">
-            {more ? 'Hide details ▴' : 'More details ▾'}
+            <span className="inline-flex items-center gap-1"><Info className="h-3 w-3" />{more ? 'Hide details' : 'More details'}{more ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}</span>
           </button>
           {more && (
             <div className="mt-1 divide-y divide-border-light rounded-xl border border-border-light bg-surface px-4">
               {counts['reach-unknown'] > 0 && (
                 <button onClick={() => onPick?.('reach-unknown')} className="flex w-full items-center gap-3 py-3 text-left">
-                  <i className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400" />
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Darshan only · {counts.fam?.['reach-unknown'] ?? 0} families</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-gray-300"><Eye className="h-3.5 w-3.5" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-text-main">Darshan only · {counts.fam?.['reach-unknown'] ?? 0} families</span>
                     <span className="block text-[11px] text-text-muted">Only for Prabodh Swamiji darshan in Surat — not counted in your total</span></span>
-                  <span className="text-xs font-bold text-primary">Show →</span>
+                  <span className="inline-flex items-center text-xs font-semibold text-primary">Show<ChevronRight className="h-3.5 w-3.5" /></span>
                 </button>
               )}
               {counts.none > 0 && (
                 <button onClick={() => onPick?.('none')} className="flex w-full items-center gap-3 py-3 text-left">
-                  <i className="h-2.5 w-2.5 shrink-0 rounded-full border border-slate-400" />
-                  <span className="min-w-0 flex-1"><span className="block text-sm font-black text-text-main">Not rated yet · {counts.none}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-gray-300"><CircleHelp className="h-3.5 w-3.5" /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-text-main">Not rated yet · {counts.none}</span>
                     <span className="block text-[11px] text-text-muted">No reach tag — not counted in your total</span></span>
-                  <span className="text-xs font-bold text-primary">Show →</span>
+                  <span className="inline-flex items-center text-xs font-semibold text-primary">Show<ChevronRight className="h-3.5 w-3.5" /></span>
                 </button>
               )}
               <p className="py-2.5 text-[11px] text-text-muted">All registered: <b className="text-text-main">{counts.all}</b> ({counts.total} counted + {counts.all - counts.total} not counted)</p>
@@ -228,7 +234,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
   return (
     <div className={`overflow-hidden rounded-xl border border-violet-100 bg-[#FAF7FE] dark:border-violet-900 ${className}`}>
       <div className="flex items-start gap-3 border-b border-violet-100 p-3 dark:border-violet-900 dark:bg-violet-950/30 sm:p-5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-100 text-base dark:bg-violet-900/60">⭐</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"><Star className="h-4 w-4" /></span>
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">Priority follow-up · {list.length}</p>
           <h2 className="text-[13px] font-semibold leading-snug text-text-main">{by} told you to follow up {list.length === 1 ? 'this yuvak' : 'these yuvaks'} on priority</h2>
@@ -244,7 +250,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
                 <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
                 <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
-                  <span>Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}{d.followupKaryakarta ? ` · K.K. ${firstName(d.followupKaryakarta)}` : ''}</span>
+                  <span className="inline-flex items-center gap-0.5"><UserCheck className="h-3 w-3" />{priorityBy(d)}</span>{d.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{d.area}</span>}{d.followupKaryakarta && <span className="inline-flex items-center gap-0.5"><Users className="h-3 w-3" />K.K. {firstName(d.followupKaryakarta)}</span>}
                 </span>
               </span>
             </button>
@@ -254,7 +260,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
       </ul>
       {list.length > limit && (
         <button onClick={onShowAll || (() => setAll(true))} className="w-full border-t border-border-light py-2.5 text-xs font-bold text-violet-700 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/40">
-          Show all {list.length} →
+          <span className="inline-flex items-center gap-0.5">Show all {list.length}<ChevronRight className="h-3.5 w-3.5" /></span>
         </button>
       )}
     </div>
@@ -262,7 +268,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
 }
 
 export function SwayamSevakBadge() {
-  return <span className="shrink-0 rounded bg-sky-50 px-1.5 py-px text-[10px] font-bold text-sky-700 dark:bg-sky-950 dark:text-sky-300">🤝 Swayam Sevak</span>;
+  return <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-sky-50 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300"><HandHeart className="h-2.5 w-2.5" />Swayam Sevak</span>;
 }
 
 // Swayam Sevak card: devotees who can help the karyakarta in seva. The sevak
@@ -274,7 +280,7 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
   return (
     <div className={`overflow-hidden rounded-xl border border-sky-100 bg-[#F6FAFE] dark:border-sky-900 ${className}`}>
       <div className="flex items-start gap-3 border-b border-sky-100 p-3 dark:border-sky-900 dark:bg-sky-950/30 sm:p-5">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-100 text-base dark:bg-sky-900/60">🤝</span>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"><Handshake className="h-4 w-4" /></span>
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">Swayam Sevak · {list.length}</p>
           {whole ? (
@@ -282,8 +288,8 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
           ) : (<>
             <h2 className="text-[13px] font-semibold leading-snug text-text-main">{who} can help you in seva</h2>
             <ul className="mt-1 space-y-0.5 text-[11.5px] text-text-muted">
-              <li>🙌 Take their help to call and meet your devotees.</li>
-              <li>🌱 Give them small seva and keep them close — they are your future karyakartas.</li>
+              <li className="flex items-start gap-1"><Handshake className="mt-0.5 h-3 w-3 shrink-0 text-sky-600" />Take their help to call and meet your devotees.</li>
+              <li className="flex items-start gap-1"><Sprout className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />Give them small seva and keep them close — they are your future karyakartas.</li>
             </ul>
           </>)}
         </div>
@@ -297,7 +303,8 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
                 <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
                 <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight text-text-muted">
                   <ReachBadge k={reachKeyOf(d)} />
-                  <span>{[d.area, whole && d.followupKaryakarta ? `helps K.K. ${firstName(d.followupKaryakarta)}` : ''].filter(Boolean).join(' · ')}</span>
+                  {d.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{d.area}</span>}
+                  {whole && d.followupKaryakarta && <span className="inline-flex items-center gap-0.5"><UserCheck className="h-3 w-3" />helps K.K. {firstName(d.followupKaryakarta)}</span>}
                 </span>
               </span>
             </button>

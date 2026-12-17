@@ -47,13 +47,14 @@ export function ContactButtons({ d, waText, onCall, small = false }) {
 }
 
 export function Chips({ items, value, onChange }) {
+  // items: [id, label, count, Icon?]
   return (
     <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [scrollbar-width:none]">
-      {items.map(([id, label, count]) => (
+      {items.map(([id, label, count, Icon]) => (
         <button key={id} onClick={() => onChange(id)} aria-pressed={value === id}
-          className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors
-            ${value === id ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:border-primary'}`}>
-          {label}{count != null && <span className={`ml-1.5 ${value === id ? 'text-white/80' : 'text-text-muted'}`}>{count}</span>}
+          className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors
+            ${value === id ? 'border-text-main bg-text-main text-surface font-semibold' : 'border-border-light bg-surface text-text-main hover:border-text-muted'}`}>
+          {Icon && <Icon className="h-3 w-3" />}{label}{count != null && <span className={`ml-1 ${value === id ? 'opacity-70' : 'text-text-muted'}`}>{count}</span>}
         </button>
       ))}
     </div>

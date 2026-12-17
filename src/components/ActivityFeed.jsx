@@ -1,13 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { dataService } from '../services/dataService';
-import { RefreshCw, Activity as ActivityIcon, Smartphone, Clock, GitCommitHorizontal, LayoutList, ChevronDown } from 'lucide-react';
+import { RefreshCw, Activity as ActivityIcon, Smartphone, Clock, GitCommitHorizontal, LayoutList, ChevronDown, ChevronsDown, ChevronsUp, UserPlus, UserPen, UserMinus, CalendarPlus, CalendarCog, CalendarX, PhoneCall, Tags, MapPinned, LogIn, LogOut, Mail, Trash2, PlusCircle, Pencil, KeyRound, CalendarDays, User, AlertCircle, ListPlus } from 'lucide-react';
+import { IconTile } from './Kit';
 
-// Emoji per action kind for quick scanning.
-const ACTION_EMOJI = {
-  'add-devotee': '🆕', 'update-devotee': '✏️', 'delete-devotee': '🗑️',
-  'add-event': '📅', 'update-event': '🗓️', 'delete-event': '❌',
-  followup: '📞', 'bulk-tags': '🏷️', area: '🗺️', login: '🔓', logout: '🔒',
+// Icon tile per action kind for quick scanning.
+const ACTION_META = {
+  'add-devotee': [UserPlus, 'green'], 'update-devotee': [UserPen, 'blue'], 'delete-devotee': [UserMinus, 'red'],
+  'add-event': [CalendarPlus, 'green'], 'update-event': [CalendarCog, 'blue'], 'delete-event': [CalendarX, 'red'],
+  followup: [PhoneCall, 'teal'], 'bulk-tags': [Tags, 'purple'], area: [MapPinned, 'amber'], login: [LogIn, 'green'], logout: [LogOut, 'slate'],
 };
+function actionMeta(a) {
+  const k = String(a || '');
+  if (ACTION_META[k]) return ACTION_META[k];
+  if (/(mail|email)/i.test(k)) return [Mail, 'pink'];
+  if (/(delete|remove|void)/i.test(k)) return [Trash2, 'red'];
+  if (/(add|create)/i.test(k)) return [PlusCircle, 'green'];
+  if (/(update|edit)/i.test(k)) return [Pencil, 'blue'];
+  return [ActivityIcon, 'orange'];
+}
+const GROUP_META = { auth: [KeyRound, 'green'], email: [Mail, 'pink'], changes: [Pencil, 'blue'], other: [ActivityIcon, 'orange'] };
 
 function timeAgo(ts) {
   const d = new Date(ts);
@@ -142,10 +153,10 @@ export default function ActivityFeed({ mine = false }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-text-muted">{loading ? 'Loading…' : `${rows.length}${hasMore ? '+' : ''} ${mine ? 'of your actions' : 'recent actions'}`}</p>
+        <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><ActivityIcon className="h-3 w-3" />{loading ? 'Loading…' : `${rows.length}${hasMore ? '+' : ''} ${mine ? 'of your actions' : 'recent actions'}`}</p>
         <div className="flex items-center gap-2">
           {/* Timeline / Grouped toggle */}
-          <div className="inline-flex rounded-xl border border-border-light bg-bg-base p-0.5 text-[11px] font-bold">
+          <div className="inline-flex rounded-lg border border-border-light bg-bg-base p-0.5 text-[11px] font-semibold">
             <button onClick={() => setViewPersist('timeline')} title="Timeline view"
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors ${view === 'timeline' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
               <GitCommitHorizontal className="h-3.5 w-3.5" /> Timeline
@@ -157,22 +168,22 @@ export default function ActivityFeed({ mine = false }) {
           </div>
           {rows.length > 0 && (
             <div className="inline-flex items-center gap-1.5">
-              <button onClick={expandAll} className="rounded-xl border border-border-light bg-surface px-2.5 py-1.5 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Expand all</button>
-              <button onClick={collapseAll} className="rounded-xl border border-border-light bg-surface px-2.5 py-1.5 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Collapse all</button>
+              <button onClick={expandAll} className="inline-flex items-center gap-1 rounded-lg border border-border-light bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-text-muted hover:border-primary hover:text-primary"><ChevronsDown className="h-3.5 w-3.5" />Expand all</button>
+              <button onClick={collapseAll} className="inline-flex items-center gap-1 rounded-lg border border-border-light bg-surface px-2.5 py-1.5 text-[11px] font-semibold text-text-muted hover:border-primary hover:text-primary"><ChevronsUp className="h-3.5 w-3.5" />Collapse all</button>
             </div>
           )}
-          <button onClick={refresh} className="inline-flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-1.5 text-xs font-bold text-text-main hover:bg-bg-base">
+          <button onClick={refresh} className="inline-flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-1.5 text-[11px] font-semibold text-text-main hover:bg-bg-base">
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
         </div>
       </div>
 
-      {err && <p className="text-xs font-bold text-red-500 mb-2">{err}</p>}
+      {err && <p className="mb-2 flex items-center gap-1 text-[11px] font-semibold text-red-500"><AlertCircle className="h-3.5 w-3.5" />{err}</p>}
 
       {!loading && rows.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-2 py-12 text-text-muted">
-          <ActivityIcon className="h-8 w-8 opacity-40" />
-          <p className="text-sm font-semibold">No activity yet.</p>
+          <IconTile icon={ActivityIcon} tone="slate" size="lg" />
+          <p className="text-[12.5px] font-semibold">No activity yet.</p>
         </div>
       )}
 
@@ -184,24 +195,24 @@ export default function ActivityFeed({ mine = false }) {
             return (
             <section key={day.key}>
               <button onClick={() => toggleSec(day.key)}
-                className="mb-2.5 flex w-full items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
+                className="mb-2.5 flex w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" /> {day.key}
-                <span className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-bold text-text-muted">{day.items.length}</span>
+                <IconTile icon={CalendarDays} tone="orange" size="xs" /> {day.key}
+                <span className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-semibold text-text-muted">{day.items.length}</span>
               </button>
               {!isCollapsed && (
-              <ol className="relative ml-[9px] space-y-3 border-l-2 border-border-light pl-5">
+              <ol className="relative ml-[13px] space-y-3 border-l-2 border-border-light pl-6">
                 {day.items.map((r, i) => (
                   <li key={i} className="relative">
-                    {/* dot on the line */}
-                    <span className="absolute -left-[26px] grid h-5 w-5 place-items-center rounded-full border-2 border-surface bg-primary/10 text-[11px]" title={r.action}>
-                      {ACTION_EMOJI[r.action] || '•'}
+                    {/* icon tile on the line */}
+                    <span className="absolute -left-[38px] top-0 rounded-lg ring-2 ring-bg-base" title={r.action}>
+                      <IconTile icon={actionMeta(r.action)[0]} tone={actionMeta(r.action)[1]} size="sm" />
                     </span>
-                    <p className="text-sm font-semibold text-text-main break-words">
-                      {!mine && <span className="font-black">{actorName(r.actor)} </span>}
+                    <p className="text-[12.5px] font-medium text-text-main break-words">
+                      {!mine && <span className="inline-flex items-center gap-0.5 font-semibold"><User className="h-3 w-3 text-text-muted" />{actorName(r.actor)} </span>}
                       {r.detail || r.action}
                     </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-semibold text-text-muted">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-text-muted">
                       <span className="inline-flex items-center gap-1" title={fullTime(r.ts)}><Clock className="h-3 w-3" /> {clockTime(r.ts)} · {timeAgo(r.ts)}</span>
                       {r.device && <span className="inline-flex items-center gap-1"><Smartphone className="h-3 w-3" /> {r.device}</span>}
                     </div>
@@ -223,19 +234,20 @@ export default function ActivityFeed({ mine = false }) {
               return (
               <section key={g.key}>
                 <button onClick={() => toggleSec(g.key)}
-                  className="mb-2 flex w-full items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
+                  className="mb-2 flex w-full items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
+                  <IconTile icon={GROUP_META[g.key][0]} tone={GROUP_META[g.key][1]} size="xs" />
                   {g.title}
-                  <span className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-bold text-text-muted">{buckets[g.key].length}</span>
+                  <span className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-semibold text-text-muted">{buckets[g.key].length}</span>
                 </button>
                 {!isCollapsed && (
                 <ol className="space-y-2">
                   {buckets[g.key].map((r, i) => (
-                    <li key={i} className="flex items-start gap-3 rounded-xl border border-border-light bg-surface px-3.5 py-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-xl">{ACTION_EMOJI[r.action] || '•'}</span>
+                    <li key={i} className="flex items-start gap-2.5 rounded-xl border border-border-light bg-surface px-3 py-2.5">
+                      <IconTile icon={actionMeta(r.action)[0]} tone={actionMeta(r.action)[1]} size="md" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-text-main break-words">
-                          {!mine && <span className="font-black">{actorName(r.actor)} </span>}
+                        <p className="text-[12.5px] font-medium text-text-main break-words">
+                          {!mine && <span className="inline-flex items-center gap-0.5 font-semibold"><User className="h-3 w-3 text-text-muted" />{actorName(r.actor)} </span>}
                           {r.detail || r.action}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-semibold text-text-muted">
@@ -257,8 +269,8 @@ export default function ActivityFeed({ mine = false }) {
       {!loading && rows.length > 0 && hasMore && (
         <div className="mt-4 flex justify-center">
           <button onClick={loadMore} disabled={loadingMore}
-            className="inline-flex items-center gap-2 rounded-xl border border-border-light bg-surface px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
-            {loadingMore ? <><RefreshCw className="h-4 w-4 animate-spin" /> Loading…</> : 'Load more'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12px] font-semibold text-text-main hover:bg-bg-base disabled:opacity-60">
+            {loadingMore ? <><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Loading…</> : <><ListPlus className="h-3.5 w-3.5" /> Load more</>}
           </button>
         </div>
       )}

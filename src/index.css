@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme-dark.css";
 
 /* Drive the `dark:` utility variant from the app's own `.dark` class (toggled in
    App.jsx) instead of the device OS `prefers-color-scheme`. Without this, Tailwind
@@ -54,16 +55,19 @@
     --border-light: #ECEEF1;     /* hairline */
   }
 
+  /* Dark theme — Groww-style near-black, cards one shade lighter, soft white text.
+     Saffron stays the accent; hard-coded light tints are mapped in theme-dark.css. */
   .dark {
-    --primary: #FF862A;
-    --primary-hover: #FF9D52;
-    --accent: #FF862A;
-    --surface: #1a1410;
-    --surface-hover: #241a12;
-    --bg-base: #120d09;
-    --text-main: #FBF3EC;
-    --text-muted: #B8ab9d;
-    --border-light: #2e2318;
+    --primary: #F08A3C;
+    --primary-hover: #F4A566;
+    --accent: #F08A3C;
+    --surface: #16181B;
+    --surface-hover: #1E2125;
+    --bg-base: #0B0C0E;
+    --text-main: #E8EAED;
+    --text-muted: #8B9098;
+    --border-light: #26292E;
+    color-scheme: dark;
   }
 
   html {
@@ -197,3 +201,5 @@
     margin-right: 0 !important;
   }
 }
+
+.dark .pin-digit { background-color: #16181B; color: #E8EAED; border-color: #26292E; }

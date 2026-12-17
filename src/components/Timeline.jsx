@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CalendarDays, Clock, Tag } from 'lucide-react';
 
 // Reusable vertical timeline — a single connector line with a coloured dot per
 // entry. Each entry is COLLAPSED by default (shows only its title + subtitle, e.g.
@@ -58,16 +58,16 @@ export default function Timeline({ items = [], className = '', collapsible = tru
                     <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-text-main">
                       <span className="break-words">{it.title}</span>
                       {open && it.badge != null && (
-                        <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">{it.badge}</span>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[9.5px] font-semibold text-primary"><Tag className="h-2.5 w-2.5" />{it.badge}</span>
                       )}
                     </div>
                     {it.subtitle != null && it.subtitle !== '' && (
-                      <p className="mt-0.5 text-[11px] font-semibold text-text-muted">{it.subtitle}</p>
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-text-muted"><CalendarDays className="h-3 w-3 shrink-0" />{it.subtitle}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {it.time != null && it.time !== '' && (
-                      <span className="text-[10px] font-semibold text-text-muted">{it.time}</span>
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-text-muted"><Clock className="h-2.5 w-2.5" />{it.time}</span>
                     )}
                     {canExpand && <ChevronDown className={`h-4 w-4 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />}
                   </div>

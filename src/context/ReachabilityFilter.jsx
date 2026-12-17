@@ -11,13 +11,14 @@
 //   • their rating is one of the selected tiers.
 // ===========================================================================
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import { Activity, BadgeCheck, Sun, CloudSun, Eye } from 'lucide-react';
 
 // Reachability tag keys in display order (must match tagCatalog.js).
 export const REACH_PILLS = [
-  { key: 'reach-active',   label: 'Regular' },
-  { key: 'reach-moderate', label: 'Sadbhav 75%' },
-  { key: 'reach-50',       label: 'Sadbhav 50%' },
-  { key: 'reach-unknown',  label: 'Darshan only' },
+  { key: 'reach-active',   label: 'Regular',      icon: BadgeCheck },
+  { key: 'reach-moderate', label: 'Sadbhav 75%',  icon: Sun },
+  { key: 'reach-50',       label: 'Sadbhav 50%',  icon: CloudSun },
+  { key: 'reach-unknown',  label: 'Darshan only', icon: Eye },
 ];
 const REACH_KEYS = REACH_PILLS.map(p => p.key);
 const DEFAULT_SEL = ['reach-active'];
@@ -79,7 +80,7 @@ export function ReachabilityPills({ className = '' }) {
   return (
     // flex-wrap: on phones the pills wrap to a 2nd line instead of running off-screen (unreachable).
     <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${className}`}>
-      <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">Reach</span>
+      <span className="mr-0.5 inline-flex select-none items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted"><Activity className="h-3 w-3" />Reach</span>
       {REACH_PILLS.map(p => {
         const on = sel.includes(p.key);
         return (
@@ -88,12 +89,10 @@ export function ReachabilityPills({ className = '' }) {
             type="button"
             onClick={() => toggle(p.key)}
             aria-pressed={on}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all duration-150 ${
-              on
-                ? 'bg-primary text-white border-primary shadow-sm'
-                : 'bg-surface text-text-muted border-border-light hover:border-primary/60 hover:text-text-main'
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+              on ? 'border-text-main bg-text-main text-surface font-semibold' : 'border-border-light bg-surface text-text-main hover:border-text-muted'
             }`}>
-            {p.label}
+            {p.icon && <p.icon className="h-3 w-3" />}{p.label}
           </button>
         );
       })}

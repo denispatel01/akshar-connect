@@ -5,7 +5,10 @@ import { createPortal } from 'react-dom';
 import {
   ChevronLeft, ChevronRight, X, Plus, Check, Trash2, Music, Headphones,
   HeartHandshake, CalendarDays, Search, User, Users, Clock, MapPin, Pencil,
+  CalendarRange, CalendarClock, CalendarCheck, CircleDashed, ListTodo, StickyNote, Tag, Bell, Save,
+  Home, UserPlus, Loader2, CalendarX, Sparkles,
 } from 'lucide-react';
+import { SectionTitle, ListCard, DateBox, ActionPill, StatBox, IconTile, Label } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { devoteeMatches } from '../utils/search';
 import AutoTextarea from '../components/AutoTextarea';
@@ -56,7 +59,7 @@ function DevoteePicker({ value, name, onPick }) {
   if (name) {
     return (
       <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5">
-        <span className="flex items-center gap-2 text-sm font-bold text-text-main"><User className="h-4 w-4 text-primary" /> {name}{!value && <span className="rounded-full bg-bg-base px-1.5 py-0.5 text-[10px] font-bold text-text-muted">typed</span>}</span>
+        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-text-main"><User className="h-3.5 w-3.5 text-primary" /> {name}{!value && <span className="inline-flex items-center gap-0.5 rounded-md bg-bg-base px-1.5 py-0.5 text-[10px] font-semibold text-text-muted"><Pencil className="h-2.5 w-2.5" />typed</span>}</span>
         <button onClick={() => onPick(null)} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
       </div>
     );
@@ -67,21 +70,21 @@ function DevoteePicker({ value, name, onPick }) {
       <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (results.length) { onPick(results[0]); setQ(''); setOpen(false); } else addFree(); } }}
         placeholder="Search a devotee, or type any name / place"
-        className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+        className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
       {open && (results.length > 0 || showAddFree) && (
         <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
           {results.map((d) => (
             <button key={d.id} onClick={() => { onPick(d); setQ(''); setOpen(false); }}
-              className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
-              <span className="font-bold text-text-main">{shortName(d)}</span>
-              {d.mobile ? <span className="text-xs text-text-muted"> · {d.mobile}</span> : null}
-              {d.area ? <span className="text-xs text-text-muted"> · {d.area}</span> : null}
+              className="block w-full border-b border-border-light/60 px-3.5 py-2 text-left text-[12.5px] last:border-0 hover:bg-bg-base">
+              <span className="inline-flex items-center gap-1 font-semibold text-text-main"><User className="h-3 w-3 text-text-muted" />{shortName(d)}</span>
+              {d.mobile ? <span className="text-[11px] text-text-muted"> · {d.mobile}</span> : null}
+              {d.area ? <span className="text-[11px] text-text-muted"> · <MapPin className="inline h-2.5 w-2.5 align-[-1px]" /> {d.area}</span> : null}
             </button>
           ))}
           {showAddFree && (
-            <button onClick={addFree} className="flex w-full items-center gap-2 border-t border-border-light px-3.5 py-2.5 text-left text-sm hover:bg-bg-base">
-              <Plus className="h-4 w-4 text-primary" />
-              <span className="font-bold text-text-main">Use “{typed}”</span>
+            <button onClick={addFree} className="flex w-full items-center gap-2 border-t border-border-light px-3.5 py-2 text-left text-[12.5px] hover:bg-bg-base">
+              <Plus className="h-3.5 w-3.5 text-primary" />
+              <span className="font-semibold text-text-main">Use “{typed}”</span>
               <span className="text-[11px] text-text-muted">name / place</span>
             </button>
           )}
@@ -128,8 +131,8 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
       {companions.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {companions.map((c) => (
-            <span key={c.id} className="flex items-center gap-1 rounded-full bg-purple-100 px-2.5 py-1 text-xs font-bold text-purple-700 dark:bg-purple-950/50">
-              {c.name}{String(c.id).startsWith('guest-') && <span className="text-[9px] font-bold uppercase text-purple-400">guest</span>}
+            <span key={c.id} className="flex items-center gap-1 rounded-lg bg-purple-100 px-2 py-1 text-[11px] font-semibold text-purple-700 dark:bg-purple-950/50 dark:text-purple-300">
+              <User className="h-3 w-3" />{c.name}{String(c.id).startsWith('guest-') && <span className="text-[9px] font-bold uppercase text-purple-400">guest</span>}
               <button onClick={() => onRemove(c.id)} className="text-purple-500 hover:text-red-500"><X className="h-3.5 w-3.5" /></button>
             </span>
           ))}
@@ -140,22 +143,22 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
         <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (results.length) addDevotee(results[0]); else if (typed) addGuest(); } }}
           placeholder="Add devotees or type a name"
-          className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+          className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
         {open && (results.length > 0 || showAddGuest) && (
           <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
             {results.map((d) => (
               <button key={d.id} onClick={() => addDevotee(d)}
-                className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
-                <span className="font-bold text-text-main">{shortName(d)}</span>
-                {d.area ? <span className="text-xs text-text-muted"> · {d.area}</span> : null}
+                className="block w-full border-b border-border-light/60 px-3.5 py-2 text-left text-[12.5px] last:border-0 hover:bg-bg-base">
+                <span className="inline-flex items-center gap-1 font-semibold text-text-main"><User className="h-3 w-3 text-text-muted" />{shortName(d)}</span>
+                {d.area ? <span className="text-[11px] text-text-muted"> · <MapPin className="inline h-2.5 w-2.5 align-[-1px]" /> {d.area}</span> : null}
               </button>
             ))}
             {showAddGuest && (
               <button onClick={addGuest}
-                className="flex w-full items-center gap-2 border-t border-border-light px-3.5 py-2.5 text-left text-sm hover:bg-bg-base">
-                <Plus className="h-4 w-4 text-[#7c3aed]" />
-                <span className="font-bold text-text-main">Add “{typed}”</span>
-                <span className="text-xs text-text-muted">— not in directory</span>
+                className="flex w-full items-center gap-2 border-t border-border-light px-3.5 py-2 text-left text-[12.5px] hover:bg-bg-base">
+                <UserPlus className="h-3.5 w-3.5 text-[#7c3aed] dark:text-violet-300" />
+                <span className="font-semibold text-text-main">Add “{typed}”</span>
+                <span className="text-[11px] text-text-muted">— not in directory</span>
               </button>
             )}
           </div>
@@ -272,19 +275,19 @@ export default function CalendarPage({ user }) {
     <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <PageTitle emoji="📅" title={headingLabel} />
+        <PageTitle emoji={<CalendarDays className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title={headingLabel} sub={<span className="inline-flex items-center gap-1"><HeartHandshake className="h-3 w-3" /> Seva calendar</span>} />
         <div className="flex items-center gap-2">
           {/* Month / Week toggle */}
-          <div className="inline-flex rounded-xl border border-border-light bg-bg-base p-0.5 text-xs font-bold">
+          <div className="inline-flex rounded-lg border border-border-light bg-bg-base p-0.5 text-[12px] font-semibold">
             {['month', 'week'].map((v) => (
               <button key={v} onClick={() => setView(v)}
-                className={`rounded-lg px-3 py-1.5 capitalize transition-colors ${view === v ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>{v}</button>
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 capitalize transition-colors ${view === v ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>{v === 'month' ? <CalendarDays className="h-3.5 w-3.5" /> : <CalendarRange className="h-3.5 w-3.5" />}{v}</button>
             ))}
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={() => shiftView(-1)} aria-label="Previous" className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary"><ChevronLeft className="h-4 w-4" /></button>
-            <button onClick={goToday} className="rounded-xl border border-border-light bg-surface px-3 py-2 text-xs font-bold text-text-main hover:border-primary">Today</button>
-            <button onClick={() => shiftView(1)} aria-label="Next" className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary"><ChevronRight className="h-4 w-4" /></button>
+            <button onClick={() => shiftView(-1)} aria-label="Previous" className="grid h-8 w-8 place-items-center rounded-lg border border-border-light bg-surface text-text-main hover:border-primary"><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={goToday} className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-light bg-surface px-2.5 text-[12px] font-semibold text-text-main hover:border-primary"><CalendarCheck className="h-3.5 w-3.5 text-primary" />Today</button>
+            <button onClick={() => shiftView(1)} aria-label="Next" className="grid h-8 w-8 place-items-center rounded-lg border border-border-light bg-surface text-text-main hover:border-primary"><ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
       </div>
@@ -292,12 +295,12 @@ export default function CalendarPage({ user }) {
       {/* Legend */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
         {TYPE_KEYS.map((t) => (
-          <span key={t} className="flex items-center gap-1.5 text-[11px] font-bold text-text-muted">
-            <span className={`h-2.5 w-2.5 rounded-full ${TYPES[t].dot}`} /> {TYPES[t].label}
+          <span key={t} className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
+            <span className={`h-2 w-2 rounded-full ${TYPES[t].dot}`} />{React.createElement(TYPES[t].icon, { className: `h-3 w-3 ${TYPES[t].text}` })} {TYPES[t].label}
           </span>
         ))}
-        <span className="flex items-center gap-1.5 text-[11px] font-bold text-text-muted">
-          <span className="h-2.5 w-2.5 rounded-full ring-2 ring-text-muted bg-transparent" /> Planned
+        <span className="flex items-center gap-1.5 text-[11px] font-medium text-text-muted">
+          <span className="h-2 w-2 rounded-full ring-2 ring-text-muted bg-transparent" /><CircleDashed className="h-3 w-3" /> Planned
         </span>
       </div>
 
@@ -317,24 +320,25 @@ export default function CalendarPage({ user }) {
               return (
                 <button key={d} onClick={() => setOpenDay(d)}
                   className={`flex w-full items-stretch gap-3 rounded-xl border p-2.5 text-left transition-colors hover:bg-bg-base ${isToday ? 'border-primary bg-primary/5' : 'border-border-light bg-surface'}`}>
-                  <div className={`flex w-12 shrink-0 flex-col items-center justify-center rounded-xl ${isToday ? 'bg-primary text-white' : 'bg-bg-base text-text-main'}`}>
-                    <span className="text-[10px] font-bold uppercase">{dt.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
-                    <span className="text-lg font-black leading-none">{dt.getDate()}</span>
+                  <div className={`flex w-11 shrink-0 flex-col items-center justify-center rounded-lg ${isToday ? 'bg-primary text-white' : 'bg-bg-base text-text-main'}`}>
+                    <span className="text-[10px] font-medium uppercase">{dt.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+                    <span className="text-[16px] font-semibold leading-none">{dt.getDate()}</span>
                   </div>
                   <div className="min-w-0 flex-1 space-y-1 py-0.5">
-                    {sevaList.length === 0 && planned.length === 0 && <p className="text-xs font-semibold text-text-muted">No seva</p>}
+                    {sevaList.length === 0 && planned.length === 0 && <p className="flex items-center gap-1 text-[12px] text-text-muted"><CalendarX className="h-3.5 w-3.5" />No seva</p>}
                     {sevaList.map((s) => {
                       const isPlanned = String(s.planned || '') === '1';
                       return (
-                        <p key={s.id} className={`flex items-center gap-1.5 truncate text-xs font-bold ${isPlanned ? 'text-amber-700 dark:text-amber-300' : 'text-purple-700 dark:text-purple-300'}`}>
+                        <p key={s.id} className={`flex items-center gap-1.5 truncate text-[12px] font-semibold ${isPlanned ? 'text-amber-700 dark:text-amber-300' : 'text-purple-700 dark:text-purple-300'}`}>
                           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${isPlanned ? 'bg-transparent ring-[1.5px] ring-amber-500' : 'bg-purple-500'}`} />
+                          {isPlanned ? <CircleDashed className="h-3 w-3 shrink-0" /> : <HeartHandshake className="h-3 w-3 shrink-0" />}
                           {isPlanned ? 'Planned: ' : ''}{s.visitedName || s.category || 'Seva'}{fmtTimeRange(s.fromTime, s.toTime) ? ` · ${fmtTimeRange(s.fromTime, s.toTime)}` : ''}
                         </p>
                       );
                     })}
                     {planned.map((p) => (
-                      <p key={p.id} className="flex items-center gap-1.5 truncate text-xs font-semibold text-text-muted">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-transparent ring-[1.5px] ring-purple-400" />
+                      <p key={p.id} className="flex items-center gap-1.5 truncate text-[12px] font-medium text-text-muted">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-transparent ring-[1.5px] ring-purple-400" /><ListTodo className="h-3 w-3 shrink-0" />
                         Planned: {(TYPES[p.type]?.label) || p.type}{p.note ? ` — ${p.note}` : ''}
                       </p>
                     ))}
@@ -345,7 +349,7 @@ export default function CalendarPage({ user }) {
           </div>
         ) : (
         <div className="grid grid-cols-7 gap-1">
-          {WEEKDAYS.map((w, i) => <div key={i} className="py-1 text-center text-[11px] font-black text-text-muted">{w}</div>)}
+          {WEEKDAYS.map((w, i) => <div key={i} className="py-1 text-center text-[11px] font-semibold text-text-muted">{w}</div>)}
           {cells.map((d, i) => {
             if (!d) return <div key={i} />;
             const e = byDate[d];
@@ -354,7 +358,7 @@ export default function CalendarPage({ user }) {
             return (
               <button key={i} onClick={() => setOpenDay(d)}
                 className={`relative flex aspect-square flex-col items-center justify-start rounded-xl p-1 transition-colors hover:bg-bg-base ${isToday ? 'bg-primary/10 ring-1 ring-primary' : ''}`}>
-                <span className={`text-xs font-bold ${isToday ? 'text-primary' : 'text-text-main'}`}>{dayNum}</span>
+                <span className={`text-[12px] font-semibold ${isToday ? 'text-primary' : 'text-text-main'}`}>{dayNum}</span>
                 {e && (
                   <span className="mt-auto mb-0.5 flex items-center gap-0.5">
                     {TYPE_KEYS.map((t) => {
@@ -371,25 +375,56 @@ export default function CalendarPage({ user }) {
         )}
       </div>
 
+      <div>
       {/* Month summary */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         {TYPE_KEYS.map((t) => {
-          const Icon = TYPES[t].icon;
           const value = t === 'seva' ? summary.sevaVisits : summary[t];
           const unit = t === 'seva' ? 'visits this month' : 'days this month';
           return (
-            <div key={t} className={`rounded-xl border border-border-light ${TYPES[t].soft} p-3`}>
-              <div className="flex items-center gap-1.5"><Icon className={`h-4 w-4 ${TYPES[t].text}`} /><span className="text-[11px] font-bold text-text-muted">{TYPES[t].label}</span></div>
-              <p className="mt-1 text-2xl font-black text-text-main">{value}</p>
-              <p className="text-[10px] font-semibold text-text-muted">{unit}</p>
-            </div>
+            <StatBox key={t} icon={TYPES[t].icon} tone="purple" label={`${TYPES[t].label} · ${unit}`} value={value} />
           );
         })}
-        <div className="rounded-xl border border-dashed border-border-light bg-bg-base p-3">
-          <div className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-text-muted" /><span className="text-[11px] font-bold text-text-muted">Planned</span></div>
-          <p className="mt-1 text-2xl font-black text-text-main">{summary.planned}</p>
-          <p className="text-[10px] font-semibold text-text-muted">upcoming / to do</p>
-        </div>
+        <StatBox icon={CalendarClock} tone="amber" label="Planned · upcoming / to do" value={summary.planned} />
+      </div>
+
+      {/* Upcoming — presentational list of the next days that have seva / plans */}
+      {(() => {
+        const today = todayISO();
+        const rows = [];
+        Object.keys(byDate).filter((d) => d >= today).sort().forEach((d) => {
+          const e = byDate[d];
+          (e.sevaList || []).forEach((sv) => { const pl = String(sv.planned || '') === '1'; rows.push({ key: `s-${sv.id}`, date: d, title: sv.visitedName || sv.category || 'Seva', time: fmtTimeRange(sv.fromTime, sv.toTime), planned: pl, tag: sv.category || 'Seva', tone: pl ? 'amber' : 'purple', icon: HeartHandshake }); });
+          (e.plans || []).forEach((p) => rows.push({ key: `p-${p.id}`, date: d, title: (TYPES[p.type]?.label) || p.type, time: p.note || '', planned: p.status !== 'done', tag: p.status === 'done' ? 'Done' : 'Planned', tone: p.status === 'done' ? 'green' : 'amber', icon: TYPES[p.type]?.icon || ListTodo }));
+        });
+        const list = rows.slice(0, 8);
+        return (
+          <div className="mt-4">
+            <SectionTitle icon={CalendarClock} tone="orange" title="Upcoming" sub={list.length ? `${rows.length} item${rows.length === 1 ? '' : 's'} ahead` : 'Nothing planned yet'} className="mb-2" />
+            {list.length === 0 ? (
+              <div className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-light bg-surface px-3 py-5 text-[12px] text-text-muted">
+                <Sparkles className="h-3.5 w-3.5" /> Tap a day to plan a seva visit
+              </div>
+            ) : (
+              <ListCard>
+                {list.map((row) => {
+                  const RowIcon = row.icon;
+                  return (
+                    <div key={row.key} role="button" tabIndex={0} onClick={() => setOpenDay(row.date)} className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
+                      <DateBox date={row.date} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1 truncate text-[12.5px] font-medium text-text-main"><RowIcon className="h-3.5 w-3.5 shrink-0 text-text-muted" /><span className="truncate">{row.title}</span></span>
+                        {row.time && <span className="flex items-center gap-1 truncate text-[11px] text-text-muted"><Clock className="h-3 w-3 shrink-0" /><span className="truncate">{row.time}</span></span>}
+                      </span>
+                      <ActionPill tone={row.tone} icon={row.planned ? CircleDashed : Tag} onClick={() => setOpenDay(row.date)}>{row.tag}</ActionPill>
+                    </div>
+                  );
+                })}
+              </ListCard>
+            )}
+          </div>
+        );
+      })()}
       </div>
       </div>
 
@@ -517,7 +552,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-[1px] sm:items-center" onClick={onClose}>
       <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-5 py-4">
-          <h2 className="text-base font-black text-text-main">{dLabel}</h2>
+          <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main"><IconTile icon={CalendarDays} tone="orange" size="sm" />{dLabel}</h2>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
         </div>
 
@@ -525,14 +560,14 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
           {/* Done summary chips */}
           {data && data.sevaCount > 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
-              <span className="rounded-full bg-purple-50 px-2.5 py-1 text-[11px] font-bold text-purple-600 dark:bg-purple-950/40">🤝 {data.sevaCount} seva</span>
+              <span className="inline-flex items-center gap-1 rounded-lg bg-purple-50 px-2 py-1 text-[11px] font-semibold text-purple-600 dark:bg-purple-950/40 dark:text-purple-300"><HeartHandshake className="h-3 w-3" /> {data.sevaCount} seva</span>
             </div>
           )}
 
           {/* Seva done this day — with the visited devotee, karyakarta and companions */}
           {sevaList.length > 0 && (
             <div className="mb-3 space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Seva this day</p>
+              <Label icon={HeartHandshake}>Seva this day</Label>
               {sevaList.map((s) => {
                 let comps = [];
                 try { comps = JSON.parse(s.companionsJson || '[]'); } catch (e) { /* ignore */ }
@@ -543,9 +578,9 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                   <div key={s.id} className={`rounded-xl border px-3 py-2 ${planned ? 'border-dashed border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/20' : 'border-purple-200 bg-purple-50 dark:border-purple-900 dark:bg-purple-950/30'}`}>
                     <div className="flex items-center gap-1.5">
                       <MapPin className={`h-3.5 w-3.5 shrink-0 ${planned ? 'text-amber-600' : 'text-purple-600'}`} />
-                      <p className="min-w-0 flex-1 truncate text-sm font-bold text-text-main">{s.visitedName || s.category || 'Seva'}</p>
-                      {planned && <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-black uppercase text-amber-700 dark:text-amber-300">Planned</span>}
-                      {s.category && <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">{s.category}</span>}
+                      <p className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-text-main">{s.visitedName || s.category || 'Seva'}</p>
+                      {planned && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase text-amber-700 dark:text-amber-300"><CircleDashed className="h-2.5 w-2.5" />Planned</span>}
+                      {s.category && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-semibold text-primary"><Tag className="h-2.5 w-2.5" />{s.category}</span>}
                       {mine && (
                         <>
                           {planned && <button onClick={() => markSevaDone(s)} className="shrink-0 rounded-lg p-1 text-text-muted hover:text-emerald-600" title="Mark done"><Check className="h-3.5 w-3.5" /></button>}
@@ -554,12 +589,12 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                         </>
                       )}
                     </div>
-                    {time && <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Clock className="h-3 w-3" /> {time}</p>}
-                    {s.work && <p className="mt-0.5 whitespace-pre-wrap text-[12px] text-text-main/90">{s.work}</p>}
+                    {time && <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-text-muted"><Clock className="h-3 w-3" /> {time}</p>}
+                    {s.work && <p className="mt-0.5 flex items-start gap-1 whitespace-pre-wrap text-[12px] text-text-main/90"><StickyNote className="mt-0.5 h-3 w-3 shrink-0 text-text-muted" /><span>{s.work}</span></p>}
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {s.karyakartaName && <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200">👤 {s.karyakartaName}</span>}
+                      {s.karyakartaName && <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200 inline-flex items-center gap-0.5"><User className="h-2.5 w-2.5" /> {s.karyakartaName}</span>}
                       {comps.map((c) => (
-                        <span key={c.id || c.name} className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200">🤝 {c.name}</span>
+                        <span key={c.id || c.name} className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-purple-700 dark:bg-purple-900/60 dark:text-purple-200 inline-flex items-center gap-0.5"><Users className="h-2.5 w-2.5" /> {c.name}</span>
                       ))}
                     </div>
                   </div>
@@ -580,10 +615,10 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                       <Check className="h-3.5 w-3.5" />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <p className={`text-sm font-bold ${p.status === 'done' ? 'text-emerald-600' : 'text-text-main'}`}>{T.label || p.type}</p>
-                      {p.note && <p className="truncate text-[11px] text-text-muted">{p.note}</p>}
+                      <p className={`flex items-center gap-1 text-[12.5px] font-semibold ${p.status === 'done' ? 'text-emerald-600 dark:text-emerald-400' : 'text-text-main'}`}>{T.icon ? <T.icon className="h-3.5 w-3.5" /> : <ListTodo className="h-3.5 w-3.5" />}{T.label || p.type}</p>
+                      {p.note && <p className="flex items-center gap-1 truncate text-[11px] text-text-muted"><StickyNote className="h-3 w-3 shrink-0" /><span className="truncate">{p.note}</span></p>}
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${p.status === 'done' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{p.status === 'done' ? 'DONE' : 'PLANNED'}</span>
+                    <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9.5px] font-semibold ${p.status === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}`}>{p.status === 'done' ? <CalendarCheck className="h-2.5 w-2.5" /> : <CircleDashed className="h-2.5 w-2.5" />}{p.status === 'done' ? 'DONE' : 'PLANNED'}</span>
                     <button onClick={() => del(p)} disabled={busy} className="shrink-0 rounded-lg p-1 text-text-muted hover:text-red-500"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 );
@@ -596,13 +631,13 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
             <div className="mb-3">
               {!sevaOpen ? (
                 <button onClick={() => { setSevaForm(emptySeva); setSevaOpen(true); }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.99]">
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#7c3aed] to-[#9333ea] py-2.5 text-[13px] font-semibold text-white shadow-md transition-transform active:scale-[0.99]">
                   <HeartHandshake className="h-4 w-4" /> {isFuture ? 'Plan a Seva visit' : 'Log a Seva visit'}
                 </button>
               ) : (
                 <div className="space-y-3 rounded-xl border border-purple-200 bg-purple-50/60 p-3 dark:border-purple-900 dark:bg-purple-950/20">
                   <div className="flex items-center justify-between">
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-main"><HeartHandshake className="h-4 w-4 text-[#7c3aed]" /> {sevaForm.id ? 'Edit Seva' : (sevaForm.planned ? 'Plan Seva' : 'Log Seva')}</p>
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-text-main"><HeartHandshake className="h-3.5 w-3.5 text-[#7c3aed] dark:text-violet-300" /> {sevaForm.id ? 'Edit Seva' : (sevaForm.planned ? 'Plan Seva' : 'Log Seva')}</p>
                     <button onClick={() => { setSevaOpen(false); setSevaForm(emptySeva); }} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
                   </div>
 
@@ -610,9 +645,12 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                       companions) the evening before and the morning of. */}
                   <button type="button" onClick={() => setS('planned', !sevaForm.planned)}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors ${sevaForm.planned ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30' : 'border-border-light bg-bg-base'}`}>
-                    <span className="min-w-0">
-                      <span className="block text-[12px] font-bold text-text-main">Planned seva (send reminders)</span>
-                      <span className="block text-[10px] font-semibold text-text-muted">Reminds everyone included the evening before &amp; that morning</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <IconTile icon={Bell} tone="amber" size="xs" />
+                      <span className="min-w-0">
+                      <span className="block text-[12px] font-semibold text-text-main">Planned seva (send reminders)</span>
+                      <span className="block text-[10px] text-text-muted">Reminds everyone included the evening before &amp; that morning</span>
+                      </span>
                     </span>
                     <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${sevaForm.planned ? 'bg-amber-500' : 'bg-border-light'}`}>
                       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${sevaForm.planned ? 'left-[18px]' : 'left-0.5'}`} />
@@ -620,12 +658,12 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                   </button>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">Whose home did you visit? <span className="font-semibold normal-case text-text-muted/70">(optional for Ghari Seva etc.)</span></label>
+                    <label className="mb-1 flex flex-wrap items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Home className="h-3 w-3" /> Whose home did you visit? <span className="font-medium normal-case text-text-muted/70">(optional for Ghari Seva etc.)</span></label>
                     <DevoteePicker value={sevaForm.visitedId} name={sevaForm.visitedName} onPick={(d) => { setS('visitedId', d?.id || ''); setS('visitedName', d?.name || ''); }} />
                   </div>
 
                   <div>
-                    <label className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted"><Users className="h-3.5 w-3.5" /> Who went with you? (optional)</label>
+                    <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Users className="h-3 w-3" /> Who went with you? (optional)</label>
                     <CompanionPicker
                       companions={sevaForm.companions}
                       excludeIds={[devoteeId, sevaForm.visitedId]}
@@ -636,38 +674,38 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">From</label>
+                      <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Clock className="h-3 w-3" /> From</label>
                       <input type="time" value={sevaForm.fromTime} onChange={(e) => setS('fromTime', e.target.value)}
-                        className="w-full rounded-xl border border-border-light bg-bg-base px-2.5 py-2 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                        className="w-full rounded-lg border border-border-light bg-bg-base px-2.5 py-2 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">To</label>
+                      <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Clock className="h-3 w-3" /> To</label>
                       <input type="time" value={sevaForm.toTime} onChange={(e) => setS('toTime', e.target.value)}
-                        className="w-full rounded-xl border border-border-light bg-bg-base px-2.5 py-2 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                        className="w-full rounded-lg border border-border-light bg-bg-base px-2.5 py-2 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-text-muted">Type of seva</label>
+                    <label className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Tag className="h-3 w-3" /> Type of seva</label>
                     <div className="flex flex-wrap gap-1.5">
                       {SEVA_CATEGORIES.map((c) => (
                         <button key={c} onClick={() => setS('category', sevaForm.category === c ? '' : c)}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${sevaForm.category === c ? 'border-primary bg-primary text-white' : 'border-border-light bg-bg-base text-text-muted'}`}>
-                          {c}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${sevaForm.category === c ? 'border-primary bg-primary text-white' : 'border-border-light bg-bg-base text-text-muted'}`}>
+                          {sevaForm.category === c ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3" />}{c}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-text-muted">What did you do?</label>
+                    <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><StickyNote className="h-3 w-3" /> What did you do?</label>
                     <AutoTextarea value={sevaForm.work} onChange={(e) => setS('work', e.target.value)} minRows={2} placeholder="e.g. Ghar sabha, gift, invited for Yuva Sabha…"
-                      className="w-full rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                      className="w-full rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
                   </div>
 
                   <button onClick={saveSeva} disabled={sevaSaving}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-60 ${sevaSaved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#7c3aed] to-[#9333ea]'}`}>
-                    {sevaSaved ? <><Check className="h-5 w-5" /> Seva saved!</> : sevaSaving ? 'Saving…' : <><Check className="h-4 w-4" /> {sevaForm.id ? 'Update Seva' : 'Save Seva'}</>}
+                    className={`flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-[13px] font-semibold text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-60 ${sevaSaved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#7c3aed] to-[#9333ea]'}`}>
+                    {sevaSaved ? <><Check className="h-4 w-4" /> Seva saved!</> : sevaSaving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="h-4 w-4" /> {sevaForm.id ? 'Update Seva' : 'Save Seva'}</>}
                   </button>
                 </div>
               )}
@@ -676,27 +714,27 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
 
           {/* Quick plan / mark done */}
           <div className="rounded-xl border border-border-light bg-bg-base p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">Plan / mark an activity</p>
+            <Label icon={ListTodo} className="mb-2">Plan / mark an activity</Label>
             <div className="mb-2 flex gap-1.5">
               {TYPE_KEYS.map((t) => (
                 <button key={t} onClick={() => setType(t)}
-                  className={`flex-1 rounded-xl px-2 py-2 text-xs font-bold transition-colors ${type === t ? `${TYPES[t].dot} text-white` : `${TYPES[t].soft} ${TYPES[t].text}`}`}>
-                  {TYPES[t].label}
+                  className={`flex flex-1 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-semibold transition-colors ${type === t ? `${TYPES[t].dot} text-white` : `${TYPES[t].soft} ${TYPES[t].text}`}`}>
+                  {React.createElement(TYPES[t].icon, { className: 'h-3.5 w-3.5' })}{TYPES[t].label}
                 </button>
               ))}
             </div>
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional) — e.g. at Nikunjbhai's home"
-              className="mb-2 w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+              className="mb-2 w-full rounded-lg border border-border-light bg-surface px-3 py-2 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
             <div className="flex gap-2">
               <button onClick={() => add('planned')} disabled={busy}
-                className="flex-1 rounded-xl border border-primary bg-surface py-2.5 text-sm font-bold text-primary transition-colors disabled:opacity-60">
+                className="flex-1 rounded-lg border border-primary bg-surface py-2 text-[12.5px] font-semibold text-primary transition-colors disabled:opacity-60">
                 {pending === 'planned' ? <><span className="mr-1 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary border-t-transparent align-[-2px]" />Saving…</>
                   : justSaved === 'planned' ? <><Check className="mr-1 inline h-4 w-4" />Planned!</>
                   : <><Plus className="mr-1 inline h-4 w-4" />Plan it</>}
               </button>
               {isPast || date === todayISO() ? (
                 <button onClick={() => add('done')} disabled={busy}
-                  className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-white transition-colors disabled:opacity-60">
+                  className="flex-1 rounded-lg bg-emerald-500 py-2 text-[12.5px] font-semibold text-white transition-colors disabled:opacity-60">
                   {pending === 'done' ? <><span className="mr-1 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent align-[-2px]" />Saving…</>
                     : justSaved === 'done' ? <><Check className="mr-1 inline h-4 w-4" />Marked done!</>
                     : <><Check className="mr-1 inline h-4 w-4" />Mark done</>}
@@ -704,7 +742,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
               ) : null}
             </div>
             {justSaved && (
-              <div className="mt-2 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 py-1.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <div className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1.5 text-[11.5px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                 <Check className="h-3.5 w-3.5" /> Saved to {dLabel.split(',')[0]} — it's in your list above.
               </div>
             )}

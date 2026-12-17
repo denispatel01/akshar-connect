@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
-import { Music, Headphones, BookOpen, Check, Flame, Minus, Plus, Sparkles, ChevronLeft, ChevronRight, BarChart3, X, Trophy, Bell } from 'lucide-react';
+import { Music, Headphones, BookOpen, Check, Flame, Minus, Plus, Sparkles, ChevronLeft, ChevronRight, BarChart3, X, Trophy, Bell, Type, AlignLeft, Users, Send, Loader2, CalendarDays, Clock, Timer, Sun, Sunrise, Sunset, Moon, CloudSun, Activity, Info, Save, Link2Off, Inbox, Medal, CalendarCheck } from 'lucide-react';
+import { IconTile, SectionTitle, StatBox } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertError, alertSuccess } from '../utils/sweetAlert';
 
@@ -26,34 +27,34 @@ function SwadhyayPushModal({ onClose }) {
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
       <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
-          <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Bell className="h-4 w-4 text-[#FF862A]" /> Send Swadhyay reminder</h3>
+          <SectionTitle icon={Bell} tone="orange" title="Send Swadhyay reminder" sub="Push + notification centre" />
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           <div>
-            <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Title</label>
+            <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Type className="h-3 w-3" />Title</label>
             <input value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-[13px] font-medium text-text-main outline-none focus:border-primary" />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Message</label>
+            <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><AlignLeft className="h-3 w-3" />Message</label>
             <textarea value={body} onChange={e => setBody(e.target.value)} rows={3}
-              className="w-full resize-y rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full resize-y rounded-xl border border-border-light bg-surface px-3 py-2.5 text-[13px] font-medium text-text-main outline-none focus:border-primary" />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Send to</label>
+            <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Users className="h-3 w-3" />Send to</label>
             <select value={audience} onChange={e => setAudience(e.target.value)}
-              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-bold text-text-main outline-none focus:border-primary">
-              <option value="all">Everyone</option>
-              <option value="devotees">Devotees</option>
-              <option value="staff">Staff (Admin/Sevak)</option>
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-[13px] font-medium text-text-main outline-none focus:border-primary">
+              <option value="all">👥 Everyone</option>
+              <option value="devotees">🙏 Devotees</option>
+              <option value="staff">🛡️ Staff (Admin/Sevak)</option>
             </select>
           </div>
         </div>
         <div className="flex items-center gap-2 border-t border-border-light p-3">
-          <button onClick={onClose} className="flex-1 rounded-xl border border-border-light py-2.5 text-sm font-bold text-text-muted">Cancel</button>
-          <button onClick={send} disabled={busy} className="flex-[1.4] rounded-xl bg-gradient-to-r from-[#E56F18] to-[#FF862A] py-2.5 text-sm font-black text-white shadow-md active:scale-95 disabled:opacity-60">
-            {busy ? 'Sending…' : 'Send push'}
+          <button onClick={onClose} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-light py-2.5 text-[12.5px] font-semibold text-text-muted"><X className="h-3.5 w-3.5" />Cancel</button>
+          <button onClick={send} disabled={busy} className="flex flex-[1.4] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#E56F18] to-[#FF862A] py-2.5 text-[12.5px] font-semibold text-white shadow-md active:scale-95 disabled:opacity-60">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}{busy ? 'Sending…' : 'Send push'}
           </button>
         </div>
       </div>
@@ -74,6 +75,7 @@ const PRACTICES = [
 
 const QUICK = [10, 15, 20, 30, 45, 60];
 const TIME_SLOTS = ['Early Morning', 'Morning', 'Afternoon', 'Evening', 'Night'];
+const SLOT_ICON = { 'Early Morning': Sunrise, Morning: Sun, Afternoon: CloudSun, Evening: Sunset, Night: Moon };
 
 const fmtMin = (m) => {
   m = Number(m) || 0;
@@ -117,24 +119,24 @@ function SwadhyayGroupReport({ onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[120] flex flex-col bg-bg-base">
       <div className="flex shrink-0 items-center justify-between border-b border-border-light bg-surface px-4 py-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
-        <span className="flex items-center gap-2 text-base font-black text-text-main"><BarChart3 className="h-5 w-5 text-[#FF862A]" /> Swadhyay — Group Report</span>
+        <SectionTitle icon={BarChart3} tone="orange" title="Swadhyay — Group Report" sub="Last 7 days participation" />
         <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
       </div>
       <div className="flex-1 overflow-y-auto p-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
-        {rows === null && <p className="py-10 text-center text-sm text-text-muted">Loading…</p>}
-        {rows && people.length === 0 && <p className="py-10 text-center text-sm text-text-muted">No Swadhyay logged yet.</p>}
+        {rows === null && <p className="flex items-center justify-center gap-1.5 py-10 text-center text-[12.5px] text-text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" />Loading…</p>}
+        {rows && people.length === 0 && <div className="py-10 text-center"><IconTile icon={Inbox} tone="slate" size="lg" className="mx-auto" /><p className="mt-2 text-[12.5px] text-text-muted">No Swadhyay logged yet.</p></div>}
         {people.length > 0 && (
           <>
             <div className="mb-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Active this week</div><div className="text-2xl font-black text-text-main">{activeThisWeek}</div></div>
-              <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">People logged</div><div className="text-2xl font-black text-text-main">{people.length}</div></div>
+              <StatBox icon={Activity} tone="green" label="Active this week" value={activeThisWeek} />
+              <StatBox icon={Users} tone="blue" label="People logged" value={people.length} />
             </div>
             <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
               {people.map((p, i) => (
                 <div key={p.id} className="flex items-center gap-3 border-b border-border-light/60 px-3 py-2.5 last:border-0">
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>{i < 3 ? <Trophy className="h-3.5 w-3.5" /> : i + 1}</span>
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>{i === 0 ? <Trophy className="h-3.5 w-3.5" /> : i < 3 ? <Medal className="h-3.5 w-3.5" /> : i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-text-main">{shortName(p)}</p>
+                    <p className="truncate text-[12.5px] font-semibold text-text-main">{shortName(p)}</p>
                     <div className="mt-0.5 flex items-center gap-1">
                       {last7Keys.slice().reverse().map((k) => (
                         <span key={k} className={`h-1.5 w-4 rounded-full ${p.days.has(k) ? 'bg-emerald-500' : 'bg-bg-base border border-border-light'}`} />
@@ -142,13 +144,13 @@ function SwadhyayGroupReport({ onClose }) {
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-black text-text-main">{fmtMin(p.total)}</p>
-                    <p className="text-[10px] font-semibold text-text-muted">{p.daysCount} days{p.streak > 0 ? ` · 🔥${p.streak}` : ''}</p>
+                    <p className="flex items-center justify-end gap-1 text-[12.5px] font-semibold text-text-main"><Timer className="h-3 w-3 text-text-muted" />{fmtMin(p.total)}</p>
+                    <p className="flex items-center justify-end gap-1 text-[10px] font-medium text-text-muted"><CalendarCheck className="h-2.5 w-2.5" />{p.daysCount} days{p.streak > 0 && <><Flame className="ml-0.5 h-2.5 w-2.5 text-orange-500" />{p.streak}</>}</p>
                   </div>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-center text-[11px] text-text-muted">Sorted by participation in the last 7 days. The row of bars shows this week (left = 6 days ago, right = today).</p>
+            <p className="mt-3 flex items-start justify-center gap-1 text-center text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /><span>Sorted by participation in the last 7 days. The row of bars shows this week (left = 6 days ago, right = today).</span></p>
           </>
         )}
       </div>
@@ -340,19 +342,19 @@ export default function SwadhyayPage({ user }) {
       {showGroup && <SwadhyayGroupReport onClose={() => setShowGroup(false)} />}
       {showPush && <SwadhyayPushModal onClose={() => setShowPush(false)} />}
       {!devoteeId && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          Your login isn’t linked to a devotee record yet, so Swadhyay can’t load or save your Bhajan/Shravan/Vanchan. Please ask an admin to link your mobile number to your devotee profile.
+        <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[12.5px] font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <Link2Off className="mt-0.5 h-4 w-4 shrink-0" /><span>Your login isn’t linked to a devotee record yet, so Swadhyay can’t load or save your Bhajan/Shravan/Vanchan. Please ask an admin to link your mobile number to your devotee profile.</span>
         </div>
       )}
       {isAdmin && (
         <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button onClick={() => setShowGroup(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
-            <BarChart3 className="h-4 w-4 text-[#FF862A]" /> Group report &amp; leaderboard
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-[12.5px] font-semibold text-text-main shadow-xs hover:border-primary">
+            <BarChart3 className="h-3.5 w-3.5 text-[#FF862A]" /> Group report &amp; leaderboard
           </button>
           <button onClick={() => setShowPush(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
-            <Bell className="h-4 w-4 text-[#FF862A]" /> Send Swadhyay reminder
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-[12.5px] font-semibold text-text-main shadow-xs hover:border-primary">
+            <Bell className="h-3.5 w-3.5 text-[#FF862A]" /> Send Swadhyay reminder
           </button>
         </div>
       )}
@@ -369,8 +371,8 @@ export default function SwadhyayPage({ user }) {
             <div className="flex items-center gap-1.5 rounded-xl bg-white/10 p-1 backdrop-blur">
               <button onClick={() => shiftDate(-1)} aria-label="Previous day"
                 className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 hover:bg-white/25 active:scale-95"><ChevronLeft className="h-6 w-6" /></button>
-              <label className="relative grid min-w-[84px] place-items-center px-2 py-1 text-sm font-black">
-                {dateLabel}
+              <label className="relative flex min-w-[84px] items-center justify-center gap-1 px-2 py-1 text-[13px] font-semibold">
+                <CalendarDays className="h-3.5 w-3.5 text-[#FF862A]" />{dateLabel}
                 <input type="date" value={date} max={todayISO()} onChange={(e) => e.target.value && setDate(e.target.value)}
                   className="absolute inset-0 cursor-pointer opacity-0" title="Pick a date" />
               </label>
@@ -379,16 +381,17 @@ export default function SwadhyayPage({ user }) {
             </div>
           </div>
           <div className="mt-2 flex items-end gap-3">
-            <p className="text-5xl font-black leading-none">{fmtMin(totalToday)}</p>
-            <p className="mb-1 text-sm font-semibold text-white/70">{isToday ? 'today' : dateLabel}</p>
+            <p className="text-5xl font-semibold leading-none">{fmtMin(totalToday)}</p>
+            <p className="mb-1 flex items-center gap-1 text-[12.5px] font-medium text-white/70"><Clock className="h-3.5 w-3.5" />{isToday ? 'today' : dateLabel}</p>
           </div>
           <div className="mt-3 flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-semibold backdrop-blur">
               <Flame className={`h-3.5 w-3.5 ${streak > 0 ? 'text-orange-400' : 'text-white/50'}`} /> {streak} day streak
             </span>
           </div>
           {/* Last 7 days */}
-          <div className="mt-4 flex items-end justify-between gap-1.5">
+          <p className="mt-4 flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-white/60"><BarChart3 className="h-3 w-3" />Last 7 days</p>
+          <div className="mt-2 flex items-end justify-between gap-1.5">
             {week.map((w, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1">
                 <div className="flex h-14 w-full items-end">
@@ -405,16 +408,16 @@ export default function SwadhyayPage({ user }) {
       {/* Month calendar view — tap any day to log/view it (green = logged). */}
       <div className="mt-4">
         <button onClick={() => setShowCal((v) => !v)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
-          📅 {showCal ? 'Hide calendar' : 'Calendar view'}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-[12.5px] font-semibold text-text-main shadow-xs hover:border-primary">
+          <CalendarDays className="h-3.5 w-3.5 text-primary" /> {showCal ? 'Hide calendar' : 'Calendar view'}
         </button>
         {showCal && (
           <div className="mt-3 rounded-xl border border-border-light bg-surface p-4 shadow-xs">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-black text-text-main">{calLabel}</h3>
+              <SectionTitle icon={CalendarDays} tone="green" title={calLabel} className="min-w-0 flex-1" />
               <div className="flex items-center gap-1">
                 <button onClick={() => shiftCalMonth(-1)} aria-label="Previous month" className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-bg-base text-text-main hover:border-primary"><ChevronLeft className="h-4 w-4" /></button>
-                <button onClick={() => { const d = new Date(); setCalCursor(new Date(d.getFullYear(), d.getMonth(), 1)); setDate(todayISO()); }} className="rounded-xl border border-border-light bg-bg-base px-3 py-2 text-xs font-bold text-text-main hover:border-primary">Today</button>
+                <button onClick={() => { const d = new Date(); setCalCursor(new Date(d.getFullYear(), d.getMonth(), 1)); setDate(todayISO()); }} className="flex items-center gap-1 rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[11.5px] font-semibold text-text-main hover:border-primary"><Sun className="h-3.5 w-3.5 text-primary" />Today</button>
                 <button onClick={() => shiftCalMonth(1)} aria-label="Next month" className="grid h-9 w-9 place-items-center rounded-xl border border-border-light bg-bg-base text-text-main hover:border-primary"><ChevronRight className="h-4 w-4" /></button>
               </div>
             </div>
@@ -437,7 +440,7 @@ export default function SwadhyayPage({ user }) {
                 );
               })}
             </div>
-            <p className="mt-2 text-center text-[11px] text-text-muted">Tap a day to log or edit it. <span className="text-emerald-600 font-bold">Green</span> = Swadhyay logged.</p>
+            <p className="mt-2 flex flex-wrap items-center justify-center gap-1 text-center text-[11px] text-text-muted"><Info className="h-3 w-3 shrink-0" />Tap a day to log or edit it. <span className="text-emerald-600 font-bold">Green</span> = Swadhyay logged.</p>
           </div>
         )}
       </div>
@@ -450,19 +453,19 @@ export default function SwadhyayPage({ user }) {
             return (
               <div key={p.key} className="rounded-xl border border-border-light bg-surface p-5 shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${p.from} ${p.to} text-white shadow-md`}>
-                    <Icon className="h-6 w-6" />
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${p.from} ${p.to} text-white shadow-md`}>
+                    <Icon className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-base font-black text-text-main leading-tight">{p.label}</p>
+                    <p className="text-[14px] font-semibold text-text-main leading-tight">{p.label}</p>
                     <p className="text-[11px] font-semibold text-text-muted">{p.sub}</p>
                   </div>
                   <div className={`flex items-baseline gap-1 ${p.text}`}>
                     <input type="number" inputMode="numeric" min="0" value={val}
                       onChange={(e) => set(p.key, Math.max(0, parseInt(e.target.value || '0', 10) || 0))}
                       onFocus={(e) => e.target.select()}
-                      className="w-16 rounded-lg bg-transparent text-right text-2xl font-black outline-none focus:bg-bg-base" />
-                    <span className="text-xs font-bold">min</span>
+                      className="w-16 rounded-lg bg-transparent text-right text-2xl font-semibold outline-none focus:bg-bg-base" />
+                    <span className="flex items-center gap-0.5 text-[11px] font-semibold"><Timer className="h-3 w-3" />min</span>
                   </div>
                 </div>
 
@@ -473,7 +476,7 @@ export default function SwadhyayPage({ user }) {
                     <div className="flex gap-1.5">
                       {QUICK.map((q) => (
                         <button key={q} onClick={() => set(p.key, val === q ? 0 : q)}
-                          className={`shrink-0 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${val === q ? `bg-gradient-to-br ${p.from} ${p.to} text-white shadow` : `${p.soft} ${p.text}`}`}>
+                          className={`shrink-0 rounded-lg px-3 py-2 text-[12.5px] font-semibold transition-colors ${val === q ? `bg-gradient-to-br ${p.from} ${p.to} text-white shadow` : `${p.soft} ${p.text}`}`}>
                           {q}
                         </button>
                       ))}
@@ -485,12 +488,12 @@ export default function SwadhyayPage({ user }) {
                 {/* Bhajan: which time of day */}
                 {p.key === 'bhajanMin' && (
                   <div className="mt-3">
-                    <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">Which time?</p>
+                    <p className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><Clock className="h-3 w-3" />Which time?</p>
                     <div className="flex flex-wrap gap-1.5">
                       {TIME_SLOTS.map((t) => (
                         <button key={t} onClick={() => set('bhajanTime', form.bhajanTime === t ? '' : t)}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${form.bhajanTime === t ? 'border-rose-500 bg-rose-500 text-white' : 'border-border-light bg-bg-base text-text-muted'}`}>
-                          {t}
+                          className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${form.bhajanTime === t ? 'border-rose-500 bg-rose-500 text-white' : 'border-border-light bg-bg-base text-text-muted'}`}>
+                          {React.createElement(SLOT_ICON[t] || Clock, { className: 'h-3 w-3' })}{t}
                         </button>
                       ))}
                     </div>
@@ -506,12 +509,12 @@ export default function SwadhyayPage({ user }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-light bg-surface/90 p-3 backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex max-w-[1100px] items-center gap-3">
           <div className="flex-1">
-            <p className="text-[11px] font-semibold text-text-muted">{isToday ? "Today's total" : dateLabel + ' total'}</p>
-            <p className="text-lg font-black text-text-main leading-none">{fmtMin(totalToday)}</p>
+            <p className="flex items-center gap-1 text-[11px] font-medium text-text-muted"><Timer className="h-3 w-3" />{isToday ? "Today's total" : dateLabel + ' total'}</p>
+            <p className="text-lg font-semibold text-text-main leading-none">{fmtMin(totalToday)}</p>
           </div>
           <button onClick={save} disabled={saving}
-            className={`flex items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-sm font-black text-white shadow-lg transition-all active:scale-[0.98] disabled:opacity-60 ${saved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#E56F18] to-[#FF862A]'}`}>
-            {saved ? <><Check className="h-5 w-5" /> Saved!</> : saving ? 'Saving…' : 'Save Swadhyay'}
+            className={`flex items-center justify-center gap-2 rounded-lg px-8 py-3.5 text-[13px] font-semibold text-white shadow-lg transition-all active:scale-[0.98] disabled:opacity-60 ${saved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#E56F18] to-[#FF862A]'}`}>
+            {saved ? <><Check className="h-4 w-4" /> Saved!</> : saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Save className="h-4 w-4" /> Save Swadhyay</>}
           </button>
         </div>
       </div>

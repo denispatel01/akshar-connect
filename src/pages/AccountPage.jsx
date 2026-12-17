@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Phone, ShieldCheck, Lock, KeyRound, Check, AlertCircle, UserCircle, Pencil, Bell } from 'lucide-react';
+import { Phone, ShieldCheck, Shield, Lock, KeyRound, Check, AlertCircle, UserCircle, Pencil, Bell, BellRing, User, IdCard, Settings, Info, Save, Loader2, Hash, Smartphone } from 'lucide-react';
+import { SectionTitle, ListCard, ListRow } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import PinDigitInput from '../components/PinDigitInput';
 import { enablePush, pushPermission } from '../services/pushService';
@@ -62,34 +63,40 @@ export default function AccountPage({ user, setActivePage }) {
 
       {/* ── Section 1 · My Details ───────────────────────────────────────── */}
       <section className="mt-6">
-        <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">My Details</h2>
-        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
+        <SectionTitle icon={IdCard} tone="orange" title="My Details" sub="Who you are signed in as" className="mb-3" />
+        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2">
           {/* Identity */}
-          <div className="flex items-center gap-4 rounded-xl border border-border-light bg-surface p-6 shadow-xs">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary text-white text-xl font-black">{initials}</div>
-            <div className="min-w-0">
-              <p className="truncate text-lg font-bold text-text-main">{user?.name || 'Devotee'}</p>
-              <p className="flex items-center gap-1.5 text-sm text-text-muted"><Phone className="h-3.5 w-3.5" /> +91 {user?.mobile || '—'}</p>
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                <ShieldCheck className="h-3 w-3" /> {user?.role || 'Devotee'}
-              </span>
+          <div className="rounded-xl border border-border-light bg-surface">
+            <div className="flex items-center gap-3 border-b border-border-light p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-[15px] font-semibold text-white">{initials}</div>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-text-main"><User className="h-3.5 w-3.5 text-text-muted" /> {user?.name || 'Devotee'}</p>
+                <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10.5px] font-semibold text-primary">
+                  <ShieldCheck className="h-3 w-3" /> {user?.role || 'Devotee'}
+                </span>
+              </div>
+            </div>
+            <div className="divide-y divide-border-light">
+              <ListRow icon={User} tone="orange" title={user?.name || 'Devotee'} sub="Name" />
+              <ListRow icon={Phone} tone="green" title={<>+91 {user?.mobile || '—'}</>} sub="Mobile" />
+              <ListRow icon={Shield} tone="purple" title={user?.role || 'Devotee'} sub="Role" />
             </div>
           </div>
 
           {/* My devotee profile */}
-          <div className="flex flex-col rounded-xl border border-border-light bg-surface p-6 shadow-xs">
-            <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><UserCircle className="h-4 w-4 text-primary" /> My Profile</h3>
+          <div className="flex flex-col rounded-xl border border-border-light bg-surface p-4">
+            <SectionTitle icon={UserCircle} tone="blue" title="My Profile" sub="Your devotee record" />
             {myDevotee ? (
               <>
-                <p className="mt-2 flex-1 text-sm text-text-muted">Your devotee record — view your full details and edit your profile.</p>
-                <button onClick={openMyProfile}
-                  className="mt-3 inline-flex w-fit items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">
-                  <Pencil className="h-4 w-4" /> View / Edit My Profile
-                </button>
+                <p className="mt-2 flex flex-1 items-start gap-1.5 text-[12px] text-text-muted"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Your devotee record — view your full details and edit your profile.</p>
+                <ListCard className="mt-3">
+                  <ListRow icon={Pencil} tone="orange" title="View / Edit My Profile" sub="Open your full devotee profile" onClick={openMyProfile} />
+                </ListCard>
               </>
             ) : (
-              <p className="mt-2 text-sm text-text-muted">
-                No devotee record is linked to your mobile number. Ask an admin to add you to the directory with this mobile ({user?.mobile || '—'}) to enable your profile.
+              <p className="mt-2 flex items-start gap-1.5 text-[12px] text-text-muted">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                <span>No devotee record is linked to your mobile number. Ask an admin to add you to the directory with this mobile ({user?.mobile || '—'}) to enable your profile.</span>
               </p>
             )}
           </div>
@@ -97,50 +104,58 @@ export default function AccountPage({ user, setActivePage }) {
       </section>
 
       {/* ── Section 2 · Account Settings ─────────────────────────────────── */}
-      <section className="mt-8">
-        <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Account Settings</h2>
+      <section className="mt-7">
+        <SectionTitle icon={Settings} tone="purple" title="Account Settings" sub="Notifications, password and PIN" className="mb-3" />
 
         {msg && (
-          <div className={`mb-4 flex items-center gap-2.5 rounded-xl border p-3 text-sm font-semibold ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+          <div className={`mb-3 flex items-center gap-2 rounded-xl border p-3 text-[12px] font-semibold ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300' : 'border-red-200 bg-red-50 text-red-600 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-300'}`}>
             {msg.type === 'ok' ? <Check className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />}
             {msg.text}
           </div>
         )}
 
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {/* Notifications */}
           <NotificationCard user={user} />
 
           {/* Change password */}
-          <form onSubmit={savePassword} className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
-            <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><Lock className="h-4 w-4 text-primary" /> Change Password</h3>
-            <div className="space-y-3">
-              <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="New password"
-                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
-              <input type="password" value={pw2} onChange={e => setPw2(e.target.value)} placeholder="Confirm new password"
-                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+          <form onSubmit={savePassword} className="space-y-3 rounded-xl border border-border-light bg-surface p-4">
+            <SectionTitle icon={Lock} tone="orange" title="Change Password" sub="Used to sign in on the web" />
+            <div className="space-y-2.5">
+              <label className="block">
+                <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><KeyRound className="h-3 w-3" /> New password</span>
+                <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="New password"
+                  className="w-full rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] text-text-main outline-none focus:border-primary" />
+              </label>
+              <label className="block">
+                <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><ShieldCheck className="h-3 w-3" /> Confirm new password</span>
+                <input type="password" value={pw2} onChange={e => setPw2(e.target.value)} placeholder="Confirm new password"
+                  className="w-full rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] text-text-main outline-none focus:border-primary" />
+              </label>
             </div>
             <button type="submit" disabled={busy}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               {busy ? 'Saving…' : 'Update Password'}
             </button>
           </form>
 
           {/* Change PIN */}
-          <form onSubmit={savePin} className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
-            <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><KeyRound className="h-4 w-4 text-primary" /> Change 6-Digit PIN</h3>
-            <div className="space-y-3">
+          <form onSubmit={savePin} className="space-y-3 rounded-xl border border-border-light bg-surface p-4">
+            <SectionTitle icon={KeyRound} tone="teal" title="Change 6-Digit PIN" sub="Quick sign-in on this device" />
+            <div className="space-y-2.5">
               <div>
-                <span className="mb-1.5 block text-xs font-bold text-text-muted">New PIN</span>
+                <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Hash className="h-3 w-3" /> New PIN</span>
                 <PinDigitInput length={6} value={pin} onChange={setPin} masked />
               </div>
               <div>
-                <span className="mb-1.5 block text-xs font-bold text-text-muted">Confirm PIN</span>
+                <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><ShieldCheck className="h-3 w-3" /> Confirm PIN</span>
                 <PinDigitInput length={6} value={pin2} onChange={setPin2} masked />
               </div>
             </div>
             <button type="submit" disabled={busy}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               {busy ? 'Saving…' : 'Update PIN'}
             </button>
           </form>
@@ -176,21 +191,21 @@ function NotificationCard({ user }) {
 
   const on = perm === 'granted';
   return (
-    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-3">
-      <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><Bell className="h-4 w-4 text-primary" /> Notifications</h3>
-      <p className="text-sm text-text-muted">Get announcements from the Mandal as notifications on this device.</p>
+    <div className="space-y-3 rounded-xl border border-border-light bg-surface p-4">
+      <SectionTitle icon={Bell} tone="amber" title="Notifications" sub="Mandal announcements" />
+      <p className="flex items-start gap-1.5 text-[12px] text-text-muted"><BellRing className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Get announcements from the Mandal as notifications on this device.</p>
       {on ? (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[12px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
           <Check className="h-4 w-4" /> Notifications are enabled on this device.
         </div>
       ) : (
         <button onClick={enable} disabled={busy}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">
-          <Bell className="h-4 w-4" /> {busy ? 'Enabling…' : 'Enable Notifications'}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-60">
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Bell className="h-3.5 w-3.5" />} {busy ? 'Enabling…' : 'Enable Notifications'}
         </button>
       )}
-      {msg && <p className="text-xs font-semibold text-text-muted">{msg}</p>}
-      <p className="text-[11px] text-text-muted">iPhone: open the app from your Home Screen icon for notifications to work.</p>
+      {msg && <p className="flex items-start gap-1.5 text-[11.5px] font-semibold text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /> {msg}</p>}
+      <p className="flex items-start gap-1.5 text-[11px] text-text-muted"><Smartphone className="mt-0.5 h-3 w-3 shrink-0" /> iPhone: open the app from your Home Screen icon for notifications to work.</p>
     </div>
   );
 }

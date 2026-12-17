@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Activity, User, Users } from 'lucide-react';
+import { Activity, User, Users, History } from 'lucide-react';
+import { SectionTitle } from '../components/Kit';
 import ActivityFeed from '../components/ActivityFeed';
 
 // "Activity" — every user sees their own actions; an Admin can switch to see
@@ -15,20 +16,23 @@ export default function ActivityPage({ user }) {
         <PageTitle emoji="📋" title="Activity" sub={<>{scope === 'all' ? "Everyone's actions across the Mandal — adds, edits, follow-ups, logins and more." : "Everything you've done in the app — adds, edits, follow-ups, logins and more."}</>} />
 
         {isAdmin && (
-          <div className="inline-flex shrink-0 rounded-xl border border-border-light bg-bg-base p-1 text-sm font-bold">
+          <div className="inline-flex shrink-0 rounded-lg border border-border-light bg-bg-base p-0.5 text-[12px] font-semibold">
             <button onClick={() => setScope('mine')}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 transition-colors ${scope === 'mine' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
-              <User className="h-4 w-4" /> My activity
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${scope === 'mine' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
+              <User className="h-3.5 w-3.5" /> My activity
             </button>
             <button onClick={() => setScope('all')}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 transition-colors ${scope === 'all' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
-              <Users className="h-4 w-4" /> Everyone
+              className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${scope === 'all' ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
+              <Users className="h-3.5 w-3.5" /> Everyone
             </button>
           </div>
         )}
       </div>
 
-      <div className="mt-5 rounded-xl border border-border-light bg-surface p-5 sm:p-6 shadow-xs">
+      <div className="mt-5 rounded-xl border border-border-light bg-surface p-4 sm:p-5">
+        <SectionTitle icon={scope === 'all' ? Activity : History} tone={scope === 'all' ? 'blue' : 'orange'}
+          title={scope === 'all' ? "Everyone's activity" : 'My activity'}
+          sub={scope === 'all' ? 'All actions across the Mandal' : 'Your recent actions'} className="mb-3" />
         <ActivityFeed key={scope} mine={scope === 'mine'} />
       </div>
     </div>

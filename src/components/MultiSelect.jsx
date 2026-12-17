@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 
 // Shared multi-select dropdown (checkbox list) with Select all / Clear.
 // `options` is an array of strings or { value, label }. `selected` is value[].
-export default function MultiSelect({ label, options, selected, onChange }) {
+export default function MultiSelect({ label, icon: Icon, options, selected, onChange }) {
   const [open, setOpen] = useState(false);
   const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
   const toggle = (v) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
@@ -15,8 +15,8 @@ export default function MultiSelect({ label, options, selected, onChange }) {
   return (
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)}
-        className={`w-full flex items-center justify-between gap-1 rounded-xl border px-3 py-2 text-xs font-semibold outline-none ${selected.length ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-bg-base text-text-muted'}`}>
-        <span className="truncate">{text}</span>
+        className={`w-full flex items-center justify-between gap-1 rounded-lg border px-2.5 py-1.5 text-[11.5px] font-medium outline-none ${selected.length ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-main'}`}>
+        <span className="flex min-w-0 items-center gap-1.5">{Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-text-muted" />}<span className="truncate">{text}</span></span>
         <ChevronDown className="h-3.5 w-3.5 shrink-0" />
       </button>
       {open && (

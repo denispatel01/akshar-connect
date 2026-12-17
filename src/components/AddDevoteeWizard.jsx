@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ChevronLeft, ChevronRight, Check, Camera, Phone, MapPin, User, UserCheck, AlertTriangle, UserPlus, Save, Calendar } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Check, Camera, Phone, MapPin, User, UserCheck, AlertTriangle, UserPlus, Save, Calendar,
+  Cake, Mail, Home, Briefcase, GraduationCap, Droplet, Users, Tag, Hash, MessageCircle, Map as MapIcon, HeartHandshake, BookOpen, Library, School,
+  Wrench, Building2, Hourglass, Sparkles, Baby, Sprout, HandHeart, Link2, StickyNote, UserCog, Smartphone, CalendarCheck, CalendarHeart,
+  ClipboardList, Eye, Info, Trash2, Loader2, Contact, Crown, CheckCheck, ListChecks, Send, ClipboardCheck, Award, Truck, Signal, Search, CircleCheck, PieChart } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { devoteeMatches } from '../utils/search';
 import {
@@ -24,7 +27,7 @@ const blank = () => ({
   familyId: '', type: 'Primary', relation: 'Self', dateOfJoining: todayISO(), oldNew: 'New',
 });
 
-const inputCls = 'w-full rounded-xl border border-border-light bg-surface px-4 py-3 text-sm font-semibold text-text-main outline-none transition-colors placeholder:font-medium placeholder:text-text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/15';
+const inputCls = 'w-full rounded-lg border border-border-light bg-surface px-3.5 py-2.5 text-[13px] font-medium text-text-main outline-none transition-colors placeholder:font-medium placeholder:text-text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 // Colorful section cards (#56) — each step section gets its own soft gradient wash
 // and matching border so the Add form isn't a wall of white. Dark mode falls back
@@ -41,11 +44,26 @@ const CARD = {
   profession: `${CARD_BASE} from-violet-50 to-fuchsia-50 border-violet-200/70 ${DARK_CARD}`,
   family:     `${CARD_BASE} from-rose-50 to-pink-50 border-rose-200/70 ${DARK_CARD}`,
 };
-const Label = ({ children, req }) => (
-  <label className="block text-sm font-bold text-text-main mb-1.5">
-    {children}{req && <span className="text-red-500"> *</span>}
+// Field label with a small icon tile. The wizard is force-rendered LIGHT, so the
+// tile uses light-only colours on purpose (no dark: variants).
+const Label = ({ children, req, icon: Icon }) => (
+  <label className="mb-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-text-main">
+    {Icon && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#FDF3E8] text-[#C2620F]"><Icon className="h-3 w-3" /></span>}
+    <span>{children}{req && <span className="text-red-500"> *</span>}</span>
   </label>
 );
+// Section heading: coloured icon tile + title (light-only colours; see above).
+const HEAD_TONE = {
+  orange: 'bg-orange-100 text-orange-700', sky: 'bg-sky-100 text-sky-700', emerald: 'bg-emerald-100 text-emerald-700',
+  violet: 'bg-violet-100 text-violet-700', rose: 'bg-rose-100 text-rose-700', slate: 'bg-slate-100 text-slate-600',
+};
+const SecHead = ({ icon: Icon, tone = 'orange', children, className = '' }) => (
+  <h3 className={`flex items-center gap-2 text-[14px] font-semibold text-text-main ${className}`}>
+    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${HEAD_TONE[tone] || HEAD_TONE.orange}`}><Icon className="h-3.5 w-3.5" /></span>
+    {children}
+  </h3>
+);
+const CAT_ICON = { invitations: Send, seva: HandHeart, attendance: ClipboardCheck, classification: Award, logistics: Truck, reachability: Signal };
 
 // Small searchable family-head picker.
 function HeadPicker({ heads, value, onChange }) {
@@ -61,12 +79,12 @@ function HeadPicker({ heads, value, onChange }) {
         onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="Search head by name or area…" className={inputCls} />
       {open && (
         <div className="absolute z-30 mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
-          {value ? <button type="button" onMouseDown={(e) => { e.preventDefault(); onChange(''); setOpen(false); }} className="block w-full text-left px-3 py-2 text-xs font-bold text-red-500 hover:bg-bg-base border-b border-border-light">Clear</button> : null}
-          {matches.length === 0 && <p className="px-3 py-2 text-xs font-semibold text-text-muted">No matching head</p>}
+          {value ? <button type="button" onMouseDown={(e) => { e.preventDefault(); onChange(''); setOpen(false); }} className="flex w-full items-center gap-1 text-left px-3 py-2 text-[11.5px] font-semibold text-red-500 hover:bg-bg-base border-b border-border-light"><X className="h-3 w-3" />Clear</button> : null}
+          {matches.length === 0 && <p className="flex items-center gap-1 px-3 py-2 text-[11.5px] font-semibold text-text-muted"><Search className="h-3 w-3" />No matching head</p>}
           {matches.map((h) => (
             <button type="button" key={h.familyId} onMouseDown={(e) => { e.preventDefault(); onChange(h.familyId); setOpen(false); }}
-              className={`block w-full text-left px-3 py-2 text-sm hover:bg-bg-base ${h.familyId === value ? 'bg-primary/5 font-bold text-primary' : 'text-text-main'}`}>
-              {h.name}{h.area ? <span className="text-text-muted"> — {h.area}</span> : null}
+              className={`flex w-full items-center gap-1.5 text-left px-3 py-2 text-[12.5px] hover:bg-bg-base ${h.familyId === value ? 'bg-primary/5 font-semibold text-primary' : 'text-text-main'}`}>
+              <Crown className="h-3 w-3 shrink-0 text-text-muted" />{h.name}{h.area ? <span className="text-text-muted"> — {h.area}</span> : null}
             </button>
           ))}
         </div>
@@ -149,7 +167,7 @@ function Combo({ options, value, onChange, placeholder, capitalize }) {
         <div className="absolute z-30 mt-1 w-full max-h-52 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
           {matches.map((o) => (
             <button type="button" key={o} onMouseDown={(e) => { e.preventDefault(); onChange(o); setQ(o); setOpen(false); }}
-              className="block w-full text-left px-3 py-2 text-sm text-text-main hover:bg-bg-base">{o}</button>
+              className="block w-full text-left px-3 py-2 text-[12.5px] text-text-main hover:bg-bg-base">{o}</button>
           ))}
         </div>
       )}
@@ -347,7 +365,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
   const avatar = form.photo || 'https://ui-avatars.com/api/?background=003158&color=fff&bold=true&size=128&name=' + encodeURIComponent(fullName || '?');
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex flex-col"
+    <div className="force-light fixed inset-0 z-[60] flex flex-col"
       style={{
         // Light-blue background, and force the LIGHT theme for the whole wizard
         // (override the theme tokens) so it stays light even in dark mode.
@@ -366,14 +384,15 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
         <div className="mx-auto w-full max-w-3xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button type="button" onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border-light bg-surface text-text-main hover:bg-bg-base hover:border-primary transition-colors">
-              <ChevronLeft className="h-5 w-5" />
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border-light bg-surface text-text-main hover:bg-bg-base hover:border-primary transition-colors">
+              <ChevronLeft className="h-4 w-4" />
             </button>
-            <h2 className="text-lg sm:text-xl font-black text-text-main truncate">{isEdit ? 'Edit Devotee' : 'Add New Devotee'}</h2>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDF3E8] text-[#C2620F]">{isEdit ? <UserCog className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}</span>
+            <h2 className="text-[16px] sm:text-[17px] font-semibold text-text-main truncate">{isEdit ? 'Edit Devotee' : 'Add New Devotee'}</h2>
           </div>
           <button type="button" onClick={onClose}
-            className="shrink-0 rounded-xl border border-border-light bg-surface px-4 sm:px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base hover:border-primary transition-colors">
-            Cancel
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 sm:px-4 py-2 text-[12.5px] font-semibold text-text-main hover:bg-bg-base hover:border-primary transition-colors">
+            <X className="h-3.5 w-3.5" /> Cancel
           </button>
         </div>
 
@@ -386,7 +405,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
               <React.Fragment key={s}>
                 <button type="button" onClick={() => (i < step || canNext) && setStep(i)}
                   className="flex flex-col items-center gap-1.5 w-16 sm:w-20 shrink-0 focus:outline-none">
-                  <span className={`text-[10px] sm:text-[11px] font-bold text-center leading-tight ${active ? 'text-[#E5741F]' : 'text-text-muted'}`}>{s}</span>
+                  <span className={`inline-flex items-center gap-0.5 text-[10px] sm:text-[11px] font-semibold text-center leading-tight ${active ? 'text-[#E5741F]' : 'text-text-muted'}`}>{React.createElement([User, Contact, HandHeart, Eye][i] || User, { className: 'h-3 w-3' })}{s}</span>
                   <span className={`grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full text-[11px] sm:text-xs font-black transition-all
                     ${active
                       ? 'bg-[#FF862A] text-white ring-4 ring-[#FF862A]/20 shadow-md'
@@ -411,43 +430,43 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
           <div className="h-1.5 flex-1 rounded-full bg-border-light overflow-hidden">
             <div className="h-full rounded-full bg-gradient-to-r from-[#FF9D52] to-[#E5741F] transition-all duration-300" style={{ width: completionPct + '%' }} />
           </div>
-          <span className="text-[11px] font-bold text-text-muted shrink-0">{completionPct}% complete</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-text-muted"><PieChart className="h-3 w-3" />{completionPct}% complete</span>
         </div>
       </div>
 
-      {savedMsg && <div className="shrink-0 bg-emerald-50 text-emerald-700 text-xs font-bold px-4 py-2 border-b border-emerald-200">{savedMsg}</div>}
+      {savedMsg && <div className="flex shrink-0 items-center gap-1.5 bg-emerald-50 text-emerald-700 text-[12px] font-semibold px-4 py-2 border-b border-emerald-200"><CircleCheck className="h-3.5 w-3.5" />{savedMsg}</div>}
 
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl p-4 sm:p-6 space-y-4" data-enter-nav onKeyDown={focusNextOnEnter}>
 
           {step === 0 && (
             <div className={CARD.basics}>
-              <h3 className="flex items-center gap-2 text-lg font-black text-orange-700">👤 {SECTION_TITLE[0]}</h3>
+              <SecHead icon={User} tone="orange">{SECTION_TITLE[0]}</SecHead>
 
               {/* FIRST: head or member? A member picks their family head here, which
                   pre-fills address / area / karyakarta / surname before anything else. */}
               <div className="rounded-xl border border-rose-200/70 bg-gradient-to-br from-rose-50 to-pink-50 p-4 space-y-3">
-                <Label>👨‍👩‍👧 Is this a family head or a member?</Label>
+                <Label icon={Users}>Is this a family head or a member?</Label>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={setHeadMode}
-                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${!isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
-                    <span className="text-lg">🏠</span> Family Head
+                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-[12.5px] font-semibold transition-all ${!isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                    <Home className="h-4 w-4" /> Family Head
                   </button>
                   <button type="button" onClick={setMemberMode}
-                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
-                    <span className="text-lg">👥</span> Family Member
+                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-[12.5px] font-semibold transition-all ${isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                    <Users className="h-4 w-4" /> Family Member
                   </button>
                 </div>
                 {isMemberMode && (
                   <div className="space-y-2">
-                    <Label>Family Head</Label>
+                    <Label icon={Crown}>Family Head</Label>
                     <HeadPicker heads={familyHeads} value={form.familyId} onChange={onHeadChange} />
                     {form.familyId && (
                       <>
                         <select value={form.relation} onChange={(e) => set({ relation: e.target.value })} className={inputCls}>
                           <option value="">— Relation to head —</option>{RELATIONS.filter((r) => r !== 'Self').map((r) => <option key={r} value={r}>{r}</option>)}
                         </select>
-                        <p className="text-[10px] font-semibold text-text-muted">✓ Address, area, karyakarta &amp; surname were pre-filled from the family head — edit anywhere if needed.</p>
+                        <p className="flex items-start gap-1 text-[10.5px] font-semibold text-text-muted"><CheckCheck className="h-3 w-3 shrink-0 text-emerald-600" /> Address, area, karyakarta &amp; surname were pre-filled from the family head — edit anywhere if needed.</p>
                       </>
                     )}
                   </div>
@@ -458,34 +477,34 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                 <img src={avatar} alt="" className="h-20 w-20 rounded-xl object-cover border-2 border-border-light bg-surface" />
                 <div>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPhotoFile(e.target.files && e.target.files[0])} />
-                  <button type="button" onClick={() => fileRef.current && fileRef.current.click()} className="inline-flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-2 text-xs font-bold text-text-main hover:border-primary">
-                    <Camera className="h-4 w-4" /> {form.photo ? '📷 Change photo' : '📷 Upload photo'}
+                  <button type="button" onClick={() => fileRef.current && fileRef.current.click()} className="inline-flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-2 text-[12px] font-semibold text-text-main hover:border-primary">
+                    <Camera className="h-3.5 w-3.5" /> {form.photo ? 'Change photo' : 'Upload photo'}
                   </button>
-                  {form.photo && <button type="button" onClick={() => set({ photo: '' })} className="ml-2 text-xs font-bold text-red-500">Remove</button>}
-                  <p className="mt-1 text-[10px] text-text-muted">Auto-cropped to a square. Uploads to Drive in the background.</p>
+                  {form.photo && <button type="button" onClick={() => set({ photo: '' })} className="ml-2 inline-flex items-center gap-1 text-[12px] font-semibold text-red-500"><Trash2 className="h-3.5 w-3.5" />Remove</button>}
+                  <p className="mt-1 flex items-center gap-1 text-[10.5px] text-text-muted"><Info className="h-3 w-3 shrink-0" />Auto-cropped to a square. Uploads to Drive in the background.</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div><Label req>First Name</Label><input value={form.firstName} onChange={setCap('firstName')} placeholder="Enter first name" className={inputCls} /></div>
-                <div><Label>Middle Name</Label><input value={form.middleName} onChange={setCap('middleName')} placeholder="Enter middle name" className={inputCls} /></div>
-                <div><Label>Last Name</Label><input value={form.lastName} onChange={setCap('lastName')} placeholder="Enter surname" className={inputCls} /></div>
-                <div><Label>Date of Birth</Label><DobField value={form.dob} onChange={(v) => set({ dob: v })} /></div>
-                <div><Label req={needMobile}>Mobile Number {!needMobile && <span className="font-semibold text-text-muted">(optional)</span>}</Label>
+                <div><Label req icon={User}>First Name</Label><input value={form.firstName} onChange={setCap('firstName')} placeholder="Enter first name" className={inputCls} /></div>
+                <div><Label icon={User}>Middle Name</Label><input value={form.middleName} onChange={setCap('middleName')} placeholder="Enter middle name" className={inputCls} /></div>
+                <div><Label icon={Users}>Last Name</Label><input value={form.lastName} onChange={setCap('lastName')} placeholder="Enter surname" className={inputCls} /></div>
+                <div><Label icon={Cake}>Date of Birth</Label><DobField value={form.dob} onChange={(v) => set({ dob: v })} /></div>
+                <div><Label req={needMobile} icon={Phone}>Mobile Number {!needMobile && <span className="font-semibold text-text-muted">(optional)</span>}</Label>
                   <input required={needMobile} inputMode="numeric" value={form.mobile} onChange={(e) => { set({ mobile: last10(e.target.value) }); setMobileErr(false); }} placeholder="10-digit mobile number" className={inputCls} />
-                  {mobileErr && <p className="mt-1 text-[11px] font-bold text-rose-600">A family head needs a 10-digit mobile. (Family members can be saved without one.)</p>}
+                  {mobileErr && <p className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-rose-600"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />A family head needs a 10-digit mobile. (Family members can be saved without one.)</p>}
                 </div>
-                <div><Label>Gender</Label>
+                <div><Label icon={Contact}>Gender</Label>
                   <select value={form.gender} onChange={(e) => set({ gender: e.target.value })} className={inputCls}>
                     <option value="">— Select —</option>{GENDERS.map((o) => <option key={o}>{o}</option>)}</select></div>
               </div>
               {dupMobile && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" /> A devotee with this mobile already exists: {dupMobile.name} ({dupMobile.id}).
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-800">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> A devotee with this mobile already exists: {dupMobile.name} ({dupMobile.id}).
                 </div>
               )}
               {dupNames.length > 0 && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" /> Same name already exists: {dupNames.map((d) => `${d.name} (${d.id})`).join(', ')}.
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-800">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> Same name already exists: {dupNames.map((d) => `${d.name} (${d.id})`).join(', ')}.
                 </div>
               )}
             </div>
@@ -495,50 +514,50 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
             const isBal = form.yuvakType === 'Bal';
             // A homemaker has no profession field / company — hide those inputs.
             const isHomemaker = form.profession === 'Homemaker';
-            const YT_META = { Ambrish: '🙏', Yuvak: '🧑', Bal: '🧒', New: '🌱' };
+            const YT_META = { Ambrish: HandHeart, Yuvak: User, Bal: Baby, New: Sprout };
             return (
             <div className="space-y-4">
               {/* Yuvak type — prominent, drives which fields show below */}
               <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-amber-50 p-5 shadow-xs">
-                <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-primary mb-3">🧑‍🤝‍🧑 Yuvak Type</h3>
+                <SecHead icon={Users} tone="orange" className="mb-3">Yuvak Type</SecHead>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {YUVAK_TYPES.map((t) => {
                     const on = form.yuvakType === t;
                     return (
                       <button type="button" key={t} onClick={() => set({ yuvakType: t })}
-                        className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all ${on ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
-                        <span className="text-xl">{YT_META[t] || '•'}</span>{t}
+                        className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-[12.5px] font-semibold transition-all ${on ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                        {React.createElement(YT_META[t] || Sparkles, { className: 'h-4 w-4' })}{t}
                       </button>
                     );
                   })}
                 </div>
-                {isBal && <p className="mt-2 text-[11px] font-bold text-primary">🧒 Bal selected — job/company fields are hidden; add their school grade below.</p>}
+                {isBal && <p className="mt-2 flex items-start gap-1 text-[11px] font-semibold text-primary"><Baby className="mt-0.5 h-3 w-3 shrink-0" /> Bal selected — job/company fields are hidden; add their school grade below.</p>}
               </div>
 
               {/* Contact & personal */}
               <div className={CARD.contact}>
-                <h3 className="flex items-center gap-2 text-lg font-black text-sky-700">📞 Contact & Personal</h3>
+                <SecHead icon={Contact} tone="sky">Contact & Personal</SecHead>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-sm font-bold text-text-main">💬 WhatsApp Number</label>
-                      <label className="flex items-center gap-1.5 text-[10px] font-bold text-text-muted cursor-pointer">
+                      <label className="flex items-center gap-1.5 text-[11.5px] font-semibold text-text-main"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#FDF3E8] text-[#C2620F]"><MessageCircle className="h-3 w-3" /></span>WhatsApp Number</label>
+                      <label className="flex items-center gap-1.5 text-[10.5px] font-semibold text-text-muted cursor-pointer">
                         <input type="checkbox" checked={waSame} onChange={(e) => { setWaSame(e.target.checked); if (e.target.checked) set({ whatsapp: form.mobile }); }} className="rounded" /> Same as mobile
                       </label>
                     </div>
                     <input inputMode="numeric" value={form.whatsapp} disabled={waSame} onChange={(e) => set({ whatsapp: last10(e.target.value) })} placeholder="10-digit WhatsApp number" className={inputCls + (waSame ? ' bg-bg-base opacity-80' : '')} />
                   </div>
-                  <div><Label>📧 Email</Label><input type="email" value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="name@example.com" className={inputCls} /></div>
-                  <div><Label>🗺️ Area</Label>
+                  <div><Label icon={Mail}>Email</Label><input type="email" value={form.email} onChange={(e) => set({ email: e.target.value })} placeholder="name@example.com" className={inputCls} /></div>
+                  <div><Label icon={MapIcon}>Area</Label>
                     <Combo options={areaOptions} value={form.area} onChange={(v) => set({ area: v })} placeholder="Select or type" capitalize /></div>
-                  <div><Label>🩸 Blood Group</Label>
+                  <div><Label icon={Droplet}>Blood Group</Label>
                     <select value={form.bloodGroup} onChange={(e) => set({ bloodGroup: e.target.value })} className={inputCls}>
                       <option value="">— Select —</option>{BLOOD_GROUPS.map((o) => <option key={o}>{o}</option>)}</select></div>
-                  <div><Label>💍 Marital Status</Label>
+                  <div><Label icon={HeartHandshake}>Marital Status</Label>
                     <select value={form.maritalStatus} onChange={(e) => set({ maritalStatus: e.target.value })} className={inputCls}>
                       <option value="">— Select —</option>{MARITAL_STATUS.map((o) => <option key={o}>{o}</option>)}</select></div>
                 </div>
-                <div><Label>📍 Address</Label><AutoResizeTextarea value={form.address} onChange={setCap('address')} minRows={2} className={inputCls} /></div>
+                <div><Label icon={MapPin}>Address</Label><AutoResizeTextarea value={form.address} onChange={setCap('address')} minRows={2} className={inputCls} /></div>
               </div>
 
               {/* Education — Bal & students see Grade; only non-Bal see college qualification */}
@@ -546,31 +565,31 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                 const showGrade = isBal || form.educationStatus === 'Pursuing';
                 return (
                   <div className={CARD.education}>
-                    <h3 className="flex items-center gap-2 text-lg font-black text-emerald-700">🎓 Education</h3>
+                    <SecHead icon={GraduationCap} tone="emerald">Education</SecHead>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {!isBal && (
-                        <div><Label>🎓 Qualification</Label>
+                        <div><Label icon={GraduationCap}>Qualification</Label>
                           <select value={form.qualification} onChange={(e) => set({ qualification: e.target.value })} className={inputCls}>
                             <option value="">— Select —</option>{QUALIFICATIONS.map((o) => <option key={o}>{o}</option>)}</select></div>
                       )}
                       {!isBal && (
-                        <div><Label>⏳ Education Status</Label>
+                        <div><Label icon={Hourglass}>Education Status</Label>
                           <select value={form.educationStatus} onChange={(e) => set({ educationStatus: e.target.value })} className={inputCls}>{EDUCATION_STATUS.map((o) => <option key={o}>{o}</option>)}</select></div>
                       )}
                       {showGrade && (
                         isBal ? (
-                          <div><Label>📘 Grade / Standard</Label>
+                          <div><Label icon={BookOpen}>Grade / Standard</Label>
                             {/* Stamp the date the grade is recorded so it can auto-advance by academic year (#138/#139). */}
                             <select value={form.grade} onChange={(e) => set({ grade: e.target.value, gradeAsOf: e.target.value ? todayISO() : '' })} className={inputCls}>
                               <option value="">— Select —</option>{GRADES.map((o) => <option key={o}>{o}</option>)}</select></div>
                         ) : (
-                          <div><Label>📘 Grade / Standard</Label><input value={form.grade} onChange={(e) => set({ grade: capWords(e.target.value), gradeAsOf: e.target.value ? todayISO() : '' })} placeholder="e.g. 8th std, FY B.Com" className={inputCls} /></div>
+                          <div><Label icon={BookOpen}>Grade / Standard</Label><input value={form.grade} onChange={(e) => set({ grade: capWords(e.target.value), gradeAsOf: e.target.value ? todayISO() : '' })} placeholder="e.g. 8th std, FY B.Com" className={inputCls} /></div>
                         )
                       )}
                       {!isBal && (
-                        <div><Label>📚 Education / Stream</Label><input value={form.education} onChange={setCap('education')} placeholder="e.g. B.Tech Computer" className={inputCls} /></div>
+                        <div><Label icon={Library}>Education / Stream</Label><input value={form.education} onChange={setCap('education')} placeholder="e.g. B.Tech Computer" className={inputCls} /></div>
                       )}
-                      <div><Label>🏫 School / College</Label><Combo options={schoolOptions} value={form.school} onChange={(v) => set({ school: v })} placeholder="Select or type" capitalize /></div>
+                      <div><Label icon={School}>School / College</Label><Combo options={schoolOptions} value={form.school} onChange={(v) => set({ school: v })} placeholder="Select or type" capitalize /></div>
                     </div>
                   </div>
                 );
@@ -579,13 +598,13 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
               {/* Profession — hidden for Bal (children) */}
               {!isBal && (
                 <div className={CARD.profession}>
-                  <h3 className="flex items-center gap-2 text-lg font-black text-violet-700">💼 Profession</h3>
+                  <SecHead icon={Briefcase} tone="violet">Profession</SecHead>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div><Label>💼 Profession</Label>
+                    <div><Label icon={Briefcase}>Profession</Label>
                       <select value={form.profession} onChange={(e) => set(e.target.value === 'Homemaker' ? { profession: e.target.value, professionField: '', companyName: '' } : { profession: e.target.value })} className={inputCls}>
                         <option value="">— Select —</option>{PROFESSIONS.map((o) => <option key={o}>{o}</option>)}</select></div>
-                    {!isHomemaker && <div><Label>🛠️ Field</Label><input value={form.professionField} onChange={setCap('professionField')} placeholder="e.g. Software Developer" className={inputCls} /></div>}
-                    {!isHomemaker && <div><Label>🏢 Company</Label><input value={form.companyName} onChange={setCap('companyName')} className={inputCls} /></div>}
+                    {!isHomemaker && <div><Label icon={Wrench}>Field</Label><input value={form.professionField} onChange={setCap('professionField')} placeholder="e.g. Software Developer" className={inputCls} /></div>}
+                    {!isHomemaker && <div><Label icon={Building2}>Company</Label><input value={form.companyName} onChange={setCap('companyName')} className={inputCls} /></div>}
                   </div>
                 </div>
               )}
@@ -595,20 +614,20 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
 
           {step === 2 && (
             <div className={CARD.family}>
-              <h3 className="flex items-center gap-2 text-lg font-black text-rose-700">🙏 {SECTION_TITLE[2]}</h3>
+              <SecHead icon={HandHeart} tone="rose">{SECTION_TITLE[2]}</SecHead>
               {form.familyId && headName && (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
-                  <span className="text-base">👨‍👩‍👧</span> {form.relation || 'Member'} of {headName} — set on step 1.
+                <div className="flex items-center gap-2 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-700">
+                  <Users className="h-3.5 w-3.5 shrink-0" /> {form.relation || 'Member'} of {headName} — set on step 1.
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div><Label>Follow-up Karyakarta</Label>
+                <div><Label icon={UserCheck}>Follow-up Karyakarta</Label>
                   <Combo options={karyakartaOptions} value={form.followupKaryakarta} placeholder="Select or type"
                     onChange={(name) => set({ followupKaryakarta: name, followupKaryakartaMobile: karyakartaMobileFor(name) || (karyakartaOptions.includes(name) ? '' : form.followupKaryakartaMobile) })} /></div>
-                <div><Label>Karyakarta Mobile</Label><input inputMode="numeric" value={form.followupKaryakartaMobile} onChange={(e) => set({ followupKaryakartaMobile: last10(e.target.value) })} placeholder="Auto-fills on select" className={inputCls} /></div>
-                <div><Label>Reference / Introduced By</Label>
+                <div><Label icon={Smartphone}>Karyakarta Mobile</Label><input inputMode="numeric" value={form.followupKaryakartaMobile} onChange={(e) => set({ followupKaryakartaMobile: last10(e.target.value) })} placeholder="Auto-fills on select" className={inputCls} /></div>
+                <div><Label icon={Link2}>Reference / Introduced By</Label>
                   <Combo options={referenceOptions} value={form.reference} onChange={(v) => set({ reference: v })} placeholder="Select or type" /></div>
-                <div><Label>🏷️ Devotee Type</Label>
+                <div><Label icon={Hash}>Devotee Type</Label>
                   <select value={form.oldNew || 'New'} onChange={(e) => set({ oldNew: e.target.value })} className={inputCls}>
                     <option value="New">New</option>
                     <option value="Old">Old</option>
@@ -616,7 +635,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                   </select></div>
               </div>
               <div>
-                <Label>🏷️ Tags</Label>
+                <Label icon={Tag}>Tags</Label>
                 <div className="space-y-3 rounded-xl border border-border-light bg-surface p-3">
                   {tagsByCategory().map(({ category, tags }) => {
                     const keys = tags.map((t) => t.key);
@@ -637,14 +656,14 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                     return (
                       <div key={category.key}>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-text-main">
-                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color?.dot }} />
+                          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-main">
+                            <span className="grid h-5 w-5 place-items-center rounded-md" style={{ backgroundColor: category.color?.chipBg, color: category.color?.chipText || category.color?.dot }}>{React.createElement(CAT_ICON[category.key] || Tag, { className: 'h-3 w-3' })}</span>
                             {category.label}{hasMutex && <span className="normal-case font-semibold text-text-muted">(pick one)</span>}
                           </span>
                           {!hasMutex && (
                             <button type="button" onClick={toggleAll}
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold border transition-colors ${allOn ? 'border-primary bg-primary/10 text-primary' : 'border-border-light text-text-muted hover:border-primary hover:text-primary'}`}>
-                              {allOn ? '✓ All selected' : 'Select all'}
+                              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold border transition-colors ${allOn ? 'border-primary bg-primary/10 text-primary' : 'border-border-light text-text-muted hover:border-primary hover:text-primary'}`}>
+                              {allOn ? <><CheckCheck className="h-3 w-3" />All selected</> : <><ListChecks className="h-3 w-3" />Select all</>}
                             </button>
                           )}
                         </div>
@@ -652,7 +671,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                           {tags.map((t) => {
                             const on = form.tags.includes(t.key);
                             return <button type="button" key={t.key} onClick={() => toggleTag(t)}
-                              style={on ? tagChipStyle(t.key) : undefined} className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${on ? '' : 'border border-border-light text-slate-500'}`}>{t.label}</button>;
+                              style={on ? tagChipStyle(t.key) : undefined} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${on ? '' : 'border border-border-light text-slate-500'}`}>{on ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3 opacity-60" />}{t.label}</button>;
                           })}
                         </div>
                       </div>
@@ -660,28 +679,28 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                   })}
                 </div>
               </div>
-              <div><Label>Notes</Label><AutoResizeTextarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} minRows={2} className={inputCls} /></div>
+              <div><Label icon={StickyNote}>Notes</Label><AutoResizeTextarea value={form.notes} onChange={(e) => set({ notes: e.target.value })} minRows={2} className={inputCls} /></div>
             </div>
           )}
 
           {step === 3 && (
             <div className="space-y-4">
-              <p className="text-xs font-bold text-text-muted">Review — this is how the profile will look:</p>
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-text-muted"><Eye className="h-3.5 w-3.5" />Review — this is how the profile will look:</p>
               <div className="rounded-xl border border-border-light bg-surface overflow-hidden shadow-sm">
                 <div className="h-16 bg-gradient-to-br from-[#FF9D52] to-[#E56F18]" />
                 <div className="px-5 pb-4">
                   <img src={avatar} alt="" className="h-20 w-20 rounded-xl object-cover ring-4 ring-surface -mt-10 bg-surface" />
-                  <h3 className="mt-2 text-lg font-black text-text-main">{fullName || '—'}</h3>
-                  <p className="text-xs font-semibold text-text-muted">{[form.yuvakType, form.professionField || form.profession, deriveAge(form.dob) !== '' ? `${deriveAge(form.dob)} yrs` : ''].filter(Boolean).join('  ·  ')}</p>
-                  <div className="mt-3 space-y-1.5 text-xs font-semibold text-text-muted">
+                  <h3 className="mt-2 flex items-center gap-1.5 text-[16px] font-semibold text-text-main"><User className="h-4 w-4 text-primary/70" />{fullName || '—'}</h3>
+                  <p className="flex items-center gap-1 text-[12px] font-medium text-text-muted"><Sparkles className="h-3 w-3 shrink-0" />{[form.yuvakType, form.professionField || form.profession, deriveAge(form.dob) !== '' ? `${deriveAge(form.dob)} yrs` : ''].filter(Boolean).join('  ·  ')}</p>
+                  <div className="mt-3 space-y-1.5 text-[12px] font-medium text-text-muted">
                     {form.mobile && <p className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-primary/70" />{form.mobile}</p>}
                     {form.address && <p className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-primary/70" />{form.address}</p>}
                     {form.followupKaryakarta && <p className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-primary/70" />Karyakarta: {form.followupKaryakarta}</p>}
                     {form.reference && <p className="flex items-center gap-2"><UserCheck className="h-3.5 w-3.5 text-primary/70" />Reference: {form.reference}</p>}
-                    <p className="flex items-center gap-2"><User className="h-3.5 w-3.5 text-primary/70" />{form.familyId ? `${form.relation || 'Member'} of ${headName || 'family head'}` : 'Head of own family'}</p>
+                    <p className="flex items-center gap-2"><Home className="h-3.5 w-3.5 text-primary/70" />{form.familyId ? `${form.relation || 'Member'} of ${headName || 'family head'}` : 'Head of own family'}</p>
                   </div>
                   {form.tags.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1">{form.tags.map((k) => <span key={k} style={tagChipStyle(k)} className="rounded-full px-2 py-0.5 text-[10px] font-bold">{tagLabel(k)}</span>)}</div>
+                    <div className="mt-2 flex flex-wrap gap-1">{form.tags.map((k) => <span key={k} style={tagChipStyle(k)} className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold"><Tag className="h-2.5 w-2.5" />{tagLabel(k)}</span>)}</div>
                   )}
                 </div>
               </div>
@@ -691,41 +710,41 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                 const age = deriveAge(form.dob);
                 // [icon, label, value, wide?] — wide items span the full width.
                 const rows = [
-                  ['👤', 'Gender', form.gender],
-                  ['🎂', 'Date of Birth', form.dob ? `${form.dob}${age !== '' ? `  ·  ${age} yrs` : ''}` : ''],
-                  ['🩸', 'Blood Group', form.bloodGroup],
-                  ['💍', 'Marital Status', form.maritalStatus],
-                  ['📅', 'Anniversary', form.anniversary],
-                  ['📱', 'Mobile', form.mobile],
-                  ['💬', 'WhatsApp', waSame ? `${form.mobile} (same)` : form.whatsapp],
-                  ['📧', 'Email', form.email],
-                  ['📍', 'Address', form.address, true],
-                  ['🗺️', 'Area', form.area],
-                  ['🧑‍🤝‍🧑', 'Yuvak Type', form.yuvakType],
-                  ['🎓', 'Qualification', form.qualification],
-                  ['📘', 'Grade / Standard', gradeDisplay(form.grade, form.gradeAsOf)],
-                  ['📚', 'Education / Stream', [form.education, form.educationStatus].filter(Boolean).join('  ·  '), true],
-                  ['🏫', 'School / College', form.school, true],
-                  ['💼', 'Profession', form.profession],
-                  ['🛠️', 'Field', form.professionField],
-                  ['🏢', 'Company', form.companyName],
-                  ['👨‍👩‍👧', 'Family Role', form.familyId ? `${form.relation || 'Member'} of ${headName || 'family head'}` : 'Head of own family', true],
-                  ['🙏', 'Follow-up Karyakarta', [form.followupKaryakarta, form.followupKaryakartaMobile].filter(Boolean).join('  ·  '), true],
-                  ['🔗', 'Reference', form.reference, true],
-                  ['🗓️', 'Date of Joining', form.dateOfJoining],
-                  ['📝', 'Notes', form.notes, true],
+                  [Contact, 'Gender', form.gender],
+                  [Cake, 'Date of Birth', form.dob ? `${form.dob}${age !== '' ? `  ·  ${age} yrs` : ''}` : ''],
+                  [Droplet, 'Blood Group', form.bloodGroup],
+                  [HeartHandshake, 'Marital Status', form.maritalStatus],
+                  [CalendarHeart, 'Anniversary', form.anniversary],
+                  [Phone, 'Mobile', form.mobile],
+                  [MessageCircle, 'WhatsApp', waSame ? `${form.mobile} (same)` : form.whatsapp],
+                  [Mail, 'Email', form.email],
+                  [MapPin, 'Address', form.address, true],
+                  [MapIcon, 'Area', form.area],
+                  [Users, 'Yuvak Type', form.yuvakType],
+                  [GraduationCap, 'Qualification', form.qualification],
+                  [BookOpen, 'Grade / Standard', gradeDisplay(form.grade, form.gradeAsOf)],
+                  [Library, 'Education / Stream', [form.education, form.educationStatus].filter(Boolean).join('  ·  '), true],
+                  [School, 'School / College', form.school, true],
+                  [Briefcase, 'Profession', form.profession],
+                  [Wrench, 'Field', form.professionField],
+                  [Building2, 'Company', form.companyName],
+                  [Home, 'Family Role', form.familyId ? `${form.relation || 'Member'} of ${headName || 'family head'}` : 'Head of own family', true],
+                  [UserCheck, 'Follow-up Karyakarta', [form.followupKaryakarta, form.followupKaryakartaMobile].filter(Boolean).join('  ·  '), true],
+                  [Link2, 'Reference', form.reference, true],
+                  [CalendarCheck, 'Date of Joining', form.dateOfJoining],
+                  [StickyNote, 'Notes', form.notes, true],
                 ].filter(([, , v]) => v && String(v).trim());
                 if (!rows.length) return null;
                 return (
                   <div className="rounded-xl border border-border-light bg-surface p-4">
-                    <p className="mb-3 text-xs font-black uppercase tracking-wider text-text-main">📋 All entered details</p>
+                    <SecHead icon={ClipboardList} tone="slate" className="mb-3">All entered details</SecHead>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {rows.map(([icon, label, value, wide]) => (
-                        <div key={label} className={`flex items-center gap-3 rounded-xl border border-border-light bg-bg-base/60 px-3 py-2.5 ${wide ? 'sm:col-span-2' : ''}`}>
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-xl">{icon}</span>
+                      {rows.map(([RowIcon, label, value, wide]) => (
+                        <div key={label} className={`flex items-center gap-2.5 rounded-xl border border-border-light bg-bg-base/60 px-3 py-2 ${wide ? 'sm:col-span-2' : ''}`}>
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#FDF3E8] text-[#C2620F]"><RowIcon className="h-4 w-4" /></span>
                           <div className="min-w-0">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{label}</div>
-                            <div className="text-sm font-bold text-text-main break-words whitespace-pre-wrap">{value}</div>
+                            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">{label}</div>
+                            <div className="text-[12.5px] font-semibold text-text-main break-words whitespace-pre-wrap">{value}</div>
                           </div>
                         </div>
                       ))}
@@ -735,11 +754,11 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
               })()}
 
               {(dupMobile || dupNames.length > 0) && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" /> Possible duplicate — {dupMobile ? `mobile matches ${dupMobile.name}` : `name matches ${dupNames[0].name}`}. Save anyway if this is a different person.
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-800">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" /> Possible duplicate — {dupMobile ? `mobile matches ${dupMobile.name}` : `name matches ${dupNames[0].name}`}. Save anyway if this is a different person.
                 </div>
               )}
-              <p className="text-[11px] font-semibold text-text-muted">Mandal <strong>Adajan</strong> and created-by ({user?.name || 'you'}) are set automatically.</p>
+              <p className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Info className="h-3 w-3 shrink-0" />Mandal <strong>Adajan</strong> and created-by ({user?.name || 'you'}) are set automatically.</p>
             </div>
           )}
         </div>
@@ -747,25 +766,25 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
 
       <div className="shrink-0 border-t border-border-light bg-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
         <button type="button" onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base">
-          <ChevronLeft className="h-4 w-4" /> {step === 0 ? 'Cancel' : 'Back'}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12.5px] font-semibold text-text-main hover:bg-bg-base">
+          {step === 0 ? <X className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />} {step === 0 ? 'Cancel' : 'Back'}
         </button>
         {step < STEPS.length - 1 ? (
           <button type="button" disabled={!canNext} onClick={() => setStep(step + 1)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:bg-primary-hover">
-            Next <ChevronRight className="h-4 w-4" />
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2 text-[12.5px] font-semibold text-white disabled:opacity-40 hover:bg-primary-hover">
+            Next <ChevronRight className="h-3.5 w-3.5" />
           </button>
         ) : (
           <div className="flex items-center gap-2">
             {!isEdit && (
               <button type="button" disabled={saving} onClick={() => save(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-primary bg-surface px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5 disabled:opacity-50">
-                <UserPlus className="h-4 w-4" /> Save &amp; add another
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary bg-surface px-3 py-2 text-[12.5px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-50">
+                <UserPlus className="h-3.5 w-3.5" /> Save &amp; add another
               </button>
             )}
             <button type="button" disabled={saving} onClick={() => save(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
-              <Save className="h-4 w-4" /> {saving ? 'Saving…' : (isEdit ? 'Save Changes' : 'Save Devotee')}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} {saving ? 'Saving…' : (isEdit ? 'Save Changes' : 'Save Devotee')}
             </button>
           </div>
         )}

@@ -10,7 +10,15 @@ import { deriveAge, QUALIFICATIONS } from '../services/devoteeSchema';
 import { tagsByCategory, tagChipStyle, tagLabel, getMutuallyExclusiveKeys } from '../services/tagCatalog';
 import { devoteeMatches } from '../utils/search';
 import MultiSelect from '../components/MultiSelect';
-import { Filter } from 'lucide-react';
+import { Filter, Tags, Loader2, CheckCircle2, Users, Mail, Send, HandHeart, ClipboardCheck, Award, Truck, Signal, ListFilter, Eraser, Hash, Hand, Crown, SearchX, MoveHorizontal, ListOrdered, Layers, UserMinus, UserCheck2 } from 'lucide-react';
+import { IconTile, SectionTitle } from '../components/Kit';
+
+// Icon + tone per tag category (presentational only).
+const CAT_META = {
+  invitations: [Send, 'blue'], seva: [HandHeart, 'orange'], attendance: [ClipboardCheck, 'green'],
+  classification: [Award, 'purple'], logistics: [Truck, 'teal'], reachability: [Signal, 'pink'],
+};
+const catMeta = (k) => CAT_META[k] || [Tag, 'slate'];
 
 const AGE_BANDS = {
   under15: { label: 'Under 15', test: (a) => a !== '' && a < 15 },
@@ -259,18 +267,18 @@ export default function BulkTagPage() {
       {/* Header + sticky Save */}
       <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-bg-base/95 backdrop-blur border-b border-border-light">
         <div className="flex items-center justify-between gap-3">
-          <PageTitle emoji="🏷️" title="Bulk Tagger" />
+          <PageTitle emoji={<Tags className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Bulk Tagger" sub={<span className="inline-flex items-center gap-1"><Users className="h-3 w-3" />{allDevotees.length} devotees</span>} />
           <button
             disabled={changedCount === 0 || saving}
             onClick={handleSaveAll}
-            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
-            {saving ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Save className="h-4 w-4" />}
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             {saving ? 'Saving…' : `Save${changedCount ? ` (${changedCount})` : ''}`}
           </button>
         </div>
         {successMsg && (
-          <div className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 border border-emerald-200">
-            {successMsg}
+          <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-[12px] font-semibold text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />{successMsg}
           </div>
         )}
       </div>
@@ -281,7 +289,7 @@ export default function BulkTagPage() {
           <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-text-muted" />
           <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search name, DOB (dd-MM-yyyy) or mobile"
-            className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+            className="w-full rounded-lg border border-border-light bg-surface pl-10 pr-10 py-2 text-[12.5px] font-medium text-text-main outline-none focus:border-primary" />
           {searchQuery && (
             <button type="button" onClick={() => setSearchQuery('')} title="Clear search"
               className="absolute right-2 top-1.5 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base hover:text-text-main">
@@ -292,19 +300,19 @@ export default function BulkTagPage() {
         {karyakartaOptions.length > 0 && (
           <select value={karyakarta} onChange={e => setKaryakarta(e.target.value)}
             title="Filter to one karyakarta's devotees"
-            className={`rounded-xl border px-3 py-2 text-sm font-bold outline-none ${karyakarta ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
+            className={`rounded-lg border px-3 py-2 text-[12.5px] font-semibold outline-none ${karyakarta ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
             <option value="">All karyakartas</option>
             {karyakartaOptions.map(k => <option key={k} value={k}>{k}</option>)}
           </select>
         )}
         <button type="button" onClick={() => setShowFilters(v => !v)}
-          className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${anyFilter ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
-          <Filter className="h-4 w-4" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews,filterReach,filterTags].reduce((n,a)=>n+a.length,0)})` : ''}
+          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[12.5px] font-semibold ${anyFilter ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
+          <Filter className="h-3.5 w-3.5" /> Filters{anyFilter ? ` (${[filterAreas,filterReferences,filterQualifications,filterAges,filterGenders,filterTypes,filterOldNews,filterReach,filterTags].reduce((n,a)=>n+a.length,0)})` : ''}
         </button>
         <button type="button" onClick={() => setPendingOnly(v => !v)}
           title="Show only devotees with no Reachability rating yet"
-          className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${pendingOnly ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-border-light bg-surface text-text-muted'}`}>
-          {pendingOnly ? <Check className="h-4 w-4" /> : <Tag className="h-4 w-4" />}
+          className={`flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-[12.5px] font-semibold ${pendingOnly ? 'border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' : 'border-border-light bg-surface text-text-muted'}`}>
+          {pendingOnly ? <Check className="h-3.5 w-3.5" /> : <Tag className="h-3.5 w-3.5" />}
           Pending{pendingOnly ? '' : ` (${pendingCount})`}
         </button>
       </div>
@@ -312,6 +320,7 @@ export default function BulkTagPage() {
       {/* Full Devotee-style filter panel (#141) */}
       {showFilters && (
         <div className="mb-3 rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-3">
+          <SectionTitle icon={ListFilter} tone="blue" title="Filters" sub="Narrow the deck" />
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             <MultiSelect label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
             <MultiSelect label="All References" options={uniqueReferences} selected={filterReferences} onChange={setFilterReferences} />
@@ -324,14 +333,14 @@ export default function BulkTagPage() {
           </div>
           {/* Tag include / exclude filter — e.g. only devotees WITHOUT the Bal Sabha tag */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
-            <div className="inline-flex rounded-xl border border-border-light overflow-hidden text-xs font-bold shrink-0">
+            <div className="inline-flex rounded-lg border border-border-light overflow-hidden text-[11px] font-semibold shrink-0">
               <button type="button" onClick={() => setFilterTagsMode('include')}
-                className={`px-3 py-2 ${filterTagsMode === 'include' ? 'bg-primary text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
-                Has tag
+                className={`inline-flex items-center gap-1 px-3 py-2 ${filterTagsMode === 'include' ? 'bg-primary text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
+                <UserCheck2 className="h-3.5 w-3.5" /> Has tag
               </button>
               <button type="button" onClick={() => setFilterTagsMode('exclude')}
-                className={`px-3 py-2 border-l border-border-light ${filterTagsMode === 'exclude' ? 'bg-rose-500 text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
-                Missing tag
+                className={`inline-flex items-center gap-1 px-3 py-2 border-l border-border-light ${filterTagsMode === 'exclude' ? 'bg-rose-500 text-white' : 'bg-surface text-text-muted hover:text-text-main'}`}>
+                <UserMinus className="h-3.5 w-3.5" /> Missing tag
               </button>
             </div>
             <div className="flex-1 min-w-0">
@@ -341,19 +350,19 @@ export default function BulkTagPage() {
           </div>
           {anyFilter ? (
             <button onClick={() => { setFilterAreas([]); setFilterReferences([]); setFilterQualifications([]); setFilterAges([]); setFilterGenders([]); setFilterTypes([]); setFilterOldNews([]); setFilterReach([]); setFilterTags([]); }}
-              className="text-xs font-bold text-red-500 hover:underline">Clear all filters</button>
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500 hover:underline"><Eraser className="h-3.5 w-3.5" />Clear all filters</button>
           ) : null}
         </div>
       )}
 
       {deck.length === 0 || !current ? (
-        <div className="p-10 text-center text-sm font-semibold text-text-muted">No devotees found.</div>
+        <div className="flex flex-col items-center gap-2 p-10 text-center text-[12.5px] font-semibold text-text-muted"><IconTile icon={SearchX} tone="slate" size="lg" />No devotees found.</div>
       ) : (
         <>
           {/* Progress */}
-          <div className="mb-3 flex items-center justify-between text-xs font-bold text-text-muted">
-            <span>{index + 1} of {deck.length}</span>
-            <span className="text-text-muted/70">Swipe or use ← → to move</span>
+          <div className="mb-3 flex items-center justify-between text-[11px] font-semibold text-text-muted">
+            <span className="inline-flex items-center gap-1"><ListOrdered className="h-3.5 w-3.5" />{index + 1} of {deck.length}</span>
+            <span className="inline-flex items-center gap-1 text-text-muted/70"><MoveHorizontal className="h-3.5 w-3.5" />Swipe or use ← → to move</span>
           </div>
 
           {/* Devotee card */}
@@ -363,40 +372,41 @@ export default function BulkTagPage() {
             onTouchEnd={onTouchEnd}
             className="rounded-xl border border-border-light bg-surface p-5 shadow-sm animate-fade-in">
             {/* Identity */}
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <IconTile icon={User} tone="orange" size="lg" />
               <div className="min-w-0">
-                <p className="text-lg font-black text-text-main truncate">{current.name || 'Unnamed'}</p>
-                <span className="text-[10px] font-bold text-text-muted bg-bg-base border border-border-light rounded-full px-2 py-0.5">{current.id}</span>
+                <p className="text-[15px] font-semibold text-text-main truncate">{current.name || 'Unnamed'}</p>
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-text-muted bg-bg-base border border-border-light rounded-full px-2 py-0.5"><Hash className="h-2.5 w-2.5" />{current.id}</span>
               </div>
             </div>
 
             {/* Details */}
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
               {current.mobile && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-text-muted min-w-0">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
                   <Phone className="h-3.5 w-3.5 shrink-0 text-primary/70" /><span className="truncate">{current.mobile}</span>
                 </span>
               )}
               {current.dob && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-text-muted min-w-0">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
                   <Calendar className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                   <span className="truncate">{current.dob}{age !== '' ? ` (${age} yrs)` : ''}</span>
                 </span>
               )}
               {current.reference && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-text-muted min-w-0">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
                   <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                   <span className="truncate"><span className="text-text-muted/70">Ref:</span> {current.reference}</span>
                 </span>
               )}
               {current.followupKaryakarta && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-text-muted min-w-0">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0">
                   <User className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                   <span className="truncate"><span className="text-text-muted/70">K.K:</span> {current.followupKaryakarta}</span>
                 </span>
               )}
               {current.address && (
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-text-muted min-w-0 sm:col-span-2">
+                <span className="flex items-center gap-1.5 text-[12px] font-medium text-text-muted min-w-0 sm:col-span-2">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-primary/70" />
                   <span className="truncate">{current.address}</span>
                 </span>
@@ -407,7 +417,7 @@ export default function BulkTagPage() {
             <div className="mt-4 space-y-3 border-t border-border-light pt-4">
               {tagGroups.map(({ category, tags }) => (
                 <div key={category.key}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">{category.label}</p>
+                  <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-text-muted"><IconTile icon={catMeta(category.key)[0]} tone={catMeta(category.key)[1]} size="xs" />{category.label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {tags.map(t => {
                       const on = curTags.includes(t.key);
@@ -422,8 +432,8 @@ export default function BulkTagPage() {
                           if (autoAdvance && !on) { const id = current.id; setTimeout(() => advanceAfterRating(id), 180); }
                         }}
                           style={on ? tagChipStyle(t.key) : undefined}
-                          className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
-                          {on && <Check className="h-3 w-3" />}{t.label}
+                          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-all ${on ? '' : 'border border-border-light text-text-muted hover:border-primary/50 hover:text-text-main'}`}>
+                          {on ? <Check className="h-3 w-3" /> : React.createElement(catMeta(category.key)[0], { className: 'h-3 w-3 opacity-60' })}{t.label}
                         </button>
                       );
                     })}
@@ -436,19 +446,17 @@ export default function BulkTagPage() {
           {/* Family panel — rate the whole family at once, or each separately */}
           {familyMembers.length > 1 && (
             <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 shadow-sm animate-fade-in">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5 mb-2">
-                <User className="h-3.5 w-3.5" /> Family · {familyMembers.length} members
-              </p>
+              <SectionTitle icon={Users} tone="orange" title="Family" sub={`${familyMembers.length} members`} className="mb-2" />
 
               {/* Whole-family quick set */}
               <div className="flex flex-wrap items-center gap-1.5 mb-3 pb-3 border-b border-primary/15">
-                <span className="text-xs font-bold text-text-muted mr-1">Set all:</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted mr-1"><Layers className="h-3.5 w-3.5" />Set all:</span>
                 {reachTags.map(t => (
                   <button key={t.key}
                     onClick={() => { setReachForMany(familyMembers.map(m => m.id), t.key); if (!pendingOnly) setTimeout(goPastFamily, 180); }}
                     style={tagChipStyle(t.key)}
-                    className="rounded-full px-3 py-1.5 text-xs font-bold opacity-90 hover:opacity-100 transition-all">
-                    {t.label}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold opacity-90 hover:opacity-100 transition-all">
+                    <Signal className="h-3 w-3" />{t.label}
                   </button>
                 ))}
               </div>
@@ -461,9 +469,9 @@ export default function BulkTagPage() {
                   return (
                     <div key={m.id}
                       className={`flex flex-wrap items-center gap-1.5 rounded-xl px-2.5 py-1.5 ${isCurrent ? 'bg-surface ring-1 ring-primary/30' : ''}`}>
-                      <span className="text-xs font-bold text-text-main min-w-0 flex-1 truncate">
-                        {m.name || 'Unnamed'}
-                        {(m.type === 'Primary' || !m.type) && <span className="ml-1 text-[9px] font-bold text-primary/70">(head)</span>}
+                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-text-main min-w-0 flex-1 truncate">
+                        <User className="h-3 w-3 shrink-0 text-text-muted" /><span className="truncate">{m.name || 'Unnamed'}</span>
+                        {(m.type === 'Primary' || !m.type) && <span className="inline-flex items-center gap-0.5 text-[9.5px] font-semibold text-primary/70"><Crown className="h-2.5 w-2.5" />head</span>}
                       </span>
                       {reachTags.map(t => {
                         const on = chosen === t.key;
@@ -471,7 +479,7 @@ export default function BulkTagPage() {
                           <button key={t.key}
                             onClick={() => { setReachForMany([m.id], t.key); if (!on) setTimeout(() => advanceAfterRating(m.id), 180); }}
                             style={on ? tagChipStyle(t.key) : undefined}
-                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${on ? '' : 'border border-border-light text-slate-500 hover:border-primary/50 hover:text-text-main'}`}>
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${on ? '' : 'border border-border-light text-text-muted hover:border-primary/50 hover:text-text-main'}`}>
                             {on && <Check className="inline h-3 w-3 mr-0.5" />}{t.label}
                           </button>
                         );
@@ -486,12 +494,12 @@ export default function BulkTagPage() {
           {/* Prev / Next */}
           <div className="mt-4 flex items-center justify-between gap-3">
             <button onClick={() => go(-1)} disabled={index === 0}
-              className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
-              <ChevronLeft className="h-4 w-4" /> Previous
+              className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12.5px] font-semibold text-text-main disabled:opacity-40 hover:border-primary transition-all">
+              <ChevronLeft className="h-3.5 w-3.5" /> Previous
             </button>
             <button onClick={() => go(1)} disabled={index >= deck.length - 1}
-              className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
-              Next <ChevronRight className="h-4 w-4" />
+              className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12.5px] font-semibold text-text-main disabled:opacity-40 hover:border-primary transition-all">
+              Next <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </>

@@ -26,10 +26,13 @@ import {
   Plus,
   ArrowRight,
   Search,
+  LayoutGrid,
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
+import { IconTile } from '../components/Kit';
+import { getAllNavItems } from '../utils/navItems';
 import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
@@ -379,6 +382,7 @@ export default function DashboardPage({ setActivePage, user }) {
               [reach.total, 'devotees', () => openCounted('total')],
               [reach.families, 'families', () => openCounted('families')],
               [reach.ambrish, 'ambrish', () => openCounted('ambrish')],
+              [devotees.filter(isSwayamSevak).length, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })],
               [karyakartaPanes.male.length + karyakartaPanes.female.length, 'karyakartas', scrollToKaryakartas],
             ]}
             action={(
@@ -392,6 +396,7 @@ export default function DashboardPage({ setActivePage, user }) {
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}
           <PriorityCard list={devotees.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name)))}
             onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+          <div id="swayam-card" className="scroll-mt-20" />
           <SwayamSevakCard whole={!isScopedUser(user)} list={devotees.filter(isSwayamSevak).sort((a, b) => String(a.followupKaryakarta || '').localeCompare(String(b.followupKaryakarta || '')) || String(a.name).localeCompare(String(b.name)))}
             onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
         </div>
@@ -423,6 +428,28 @@ export default function DashboardPage({ setActivePage, user }) {
 
       {/* Darshan + Today's Inspiration — side by side on desktop (half each),
           stacked full-width on mobile. Darshan sits first, right after the banner. */}
+      {/* Quick tools — Groww-style row of coloured icon shortcuts (only pages this user can open). */}
+      {(() => {
+        const want = ['attendance', 'followups', 'calendar', 'swadhyay', 'reports', 'bus', 'vato', 'feed'];
+        const items = getAllNavItems(user, 'advanced');
+        const tools = want.map(id => items.find(i => i.id === id)).filter(Boolean).slice(0, 8);
+        if (tools.length < 3) return null;
+        const tints = ['green', 'pink', 'blue', 'purple', 'teal', 'amber', 'orange', 'slate'];
+        return (
+          <div className="rounded-xl border border-border-light bg-surface p-3 lg:col-span-3 lg:order-2">
+            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-muted"><LayoutGrid className="h-3.5 w-3.5" /> Quick tools</p>
+            <div className="grid grid-cols-4 gap-y-3 sm:grid-cols-8">
+              {tools.map((t, i) => (
+                <button key={t.id} onClick={() => setActivePage(t.id)} className="flex flex-col items-center gap-1 text-center">
+                  <IconTile icon={t.icon} tone={tints[i % tints.length]} size="lg" />
+                  <span className="text-[10.5px] leading-tight text-text-main">{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:col-span-3 lg:order-2 lg:items-start">
         <DarshanSlider />
         <div className="rounded-xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col">

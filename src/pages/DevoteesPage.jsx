@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
 import PageTitle from '../components/PageTitle';
-import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2, Cake, Heart, Gift, Mail as MailIcon, Map as MapIcon, Star, Hash, Tag, Activity, BookOpen, Building2, Layers, StickyNote, CalendarCheck, School, Smartphone, Info, Settings } from 'lucide-react';
+import { ActionPill } from '../components/Kit';
+import { Search, Download, Printer, MessageCircle, Mail, Plus, Filter, QrCode, CheckSquare, X, MapPin, Phone, Trash2, Pencil, Droplet, Briefcase, GraduationCap, User, UserCheck, Users, Home, Calendar, ChevronDown, ChevronLeft, ChevronRight, MessageSquare, ShieldCheck, LayoutGrid, Table2, Cake, Heart, Gift, Mail as MailIcon, Map as MapIcon, Star, Hash, Tag, Activity, BookOpen, Building2, Layers, StickyNote, CalendarCheck, School, Smartphone, Info, Settings, Landmark, Sparkles, SlidersHorizontal, ArrowUpDown, Tags as TagsIcon, HandHeart, Crown } from 'lucide-react';
 import { profileInviteLink } from '../utils/profileInvite';
 import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
@@ -84,13 +85,14 @@ function InfoCard({ tone, icon: Icon, title, right, children }) {
     </div>
   );
 }
-function IconRow({ tone, icon: Icon, label, value }) {
+function IconRow({ tone, icon: Icon, label, value, action }) {
   const t = TONE[tone];
   return (
     <div className={`flex items-center gap-2.5 border-b py-1.5 last:border-0 ${t.line}`}>
       <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md ${t.ic}`}><Icon className="h-3 w-3" /></span>
       <span className="w-24 shrink-0 text-[11px] text-text-muted">{label}</span>
       <span className="min-w-0 flex-1 break-words whitespace-pre-wrap text-right text-[12px] font-medium leading-snug text-text-main">{value}</span>
+      {action}
     </div>
   );
 }
@@ -139,18 +141,18 @@ function MultiSelect({ label, options, selected, onChange }) {
 
 // Quick-select chips for small fixed option sets (gender, age, members, old/ref/new)
 // — faster to tap than a dropdown. Multi-select: tapping toggles each value.
-function ChipGroup({ label, options, selected, onChange }) {
+function ChipGroup({ label, icon: Icon, options, selected, onChange }) {
   const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
   const toggle = (v) => onChange(selected.includes(v) ? selected.filter((x) => x !== v) : [...selected, v]);
   return (
     <div>
-      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-text-muted">{label}</p>
+      <p className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted">{Icon && <Icon className="h-3 w-3" />}{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {opts.map((o) => {
           const on = selected.includes(o.value);
           return (
             <button key={o.value} type="button" onClick={() => toggle(o.value)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'border-primary bg-primary text-white shadow-sm' : 'border-border-light bg-bg-base text-text-muted hover:text-text-main'}`}>
+              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${on ? 'border-text-main bg-text-main text-surface font-semibold' : 'border-border-light bg-surface text-text-main hover:border-text-muted'}`}>
               {o.label}
             </button>
           );
@@ -258,7 +260,7 @@ function Collapsible({ title, open, onToggle, children }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
       <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-bg-base/50 sm:px-4">
-        <span className="text-sm font-black text-text-main">{title}</span>
+        <span className="text-[13px] font-semibold text-text-main">{title}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="border-t border-border-light px-3 py-1.5 sm:px-4">{children}</div>}
@@ -429,20 +431,20 @@ function DevoteeHistorySection({ devotee, user, open, onToggle, onReverted }) {
 }
 
 // ── Filter-bar building blocks (shared look for every pill group) ─────────────
-const PILL_ON = 'bg-primary text-white border-primary shadow-sm';
-const PILL_OFF = 'bg-surface text-text-muted border-border-light hover:border-primary/60 hover:text-text-main';
+const PILL_ON = 'border-text-main bg-text-main text-surface font-semibold';
+const PILL_OFF = 'border-border-light bg-surface text-text-main hover:border-text-muted';
 function Pill({ on, onClick, children, className = '' }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={!!on}
-      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all duration-150 ${on ? PILL_ON : PILL_OFF} ${className}`}>
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors [&>svg]:h-3 [&>svg]:w-3 ${on ? PILL_ON : PILL_OFF} ${className}`}>
       {children}
     </button>
   );
 }
-function FilterGroup({ label, children, className = '' }) {
+function FilterGroup({ label, icon: Icon, children, className = '' }) {
   return (
     <div className={`flex min-w-0 max-w-full flex-wrap items-center gap-1.5 ${className}`}>
-      <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 mr-0.5 select-none">{label}</span>
+      <span className="mr-0.5 inline-flex select-none items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted">{Icon && <Icon className="h-3 w-3" />}{label}</span>
       {children}
     </div>
   );
@@ -1099,7 +1101,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, DOB (dd-MM-yyyy) or mobile"
-              className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary dark:focus:border-primary-hover" />
+              className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-[13px] font-medium text-text-main outline-none focus:border-primary dark:focus:border-primary-hover" />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery('')} title="Clear search"
                 className="absolute right-2.5 top-1.5 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base hover:text-text-main">
@@ -1109,17 +1111,19 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <button onClick={() => setShowTagFilter((s) => !s)}
-              className={'flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ' +
+              className={'flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium ' +
                 (anyFilterActive ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
               <Filter className="h-4 w-4" /> Filters{anyFilterActive ? ' (Active)' : ''}
             </button>
             <button onClick={() => setShowTags((s) => !s)}
-              className={'flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ' +
+              className={'flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium ' +
                 (selectedTags.length ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
-              Tags{selectedTags.length ? ` (${selectedTags.length})` : ''}
+              <Tag className="h-4 w-4" /> Tags{selectedTags.length ? ` (${selectedTags.length})` : ''}
             </button>
+            <span className="relative">
+            <ArrowUpDown className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-muted" />
             <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} title="Sort"
-              className={'rounded-xl border px-3 py-2.5 text-sm font-bold outline-none ' +
+              className={'rounded-lg border py-2 pl-8 pr-2 text-[12.5px] font-medium outline-none ' +
                 (sortBy ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted')}>
               <option value="">Sort: Name (A–Z)</option>
               <option value="joinedDesc">Recently joined</option>
@@ -1127,16 +1131,17 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               <option value="areaAsc">Area (1 → last)</option>
               <option value="areaDesc">Area (last → 1)</option>
             </select>
+            </span>
             
             <div className="flex gap-2">
                <button onClick={() => { setSelectMode((v) => { if (v) setSelectedIds(new Set()); return !v; }); }}
                  title={selectMode ? 'Exit selection' : 'Select devotees to export'}
-                 className={'flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors ' +
+                 className={'flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[12.5px] font-medium transition-colors ' +
                    (selectMode ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
                  <CheckSquare className="h-4 w-4" /> {selectMode ? (selectedIds.size ? `${selectedIds.size} selected` : 'Selecting') : 'Select'}
                </button>
                <button onClick={exportDirectoryPdf} disabled={pdfBusy}
-                 title="Download / share PDF" className="flex items-center justify-center p-2.5 rounded-xl border border-border-light bg-surface text-text-main hover:bg-bg-base transition-colors disabled:opacity-50">
+                 title="Download / share PDF" className="flex items-center justify-center p-2 rounded-lg border border-border-light bg-surface text-text-main hover:bg-bg-base transition-colors disabled:opacity-50">
                  <Printer className="h-4 w-4" />
                </button>
                <button onClick={async () => {
@@ -1187,7 +1192,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   const wb = XLSX.utils.book_new();
                   XLSX.utils.book_append_sheet(wb, ws, 'Devotees');
                   XLSX.writeFile(wb, `Devotees_Export_${new Date().toISOString().slice(0,10)}.xlsx`);
-               }} title="Export to Excel" className="flex items-center justify-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base transition-colors">
+               }} title="Export to Excel" className="flex items-center justify-center gap-2 rounded-lg border border-border-light bg-surface px-3 py-2 text-[12.5px] font-medium text-text-main hover:bg-bg-base transition-colors">
                  <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
                </button>
             </div>
@@ -1213,7 +1218,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         <div className={`${quickOpen ? 'block' : 'hidden'} space-y-3 sm:block`}>
         {/* Row 2 — aligned filter bar (grouped, with dividers on wide screens) */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-border-light bg-surface/70 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,40,80,0.04)]">
-          <FilterGroup label="Gender">
+          <FilterGroup label="Gender" icon={Users}>
             {['Male', 'Female'].map(g => (
               <Pill key={g} on={filterGenders.includes(g)}
                 onClick={() => setFilterGenders(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g])}>
@@ -1222,13 +1227,13 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             ))}
           </FilterGroup>
           <GroupSep />
-          <FilterGroup label="Members">
+          <FilterGroup label="Members" icon={Home}>
             {[{ v: 'all', label: 'All Members' }, { v: 'heads', label: 'Family Head' }].map(m => (
               <Pill key={m.v} on={membersMode === m.v} onClick={() => setMembersMode(m.v)}>{m.label}</Pill>
             ))}
           </FilterGroup>
           <GroupSep />
-          <FilterGroup label="Sabha">
+          <FilterGroup label="Sabha" icon={Landmark}>
             <Pill on={showYuvaSabha} onClick={() => setShowYuvaSabha(v => !v)}>Yuva Sabha</Pill>
             <Pill on={showBalSabha} onClick={() => setShowBalSabha(v => !v)}>Bal Sabha</Pill>
           </FilterGroup>
@@ -1239,7 +1244,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         {/* Row 3 — Karyakarta strip (scrolls on overflow, with an edge fade) */}
         {uniqueKaryakartas.length > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/90 shrink-0 select-none">K.K.</span>
+            <span className="inline-flex shrink-0 select-none items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted"><UserCheck className="h-3 w-3" />K.K.</span>
             <div className="relative min-w-0 flex-1">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-8">
                 {/* "All" = every karyakarta selected (null). Toggles all on/off. */}
@@ -1275,15 +1280,15 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         <div className="relative z-30 rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-4 animate-slide-up">
           {/* Many-option filters stay as searchable dropdowns */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <MultiSelect label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
-            <MultiSelect label="All References" options={uniqueReferences.map(r => ({ value: r, label: firstLastName(r) }))} selected={filterReferences} onChange={setFilterReferences} />
-            <MultiSelect label="All Qualifications" options={QUALIFICATIONS} selected={filterQualifications} onChange={setFilterQualifications} />
+            <MultiSelect icon={MapPin} label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
+            <MultiSelect icon={UserCheck} label="All References" options={uniqueReferences.map(r => ({ value: r, label: firstLastName(r) }))} selected={filterReferences} onChange={setFilterReferences} />
+            <MultiSelect icon={GraduationCap} label="All Qualifications" options={QUALIFICATIONS} selected={filterQualifications} onChange={setFilterQualifications} />
           </div>
 
           {/* Small fixed sets → quick-tap chips */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
-            <ChipGroup label="Old / Reference / New" options={['Old', 'Reference', 'New']} selected={filterOldNews} onChange={setFilterOldNews} />
-            <ChipGroup label="Age" options={Object.entries(AGE_BANDS).map(([key, b]) => ({ value: key, label: b.label }))} selected={filterAges} onChange={setFilterAges} />
+            <ChipGroup label="Old / Reference / New" icon={Sparkles} options={['Old', 'Reference', 'New']} selected={filterOldNews} onChange={setFilterOldNews} />
+            <ChipGroup label="Age" icon={Cake} options={Object.entries(AGE_BANDS).map(([key, b]) => ({ value: key, label: b.label }))} selected={filterAges} onChange={setFilterAges} />
           </div>
 
           {/* Clear all */}
@@ -1689,7 +1694,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               const eduRows = rowsOf('Education'), workRows = rowsOf('Profession'), sysRows = rowsOf('System');
               const canHistory = user?.role === 'Admin' || user?.role === 'Sevak';
               // 4 sections only; swipe left/right on the content to move between them.
-              const tabs = ['Overview', 'Satsang & Seva', 'Family & Work', canHistory ? 'Tags & History' : 'Tags'];
+              const tabs = ['Overview', 'Family & Work', 'Satsang & Seva', canHistory ? 'Tags & History' : 'Tags'];
               const tab = tabs.includes(profTab) ? profTab : 'Overview';
               const goTab = (dir) => {
                 const next = tabs[tabs.indexOf(tab) + dir];
@@ -1706,7 +1711,17 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               };
               // Birthday box shows the full birthdate + the countdown; it spans 2 columns so dd-MMM-yyyy fits.
               const stats = [['Age', age !== '' ? `${age} yrs` : '—', 'green'], ['Family', String(familyMembers.length || 1), 'purple'], ['Area', sd.area || '—', 'blue']];
-              const rows = (tone, list) => list.map(r => <IconRow key={r.f + r.label} tone={tone} icon={FIELD_ICON[r.f] || Info} label={r.label} value={r.value} />);
+              // Groww-style quick action pill at the end of a row (Call / Chat / Mail / Map / Wish).
+              const fn = sd.firstName || String(sd.name || '').split(' ')[0] || '';
+              const actionFor = (f) => {
+                if (f === 'mobile' && mob) return <ActionPill tone="green" icon={Phone} href={`tel:${mob}`}>Call</ActionPill>;
+                if (f === 'whatsapp' && wa) return <ActionPill tone="green" icon={MessageCircle} href={waHref(wa, `Jai Swaminarayan ${fn} 🙏`)} target="_blank">Chat</ActionPill>;
+                if (f === 'email' && sd.email) return <ActionPill tone="blue" icon={MailIcon} href={`mailto:${sd.email}`}>Mail</ActionPill>;
+                if (f === 'address' && sd.address) return <ActionPill tone="blue" icon={MapIcon} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([sd.address, sd.area, 'Surat'].filter(Boolean).join(', '))}`} target="_blank">Map</ActionPill>;
+                if (f === 'dob' && (wa || mob)) return <ActionPill tone="pink" icon={Gift} href={waHref(wa || mob, `🎂 Happy Birthday ${fn}! Jai Swaminarayan 🙏`)} target="_blank">Wish</ActionPill>;
+                return null;
+              };
+              const rows = (tone, list) => list.map(r => <IconRow key={r.f + r.label} tone={tone} icon={FIELD_ICON[r.f] || Info} label={r.label} value={r.value} action={actionFor(r.f)} />);
               const empty = (t) => <p className="py-4 text-center text-[11px] text-text-muted">{t}</p>;
               return (
                 <div className="mx-auto w-full max-w-4xl px-3 pt-3 pb-6 sm:px-6 sm:pt-4" data-enter-nav onKeyDown={focusNextOnEnter}>
@@ -1720,32 +1735,26 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                         {facts.length > 0 && <p className="mt-0.5 text-[11px] text-text-muted">{facts.join(' · ')}</p>}
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {reach && <span className={`${pill} ${reach.chip}`}>{reach.name}</span>}
-                          {prio && <span className={`${pill} bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300`}>⭐ Priority</span>}
-                          {(sd.tags || []).includes('swayam-sevak') && <span className={`${pill} bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300`}>Swayam Sevak</span>}
-                          {sd.type && <span className={`${pill} bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
-                          <span className={`${pill} bg-slate-100 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.id}</span>
+                          {prio && <span className={`${pill} inline-flex items-center gap-0.5 bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300`}><Star className="h-2.5 w-2.5" />Priority</span>}
+                          {(sd.tags || []).includes('swayam-sevak') && <span className={`${pill} inline-flex items-center gap-0.5 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300`}><HandHeart className="h-2.5 w-2.5" />Swayam Sevak</span>}
+                          {sd.type && <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300`}>{sd.type === 'Primary' ? <Crown className="h-2.5 w-2.5" /> : <Users className="h-2.5 w-2.5" />}{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
+                          <span className={`${pill} inline-flex items-center gap-0.5 bg-slate-100 font-mono text-slate-600 dark:bg-slate-800 dark:text-slate-300`}><Hash className="h-2.5 w-2.5" />{sd.id}</span>
                         </div>
                       </div>
                     </div>
-                    {showMob && (
-                      <div className={`mt-3 grid gap-2 ${profileInviteLink(sd) ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                        <a href={`tel:${sd.mobile}`} className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12px] font-medium text-white hover:bg-primary-hover"><Phone className="h-3.5 w-3.5" /> Call</a>
-                        <a href={`https://wa.me/${String(sd.whatsapp || sd.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer"
-                          className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 text-[12px] font-medium text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"><MessageSquare className="h-3.5 w-3.5" /> WhatsApp</a>
-                        {profileInviteLink(sd) && (
-                          <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
-                            className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-violet-50 text-[12px] font-medium text-violet-700 hover:bg-violet-100 dark:bg-violet-950/50 dark:text-violet-300"><ShieldCheck className="h-3.5 w-3.5" /> Invite</a>
-                        )}
-                      </div>
+                    {/* Call / WhatsApp live in the fixed bottom bar; Invite stays here. */}
+                    {showMob && profileInviteLink(sd) && (
+                      <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
+                        className="mt-3 flex h-8 items-center justify-center gap-1.5 rounded-lg bg-violet-50 text-[12px] font-medium text-violet-700 hover:bg-violet-100 dark:bg-violet-500/15 dark:text-violet-300"><ShieldCheck className="h-3.5 w-3.5" /> Invite to complete profile</a>
                     )}
                     <div className="mt-2.5 grid grid-cols-5 gap-1.5">
                       <div className={`col-span-2 min-w-0 rounded-lg px-2 py-1.5 ${TONE.pink.card}`}>
-                        <p className={`truncate text-[10px] ${TONE.pink.title} opacity-80`}>🎂 {!bday ? 'Birthday' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `in ${bday.daysUntil} days`}</p>
+                        <p className={`flex items-center gap-0.5 truncate text-[10px] ${TONE.pink.title} opacity-80`}><Cake className="h-2.5 w-2.5 shrink-0" />{!bday ? 'Birthday' : bday.isToday ? 'Today 🎉' : bday.daysUntil === 1 ? 'Tomorrow' : `in ${bday.daysUntil} days`}</p>
                         <p className={`whitespace-nowrap text-[12px] font-semibold ${TONE.pink.title}`}>{sd.dob ? dobShort(sd.dob) : '—'}</p>
                       </div>
                       {stats.map(([k, v, t]) => (
                         <div key={k} className={`min-w-0 rounded-lg px-2 py-1.5 ${TONE[t].card}`}>
-                          <p className={`text-[10px] ${TONE[t].title} opacity-80`}>{k}</p>
+                          <p className={`flex items-center gap-0.5 text-[10px] ${TONE[t].title} opacity-80`}>{React.createElement({ Age: CalendarCheck, Family: Users, Area: MapPin }[k] || Info, { className: 'h-2.5 w-2.5' })}{k}</p>
                           <p className={`truncate text-[12px] font-semibold ${TONE[t].title}`}>{v}</p>
                         </div>
                       ))}
@@ -1839,14 +1848,21 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             </div>
 
             {/* Footer actions — safe-area handled by the overlay padding now */}
-            {canEditProfile && (
-              <div className="flex items-center gap-2 px-3 py-2 border-t border-border-light bg-surface shrink-0">
-                <button onClick={() => setEditWizard(selectedDevotee)} className="flex-1 flex h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12.5px] font-medium text-white hover:bg-primary-hover"><Pencil className="h-3.5 w-3.5" /> Edit Profile</button>
-                {canDelete && (
-                  <button onClick={() => handleDelete(selectedDevotee.id)} className="grid h-9 w-10 place-items-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100"><Trash2 className="h-3.5 w-3.5" /></button>
-                )}
-              </div>
-            )}
+            {(() => {
+              // Fixed bottom action bar (Groww's Sell/Buy bar): Edit · WhatsApp · Call.
+              const fMob = mobileOf(selectedDevotee), fWa = whatsappOf(selectedDevotee) || fMob;
+              if (!canEditProfile && !fMob) return null;
+              return (
+                <div className="flex items-center gap-2 px-3 py-2 border-t border-border-light bg-surface shrink-0">
+                  {canEditProfile && <button onClick={() => setEditWizard(selectedDevotee)} className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg border border-border-light text-[12.5px] font-medium text-text-main hover:bg-bg-base"><Pencil className="h-3.5 w-3.5" /> Edit</button>}
+                  {fWa && <a href={waHref(fWa, `Jai Swaminarayan ${selectedDevotee.firstName || String(selectedDevotee.name || '').split(' ')[0]} 🙏`)} target="_blank" rel="noreferrer" className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 text-[12.5px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>}
+                  {fMob && <a href={`tel:${fMob}`} className="flex flex-1 h-9 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Phone className="h-3.5 w-3.5" /> Call</a>}
+                  {canDelete && (
+                    <button onClick={() => handleDelete(selectedDevotee.id)} title="Delete" className="grid h-9 w-10 place-items-center rounded-lg bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-500/15 dark:text-red-300"><Trash2 className="h-3.5 w-3.5" /></button>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       , document.body)}

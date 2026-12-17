@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { ChevronLeft, ChevronRight, Share2, Sparkles, CalendarDays, Shuffle, BookOpen, Copy, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Share2, Sparkles, CalendarDays, Shuffle, BookOpen, Copy, Check, Languages, Bookmark, Hash, Sun, MoveHorizontal, Inbox } from 'lucide-react';
+import { IconTile, SectionTitle } from '../components/Kit';
 
 import { dataService } from '../services/dataService';
 
@@ -105,10 +106,11 @@ export default function VatoPage({ user }) {
       <div className="flex items-center justify-between gap-3">
         <PageTitle emoji="📖" title="Vato · વાતો" sub={<>Daily teachings to read & reflect</>} />
         {/* Language toggle */}
-        <div className="flex rounded-full border border-border-light bg-bg-base p-0.5 text-[11px] font-bold">
+        <div className="flex items-center rounded-lg border border-border-light bg-bg-base p-0.5 text-[11px] font-semibold">
+          <Languages className="mx-1 h-3.5 w-3.5 text-text-muted" />
           {[['both', 'ગુ+EN'], ['gu', 'ગુજ'], ['en', 'EN']].map(([k, label]) => (
             <button key={k} onClick={() => setLang(k)}
-              className={`rounded-full px-2.5 py-1 transition-colors ${lang === k ? 'bg-primary text-white' : 'text-text-muted'}`}>{label}</button>
+              className={`rounded-md px-2.5 py-1 transition-colors ${lang === k ? 'bg-primary text-white' : 'text-text-muted'}`}>{label}</button>
           ))}
         </div>
       </div>
@@ -128,9 +130,9 @@ export default function VatoPage({ user }) {
 
       {!loading && list.length === 0 && (
         <div className="mt-6 rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-text-muted" />
-          <p className="mt-2 text-sm font-semibold text-text-main">No Vato yet</p>
-          <p className="text-xs text-text-muted">Add rows to the “Vato” sheet (SN · Gujarati · English) and they’ll appear here.</p>
+          <IconTile icon={Inbox} tone="amber" size="lg" className="mx-auto" />
+          <p className="mt-2 flex items-center justify-center gap-1 text-[13px] font-semibold text-text-main"><Sparkles className="h-3.5 w-3.5 text-primary" />No Vato yet</p>
+          <p className="text-[12px] text-text-muted">Add rows to the “Vato” sheet (SN · Gujarati · English) and they’ll appear here.</p>
         </div>
       )}
 
@@ -147,7 +149,7 @@ export default function VatoPage({ user }) {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[11px] font-bold text-[#B45309] shadow-sm dark:bg-black/30 dark:text-amber-300">
                   <CalendarDays className="h-3.5 w-3.5" /> {isToday ? `Today · ${dateLabel}` : `Vato #${item.SN || idx + 1}`}
                 </span>
-                <span className="text-[11px] font-bold text-[#B45309]/70 dark:text-amber-300/70">{idx + 1} / {list.length}</span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B45309]/70 dark:text-amber-300/70"><BookOpen className="h-3.5 w-3.5" />{idx + 1} / {list.length}</span>
               </div>
 
               {/* Gujarati */}
@@ -156,7 +158,7 @@ export default function VatoPage({ user }) {
                   <p className="whitespace-pre-line text-[17px] leading-[1.85] font-semibold text-[#3A2A1A] dark:text-amber-50" style={{ fontFamily: '"Noto Sans Gujarati","Shruti","Gujarati Sangam MN",sans-serif' }}>
                     {gu.body}
                   </p>
-                  {gu.ref && <span className="mt-2 inline-block rounded-lg bg-white/60 px-2.5 py-1 text-[12px] font-bold text-[#92400E] dark:bg-black/30 dark:text-amber-300">{gu.ref}</span>}
+                  {gu.ref && <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-white/60 px-2.5 py-1 text-[12px] font-semibold text-[#92400E] dark:bg-black/30 dark:text-amber-300"><Bookmark className="h-3 w-3" />{gu.ref}</span>}
                 </div>
               )}
 
@@ -173,7 +175,7 @@ export default function VatoPage({ user }) {
               {(lang === 'both' || lang === 'en') && en.body && (
                 <div className={lang === 'en' ? 'mt-4' : ''}>
                   <p className="whitespace-pre-line text-[15px] leading-[1.75] text-[#5B4636] dark:text-amber-100/90">{en.body}</p>
-                  {en.ref && <span className="mt-2 inline-block rounded-lg bg-white/60 px-2.5 py-1 text-[11px] font-bold text-[#92400E] dark:bg-black/30 dark:text-amber-300">{en.ref}</span>}
+                  {en.ref && <span className="mt-2 inline-flex items-center gap-1 rounded-lg bg-white/60 px-2.5 py-1 text-[11px] font-semibold text-[#92400E] dark:bg-black/30 dark:text-amber-300"><Bookmark className="h-3 w-3" />{en.ref}</span>}
                 </div>
               )}
             </div>
@@ -186,16 +188,16 @@ export default function VatoPage({ user }) {
             </button>
             <div className="flex items-center gap-2">
               {!isToday && (
-                <button onClick={() => setIdx(todayIdx)} className="rounded-xl border border-border-light bg-surface px-3 py-2.5 text-xs font-bold text-text-main hover:border-primary">Today</button>
+                <button onClick={() => setIdx(todayIdx)} className="flex items-center gap-1 rounded-lg border border-border-light bg-surface px-3 py-2.5 text-[12px] font-semibold text-text-main hover:border-primary"><Sun className="h-3.5 w-3.5 text-primary" />Today</button>
               )}
               <button onClick={random} title="Random" className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
                 <Shuffle className="h-4 w-4" />
               </button>
               <button onClick={copy} title="Copy to clipboard"
-                className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-bold active:scale-95 transition-colors ${copied ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-main hover:border-primary'}`}>
+                className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-[13px] font-semibold active:scale-95 transition-colors ${copied ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-main hover:border-primary'}`}>
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy'}
               </button>
-              <button onClick={share} className="flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/30 active:scale-95">
+              <button onClick={share} className="flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-primary/30 active:scale-95">
                 <Share2 className="h-4 w-4" /> Share
               </button>
             </div>
@@ -204,7 +206,7 @@ export default function VatoPage({ user }) {
             </button>
           </div>
 
-          <p className="mt-4 text-center text-[11px] text-text-muted">← Swipe to read more · a new Vato arrives every morning 🙏</p>
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-text-muted"><MoveHorizontal className="h-3.5 w-3.5" />Swipe to read more · <Sparkles className="h-3 w-3 text-primary" />a new Vato arrives every morning 🙏</p>
         </>
       )}
       </div>{/* /left reading column */}
@@ -213,10 +215,9 @@ export default function VatoPage({ user }) {
       {list.length > 0 && (
         <aside className="hidden lg:block mt-5">
           <div className="overflow-hidden rounded-xl border border-border-light bg-surface shadow-sm">
-            <div className="flex items-center gap-2 border-b border-border-light bg-bg-base px-4 py-3">
-              <BookOpen className="h-4 w-4 text-primary" />
-              <h3 className="text-sm font-bold text-text-main">All Vato</h3>
-              <span className="ml-auto text-[11px] font-semibold text-text-muted">{list.length}</span>
+            <div className="border-b border-border-light bg-bg-base px-3 py-2.5">
+              <SectionTitle icon={BookOpen} tone="orange" title="All Vato"
+                right={<span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-text-muted"><Hash className="h-3 w-3" />{list.length}</span>} />
             </div>
             <div className="max-h-[72vh] overflow-y-auto p-2">
               {list.map((it, i) => {
@@ -228,8 +229,8 @@ export default function VatoPage({ user }) {
                   <button key={i} onClick={() => setIdx(i)}
                     className={`mb-1 w-full rounded-xl px-3 py-2 text-left transition-colors ${active ? 'bg-primary/10' : 'hover:bg-bg-base'}`}>
                     <div className="flex items-center gap-2">
-                      <span className={`shrink-0 text-[10px] font-black ${active ? 'text-primary' : 'text-text-muted'}`}>#{it.SN || i + 1}</span>
-                      {i === todayIdx && <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 text-[9px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">TODAY</span>}
+                      <span className={`inline-flex shrink-0 items-center gap-0.5 text-[10px] font-semibold ${active ? 'text-primary' : 'text-text-muted'}`}><Hash className="h-2.5 w-2.5" />{it.SN || i + 1}</span>
+                      {i === todayIdx && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 text-[9px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><Sun className="h-2.5 w-2.5" />TODAY</span>}
                     </div>
                     <div className={`truncate text-xs ${active ? 'font-semibold text-primary' : 'text-text-main'}`}
                       style={{ fontFamily: '"Noto Sans Gujarati","Shruti","Gujarati Sangam MN",sans-serif' }}>

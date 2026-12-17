@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
 import { createPortal } from 'react-dom';
-import { Bell, X, Cake, MessageSquare, CalendarClock, PhoneCall, UserPlus, Megaphone, Check } from 'lucide-react';
+import { Bell, BellOff, X, Cake, MessageSquare, CalendarClock, CalendarDays, PhoneCall, UserPlus, Megaphone, Check, Clock, Info, ExternalLink, PartyPopper, Gift, Hourglass, Users } from 'lucide-react';
+import { IconTile, SectionTitle, ListCard, ListRow, ActionPill } from './Kit';
 import { dataService } from '../services/dataService';
 import { hasAnyTag } from '../services/devoteeSchema';
 import { isBirthdayToday, upcomingBirthdays, birthdayDate } from '../utils/birthdays';
@@ -152,143 +153,122 @@ export default function NotificationsPopup({ user, onNavigate }) {
       onClick={close} style={{ animation: 'ntfFade .2s ease-out' }}>
       <div className="flex h-full w-full max-w-md flex-col overflow-hidden bg-surface shadow-2xl sm:rounded-l-3xl"
         onClick={e => e.stopPropagation()} style={{ animation: 'ntfSlide .25s cubic-bezier(.22,1,.36,1)' }}>
-        <div className="flex items-center justify-between border-b border-border-light px-5 py-4">
-          <h2 className="flex items-center gap-2 text-base font-bold text-text-main">
-            <Bell className="h-5 w-5 text-[#FF862A]" /> Notifications
-          </h2>
-          <button onClick={close} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
+        <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
+          <SectionTitle icon={Bell} tone="orange" title="Notifications" sub={hasItems ? 'Newest first' : 'All caught up'} />
+          <button onClick={close} className="grid h-8 w-8 place-items-center rounded-lg text-text-muted hover:bg-bg-base"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="overflow-y-auto p-4 space-y-4">
           {!hasItems && (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-text-muted">
-              <Bell className="h-9 w-9 opacity-30" />
-              <p className="text-sm font-semibold">No notifications yet.</p>
-              <p className="text-[12px]">Push notifications will appear here, newest first.</p>
+              <IconTile icon={BellOff} tone="slate" size="lg" />
+              <p className="text-[12.5px] font-semibold">No notifications yet.</p>
+              <p className="flex items-center gap-1 text-[11px]"><Info className="h-3 w-3" /> Push notifications will appear here, newest first.</p>
             </div>
           )}
           {unreadAnnouncements.length > 0 && (
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF862A]">
-                <Megaphone className="h-3.5 w-3.5" /> Push notifications
-              </p>
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <SectionTitle icon={Megaphone} tone="amber" title="Push notifications" right={<span className="text-[11px] font-semibold text-text-muted">{unreadAnnouncements.length}</span>} />
+              <ListCard>
                 {unreadAnnouncements.map(a => {
                   const route = routeForAnnouncement(a);
                   return (
                   <div key={a.id}
                     onClick={route ? () => go(route.page, route.options) : undefined}
                     role={route ? 'button' : undefined} tabIndex={route ? 0 : undefined}
-                    className={`rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3 py-2.5 ${route ? 'cursor-pointer transition-colors hover:bg-amber-100 dark:hover:bg-amber-500/20' : ''}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-bold text-text-main">{a.title}</p>
-                      <span className="shrink-0 text-[10px] font-bold text-text-muted">{fmtWhen(a.createdOn)}</span>
-                    </div>
-                    {a.body && <p className="mt-0.5 whitespace-pre-wrap text-[13px] text-text-main/90">{a.body}</p>}
-                    <div className="mt-2 flex items-center justify-between">
-                      {route ? <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300">Tap to open →</span> : <span />}
-                      <button onClick={(e) => { e.stopPropagation(); markRead(a); }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white/70 px-2.5 py-1 text-[11px] font-bold text-amber-700 hover:bg-white dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
-                        <Check className="h-3.5 w-3.5" /> Mark as read
-                      </button>
+                    className={`flex items-start gap-2.5 px-3 py-2.5 ${route ? 'cursor-pointer transition-colors hover:bg-surface-hover' : ''}`}>
+                    <IconTile icon={Megaphone} tone="amber" size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[12.5px] font-semibold text-text-main">{a.title}</p>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-[10.5px] text-text-muted"><Clock className="h-3 w-3" />{fmtWhen(a.createdOn)}</span>
+                      </div>
+                      {a.body && <p className="mt-0.5 whitespace-pre-wrap text-[12px] text-text-main/90">{a.body}</p>}
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        {route ? <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300"><ExternalLink className="h-3 w-3" /> Tap to open</span> : <span />}
+                        <ActionPill tone="green" icon={Check} onClick={() => markRead(a)}>Mark as read</ActionPill>
+                      </div>
                     </div>
                   </div>
                   );
                 })}
-              </div>
+              </ListCard>
             </div>
           )}
 
           {today.length > 0 && (
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-500">
-                <Cake className="h-3.5 w-3.5" /> Birthdays today ({today.length})
-              </p>
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <SectionTitle icon={Cake} tone="pink" title="Birthdays today" right={<span className="text-[11px] font-semibold text-text-muted">{today.length}</span>} />
+              <ListCard>
                 {today.map(d => {
                   const wa = waWish(d);
                   return (
                     <div key={d.id} role="button" tabIndex={0}
                       onClick={() => go('devotees', { openDevoteeId: d.id })}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10 px-3 py-2.5 transition-colors hover:bg-rose-100 dark:hover:bg-rose-500/20">
-                      <span className="text-sm font-bold text-text-main truncate">{shortName(d)}</span>
-                      {wa && (
-                        <a href={wa} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600">
-                          <MessageSquare className="h-3.5 w-3.5" /> Wish
-                        </a>
-                      )}
+                      className="flex cursor-pointer items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-surface-hover">
+                      <IconTile icon={Cake} tone="pink" size="sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[12.5px] font-medium text-text-main">{shortName(d)}</span>
+                        <span className="flex items-center gap-1 text-[11px] text-text-muted"><PartyPopper className="h-3 w-3" /> Birthday today</span>
+                      </span>
+                      {wa && <ActionPill tone="green" icon={MessageSquare} href={wa} target="_blank">Wish</ActionPill>}
                     </div>
                   );
                 })}
-              </div>
+              </ListCard>
             </div>
           )}
 
           {soon.length > 0 && (
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                <CalendarClock className="h-3.5 w-3.5" /> Coming up this week
-              </p>
-              <div className="space-y-1.5">
+            <div className="space-y-2">
+              <SectionTitle icon={CalendarClock} tone="purple" title="Coming up this week" right={<span className="text-[11px] font-semibold text-text-muted">{soon.length}</span>} />
+              <ListCard>
                 {soon.map(({ devotee, info }) => (
-                  <div key={devotee.id} role="button" tabIndex={0}
+                  <ListRow key={devotee.id} icon={Gift} tone="purple"
                     onClick={() => go('devotees', { devoteesPreset: 'upcomingBirthdays', openDevoteeId: devotee.id })}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border-light bg-bg-base px-3 py-2 transition-colors hover:bg-surface">
-                    <span className="text-sm font-semibold text-text-main truncate">{shortName(devotee)}</span>
-                    <span className="text-[11px] font-bold text-text-muted shrink-0">{birthdayDate(info)}</span>
-                  </div>
+                    title={shortName(devotee)}
+                    right={<span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-text-muted"><CalendarDays className="h-3 w-3" />{birthdayDate(info)}</span>} />
                 ))}
-              </div>
+              </ListCard>
             </div>
           )}
 
           {pendingEvents.length > 0 && (
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#FF862A]">
-                <PhoneCall className="h-3.5 w-3.5" /> Pending follow-ups
-              </p>
-              <div className="space-y-1.5">
+            <div className="space-y-2">
+              <SectionTitle icon={PhoneCall} tone="teal" title="Pending follow-ups" right={<span className="text-[11px] font-semibold text-text-muted">{pendingEvents.length}</span>} />
+              <ListCard>
                 {pendingEvents.map(({ ev, pending }) => (
-                  <div key={ev.id} role="button" tabIndex={0}
+                  <ListRow key={ev.id} icon={CalendarDays} tone="teal"
                     onClick={() => go('followups')}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3 py-2 transition-colors hover:bg-amber-100 dark:hover:bg-amber-500/20">
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-text-main truncate">{ev.title}</p>
-                      <p className="text-[11px] text-text-muted">{ev.date}</p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-[#FF862A] px-2.5 py-0.5 text-[11px] font-bold text-white">{pending} pending</span>
-                  </div>
+                    title={ev.title}
+                    sub={<span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{ev.date}</span>}
+                    right={<span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#FDF3E8] px-2 py-0.5 text-[10.5px] font-semibold text-[#B75B12] dark:bg-orange-500/15 dark:text-orange-300"><Hourglass className="h-3 w-3" />{pending} pending</span>} />
                 ))}
-              </div>
+              </ListCard>
             </div>
           )}
 
           {newDevotees.length > 0 && (
-            <div>
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-                <UserPlus className="h-3.5 w-3.5" /> New devotees (last 7 days) · {newDevotees.length}
-              </p>
-              <div className="space-y-1.5">
+            <div className="space-y-2">
+              <SectionTitle icon={UserPlus} tone="green" title="New devotees" sub="Last 7 days" right={<span className="text-[11px] font-semibold text-text-muted">{newDevotees.length}</span>} />
+              <ListCard>
                 {newDevotees.slice(0, 8).map((d) => (
-                  <div key={d.id} role="button" tabIndex={0}
+                  <ListRow key={d.id} icon={UserPlus} tone="green"
                     onClick={() => go('devotees', { openDevoteeId: d.id })}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 px-3 py-2 transition-colors hover:bg-emerald-100 dark:hover:bg-emerald-500/20">
-                    <span className="text-sm font-semibold text-text-main truncate">{shortName(d)}</span>
-                    <span className="text-[11px] font-bold text-text-muted shrink-0">{String(d.createdOn || '').slice(0, 10)}</span>
-                  </div>
+                    title={shortName(d)}
+                    right={<span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] text-text-muted"><Clock className="h-3 w-3" />{String(d.createdOn || '').slice(0, 10)}</span>} />
                 ))}
-                {newDevotees.length > 8 && (
-                  <p className="text-[11px] text-text-muted text-center">+{newDevotees.length - 8} more</p>
-                )}
-              </div>
+              </ListCard>
+              {newDevotees.length > 8 && (
+                <p className="flex items-center justify-center gap-1 text-[11px] text-text-muted text-center"><Users className="h-3 w-3" />+{newDevotees.length - 8} more</p>
+              )}
             </div>
           )}
         </div>
 
         <div className="border-t border-border-light p-3">
-          <button onClick={close} className="w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-white hover:bg-primary-hover">
-            Close
+          <button onClick={close} className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[13px] font-semibold text-white hover:bg-primary-hover">
+            <X className="h-3.5 w-3.5" /> Close
           </button>
         </div>
       </div>

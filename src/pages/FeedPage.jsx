@@ -3,7 +3,9 @@ import PageTitle from '../components/PageTitle';
 import {
   Image as ImageIcon, Video, X, Send, Heart, MessageCircle, Trash2,
   Loader2, Sparkles, ChevronLeft, ChevronRight, Camera, Film, Pencil,
+  Clock, Type, AlignLeft, Save, ChevronDown, Inbox, MessagesSquare, User, Images, PenSquare,
 } from 'lucide-react';
+import { IconTile, SectionTitle } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
 import Swal from 'sweetalert2';
@@ -187,17 +189,24 @@ export default function FeedPage({ user }) {
 
       {/* Composer */}
       <div className="mt-4 rounded-xl border border-border-light bg-surface p-3 shadow-sm">
+        <SectionTitle icon={PenSquare} tone="orange" title="Create a post" sub="Photos, videos or a few words" className="mb-2.5" />
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
             {myName[0] || 'U'}
           </div>
           <div className="min-w-0 flex-1">
-            <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200}
-              placeholder={`What's happening, ${String(myName).split(' ')[0]}?`}
-              className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:text-text-muted" />
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={4000} rows={description ? 3 : 1}
-              placeholder="Add a description (optional)…"
-              className="mt-1 w-full resize-none bg-transparent text-sm text-text-main outline-none placeholder:text-text-muted" />
+            <div className="flex items-center gap-1.5">
+              <Type className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+              <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200}
+                placeholder={`What's happening, ${String(myName).split(' ')[0]}?`}
+                className="w-full bg-transparent text-[13px] font-semibold text-text-main outline-none placeholder:text-text-muted" />
+            </div>
+            <div className="mt-1 flex items-start gap-1.5">
+              <AlignLeft className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-muted" />
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={4000} rows={description ? 3 : 1}
+                placeholder="Add a description (optional)…"
+                className="w-full resize-none bg-transparent text-[13px] text-text-main outline-none placeholder:text-text-muted" />
+            </div>
           </div>
         </div>
 
@@ -219,29 +228,29 @@ export default function FeedPage({ user }) {
         )}
 
         {posting && progress && (
-          <div className="mt-2 flex items-center gap-2 rounded-xl bg-primary/5 px-3 py-2 text-xs font-semibold text-primary">
+          <div className="mt-2 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-[11.5px] font-semibold text-primary">
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> {progress}
           </div>
         )}
 
         <div className="mt-2 flex items-center justify-between border-t border-border-light pt-2">
           <div className="flex items-center gap-1">
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
-              <ImageIcon className="h-4 w-4" /> Photo
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11.5px] font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+              <ImageIcon className="h-3.5 w-3.5" /> Photo
               <input type="file" accept="image/*" multiple onChange={(e) => pickMedia(e, 'image')} className="hidden" disabled={posting} />
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
-              <Camera className="h-4 w-4" /> Camera
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11.5px] font-semibold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
+              <Camera className="h-3.5 w-3.5" /> Camera
               <input type="file" accept="image/*" capture="environment" onChange={(e) => pickMedia(e, 'image')} className="hidden" disabled={posting} />
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-              <Video className="h-4 w-4" /> Video
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11.5px] font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+              <Video className="h-3.5 w-3.5" /> Video
               <input type="file" accept="video/*" onChange={(e) => pickMedia(e, 'video')} className="hidden" disabled={posting} />
             </label>
           </div>
           <button onClick={submit} disabled={!canPost}
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2 text-sm font-bold text-white shadow-md shadow-primary/30 transition-opacity disabled:opacity-40">
-            {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Post
+            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2 text-[12.5px] font-semibold text-white shadow-md shadow-primary/30 transition-opacity disabled:opacity-40">
+            {posting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Post
           </button>
         </div>
       </div>
@@ -265,9 +274,9 @@ export default function FeedPage({ user }) {
 
         {!loading && posts.length === 0 && (
           <div className="mb-4 break-inside-avoid rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
-            <Sparkles className="mx-auto h-8 w-8 text-text-muted" />
-            <p className="mt-2 text-sm font-semibold text-text-main">No posts yet</p>
-            <p className="text-xs text-text-muted">Be the first to share something with the Mandal.</p>
+            <IconTile icon={Inbox} tone="orange" size="lg" className="mx-auto" />
+            <p className="mt-2 flex items-center justify-center gap-1 text-[13px] font-semibold text-text-main"><Sparkles className="h-3.5 w-3.5 text-primary" />No posts yet</p>
+            <p className="text-[12px] text-text-muted">Be the first to share something with the Mandal.</p>
           </div>
         )}
 
@@ -281,8 +290,8 @@ export default function FeedPage({ user }) {
 
         {hasMore && !loading && (
           <button onClick={() => load(false)} disabled={loadingMore}
-            className="mb-4 break-inside-avoid w-full rounded-xl border border-border-light bg-surface py-3 text-sm font-bold text-text-muted transition-colors hover:text-text-main disabled:opacity-50">
-            {loadingMore ? <span className="flex items-center justify-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</span> : 'Load more'}
+            className="mb-4 break-inside-avoid w-full rounded-xl border border-border-light bg-surface py-3 text-[12.5px] font-semibold text-text-muted transition-colors hover:text-text-main disabled:opacity-50">
+            {loadingMore ? <span className="flex items-center justify-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</span> : <span className="flex items-center justify-center gap-1.5"><ChevronDown className="h-3.5 w-3.5" />Load more</span>}
           </button>
         )}
       </div>
@@ -366,8 +375,8 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
           {String(post.authorName || 'U')[0]}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-text-main">{post.authorName || 'Member'}</p>
-          <p className="text-[11px] text-text-muted">{timeAgo(post.createdOn)}</p>
+          <p className="flex items-center gap-1 truncate text-[13px] font-semibold text-text-main"><User className="h-3.5 w-3.5 shrink-0 text-text-muted" />{post.authorName || 'Member'}</p>
+          <p className="flex items-center gap-1 text-[11px] text-text-muted"><Clock className="h-3 w-3" />{timeAgo(post.createdOn)}{media.length > 0 && <><span className="mx-0.5">·</span><Images className="h-3 w-3" />{media.length}</>}</p>
         </div>
         {canEdit && !editing && (
           <button onClick={startEdit} title="Edit post" className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-bg-base hover:text-primary">
@@ -384,19 +393,20 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
       {/* Edit panel */}
       {editing ? (
         <div className="space-y-2 px-4 pb-3">
+          <SectionTitle icon={Pencil} tone="blue" title="Edit post" />
           <input value={eCap} onChange={(e) => setECap(e.target.value)} placeholder="Caption"
-            className="w-full rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+            className="w-full rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-[13px] font-semibold text-text-main outline-none focus:border-primary" />
           <textarea value={eDesc} onChange={(e) => setEDesc(e.target.value)} rows={3} placeholder="Write something…"
-            className="w-full resize-y rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm text-text-main outline-none focus:border-primary" />
+            className="w-full resize-y rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-[13px] text-text-main outline-none focus:border-primary" />
           <div className="flex items-center gap-2">
             <button onClick={saveEdit} disabled={savingEdit}
-              className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">{savingEdit ? 'Saving…' : 'Save'}</button>
-            <button onClick={() => setEditing(false)} className="rounded-xl border border-border-light bg-surface px-4 py-2 text-sm font-bold text-text-muted hover:bg-bg-base">Cancel</button>
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12px] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">{savingEdit ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}{savingEdit ? 'Saving…' : 'Save'}</button>
+            <button onClick={() => setEditing(false)} className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12px] font-semibold text-text-muted hover:bg-bg-base"><X className="h-3.5 w-3.5" />Cancel</button>
           </div>
         </div>
       ) : (
         /* Caption (above media, Instagram-ish when there's no media) */
-        view.caption && <p className="px-4 pb-2 text-sm font-semibold text-text-main">{view.caption}</p>
+        view.caption && <p className="px-4 pb-2 text-[13px] font-semibold text-text-main">{view.caption}</p>
       )}
 
       {/* Media carousel */}
@@ -431,19 +441,19 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
 
       {/* Actions */}
       <div className="flex items-center gap-4 px-4 pt-3">
-        <button onClick={onToggleLike} className="flex items-center gap-1.5 text-sm font-bold">
-          <Heart className={`h-6 w-6 transition-transform active:scale-125 ${liked ? 'fill-rose-500 text-rose-500' : 'text-text-main'}`} />
+        <button onClick={onToggleLike} className="flex items-center gap-1.5 text-[12.5px] font-semibold">
+          <Heart className={`h-5 w-5 transition-transform active:scale-125 ${liked ? 'fill-rose-500 text-rose-500' : 'text-text-main'}`} />
           {Number(post.likeCount) > 0 && <span className={liked ? 'text-rose-500' : 'text-text-main'}>{post.likeCount}</span>}
         </button>
-        <button onClick={openComments} className="flex items-center gap-1.5 text-sm font-bold text-text-main">
-          <MessageCircle className="h-6 w-6" />
+        <button onClick={openComments} className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main">
+          <MessageCircle className="h-5 w-5" />
           {count > 0 && <span>{count}</span>}
         </button>
       </div>
 
       {/* Description */}
       {!editing && view.description && (
-        <p className="whitespace-pre-wrap px-4 pb-1 pt-2 text-sm text-text-main">
+        <p className="whitespace-pre-wrap px-4 pb-1 pt-2 text-[13px] text-text-main">
           {descLong && !expanded ? String(view.description).slice(0, 180) + '… ' : view.description}
           {descLong && (
             <button onClick={() => setExpanded((e) => !e)} className="font-semibold text-text-muted">{expanded ? ' less' : 'more'}</button>
@@ -455,10 +465,12 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
       {showComments && (
         <div className="border-t border-border-light px-4 py-3">
           {comments === null ? (
-            <div className="flex items-center gap-2 text-xs text-text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading comments…</div>
+            <div className="flex items-center gap-2 text-[11.5px] text-text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading comments…</div>
           ) : (
             <>
-              {comments.length === 0 && <p className="text-xs text-text-muted">No comments yet — say something kind.</p>}
+              <SectionTitle icon={MessagesSquare} tone="blue" title="Comments" className="mb-2"
+                right={<span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><MessageCircle className="h-3 w-3" />{count}</span>} />
+              {comments.length === 0 && <p className="flex items-center gap-1 text-[11.5px] text-text-muted"><Heart className="h-3 w-3" />No comments yet — say something kind.</p>}
               <div className="space-y-2">
                 {comments.map((c) => (
                   <div key={c.id} className="group flex items-start gap-2">
@@ -466,11 +478,11 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
                       {String(c.authorName || 'U')[0]}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-text-main">
-                        <span className="font-bold">{c.authorName || 'Member'}</span>{' '}
+                      <p className="text-[12.5px] text-text-main">
+                        <span className="font-semibold">{c.authorName || 'Member'}</span>{' '}
                         <span className="whitespace-pre-wrap">{c.text}</span>
                       </p>
-                      <p className="text-[10px] text-text-muted">{timeAgo(c.createdOn)}</p>
+                      <p className="flex items-center gap-0.5 text-[10px] text-text-muted"><Clock className="h-2.5 w-2.5" />{timeAgo(c.createdOn)}</p>
                     </div>
                     {(me.isAdmin || (!!me.myId && !!c.authorId && String(c.authorId) === String(me.myId))) && (
                       <button onClick={() => delComment(c)} className="shrink-0 text-text-muted opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100">
@@ -484,10 +496,11 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
           )}
           {/* Add comment */}
           <div className="mt-3 flex items-center gap-2">
+            <MessageCircle className="h-4 w-4 shrink-0 text-text-muted" />
             <input value={cText} onChange={(e) => setCText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') addComment(); }}
               placeholder="Add a comment…" maxLength={1000}
-              className="flex-1 rounded-full border border-border-light bg-bg-base px-3.5 py-2 text-sm text-text-main outline-none placeholder:text-text-muted focus:border-primary" />
+              className="flex-1 rounded-full border border-border-light bg-bg-base px-3.5 py-2 text-[12.5px] text-text-main outline-none placeholder:text-text-muted focus:border-primary" />
             <button onClick={addComment} disabled={!cText.trim() || cSending}
               className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white disabled:opacity-40">
               {cSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

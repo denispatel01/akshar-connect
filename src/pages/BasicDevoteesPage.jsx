@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
-import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search, Target, Phone, Handshake, Sparkles, User, Home, LayoutList, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, SearchX, Cake, Settings2, UsersRound } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
@@ -43,8 +43,8 @@ function PersonRow({ d, onOpen, compact = false }) {
             {isPriority(d) && <PriorityBadge />}
             {isSwayamSevak(d) && <SwayamSevakBadge />}
             <ReachBadge k={reachKeyOf(d)} />
-            {soon && <b className="text-violet-600">🎂 {birthdayLabel(bi)}</b>}
-            {sub && <span>{sub}</span>}
+            {soon && <b className="inline-flex items-center gap-0.5 font-semibold text-violet-600"><Cake className="h-3 w-3" />{birthdayLabel(bi)}</b>}
+            {sub && <span className="inline-flex items-center gap-0.5"><User className="h-3 w-3" />{sub}</span>}
           </span>
         </span>
       </button>
@@ -152,17 +152,17 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
         className="mb-3 flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-4 py-3 text-left shadow-xs transition-colors hover:border-primary/40">
         <Search className="h-5 w-5 shrink-0 text-text-muted" />
-        <span className="truncate text-sm text-text-muted">Search devotees, mobile, area, events…</span>
+        <span className="truncate text-[13px] text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
       <ReachHero title={`${firstName(user?.name) || 'Welcome'}, your devotees`} counts={counts}
-        stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish']]} />
+        stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish'], [mine.filter(isSwayamSevak).length, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })]]} />
 
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
           <p className="text-4xl">🙏</p>
           <h2 className="mt-3 text-[14px] font-semibold text-text-main">No devotees are assigned to you yet</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-text-muted">Devotees appear here when you are set as their follow-up karyakarta. Please contact {COORDINATOR.name}.</p>
-          {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">⚙️ Open Advanced view</button>}
+          {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
         <ReachTiles className="mt-4" counts={counts} active={view === 'families' ? reach : null} onPick={pickReachFamilies} />
@@ -171,35 +171,41 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <PriorityCard className="mt-4" list={priorityList} onOpen={open} />
 
         {/* ── Swayam Sevaks: devotees who can help this karyakarta in seva ── */}
+        <div id="swayam-card" className="scroll-mt-20" />
         <SwayamSevakCard className="mt-4" list={mine.filter(isSwayamSevak).sort((a, b) => String(a.name).localeCompare(String(b.name)))} onOpen={open} />
 
-        {/* ── Yuva seva message ────────────────────────────────────────── */}
+        {/* ── Yuva seva message ──────────────────────────────────────────
+            No Sadbhav families → no "give a personal touch / follow up" ask.
+            Only the get-introduced line remains (hidden for the coordinator). */}
+        {((counts.fam?.sadbhav || 0) > 0 || !isCoordinator) && (
         <Card className="mt-4 overflow-hidden">
           <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-lg dark:bg-orange-950">🎯</div>
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-primary dark:bg-orange-500/15"><Target className="h-4.5 w-4.5" /></div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Your yuva seva</p>
               <h2 className="text-[14px] font-semibold leading-snug text-text-main">
-                {counts.fam?.sadbhav || 0} Sadbhav {counts.fam?.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏
+                {(counts.fam?.sadbhav || 0) > 0
+                  ? <>{counts.fam.sadbhav} Sadbhav {counts.fam.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏</>
+                  : <>Keep your families close 🙏</>}
               </h2>
-              <ul className="mt-2 space-y-1.5 text-sm text-text-main">
-                <li>📞 Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</li>
-                {!isCoordinator && <li>🤝 Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</li>}
-                <li className="font-semibold text-primary">✨ Every devotee you bring closer is your yuva seva.</li>
+              <ul className="mt-2 space-y-1.5 text-[12.5px] text-text-main">
+                {(counts.fam?.sadbhav || 0) > 0 && <li className="flex items-start gap-1.5"><Phone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-600" /><span>Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</span></li>}
+                {!isCoordinator && <li className="flex items-start gap-1.5"><Handshake className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-600" /><span>Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</span></li>}
+                <li className="flex items-start gap-1.5 font-semibold text-primary"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" />Every devotee you bring closer is your yuva seva.</li>
               </ul>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
-              <button onClick={() => pickReachFamilies('sadbhav')}
-                className="w-full whitespace-nowrap rounded-xl bg-primary px-4 py-3 text-sm font-black text-white hover:bg-primary-hover">
-                🎯 Show them →
-              </button>
+              {(counts.fam?.sadbhav || 0) > 0 && <button onClick={() => pickReachFamilies('sadbhav')}
+                className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-4 py-2.5 text-[12.5px] font-semibold text-white hover:bg-primary-hover">
+                <Target className="h-3.5 w-3.5" /> Show them <ChevronRight className="h-3.5 w-3.5" />
+              </button>}
               {!isCoordinator && (
                 <div className="flex gap-2">
-                  <a href={`tel:${COORDINATOR.mobile}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-3 text-xs font-bold text-sky-600 hover:border-sky-300">
+                  <a href={`tel:${COORDINATOR.mobile}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-2.5 text-xs font-semibold text-sky-600 hover:border-sky-300">
                     <PhoneCall className="h-4 w-4" /> Call {COORDINATOR.name}
                   </a>
                   <a href={`https://wa.me/91${COORDINATOR.mobile}?text=${encodeURIComponent(coordWa)}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${COORDINATOR.name}`}
-                    className="grid w-12 place-items-center rounded-xl border border-border-light bg-surface text-emerald-600 hover:border-emerald-300">
+                    className="grid w-11 place-items-center rounded-lg border border-border-light bg-surface text-emerald-600 hover:border-emerald-300">
                     <MessageCircle className="h-4 w-4" />
                   </a>
                 </div>
@@ -207,34 +213,38 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             </div>
           </div>
         </Card>
+        )}
 
         {/* ── List ─────────────────────────────────────────────────────── */}
         <div id="basic-list" className="scroll-mt-2" />
         <div className="sticky top-0 z-10 -mx-3 mt-5 space-y-2.5 bg-bg-base/95 px-3 pb-3 pt-2 backdrop-blur sm:mx-0 sm:px-0">
           <div className="flex gap-2">
             <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="Search name, mobile or area" /></div>
-            <div className="flex shrink-0 rounded-xl border border-border-light bg-surface p-1">
-              {[['people', '👤'], ['families', '🏠']].map(([id, e]) => (
-                <button key={id} onClick={() => setView(id)} aria-pressed={view === id} title={id === 'people' ? 'People' : 'Families'}
-                  className={`rounded-xl px-3 text-base ${view === id ? 'bg-primary text-white' : ''}`}>{e}</button>
-              ))}
-            </div>
+          </div>
+          {/* Groww-style underline tabs: People | Families */}
+          <div className="flex gap-5 border-b border-border-light">
+            {[['people', 'People', User], ['families', 'Families', Home]].map(([id, label, Ic]) => (
+              <button key={id} onClick={() => setView(id)} aria-pressed={view === id}
+                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 py-2 text-[12.5px] ${view === id ? 'border-primary font-semibold text-text-main' : 'border-transparent text-text-muted hover:text-text-main'}`}>
+                <Ic className="h-3.5 w-3.5" />{label}
+              </button>
+            ))}
           </div>
           <Chips value={reach === 'sadbhav' || SADBHAV_KEYS.includes(reach) ? 'sadbhav' : reach} onChange={setReach} items={[
-            ['all', 'All', counts.total],
-            ['reach-active', '💚 Regular', counts['reach-active']],
-            ['sadbhav', '🧡 Sadbhav', counts.sadbhav],
-            ...(reach === 'reach-unknown' ? [['reach-unknown', '🤍 Darshan only', counts['reach-unknown']]] : []),
-            ...(reach === 'none' ? [['none', '⚪ Not rated', counts.none]] : []),
+            ['all', 'All', counts.total, LayoutList],
+            ['reach-active', 'Regular', counts['reach-active'], BadgeCheck],
+            ['sadbhav', 'Sadbhav', counts.sadbhav, Sun],
+            ...(reach === 'reach-unknown' ? [['reach-unknown', 'Darshan only', counts['reach-unknown'], Eye]] : []),
+            ...(reach === 'none' ? [['none', 'Not rated', counts.none, CircleHelp]] : []),
           ]} />
           {/* Sadbhav picked → split into 75% / 50% */}
           {(reach === 'sadbhav' || SADBHAV_KEYS.includes(reach)) && (
             <div className="flex items-center gap-1.5 pl-1">
-              <span className="text-[11px] font-bold text-text-muted">Sadbhav:</span>
-              {[['sadbhav', 'Both', counts.sadbhav], ['reach-moderate', '💛 75% · more', counts['reach-moderate']], ['reach-50', '🧡 50% · less', counts['reach-50']]].map(([id, label, n]) => (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Sun className="h-3 w-3" />Sadbhav:</span>
+              {[['sadbhav', 'Both', counts.sadbhav, Sun], ['reach-moderate', '75% · more', counts['reach-moderate'], Sun], ['reach-50', '50% · less', counts['reach-50'], CloudSun]].map(([id, label, n, Ic]) => (
                 <button key={id} onClick={() => setReach(id)} aria-pressed={reach === id}
-                  className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold ${reach === id ? 'border-primary bg-orange-50 text-primary dark:bg-orange-950' : 'border-border-light bg-surface text-text-muted'}`}>
-                  {label} <span className="opacity-70">{n}</span>
+                  className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${reach === id ? 'border-primary bg-orange-50 text-primary dark:bg-orange-500/15' : 'border-border-light bg-surface text-text-muted'}`}>
+                  <Ic className="h-3 w-3" />{label} <span className="opacity-70">{n}</span>
                 </button>
               ))}
             </div>
@@ -244,7 +254,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
               <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               {[['', `All areas ${allAreasCount}`], ...areas.map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
                 <button key={id || 'all'} onClick={() => setArea(id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${area === id ? 'bg-text-main text-bg-base' : 'text-text-muted hover:text-text-main'}`}>
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${area === id ? 'bg-text-main text-bg-base' : 'text-text-muted hover:text-text-main'}`}>
                   {label}
                 </button>
               ))}
@@ -258,7 +268,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         </p>
 
         {!totalShown ? (
-          <Card className="p-10 text-center"><p className="text-3xl">🔍</p><p className="mt-2 text-sm font-semibold text-text-muted">No one matches.</p></Card>
+          <Card className="p-10 text-center"><SearchX className="mx-auto h-8 w-8 text-text-muted" /><p className="mt-2 text-sm font-semibold text-text-muted">No one matches.</p></Card>
         ) : view === 'families' ? (
           <div className="space-y-2.5">
             {shown.map(f => {
@@ -267,12 +277,12 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                 <Card key={f.id} className="px-4">
                   <button onClick={() => setOpenFam(prev => { const n = new Set(prev); n.has(f.id) ? n.delete(f.id) : n.add(f.id); return n; })}
                     className="flex w-full items-center gap-2.5 py-2 text-left">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-base dark:bg-orange-950">🏠</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-orange-50 text-primary dark:bg-orange-500/15"><Home className="h-4 w-4" /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(f.head)}</span>
                       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
                         {[...new Set(f.members.map(m => reachKeyOf(m)))].slice(0, 3).map(k => <ReachBadge key={k || 'none'} k={k} />)}
-                        <span>{f.members.length} {f.members.length === 1 ? 'member' : 'members'}{f.head?.area ? ` · ${f.head.area}` : ''}</span>
+                        <span className="inline-flex items-center gap-0.5"><UsersRound className="h-3 w-3" />{f.members.length} {f.members.length === 1 ? 'member' : 'members'}</span>{f.head?.area && <span className="inline-flex items-center gap-0.5"><MapPin className="h-3 w-3" />{f.head.area}</span>}
                       </span>
                     </span>
                     
@@ -289,12 +299,12 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
         {totalShown > limit && (
           <button onClick={() => setLimit(l => l + PAGE)}
-            className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl border border-border-light bg-surface py-3 text-sm font-bold text-text-main hover:border-primary">
+            className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-border-light bg-surface py-2.5 text-[12.5px] font-medium text-text-main hover:border-primary">
             Show more <span className="text-text-muted">({totalShown - limit} left)</span> <ChevronRight className="h-4 w-4" />
           </button>
         )}
         <p className="py-6 text-center text-[11px] text-text-muted">
-          Tap a name for the full profile.{isScopedUser(user) ? ' Showing only the families you look after.' : ''} Other modules are in ⚙️ Advanced.
+          Tap a name for the full profile.{isScopedUser(user) ? ' Showing only the families you look after.' : ''} Other modules are in Advanced view.
         </p>
       </>)}
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, Sparkles, AlertCircle, HelpCircle } from 'lucide-react';
+import { Phone, Sparkles, AlertCircle, HelpCircle, Smartphone, KeyRound, LogIn, Loader2, Info, ShieldCheck, Building2, Hand } from 'lucide-react';
 import PinDigitInput from '../components/PinDigitInput';
 import { dataService } from '../services/dataService';
 
@@ -72,8 +72,8 @@ export default function LoginPage({ onLoginSuccess }) {
               Sign in to manage your Mandal — attendance, events, seva, and devotee records in one central platform.
             </p>
 
-            <div className="mt-8 text-xs font-semibold text-white/50">
-              Use the mobile number &amp; PIN provided by your Mandal admin.
+            <div className="mt-8 flex items-center gap-1.5 text-xs font-semibold text-white/50">
+              <ShieldCheck className="h-3.5 w-3.5" /> Use the mobile number &amp; PIN provided by your Mandal admin.
             </div>
           </div>
         </div>
@@ -87,8 +87,8 @@ export default function LoginPage({ onLoginSuccess }) {
               alt="Akshar Connect — Connecting Devotees with Divinity"
               className="h-16 w-auto max-w-[240px] object-contain sm:h-20"
             />
-            <span className="text-[11px] text-text-muted block text-center">
-              Adajan Satsang Mandal
+            <span className="flex items-center justify-center gap-1 text-[11px] text-text-muted text-center">
+              <Building2 className="h-3 w-3" /> Adajan Satsang Mandal
             </span>
           </div>
 
@@ -104,14 +104,14 @@ export default function LoginPage({ onLoginSuccess }) {
 
           <div className="relative mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-6 sm:px-10">
             <div className="mb-5 text-center">
-              <h2 className="text-[17px] font-semibold text-text-main">Welcome back</h2>
+              <h2 className="flex items-center justify-center gap-1.5 text-[17px] font-semibold text-text-main"><Hand className="h-4 w-4 text-primary" /> Welcome back</h2>
               <p className="text-[12px] text-text-muted mt-0.5">Jai Swaminarayan 🙏 Sign in to continue</p>
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               {/* Mobile */}
               <div className="rounded-xl border border-border-light bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-all">
-                <label className="block text-[11px] text-text-muted mb-1">Mobile number</label>
+                <label className="flex items-center gap-1 text-[11px] text-text-muted mb-1"><Smartphone className="h-3 w-3" /> Mobile number</label>
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-text-muted" />
                   <span className="text-[12.5px] text-text-muted">+91</span>
@@ -123,19 +123,20 @@ export default function LoginPage({ onLoginSuccess }) {
 
               {/* PIN */}
               <div>
-                <span className="text-[11px] text-text-muted mb-1.5 block px-1">6-digit PIN</span>
+                <span className="flex items-center gap-1 text-[11px] text-text-muted mb-1.5 px-1"><KeyRound className="h-3 w-3" /> 6-digit PIN</span>
                 <PinDigitInput length={6} value={pin} onChange={(val) => { setPin(val); setErrorMessage(''); }} onComplete={(val) => submitLogin(val)} masked={true} />
-                <p className="mt-2 px-1 text-[11px] text-text-muted">Devotees: your PIN is your date of birth as <span className="font-bold">DDMMYY</span> — e.g. 01-12-95 → <span className="font-bold">011295</span>.</p>
+                <p className="mt-2 flex items-start gap-1 px-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" /><span>Devotees: your PIN is your date of birth as <span className="font-bold">DDMMYY</span> — e.g. 01-12-95 → <span className="font-bold">011295</span>.</span></p>
               </div>
 
               {errorMessage && (
-                <div className="flex items-center gap-2.5 rounded-xl border border-red-100 bg-red-50 p-3 text-red-600">
+                <div className="flex items-center gap-2.5 rounded-xl border border-red-100 bg-red-50 p-3 text-red-600 dark:border-red-900 dark:bg-red-500/15 dark:text-red-300">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" /><p className="text-xs font-semibold">{errorMessage}</p>
                 </div>
               )}
 
               <button type="submit" disabled={loading || !isPinValid}
-                className="w-full rounded-lg bg-primary py-2.5 text-[13px] font-semibold text-white transition-all hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50">
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary py-2.5 text-[13px] font-semibold text-white transition-all hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50">
+                {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
                 {loading ? 'Signing in…' : 'Sign in'}
               </button>
 
@@ -147,7 +148,7 @@ export default function LoginPage({ onLoginSuccess }) {
               </button>
               {showHelp && (
                 <div className="rounded-xl border border-amber-100 bg-amber-50 p-3.5 text-[12px] leading-relaxed text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                  <p className="font-bold mb-1">How to sign in</p>
+                  <p className="flex items-center gap-1 font-bold mb-1"><Info className="h-3.5 w-3.5" /> How to sign in</p>
                   <ul className="list-disc space-y-1 pl-4">
                     <li><b>Devotees:</b> PIN is your <b>date of birth</b> as DDMMYY (e.g. 01-12-95 → <b>011295</b>). If it doesn't work, ask your Mandal admin to check the date of birth on your record.</li>
                     <li><b>Karyakarta / staff:</b> your mobile &amp; PIN are set by the Mandal admin. For a forgotten or new PIN, please contact the admin — they can view or reset it from <b>Admin → User Management</b>.</li>

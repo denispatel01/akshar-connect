@@ -130,7 +130,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           Light theme: white header, the logo sits directly (no chip), dark icons.
           Dark theme: flat dark surface; the light-background logo goes on a white
           chip so it stays readable. A saffron accent line runs along the bottom. */}
-      <header className="sticky top-0 z-40 w-full bg-white text-[#0A2E52] shadow-sm border-b border-black/5 dark:bg-[#0B1322] dark:text-white dark:border-white/10">
+      <header className="sticky top-0 z-40 w-full bg-white text-[#0A2E52] shadow-sm border-b border-black/5 dark:bg-[#0B0C0E] dark:text-white dark:border-[#26292E]">
         <div className="relative flex items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5">
           {/* Left: sidebar toggle (desktop) + back + "Akshar Connect" wordmark text */}
           <button onClick={onToggleSidebar} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -166,7 +166,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             <button onClick={() => window.dispatchEvent(new Event('ac-open-notifications'))} title="Notifications"
               className="relative flex h-9 w-9 items-center justify-center rounded-xl text-[#0A2E52]/90 hover:bg-black/5 dark:text-white/90 dark:hover:bg-white/10">
               <Bell className="h-5 w-5" />
-              {hasNotifs && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#FF5A3D] ring-2 ring-white dark:ring-[#0B1322]" />}
+              {hasNotifs && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#FF5A3D] ring-2 ring-white dark:ring-[#0B0C0E]" />}
             </button>
             {/* Basic / Advanced switch — like the theme toggle, but for how much of
                 the app is shown. Staff only. Desktop: a two-way pill here; on phones

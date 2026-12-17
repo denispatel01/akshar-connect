@@ -7,7 +7,9 @@ import {
   RefreshCw, LocateFixed, ExternalLink, Home, Pencil, CloudOff,
   CheckCircle2, DoorClosed, Phone, MessageCircle, ClipboardList, ChevronLeft, ChevronRight,
   CloudOff as CloudOffIcon, Plus, Minus, Send, BarChart3, Users, Package, Search, Loader2,
+  Satellite, Info, HandHeart as HandHeartIcon, Hand, Eye, ListOrdered, Ruler, Footprints, MapPinned, MapPinOff, Compass, Tags, Archive, User, Clock, Save, Hash, Filter, Tag,
 } from 'lucide-react';
+import { IconTile, SectionTitle } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { sevaVisitService, isCovered } from '../services/sevaVisitService';
 import { hasAnyTag, hasAllTags } from '../services/devoteeSchema';
@@ -136,8 +138,8 @@ function MapPicker({ area, initial, onSave, onClose }) {
       {/* Header + search */}
       <div className="border-b border-border-light px-3 py-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex min-w-0 items-center gap-2 font-black text-text">
-            <MapIcon className="h-5 w-5 shrink-0 text-sky-500" /> <span className="truncate">Pin for {area}</span>
+          <div className="flex min-w-0 items-center gap-2 text-[14px] font-semibold text-text-main">
+            <IconTile icon={MapIcon} tone="blue" size="sm" /> <span className="truncate">Pin for {area}</span>
           </div>
           <button onClick={onClose} className="rounded-full p-1.5 text-text-muted hover:bg-black/5"><X className="h-5 w-5" /></button>
         </div>
@@ -145,37 +147,37 @@ function MapPicker({ area, initial, onSave, onClose }) {
           <div className="flex flex-1 items-center gap-1.5 rounded-xl border border-border-light px-2.5">
             <Search className="h-4 w-4 shrink-0 text-text-muted" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') search(); }}
-              placeholder="Search a place or address…" className="w-full bg-transparent py-2 text-sm text-text focus:outline-none" />
+              placeholder="Search a place or address…" className="w-full bg-transparent py-2 text-[13px] text-text-main focus:outline-none" />
           </div>
-          <button onClick={search} disabled={searching} className="flex items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2 text-sm font-bold text-white active:scale-95 disabled:opacity-50">
+          <button onClick={search} disabled={searching} className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-2 text-[12.5px] font-semibold text-white active:scale-95 disabled:opacity-50">
             {searching ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
           </button>
         </div>
       </div>
       {/* Full-screen map */}
       <div className="relative flex-1">
-        {loading && <div className="absolute inset-0 z-10 flex items-center justify-center text-sm text-text-muted">Loading map…</div>}
-        {err && <div className="absolute inset-0 z-10 flex items-center justify-center p-6 text-center text-sm text-rose-600">{err}</div>}
+        {loading && <div className="absolute inset-0 z-10 flex items-center justify-center gap-1.5 text-[12.5px] text-text-muted"><Loader2 className="h-4 w-4 animate-spin" />Loading map…</div>}
+        {err && <div className="absolute inset-0 z-10 flex items-center justify-center gap-1.5 p-6 text-center text-[12.5px] text-rose-600"><MapPinOff className="h-4 w-4 shrink-0" />{err}</div>}
         <div ref={divRef} className="h-full w-full" />
         {/* Map / Satellite toggle */}
         <div className="pointer-events-none absolute right-2 top-2 z-[500] flex overflow-hidden rounded-lg border border-black/10 bg-white text-xs font-bold shadow">
-          <button onClick={() => switchBasemap('streets')} className={`pointer-events-auto px-3 py-1.5 ${basemap === 'streets' ? 'bg-sky-500 text-white' : 'text-slate-700'}`}>Map</button>
-          <button onClick={() => switchBasemap('satellite')} className={`pointer-events-auto px-3 py-1.5 ${basemap === 'satellite' ? 'bg-sky-500 text-white' : 'text-slate-700'}`}>Satellite</button>
+          <button onClick={() => switchBasemap('streets')} className={`pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 ${basemap === 'streets' ? 'bg-sky-500 text-white' : 'text-slate-700'}`}><MapIcon className="h-3 w-3" />Map</button>
+          <button onClick={() => switchBasemap('satellite')} className={`pointer-events-auto inline-flex items-center gap-1 px-3 py-1.5 ${basemap === 'satellite' ? 'bg-sky-500 text-white' : 'text-slate-700'}`}><Satellite className="h-3 w-3" />Satellite</button>
         </div>
       </div>
       {/* Footer actions */}
       <div className="border-t border-border-light px-4 py-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
         <div className="mb-2 flex items-center justify-between text-xs text-text-muted">
-          <span>Tap the map or drag the pin to {area}.</span>
-          {pos && <span className="font-mono">{pos.lat.toFixed(5)}, {pos.lng.toFixed(5)}</span>}
+          <span className="inline-flex items-center gap-1"><Hand className="h-3 w-3" />Tap the map or drag the pin to {area}.</span>
+          {pos && <span className="inline-flex items-center gap-1 font-mono"><MapPin className="h-3 w-3" />{pos.lat.toFixed(5)}, {pos.lng.toFixed(5)}</span>}
         </div>
         <div className="flex gap-2">
-          <button onClick={useMyLocation} className="flex items-center gap-1.5 rounded-xl border border-border-light px-3 py-2.5 text-sm font-bold text-text active:scale-95">
+          <button onClick={useMyLocation} className="flex items-center gap-1.5 rounded-lg border border-border-light px-3 py-2.5 text-[12.5px] font-semibold text-text-main active:scale-95">
             <Crosshair className="h-4 w-4 text-sky-500" /> My location
           </button>
           <button onClick={() => pos && onSave(pos)} disabled={!pos}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-sm font-black text-white shadow-md active:scale-95 disabled:opacity-40">
-            <Check className="h-4 w-4" /> Save pin
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-md active:scale-95 disabled:opacity-40">
+            <MapPinned className="h-4 w-4" /> Save pin
           </button>
         </div>
       </div>
@@ -189,15 +191,13 @@ function AreaPinRow({ area, homes, loc, canEdit, onUse, onMap, onGeocode, onClea
   const set = hasCoords(loc);
   return (
     <div className="flex items-center gap-3 border-b border-border-light px-3 py-2.5 last:border-0">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${set ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-black/5 text-text-muted'}`}>
-        <MapPin className="h-5 w-5" />
-      </div>
+      <IconTile icon={set ? MapPinned : MapPinOff} tone={set ? 'green' : 'slate'} size="md" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 font-bold text-text">{area}
-          <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-semibold text-text-muted">{homes} home{homes === 1 ? '' : 's'}</span>
+        <div className="flex items-center gap-2 text-[12.5px] font-semibold text-text-main">{area}
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-black/5 px-2 py-0.5 text-[10.5px] font-semibold text-text-muted dark:bg-white/10"><Home className="h-2.5 w-2.5" />{homes} home{homes === 1 ? '' : 's'}</span>
         </div>
-        <div className="truncate text-xs text-text-muted">
-          {set ? <span className="font-mono">{Number(loc.lat).toFixed(5)}, {Number(loc.lng).toFixed(5)}</span> : 'No pin set yet'}
+        <div className="truncate text-[11px] text-text-muted">
+          {set ? <span className="inline-flex items-center gap-0.5 font-mono"><Crosshair className="h-3 w-3" />{Number(loc.lat).toFixed(5)}, {Number(loc.lng).toFixed(5)}</span> : <span className="inline-flex items-center gap-0.5"><Info className="h-3 w-3" />No pin set yet</span>}
         </div>
       </div>
       {canEdit && (
@@ -344,40 +344,41 @@ export default function SevaRoutePage({ user }) {
     <div className="mx-auto max-w-2xl p-3 sm:p-4">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
-        <PageTitle emoji="🗺️" title="Seva Route" sub={<>Pick a seva — visit every home & find the shortest path</>} />
-        <button onClick={refresh} className="rounded-full border border-border-light p-2 text-text-muted active:scale-95" title="Refresh">
+        <PageTitle emoji={<Route className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Seva Route" sub={<span className="inline-flex items-center gap-1"><Footprints className="h-3 w-3" />Pick a seva — visit every home & find the shortest path</span>} />
+        <button onClick={refresh} className="rounded-lg border border-border-light p-2 text-text-muted active:scale-95" title="Refresh">
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
       {/* Seva (drive) selector */}
       <div className="mb-3 flex items-center gap-2">
+        <IconTile icon={HandHeartIcon} tone="orange" size="md" />
         <select value={driveId} onChange={(e) => sevaVisitService.setDriveId(e.target.value)}
-          className="min-w-0 flex-1 rounded-xl border border-border-light bg-surface px-3 py-2 text-sm font-bold text-text focus:outline-none">
+          className="min-w-0 flex-1 rounded-lg border border-border-light bg-surface px-3 py-2 text-[12.5px] font-semibold text-text-main focus:outline-none">
           <option value="">— Select a seva —</option>
           {drives.filter((d) => d.status !== 'archived').map((d) => <option key={d.id} value={d.id}>{d.name || 'Untitled seva'}</option>)}
         </select>
-        {canEdit && <button onClick={() => setShowDrives(true)} className="flex items-center gap-1 rounded-xl border border-border-light px-3 py-2 text-sm font-bold text-text-muted active:scale-95"><ClipboardList className="h-4 w-4" /> Sevas</button>}
+        {canEdit && <button onClick={() => setShowDrives(true)} className="flex items-center gap-1 rounded-lg border border-border-light px-3 py-2 text-[12.5px] font-semibold text-text-muted active:scale-95"><ClipboardList className="h-3.5 w-3.5" /> Sevas</button>}
       </div>
 
       {/* App-wide Reachability filter — narrows this seva's homes by tier. */}
       <ReachabilityPills className="mb-3" />
 
       {/* Tabs */}
-      <div className="mb-3 flex gap-1 rounded-xl bg-black/5 p-1 text-[13px] font-bold">
+      <div className="mb-3 flex gap-1 rounded-xl bg-black/5 p-1 text-[12.5px] font-semibold dark:bg-white/5">
         {[['visit', 'Visit', CheckCircle2], ['pins', 'Pins', MapPin], ['plan', 'Plan', Route], ['nearest', 'Nearest', Navigation]].map(([id, label, Icon]) => (
           <button key={id} onClick={() => setTab(id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 transition-colors ${tab === id ? 'bg-surface text-sky-600 shadow-sm' : 'text-text-muted'}`}>
-            <Icon className="h-4 w-4" /> {label}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 transition-colors ${tab === id ? 'bg-surface text-sky-600 shadow-sm dark:text-sky-300' : 'text-text-muted'}`}>
+            <Icon className="h-3.5 w-3.5" /> {label}
           </button>
         ))}
       </div>
 
       {tab === 'pins' && (
         <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
-          <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs text-text-muted">
-            {pinnedCount} of {areas.length} areas pinned.
-            {!canEdit && ' You have view-only access.'}
+          <div className="flex flex-wrap items-center gap-x-2 border-b border-border-light bg-black/[0.02] px-3 py-2 text-[11px] text-text-muted dark:bg-white/5">
+            <span className="inline-flex items-center gap-1"><MapPinned className="h-3 w-3" />{pinnedCount} of {areas.length} areas pinned.</span>
+            {!canEdit && <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" />You have view-only access.</span>}
           </div>
           {areas.map((area) => (
             <AreaPinRow key={area} area={area} homes={homesByArea[area] || 0} loc={locMap[area]} canEdit={canEdit}
@@ -392,10 +393,10 @@ export default function SevaRoutePage({ user }) {
 
       {tab !== 'pins' && !drive && (
         <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
-          <ClipboardList className="mx-auto mb-2 h-10 w-10 text-text-muted" />
-          <p className="font-bold text-text">Pick a seva first</p>
-          <p className="mt-1 text-sm text-text-muted">Choose a seva above, or create one (e.g. Annakut, Shravan padhramani) and pick its devotees by tag.</p>
-          {canEdit && <button onClick={() => setShowDrives(true)} className="mt-3 rounded-xl bg-sky-500 px-4 py-2 text-sm font-black text-white active:scale-95">Create a seva</button>}
+          <IconTile icon={ClipboardList} tone="orange" size="lg" className="mx-auto mb-2" />
+          <p className="text-[13px] font-semibold text-text-main">Pick a seva first</p>
+          <p className="mt-1 text-[12px] text-text-muted">Choose a seva above, or create one (e.g. Annakut, Shravan padhramani) and pick its devotees by tag.</p>
+          {canEdit && <button onClick={() => setShowDrives(true)} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-[12.5px] font-semibold text-white active:scale-95"><Plus className="h-3.5 w-3.5" />Create a seva</button>}
         </div>
       )}
 
@@ -445,52 +446,52 @@ function PlanRoute({ areas, locMap, homesByArea, onNeedPins }) {
   return (
     <div className="space-y-3">
       <div className="rounded-xl border border-border-light bg-surface p-3">
-        <div className="mb-2 text-sm font-bold text-text">Areas to cover today</div>
+        <SectionTitle icon={MapIcon} tone="blue" title="Areas to cover today" className="mb-2" />
         <div className="flex flex-wrap gap-2">
           {pinned.map((a) => (
             <button key={a} onClick={() => toggle(a)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${selected.has(a) ? 'border-sky-300 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:border-sky-800 dark:text-sky-300' : 'border-border-light text-text-muted'}`}>
-              {selected.has(a) && <Check className="h-3.5 w-3.5" />}{a}
-              <span className="text-[11px] opacity-70">· {homesByArea[a] || 0}</span>
+              className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition-colors ${selected.has(a) ? 'border-sky-300 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:border-sky-800 dark:text-sky-300' : 'border-border-light text-text-muted'}`}>
+              {selected.has(a) ? <Check className="h-3 w-3" /> : <MapPin className="h-3 w-3" />}{a}
+              <span className="inline-flex items-center gap-0.5 text-[10.5px] opacity-70"><Home className="h-2.5 w-2.5" />{homesByArea[a] || 0}</span>
             </button>
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm text-text">
+        <label className="mt-3 flex items-center gap-2 text-[12.5px] text-text-main">
           <input type="checkbox" checked={useGps} onChange={(e) => setUseGps(e.target.checked)} className="h-4 w-4 accent-sky-500" />
-          Start from my current location
+          <LocateFixed className="h-3.5 w-3.5 text-sky-500" /> Start from my current location
         </label>
         <button onClick={plan} disabled={busy}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-sm font-black text-white shadow-md active:scale-95 disabled:opacity-50">
-          {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Route className="h-4 w-4" />} Plan shortest route
+          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-md active:scale-95 disabled:opacity-50">
+          {busy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Route className="h-3.5 w-3.5" />} Plan shortest route
         </button>
       </div>
 
       {ordered && (
         <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-2 flex items-center justify-between">
-            <div className="text-sm font-bold text-text">Your order</div>
-            <div className="text-xs text-text-muted">≈ {formatKm(total)} total</div>
+            <SectionTitle icon={ListOrdered} tone="purple" title="Your order" />
+            <div className="inline-flex items-center gap-1 text-[11px] text-text-muted"><Ruler className="h-3 w-3" />≈ {formatKm(total)} total</div>
           </div>
           <ol className="space-y-1.5">
-            {start && <li className="flex items-center gap-2 text-sm text-text-muted"><LocateFixed className="h-4 w-4 text-sky-500" /> Your location (start)</li>}
+            {start && <li className="flex items-center gap-2 text-[12.5px] text-text-muted"><LocateFixed className="h-4 w-4 text-sky-500" /> Your location (start)</li>}
             {ordered.map((s, i) => (
-              <li key={s.area} className="flex items-center gap-2 text-sm text-text">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 text-xs font-black text-sky-700 dark:bg-sky-950 dark:text-sky-300">{i + 1}</span>
-                <span className="font-semibold">{s.area}</span>
-                <span className="flex items-center gap-0.5 text-xs text-text-muted"><Home className="h-3 w-3" /> {homesByArea[s.area] || 0}</span>
+              <li key={s.area} className="flex items-center gap-2 text-[12.5px] text-text-main">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 text-[11px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300">{i + 1}</span>
+                <span className="inline-flex items-center gap-1 font-semibold"><MapPin className="h-3 w-3 text-text-muted" />{s.area}</span>
+                <span className="flex items-center gap-0.5 text-[11px] text-text-muted"><Home className="h-3 w-3" /> {homesByArea[s.area] || 0}</span>
               </li>
             ))}
           </ol>
           <div className="mt-3 space-y-2">
             {legs.map((leg, i) => (
               <a key={i} href={leg.url} target="_blank" rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-black text-white shadow active:scale-95">
-                <ExternalLink className="h-4 w-4" /> Open in Google Maps{legs.length > 1 ? ` — Leg ${i + 1}` : ''}
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2.5 text-[12.5px] font-semibold text-white shadow active:scale-95">
+                <ExternalLink className="h-3.5 w-3.5" /> Open in Google Maps{legs.length > 1 ? ` — Leg ${i + 1}` : ''}
               </a>
             ))}
-            {legs.length > 1 && <p className="text-center text-[11px] text-text-muted">Google Maps fits ~10 stops per link, so the route is split into legs.</p>}
+            {legs.length > 1 && <p className="flex items-center justify-center gap-1 text-center text-[11px] text-text-muted"><Info className="h-3 w-3" />Google Maps fits ~10 stops per link, so the route is split into legs.</p>}
           </div>
-          <p className="mt-2 text-[11px] text-text-muted">Inside each area, visit homes in your usual Area-Route order.</p>
+          <p className="mt-2 flex items-center gap-1 text-[11px] text-text-muted"><Footprints className="h-3 w-3" />Inside each area, visit homes in your usual Area-Route order.</p>
         </div>
       )}
     </div>
@@ -528,17 +529,17 @@ function NearestFromHere({ areas, locMap, homesByArea, onNeedPins }) {
   return (
     <div className="space-y-3">
       <div className="rounded-xl border border-border-light bg-surface p-3">
-        <div className="mb-2 text-sm font-bold text-text">Where are you?</div>
+        <SectionTitle icon={Compass} tone="teal" title="Where are you?" className="mb-2" />
         <button onClick={fromGps} disabled={busy}
-          className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-sm font-black text-white shadow-md active:scale-95 disabled:opacity-50">
-          {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} Use my current location
+          className="mb-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-[13px] font-semibold text-white shadow-md active:scale-95 disabled:opacity-50">
+          {busy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />} Use my current location
         </button>
-        <div className="mb-1.5 text-xs text-text-muted">…or pick the area you're in:</div>
+        <div className="mb-1.5 flex items-center gap-1 text-[11px] text-text-muted"><MapPin className="h-3 w-3" />…or pick the area you're in:</div>
         <div className="flex flex-wrap gap-2">
           {pinned.map((a) => (
             <button key={a} onClick={() => fromArea(a)}
-              className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${from && from.area === a ? 'border-sky-300 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:border-sky-800 dark:text-sky-300' : 'border-border-light text-text-muted'}`}>
-              {a}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition-colors ${from && from.area === a ? 'border-sky-300 bg-sky-50 text-sky-700 dark:bg-sky-950 dark:border-sky-800 dark:text-sky-300' : 'border-border-light text-text-muted'}`}>
+              {from && from.area === a ? <Check className="h-3 w-3" /> : <MapPin className="h-3 w-3" />}{a}
             </button>
           ))}
         </div>
@@ -546,18 +547,19 @@ function NearestFromHere({ areas, locMap, homesByArea, onNeedPins }) {
 
       {from && (
         <div className="rounded-xl border border-border-light bg-surface p-3">
-          <div className="mb-2 text-sm font-bold text-text">Nearest from <span className="text-sky-600">{from.label}</span></div>
+          <SectionTitle icon={Navigation} tone="blue" title={<>Nearest from <span className="text-sky-600 dark:text-sky-300">{from.label}</span></>} className="mb-2" />
           <div className="space-y-2">
             {ranked.map(({ area, km }) => (
               <div key={area} className="flex items-center gap-3 rounded-xl border border-border-light px-3 py-2">
+                <IconTile icon={MapPin} tone="blue" size="sm" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 font-bold text-text">{area}
-                    <span className="flex items-center gap-0.5 text-xs font-normal text-text-muted"><Home className="h-3 w-3" /> {homesByArea[area] || 0}</span>
+                  <div className="flex items-center gap-2 text-[12.5px] font-semibold text-text-main">{area}
+                    <span className="flex items-center gap-0.5 text-[11px] font-normal text-text-muted"><Home className="h-3 w-3" /> {homesByArea[area] || 0}</span>
                   </div>
-                  <div className="text-xs text-text-muted">{formatKm(km)} away</div>
+                  <div className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><Ruler className="h-3 w-3" />{formatKm(km)} away</div>
                 </div>
                 <a href={googleMapsDirUrls([{ area, ...locMap[area] }], from)[0]?.url} target="_blank" rel="noopener noreferrer"
-                  className="flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black text-white shadow active:scale-95">
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-[11.5px] font-semibold text-white shadow active:scale-95">
                   <Navigation className="h-3.5 w-3.5" /> Go
                 </a>
               </div>
@@ -610,13 +612,13 @@ function HomeCard({ d, status, boxes, homeLoc, areaPins, busy, onMark, onBoxes }
     <div className={`rounded-xl border px-3 py-2.5 ${status === 'done' ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20' : 'border-border-light bg-surface'}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 font-bold text-text">
-            {d.areaRoute ? <span className="rounded bg-black/5 px-1.5 text-[11px] text-text-muted">#{d.areaRoute}</span> : null}
+          <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main">
+            {d.areaRoute ? <span className="inline-flex items-center rounded bg-black/5 px-1.5 text-[10.5px] text-text-muted dark:bg-white/10"><Hash className="h-2.5 w-2.5" />{d.areaRoute}</span> : <User className="h-3.5 w-3.5 text-text-muted" />}
             {d.name}
             {pinned && <MapPin className="h-3.5 w-3.5 text-emerald-500" title="Home GPS captured" />}
           </div>
-          {d.address ? <div className="truncate text-xs text-text-muted">{d.address}</div> : null}
-          {meta && <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${meta.cls}`}><meta.Icon className="h-3 w-3" /> {meta.label}</span>}
+          {d.address ? <div className="flex items-center gap-0.5 truncate text-[11px] text-text-muted"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{d.address}</span></div> : null}
+          {meta && <span className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${meta.cls}`}><meta.Icon className="h-3 w-3" /> {meta.label}</span>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           {call && <a href={call} className="rounded-lg border border-border-light p-2 text-sky-600 active:scale-95"><Phone className="h-4 w-4" /></a>}
@@ -626,24 +628,24 @@ function HomeCard({ d, status, boxes, homeLoc, areaPins, busy, onMark, onBoxes }
       </div>
       <div className="mt-2 grid grid-cols-3 gap-1.5">
         <button onClick={() => onMark(d, 'done')} disabled={busy}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-bold active:scale-95 disabled:opacity-50 ${status === 'done' ? 'bg-emerald-500 text-white' : 'border border-border-light text-emerald-700 dark:text-emerald-300'}`}>
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11.5px] font-semibold active:scale-95 disabled:opacity-50 ${status === 'done' ? 'bg-emerald-500 text-white' : 'border border-border-light text-emerald-700 dark:text-emerald-300'}`}>
           {busy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Done
         </button>
         <button onClick={() => onMark(d, 'not_home')} disabled={busy}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-bold active:scale-95 disabled:opacity-50 ${status === 'not_home' ? 'bg-amber-500 text-white' : 'border border-border-light text-amber-700 dark:text-amber-300'}`}>
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11.5px] font-semibold active:scale-95 disabled:opacity-50 ${status === 'not_home' ? 'bg-amber-500 text-white' : 'border border-border-light text-amber-700 dark:text-amber-300'}`}>
           <DoorClosed className="h-3.5 w-3.5" /> Not home
         </button>
         <button onClick={() => onMark(d, 'skip')} disabled={busy}
-          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-bold active:scale-95 disabled:opacity-50 ${status === 'skip' ? 'bg-slate-500 text-white' : 'border border-border-light text-text-muted'}`}>
+          className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11.5px] font-semibold active:scale-95 disabled:opacity-50 ${status === 'skip' ? 'bg-slate-500 text-white' : 'border border-border-light text-text-muted'}`}>
           <X className="h-3.5 w-3.5" /> Skip
         </button>
       </div>
       {/* Prasad box count */}
-      <div className="mt-2 flex items-center justify-between rounded-lg bg-black/[0.03] px-2 py-1">
+      <div className="mt-2 flex items-center justify-between rounded-lg bg-black/[0.03] px-2 py-1 dark:bg-white/5">
         <span className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Package className="h-3.5 w-3.5" /> Prasad boxes</span>
         <div className="flex items-center gap-2">
           <button onClick={() => onBoxes(d, Math.max(0, (Number(boxes) || 0) - 1))} className="flex h-6 w-6 items-center justify-center rounded-full border border-border-light text-text-muted active:scale-90"><Minus className="h-3.5 w-3.5" /></button>
-          <span className="w-5 text-center text-sm font-black text-text">{Number(boxes) || 0}</span>
+          <span className="w-5 text-center text-[13px] font-semibold text-text-main">{Number(boxes) || 0}</span>
           <button onClick={() => onBoxes(d, (Number(boxes) || 0) + 1)} className="flex h-6 w-6 items-center justify-center rounded-full border border-border-light text-emerald-600 active:scale-90"><Plus className="h-3.5 w-3.5" /></button>
         </div>
       </div>
@@ -785,26 +787,27 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
       <div className="space-y-3">
         <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-1 flex items-center justify-between">
-            <div className="text-sm font-bold text-text">{driveName}</div>
-            <div className="text-xs font-bold text-emerald-600">{areaProgress.doneT} / {areaProgress.totalT} homes</div>
+            <SectionTitle icon={HandHeartIcon} tone="orange" title={driveName} />
+            <div className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300"><Home className="h-3 w-3" />{areaProgress.doneT} / {areaProgress.totalT} homes</div>
           </div>
           <ProgressBar done={areaProgress.doneT} total={areaProgress.totalT} />
           {!sevaVisitService.isOnline() && <div className="mt-2 flex items-center gap-1 text-[11px] text-amber-600"><CloudOffIcon className="h-3.5 w-3.5" /> Offline — marks are saved on this device and will sync.</div>}
           <div className="mt-2.5 flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5 shrink-0 text-text-muted" />
             <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)}
-              className="flex-1 rounded-lg border border-border-light bg-surface px-2 py-1.5 text-xs font-semibold text-text">
+              className="flex-1 rounded-lg border border-border-light bg-surface px-2 py-1.5 text-[11.5px] font-semibold text-text-main">
               <option value="">All areas</option>
               {teams.map((t) => <option key={t.id} value={t.id}>{t.name || 'Team'}</option>)}
               <option value="unassigned">Unassigned areas</option>
             </select>
-            {canEdit && <button onClick={() => setShowTeams(true)} className="flex items-center gap-1 rounded-lg border border-border-light px-2.5 py-1.5 text-xs font-bold text-text-muted active:scale-95"><Users className="h-3.5 w-3.5" /> Teams</button>}
-            <button onClick={() => setView('report')} className="flex items-center gap-1 rounded-lg border border-border-light px-2.5 py-1.5 text-xs font-bold text-text-muted active:scale-95"><BarChart3 className="h-3.5 w-3.5" /> Report</button>
+            {canEdit && <button onClick={() => setShowTeams(true)} className="flex items-center gap-1 rounded-lg border border-border-light px-2.5 py-1.5 text-[11.5px] font-semibold text-text-muted active:scale-95"><Users className="h-3.5 w-3.5" /> Teams</button>}
+            <button onClick={() => setView('report')} className="flex items-center gap-1 rounded-lg border border-border-light px-2.5 py-1.5 text-[11.5px] font-semibold text-text-muted active:scale-95"><BarChart3 className="h-3.5 w-3.5" /> Report</button>
           </div>
           {canEdit && (
             <button onClick={autoLocateHomes} disabled={!!geoBusy}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs font-bold text-sky-700 active:scale-[0.99] disabled:opacity-60 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300">
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-[11.5px] font-semibold text-sky-700 active:scale-[0.99] disabled:opacity-60 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300">
               {geoBusy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> {geoBusy}</>
-                : <><MapPin className="h-3.5 w-3.5" /> {homesMissingPin.length ? `Auto-locate ${homesMissingPin.length} home${homesMissingPin.length === 1 ? '' : 's'} from addresses` : 'All homes located ✓'}</>}
+                : <>{homesMissingPin.length ? <MapPin className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />} {homesMissingPin.length ? `Auto-locate ${homesMissingPin.length} home${homesMissingPin.length === 1 ? '' : 's'} from addresses` : 'All homes located'}</>}
             </button>
           )}
         </div>
@@ -816,23 +819,21 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
             return (
               <button key={a} onClick={() => { setSelected(a); setMissedOnly(false); setGuide(false); }}
                 className="flex w-full items-center gap-3 border-b border-border-light px-3 py-2.5 text-left last:border-0 active:bg-black/5">
-                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${complete ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-black/5 text-text-muted'}`}>
-                  {complete ? <Check className="h-5 w-5" /> : <Home className="h-5 w-5" />}
-                </div>
+                <IconTile icon={complete ? CheckCircle2 : Home} tone={complete ? 'green' : 'blue'} size="md" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 font-bold text-text">
+                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main">
                       {team && <span className="h-2.5 w-2.5 rounded-full" style={{ background: team.color || '#999' }} title={team.name} />}
                       {a}
                     </span>
-                    <span className="text-xs font-semibold text-text-muted">{pr.done}/{pr.total}</span>
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-text-muted"><Home className="h-3 w-3" />{pr.done}/{pr.total}</span>
                   </div>
                   <div className="mt-1"><ProgressBar done={pr.done} total={pr.total} /></div>
                 </div>
               </button>
             );
           })}
-          {!withHomes.length && <div className="p-6 text-center text-sm text-text-muted">No areas to show for this filter.</div>}
+          {!withHomes.length && <div className="flex flex-col items-center gap-2 p-6 text-center text-[12.5px] text-text-muted"><IconTile icon={MapPinOff} tone="slate" size="lg" />No areas to show for this filter.</div>}
         </div>
         {showTeams && <ManageTeamsModal areas={areas} teams={teams} driveName={driveName} onClose={() => setShowTeams(false)} />}
       </div>
@@ -855,8 +856,8 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
       <button onClick={() => { setSelected(null); setGuide(false); }} className="rounded-lg border border-border-light p-2 text-text-muted active:scale-95"><ChevronLeft className="h-4 w-4" /></button>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between">
-          <span className="truncate font-black text-text">{selected}</span>
-          <span className="text-xs font-bold text-emerald-600">{pr.done}/{pr.total}</span>
+          <span className="flex min-w-0 items-center gap-1.5 truncate text-[14px] font-semibold text-text-main"><MapPin className="h-3.5 w-3.5 shrink-0 text-sky-500" /><span className="truncate">{selected}</span></span>
+          <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300"><Home className="h-3 w-3" />{pr.done}/{pr.total}</span>
         </div>
         <div className="mt-1"><ProgressBar done={pr.done} total={pr.total} /></div>
       </div>
@@ -868,9 +869,9 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
     return (
       <div className="space-y-3">
         {header}
-        <div className="flex items-center justify-between text-xs text-text-muted">
-          <button onClick={() => setGuide(false)} className="flex items-center gap-1 rounded-full border border-border-light px-3 py-1.5 font-bold active:scale-95"><ClipboardList className="h-3.5 w-3.5" /> List view</button>
-          <span>{guideList.length ? `${gi + 1} of ${guideList.length}` : '0 of 0'}</span>
+        <div className="flex items-center justify-between text-[11px] text-text-muted">
+          <button onClick={() => setGuide(false)} className="flex items-center gap-1 rounded-full border border-border-light px-3 py-1.5 font-semibold active:scale-95"><ClipboardList className="h-3.5 w-3.5" /> List view</button>
+          <span className="inline-flex items-center gap-1"><ListOrdered className="h-3 w-3" />{guideList.length ? `${gi + 1} of ${guideList.length}` : '0 of 0'}</span>
         </div>
         {guideHome ? (
           <>
@@ -880,12 +881,12 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
               onBoxes={setBoxes} />
             <div className="flex gap-2">
               <button onClick={() => setGuideIdx((i) => Math.max(0, i - 1))} disabled={gi === 0}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-border-light py-2.5 text-sm font-bold text-text active:scale-95 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /> Prev</button>
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-border-light py-2.5 text-[12.5px] font-semibold text-text-main active:scale-95 disabled:opacity-40"><ChevronLeft className="h-3.5 w-3.5" /> Prev</button>
               <button onClick={() => setGuideIdx((i) => Math.min(guideList.length - 1, i + 1))} disabled={gi >= guideList.length - 1}
-                className="flex flex-1 items-center justify-center gap-1 rounded-xl bg-sky-500 py-2.5 text-sm font-black text-white active:scale-95 disabled:opacity-40">Next <ChevronRight className="h-4 w-4" /></button>
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-sky-500 py-2.5 text-[12.5px] font-semibold text-white active:scale-95 disabled:opacity-40">Next <ChevronRight className="h-3.5 w-3.5" /></button>
             </div>
           </>
-        ) : <div className="rounded-xl border border-dashed border-border-light p-6 text-center text-sm text-text-muted">Every home here is done. 🎉</div>}
+        ) : <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border-light p-6 text-center text-[12.5px] text-text-muted"><IconTile icon={CheckCircle2} tone="green" size="lg" />Every home here is done. 🎉</div>}
       </div>
     );
   }
@@ -894,20 +895,20 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
     <div className="space-y-3">
       {header}
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => { setGuide(true); setGuideIdx(0); }} className="flex items-center gap-1.5 rounded-full bg-sky-500 px-3 py-1.5 text-xs font-black text-white active:scale-95">
+        <button onClick={() => { setGuide(true); setGuideIdx(0); }} className="flex items-center gap-1.5 rounded-full bg-sky-500 px-3 py-1.5 text-[11.5px] font-semibold text-white active:scale-95">
           <Navigation className="h-3.5 w-3.5" /> Guide me
         </button>
         <button onClick={() => setMissedOnly((v) => !v)}
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold active:scale-95 ${missedOnly ? 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-300' : 'border-border-light text-text-muted'}`}>
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold active:scale-95 ${missedOnly ? 'border-amber-300 bg-amber-50 text-amber-700 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-300' : 'border-border-light text-text-muted'}`}>
           <ClipboardList className="h-3.5 w-3.5" /> {missedOnly ? 'Not-done' : 'Not-done only'}
         </button>
         {canEdit && <button onClick={() => notifyUpcoming(selected)} disabled={notifying}
-          className="flex items-center gap-1.5 rounded-full border border-border-light px-3 py-1.5 text-xs font-bold text-emerald-700 active:scale-95 disabled:opacity-50 dark:text-emerald-300">
+          className="flex items-center gap-1.5 rounded-full border border-border-light px-3 py-1.5 text-[11.5px] font-semibold text-emerald-700 active:scale-95 disabled:opacity-50 dark:text-emerald-300">
           {notifying ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} On our way
         </button>}
         {missedRouteUrl && (
           <a href={missedRouteUrl} target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-xs font-black text-white active:scale-95">
+            className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1.5 text-[11.5px] font-semibold text-white active:scale-95">
             <Route className="h-3.5 w-3.5" /> Route not-done
           </a>
         )}
@@ -918,18 +919,18 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
           <HomeCard key={`${d.id}-${i}`} d={d} status={statusOf(d)} boxes={boxesOf(d)} homeLoc={homeLocs[String(d.id)]} areaPins={areaPins}
             busy={busyId === d.id} onMark={mark} onBoxes={setBoxes} />
         ))}
-        {!shown.length && <div className="rounded-xl border border-dashed border-border-light p-6 text-center text-sm text-text-muted">{missedOnly ? 'Every home here is done. 🎉' : 'No homes in this area.'}</div>}
+        {!shown.length && <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border-light p-6 text-center text-[12.5px] text-text-muted"><IconTile icon={missedOnly ? CheckCircle2 : Home} tone={missedOnly ? 'green' : 'slate'} size="lg" />{missedOnly ? 'Every home here is done. 🎉' : 'No homes in this area.'}</div>}
       </div>
     </div>
   );
 }
 
 // ── #7 Coverage report ────────────────────────────────────────────────────────
-function Stat({ label, value, cls }) {
+function Stat({ label, value, cls, icon: Icon }) {
   return (
     <div className="rounded-xl border border-border-light bg-surface p-2.5 text-center">
-      <div className={`text-lg font-black ${cls || 'text-text'}`}>{value}</div>
-      <div className="text-[11px] text-text-muted">{label}</div>
+      <div className={`text-[17px] font-semibold ${cls || 'text-text-main'}`}>{value}</div>
+      <div className="flex items-center justify-center gap-1 text-[11px] text-text-muted">{Icon && <Icon className={`h-3 w-3 ${cls || ''}`} />}{label}</div>
     </div>
   );
 }
@@ -965,42 +966,44 @@ function VisitReport({ areas, devoteesByArea, visits, driveName, onBack }) {
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <button onClick={onBack} className="rounded-lg border border-border-light p-2 text-text-muted active:scale-95"><ChevronLeft className="h-4 w-4" /></button>
-        <span className="font-black text-text">Coverage — {driveName}</span>
+        <SectionTitle icon={BarChart3} tone="purple" title={`Coverage — ${driveName}`} className="flex-1" />
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Done" value={done} cls="text-emerald-600" />
-        <Stat label="Not home" value={notHome} cls="text-amber-600" />
-        <Stat label="Pending" value={pending} cls="text-text-muted" />
-        <Stat label="Skipped" value={skip} cls="text-slate-500" />
-        <Stat label="Homes" value={total} />
-        <Stat label="Prasad boxes" value={boxes} cls="text-sky-600" />
+        <Stat label="Done" value={done} cls="text-emerald-600" icon={CheckCircle2} />
+        <Stat label="Not home" value={notHome} cls="text-amber-600" icon={DoorClosed} />
+        <Stat label="Pending" value={pending} cls="text-text-muted" icon={Clock} />
+        <Stat label="Skipped" value={skip} cls="text-slate-500" icon={X} />
+        <Stat label="Homes" value={total} icon={Home} />
+        <Stat label="Prasad boxes" value={boxes} cls="text-sky-600" icon={Package} />
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
-        <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs font-bold text-text-muted">By area</div>
+        <div className="flex items-center gap-1.5 border-b border-border-light bg-black/[0.02] px-3 py-2 text-[11px] font-semibold text-text-muted dark:bg-white/5"><MapIcon className="h-3.5 w-3.5" />By area</div>
         {rows.map((r) => (
-          <div key={r.area} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-sm last:border-0">
-            <span className="flex-1 truncate font-semibold text-text">{r.area}</span>
-            <span className="w-16 text-right text-emerald-600">{r.done}/{r.total}</span>
-            <span className="w-16 text-right text-xs text-text-muted">{r.boxes} box</span>
+          <div key={r.area} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-[12.5px] last:border-0">
+            <IconTile icon={MapPin} tone="blue" size="xs" />
+            <span className="flex-1 truncate font-semibold text-text-main">{r.area}</span>
+            <span className="inline-flex w-16 items-center justify-end gap-0.5 text-emerald-600"><CheckCircle2 className="h-3 w-3" />{r.done}/{r.total}</span>
+            <span className="inline-flex w-16 items-center justify-end gap-0.5 text-[11px] text-text-muted"><Package className="h-3 w-3" />{r.boxes} box</span>
           </div>
         ))}
       </div>
 
       {newOnes.length > 0 && (
         <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
-          <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs font-bold text-text-muted">New devotees (joined &lt; 120 days) — {newOnes.length}</div>
+          <div className="flex items-center gap-1.5 border-b border-border-light bg-black/[0.02] px-3 py-2 text-[11px] font-semibold text-text-muted dark:bg-white/5"><Users className="h-3.5 w-3.5" />New devotees (joined &lt; 120 days) — {newOnes.length}</div>
           {newOnes.slice(0, 50).map((d, i) => (
-            <div key={`${d.id}-${i}`} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-sm last:border-0">
-              <span className="flex-1 truncate font-semibold text-text">{shortName(d)}</span>
-              <span className="text-xs text-text-muted">{d.area || '—'}</span>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${statusOf(d) === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}`}>{statusOf(d) === 'done' ? 'done' : 'not yet'}</span>
+            <div key={`${d.id}-${i}`} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-[12.5px] last:border-0">
+              <IconTile icon={User} tone="green" size="xs" />
+              <span className="flex-1 truncate font-semibold text-text-main">{shortName(d)}</span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><MapPin className="h-3 w-3" />{d.area || '—'}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${statusOf(d) === 'done' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}`}>{statusOf(d) === 'done' ? 'done' : 'not yet'}</span>
             </div>
           ))}
         </div>
       )}
 
-      <p className="text-center text-[11px] text-text-muted">{missed.length} home{missed.length === 1 ? '' : 's'} still to cover.</p>
+      <p className="flex items-center justify-center gap-1 text-center text-[11px] text-text-muted"><Clock className="h-3 w-3" />{missed.length} home{missed.length === 1 ? '' : 's'} still to cover.</p>
     </div>
   );
 }
@@ -1031,7 +1034,7 @@ function ManageTeamsModal({ areas, teams, driveName, onClose }) {
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
-          <div className="flex items-center gap-2 font-black text-text"><Users className="h-5 w-5 text-sky-500" /> Teams — {driveName}</div>
+          <SectionTitle icon={Users} tone="blue" title={`Teams — ${driveName}`} />
           <button onClick={onClose} className="rounded-full p-1.5 text-text-muted hover:bg-black/5"><X className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
@@ -1042,22 +1045,23 @@ function ManageTeamsModal({ areas, teams, driveName, onClose }) {
                   <div key={t.id} className="flex items-center gap-3 rounded-xl border border-border-light px-3 py-2">
                     <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ background: t.color || '#999' }} />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-bold text-text">{t.name || 'Team'}</div>
-                      <div className="text-xs text-text-muted">{(t.areas || []).length} area{(t.areas || []).length === 1 ? '' : 's'}</div>
+                      <div className="truncate text-[12.5px] font-semibold text-text-main">{t.name || 'Team'}</div>
+                      <div className="inline-flex items-center gap-0.5 text-[11px] text-text-muted"><MapPin className="h-3 w-3" />{(t.areas || []).length} area{(t.areas || []).length === 1 ? '' : 's'}</div>
                     </div>
                     <button onClick={() => startEdit(t)} className="rounded-lg border border-border-light p-2 text-indigo-600 active:scale-95"><Pencil className="h-4 w-4" /></button>
                     <button onClick={() => del(t)} className="rounded-lg border border-border-light p-2 text-rose-500 active:scale-95"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 ))}
-                {!teams.length && <p className="py-4 text-center text-sm text-text-muted">No teams yet. Create one to split the areas.</p>}
+                {!teams.length && <p className="flex flex-col items-center gap-2 py-4 text-center text-[12.5px] text-text-muted"><IconTile icon={Users} tone="slate" size="lg" />No teams yet. Create one to split the areas.</p>}
               </div>
-              <button onClick={startNew} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-black text-white active:scale-95"><Plus className="h-4 w-4" /> New team</button>
+              <button onClick={startNew} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2.5 text-[13px] font-semibold text-white active:scale-95"><Plus className="h-3.5 w-3.5" /> New team</button>
             </>
           )}
           {editing && (
             <div className="space-y-3">
+              <label className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Users className="h-3 w-3" />Team name</label>
               <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Team name (e.g. Team A / Pankaj bhai's car)"
-                className="w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text focus:outline-none" />
+                className="w-full rounded-lg border border-border-light bg-surface px-3 py-2 text-[13px] text-text-main focus:outline-none" />
               <div className="flex flex-wrap gap-2">
                 {TEAM_COLORS.map((c) => (
                   <button key={c} onClick={() => setEditing({ ...editing, color: c })}
@@ -1065,10 +1069,10 @@ function ManageTeamsModal({ areas, teams, driveName, onClose }) {
                 ))}
               </div>
               <div>
-                <div className="mb-1 text-xs font-bold text-text-muted">Areas for this team</div>
+                <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><MapIcon className="h-3 w-3" />Areas for this team</div>
                 <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border-light p-2">
                   {areas.map((a) => (
-                    <label key={a} className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-text active:bg-black/5">
+                    <label key={a} className="flex items-center gap-2 rounded-lg px-2 py-1 text-[12.5px] text-text-main active:bg-black/5">
                       <input type="checkbox" checked={editing.areas.has(a)} onChange={() => toggleArea(a)} className="h-4 w-4 accent-sky-500" />
                       {a}
                     </label>
@@ -1076,8 +1080,8 @@ function ManageTeamsModal({ areas, teams, driveName, onClose }) {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => setEditing(null)} className="flex-1 rounded-xl border border-border-light py-2.5 text-sm font-bold text-text active:scale-95">Cancel</button>
-                <button onClick={save} disabled={busy} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-sm font-black text-white active:scale-95 disabled:opacity-50">{busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save</button>
+                <button onClick={() => setEditing(null)} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-light py-2.5 text-[13px] font-semibold text-text-main active:scale-95"><X className="h-3.5 w-3.5" />Cancel</button>
+                <button onClick={save} disabled={busy} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 py-2.5 text-[13px] font-semibold text-white active:scale-95 disabled:opacity-50">{busy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save</button>
               </div>
             </div>
           )}
@@ -1117,7 +1121,7 @@ function ManageDrivesModal({ drives, currentId, onClose, onSelect }) {
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
-          <div className="flex items-center gap-2 font-black text-text"><ClipboardList className="h-5 w-5 text-sky-500" /> {editing ? (editing.id ? 'Edit seva' : 'New seva') : 'Sevas'}</div>
+          <SectionTitle icon={editing ? (editing.id ? Pencil : Plus) : ClipboardList} tone="blue" title={editing ? (editing.id ? 'Edit seva' : 'New seva') : 'Sevas'} />
           <button onClick={onClose} className="rounded-full p-1.5 text-text-muted hover:bg-black/5"><X className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
@@ -1127,54 +1131,56 @@ function ManageDrivesModal({ drives, currentId, onClose, onSelect }) {
                 {drives.map((d) => (
                   <div key={d.id} className={`rounded-xl border px-3 py-2.5 ${d.id === currentId ? 'border-sky-300 bg-sky-50/50 dark:border-sky-800 dark:bg-sky-950/20' : 'border-border-light'}`}>
                     <div className="flex items-center gap-2">
+                      <IconTile icon={d.id === currentId ? CheckCircle2 : HandHeartIcon} tone={d.id === currentId ? 'blue' : 'orange'} size="sm" />
                       <button onClick={() => { onSelect(d.id); onClose(); }} className="min-w-0 flex-1 text-left">
-                        <div className="flex items-center gap-1.5 font-bold text-text">{d.name || 'Untitled'}{d.status === 'archived' && <span className="rounded bg-black/10 px-1.5 text-[10px] text-text-muted">archived</span>}</div>
-                        <div className="truncate text-xs text-text-muted">{(d.tags || []).length ? (d.tags.map((k) => tagLabel(k)).join(d.matchMode === 'all' ? ' + ' : ', ')) : 'All devotees'}</div>
+                        <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main">{d.name || 'Untitled'}{d.status === 'archived' && <span className="inline-flex items-center gap-0.5 rounded bg-black/10 px-1.5 text-[10px] text-text-muted dark:bg-white/10"><Archive className="h-2.5 w-2.5" />archived</span>}</div>
+                        <div className="flex items-center gap-0.5 truncate text-[11px] text-text-muted"><Tags className="h-3 w-3 shrink-0" />{(d.tags || []).length ? (d.tags.map((k) => tagLabel(k)).join(d.matchMode === 'all' ? ' + ' : ', ')) : 'All devotees'}</div>
                       </button>
                       <button onClick={() => startEdit(d)} className="rounded-lg border border-border-light p-2 text-indigo-600 active:scale-95"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => del(d)} className="rounded-lg border border-border-light p-2 text-rose-500 active:scale-95"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                 ))}
-                {!drives.length && <p className="py-4 text-center text-sm text-text-muted">No sevas yet. Create one and choose its devotees by tag.</p>}
+                {!drives.length && <p className="flex flex-col items-center gap-2 py-4 text-center text-[12.5px] text-text-muted"><IconTile icon={ClipboardList} tone="slate" size="lg" />No sevas yet. Create one and choose its devotees by tag.</p>}
               </div>
-              <button onClick={startNew} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-black text-white active:scale-95"><Plus className="h-4 w-4" /> New seva</button>
+              <button onClick={startNew} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2.5 text-[13px] font-semibold text-white active:scale-95"><Plus className="h-3.5 w-3.5" /> New seva</button>
             </>
           )}
           {editing && (
             <div className="space-y-3">
+              <label className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><HandHeartIcon className="h-3 w-3" />Seva name</label>
               <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="Seva name (e.g. Annakut Prasad, Shravan Padhramani)"
-                className="w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text focus:outline-none" />
+                className="w-full rounded-lg border border-border-light bg-surface px-3 py-2 text-[13px] text-text-main focus:outline-none" />
               <div>
-                <div className="mb-1.5 text-xs font-bold text-text-muted">Devotees — pick tags</div>
+                <div className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Tags className="h-3 w-3" />Devotees — pick tags</div>
                 <div className="max-h-64 space-y-3 overflow-y-auto rounded-xl border border-border-light p-2.5">
                   {tagsByCategory().map(({ category, tags }) => (
                     <div key={category.key}>
-                      <p className="mb-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">{category.label}</p>
+                      <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-text-muted"><Tag className="h-2.5 w-2.5" />{category.label}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {tags.map((t) => {
                           const on = editing.tags.has(t.key);
                           return (
                             <button type="button" key={t.key} onClick={() => toggleTag(t.key)}
                               style={on ? tagChipStyle(t.key) : undefined}
-                              className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${on ? '' : 'border border-border-light text-slate-500'}`}>{t.label}</button>
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${on ? '' : 'border border-border-light text-text-muted'}`}>{on ? <Check className="h-3 w-3" /> : <Tag className="h-3 w-3 opacity-60" />}{t.label}</button>
                           );
                         })}
                       </div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-1 text-[11px] text-text-muted">No tags = every devotee. The route uses their saved Area.</p>
+                <p className="mt-1 flex items-center gap-1 text-[11px] text-text-muted"><Info className="h-3 w-3 shrink-0" />No tags = every devotee. The route uses their saved Area.</p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-text-muted">Match:</span>
-                <button onClick={() => setEditing({ ...editing, matchMode: 'any' })} className={`rounded-full px-3 py-1 font-bold ${editing.matchMode !== 'all' ? 'bg-sky-500 text-white' : 'border border-border-light text-text-muted'}`}>Any tag</button>
-                <button onClick={() => setEditing({ ...editing, matchMode: 'all' })} className={`rounded-full px-3 py-1 font-bold ${editing.matchMode === 'all' ? 'bg-sky-500 text-white' : 'border border-border-light text-text-muted'}`}>All tags</button>
+              <div className="flex items-center gap-2 text-[11.5px]">
+                <span className="inline-flex items-center gap-1 font-semibold text-text-muted"><Filter className="h-3 w-3" />Match:</span>
+                <button onClick={() => setEditing({ ...editing, matchMode: 'any' })} className={`rounded-full px-3 py-1 font-semibold ${editing.matchMode !== 'all' ? 'bg-sky-500 text-white' : 'border border-border-light text-text-muted'}`}>Any tag</button>
+                <button onClick={() => setEditing({ ...editing, matchMode: 'all' })} className={`rounded-full px-3 py-1 font-semibold ${editing.matchMode === 'all' ? 'bg-sky-500 text-white' : 'border border-border-light text-text-muted'}`}>All tags</button>
               </div>
-              <label className="flex items-center gap-2 text-sm text-text"><input type="checkbox" checked={editing.status === 'archived'} onChange={(e) => setEditing({ ...editing, status: e.target.checked ? 'archived' : 'active' })} className="h-4 w-4 accent-sky-500" /> Archived (hide from the picker)</label>
+              <label className="flex items-center gap-2 text-[12.5px] text-text-main"><input type="checkbox" checked={editing.status === 'archived'} onChange={(e) => setEditing({ ...editing, status: e.target.checked ? 'archived' : 'active' })} className="h-4 w-4 accent-sky-500" /><Archive className="h-3.5 w-3.5 text-text-muted" /> Archived (hide from the picker)</label>
               <div className="flex gap-2">
-                <button onClick={() => setEditing(null)} className="flex-1 rounded-xl border border-border-light py-2.5 text-sm font-bold text-text active:scale-95">Cancel</button>
-                <button onClick={save} disabled={busy} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-sm font-black text-white active:scale-95 disabled:opacity-50">{busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save</button>
+                <button onClick={() => setEditing(null)} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-light py-2.5 text-[13px] font-semibold text-text-main active:scale-95"><X className="h-3.5 w-3.5" />Cancel</button>
+                <button onClick={save} disabled={busy} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 py-2.5 text-[13px] font-semibold text-white active:scale-95 disabled:opacity-50">{busy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save</button>
               </div>
             </div>
           )}
@@ -1188,10 +1194,10 @@ function ManageDrivesModal({ drives, currentId, onClose, onSelect }) {
 function EmptyPins({ onNeedPins }) {
   return (
     <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
-      <CloudOff className="mx-auto mb-2 h-10 w-10 text-text-muted" />
-      <p className="font-bold text-text">No area pins yet</p>
-      <p className="mt-1 text-sm text-text-muted">Set at least two area GPS pins first.</p>
-      <button onClick={onNeedPins} className="mt-3 rounded-xl bg-sky-500 px-4 py-2 text-sm font-black text-white active:scale-95">Set pins</button>
+      <IconTile icon={MapPinOff} tone="slate" size="lg" className="mx-auto mb-2" />
+      <p className="text-[13px] font-semibold text-text-main">No area pins yet</p>
+      <p className="mt-1 text-[12px] text-text-muted">Set at least two area GPS pins first.</p>
+      <button onClick={onNeedPins} className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-[12.5px] font-semibold text-white active:scale-95"><MapPinned className="h-3.5 w-3.5" />Set pins</button>
     </div>
   );
 }

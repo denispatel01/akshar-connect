@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PageTitle from '../components/PageTitle';
-import { Download, Users, MapPin, Activity, Calendar, ShieldCheck, User, FileText, Loader2 } from 'lucide-react';
+import { Download, Users, MapPin, Activity, Calendar, ShieldCheck, User, FileText, Loader2, BarChart3, Info, Inbox, UserRound, UsersRound, X, FileDown, Home, Cake } from 'lucide-react';
+import { SectionTitle, ListCard, ListRow, IconTile, TONES } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { alertError } from '../utils/sweetAlert';
 import { deriveAge } from '../services/devoteeSchema';
@@ -36,55 +37,48 @@ const relationLabel = (d) => (d.type === 'Primary' ? 'Head' : (d.relation || 'Me
 // Defined at module scope (NOT inside ReportsPage) so their identity is stable
 // across renders — otherwise a state change on click remounts the list and the
 // first click is lost, forcing a double-click.
-function Card({ title, count, icon: Icon, color, onClick, hint }) {
+function Card({ title, count, icon: Icon, tone = 'orange', onClick, hint }) {
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div onClick={onClick}
-      className={`bg-surface rounded-xl p-3 border flex items-center gap-2.5 transition-all ${onClick ? 'cursor-pointer border-primary/30 hover:border-primary active:scale-[.99]' : 'border-border-light'}`}>
-      <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${color}`}>
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-[11px] text-text-muted truncate">{title}</p>
-        <p className="text-lg font-semibold text-text-main leading-tight">{count}</p>
-        {hint && <p className="text-[10px] font-semibold text-primary mt-1.5">{hint}</p>}
-      </div>
-    </div>
+    <Tag onClick={onClick}
+      className={`min-w-0 rounded-xl border bg-surface px-2.5 py-2 text-left transition-all ${onClick ? 'cursor-pointer border-primary/30 hover:border-primary active:scale-[.99]' : 'border-border-light'}`}>
+      <span className="flex items-center gap-1.5 text-[10.5px] text-text-muted">
+        <IconTile icon={Icon} tone={tone} size="xs" />
+        <span className="truncate">{title}</span>
+      </span>
+      <span className="mt-1 block text-[17px] font-semibold leading-tight text-text-main">{count}</span>
+      {hint && <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-primary"><FileDown className="h-3 w-3" /> {hint}</span>}
+    </Tag>
   );
 }
 
-function StatList({ title, data, icon: Icon, isComplex, onRowClick }) {
+function StatList({ title, sub, data, icon, tone = 'orange', rowIcon, rowTone = 'slate', isComplex, onRowClick }) {
   const sorted = Object.entries(data).sort((a, b) => {
     const aVal = isComplex ? a[1].devotees : a[1];
     const bVal = isComplex ? b[1].devotees : b[1];
     return bVal - aVal;
   });
   return (
-    <div className="bg-surface rounded-xl border border-border-light shadow-sm overflow-hidden flex flex-col h-full animate-fade-in">
-      <div className="px-5 py-4 border-b border-border-light flex items-center gap-2 bg-bg-base">
-        <Icon className="h-4 w-4 text-primary" />
-        <h3 className="font-bold text-text-main">{title}</h3>
-      </div>
-      <div className="p-2 flex-1 overflow-auto max-h-[300px]">
-        {sorted.length > 0 ? (
-          <ul className="space-y-1">
-            {sorted.map(([key, val]) => (
-              <li key={key} onClick={() => onRowClick && onRowClick(key)} className={`flex justify-between items-center px-3 py-2 hover:bg-bg-base rounded-xl transition-colors ${onRowClick ? 'cursor-pointer hover:border-primary/30 border border-transparent' : ''}`}>
-                <span className="text-sm font-semibold text-text-main truncate pr-4">{key}</span>
-                {isComplex ? (
-                  <div className="flex gap-1">
-                    <span className="text-[10px] font-bold bg-primary/10 text-primary px-1.5 py-0.5 rounded-md" title="Devotees">{val.devotees} D</span>
-                    <span className="text-[10px] font-bold bg-purple-50 text-purple-600 px-1.5 py-0.5 rounded-md" title="Families">{val.families.size} F</span>
-                  </div>
-                ) : (
-                  <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-1 rounded-full">{val}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-text-muted p-4 text-center">No data available.</p>
+    <div className="flex h-full flex-col animate-fade-in">
+      <SectionTitle icon={icon} tone={tone} title={title} sub={sub}
+        right={<span className="inline-flex items-center gap-1 text-[11px] text-text-muted"><BarChart3 className="h-3 w-3" /> {sorted.length}</span>}
+        className="mb-2" />
+      <ListCard className="max-h-[340px] overflow-auto">
+        {sorted.length > 0 ? sorted.map(([key, val]) => (
+          <ListRow key={key} icon={rowIcon} tone={rowTone} title={key}
+            onClick={onRowClick ? () => onRowClick(key) : undefined}
+            right={isComplex ? (
+              <span className="flex shrink-0 gap-1">
+                <span className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.orange.pill}`} title="Devotees"><User className="h-2.5 w-2.5" />{val.devotees}</span>
+                <span className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.purple.pill}`} title="Families"><Home className="h-2.5 w-2.5" />{val.families.size}</span>
+              </span>
+            ) : (
+              <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold ${TONES.orange.pill}`}><Users className="h-2.5 w-2.5" />{val}</span>
+            )} />
+        )) : (
+          <p className="flex items-center justify-center gap-1.5 p-4 text-[12px] text-text-muted"><Inbox className="h-3.5 w-3.5" /> No data available.</p>
         )}
-      </div>
+      </ListCard>
     </div>
   );
 }
@@ -188,16 +182,16 @@ export default function ReportsPage({ setActivePage }) {
         <PageTitle emoji="📊" title="Reports & Insights" sub={<>Analytics and data export for your mandal.</>} />
         <button
           onClick={exportCSV}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-medium text-white hover:bg-primary-hover transition-all"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover transition-all"
         >
-          <Download className="h-4 w-4" /> Export CSV
+          <Download className="h-3.5 w-3.5" /> Export CSV
         </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-5">
-        <Card title="Total Devotees" count={stats.total} icon={Users} color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" />
-        <Card title="Active Devotees" count={stats.active} icon={Activity} color="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400" />
-        <Card title="Yuvak (15–45 age)" count={stats.yuva} icon={User} color="bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400"
+        <Card title="Total Devotees" count={stats.total} icon={Users} tone="blue" />
+        <Card title="Active Devotees" count={stats.active} icon={Activity} tone="green" />
+        <Card title="Yuvak (15–45 age)" count={stats.yuva} icon={User} tone="purple"
           hint="Tap to download PDF"
           onClick={() => makeReport(
             devotees.filter(isYuva),
@@ -211,19 +205,19 @@ export default function ReportsPage({ setActivePage }) {
               { header: 'Address', get: (d) => [d.address, d.area].filter(Boolean).join(', ') },
             ],
           )} />
-        <Card title="Upcoming Birthdays" count={stats.upcomingBirthdays} icon={Calendar} color="bg-pink-50 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400" />
-        <Card title="Total Areas" count={Object.keys(stats.areaStats).length} icon={MapPin} color="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" />
+        <Card title="Upcoming Birthdays" count={stats.upcomingBirthdays} icon={Cake} tone="pink" />
+        <Card title="Total Areas" count={Object.keys(stats.areaStats).length} icon={MapPin} tone="amber" />
       </div>
 
-      <div className="flex items-center gap-2 mb-3">
-        <FileText className="h-4 w-4 text-primary" />
-        <p className="text-xs font-semibold text-text-muted">Tap any name below to download an attractive PDF report of that group.</p>
+      <div className="mb-3 flex items-center gap-1.5 rounded-lg border border-border-light bg-bg-base px-3 py-2">
+        <Info className="h-3.5 w-3.5 shrink-0 text-primary" />
+        <p className="text-[11.5px] text-text-muted">Tap any name below to download an attractive PDF report of that group.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <StatList title="By Karyakarta" data={stats.karyakartaStats} icon={ShieldCheck} isComplex={true}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <StatList title="By Karyakarta" sub="Devotees & families per karyakarta" data={stats.karyakartaStats} icon={ShieldCheck} tone="purple" rowIcon={UserRound} rowTone="purple" isComplex={true}
           onRowClick={(k) => setKkChoice(k)} />
-        <StatList title="By Area" data={stats.areaStats} icon={MapPin}
+        <StatList title="By Area" sub="Devotees per area" data={stats.areaStats} icon={MapPin} tone="amber" rowIcon={MapPin} rowTone="amber"
           onRowClick={(k) => makeReport(devotees.filter(d => (d.area || '') === k), `Area — ${k}`, 'Devotees in this area')} />
       </div>
 
@@ -231,9 +225,8 @@ export default function ReportsPage({ setActivePage }) {
       {kkChoice && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={() => setKkChoice(null)}>
           <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-black text-text-main flex items-center gap-2">🙏 {kkChoice}</h3>
-            <p className="mt-1 text-sm font-semibold text-text-muted">Choose which PDF to download:</p>
-            <div className="mt-4 space-y-2.5">
+            <SectionTitle icon={ShieldCheck} tone="purple" title={kkChoice} sub="Choose which PDF to download" />
+            <ListCard className="mt-4">
               <button
                 onClick={() => {
                   const rows = devotees.filter(d => (d.followupKaryakarta || '') === kkChoice && d.type === 'Primary');
@@ -246,9 +239,10 @@ export default function ReportsPage({ setActivePage }) {
                     { header: 'Address', get: (d) => [d.address, d.area].filter(Boolean).join(', ') },
                   ]);
                 }}
-                className="w-full flex items-center gap-3 rounded-xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
-                <span className="text-xl">👤</span>
-                <div><div className="text-sm">Only family heads</div><div className="text-[11px] font-semibold text-text-muted">One row per family</div></div>
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
+                <IconTile icon={UserRound} tone="orange" />
+                <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium text-text-main">Only family heads</span><span className="block text-[11px] text-text-muted">One row per family</span></span>
+                <FileDown className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               </button>
               <button
                 onClick={() => {
@@ -269,12 +263,13 @@ export default function ReportsPage({ setActivePage }) {
                     { header: 'Address', get: (d) => [d.address, d.area].filter(Boolean).join(', ') },
                   ]);
                 }}
-                className="w-full flex items-center gap-3 rounded-xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
-                <span className="text-xl">👨‍👩‍👧</span>
-                <div><div className="text-sm">With family members</div><div className="text-[11px] font-semibold text-text-muted">Includes a Relation column</div></div>
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-surface-hover">
+                <IconTile icon={UsersRound} tone="green" />
+                <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-medium text-text-main">With family members</span><span className="block text-[11px] text-text-muted">Includes a Relation column</span></span>
+                <FileDown className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               </button>
-            </div>
-            <button onClick={() => setKkChoice(null)} className="mt-4 w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">Cancel</button>
+            </ListCard>
+            <button onClick={() => setKkChoice(null)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-light bg-bg-base px-4 py-2 text-[12.5px] font-semibold text-text-muted hover:text-text-main"><X className="h-3.5 w-3.5" /> Cancel</button>
           </div>
         </div>
       )}
@@ -283,8 +278,8 @@ export default function ReportsPage({ setActivePage }) {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
           <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-8 py-6 shadow-2xl">
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
-            <p className="text-sm font-bold text-text-main">Preparing PDF…</p>
-            <p className="text-xs text-text-muted">{busy}</p>
+            <p className="flex items-center gap-1.5 text-[13px] font-semibold text-text-main"><FileText className="h-3.5 w-3.5 text-primary" /> Preparing PDF…</p>
+            <p className="text-[11.5px] text-text-muted">{busy}</p>
           </div>
         </div>
       )}

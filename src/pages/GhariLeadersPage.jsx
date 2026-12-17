@@ -6,7 +6,9 @@ import {
   Search, ArrowRightLeft, ChevronDown, ChevronRight, UserCog, Upload,
   Image as ImageIcon, Download, Share2, Split as SplitIcon, Target,
   ListChecks, ArrowLeft, ArrowRight, SkipForward,
+  Crown, User, Scale, Hash, SearchX, Equal, Info, CheckCircle2, UserX, Layers, ShoppingBag, CircleDashed, Flag, Loader2,
 } from 'lucide-react';
+import { IconTile, StatBox } from '../components/Kit';
 import {
   getLeaders, getBuyers, loadCached, refresh, saveBuyer, transferBuyers, removeBuyer, getGrouped, getGrandTotals, importBuyers, splitBuyer, getTargets, saveTargets,
 } from '../services/ghariLeadersService';
@@ -366,7 +368,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
     <div className="w-full mx-auto max-w-[1600px] px-4 py-5 sm:px-6 space-y-5 pb-28">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
-        <PageTitle emoji="👑" title="Mandal Leaders" sub={<>Which buyer comes under which leader</>} />
+        <PageTitle emoji={<Crown className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Mandal Leaders" sub={<span className="inline-flex items-center gap-1"><ArrowRightLeft className="h-3 w-3" />Which buyer comes under which leader</span>} />
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
           <button onClick={() => refresh().then(reload)}
             className="grid place-items-center h-9 w-9 rounded-lg border border-border-light text-text-muted hover:bg-surface-hover shrink-0"
@@ -374,30 +376,30 @@ export default function GhariLeadersPage({ user, refreshing }) {
             <RefreshCw className="h-4 w-4" />
           </button>
           <button onClick={openSummary} disabled={summaryBusy}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-text-main font-medium hover:bg-surface-hover disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover disabled:opacity-50"
             title="Summary image">
             <ImageIcon className="h-4 w-4" /> {summaryBusy ? '…' : 'Summary'}
           </button>
           {canWrite && (
             <>
               <button onClick={() => setShowTargets(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-text-main font-medium hover:bg-surface-hover"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover"
                 title="Set per-leader targets">
                 <Target className="h-4 w-4" /> Targets
               </button>
               <input ref={fileRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={onImportFile} />
               <button onClick={() => fileRef.current && fileRef.current.click()} disabled={importing}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-text-main font-medium hover:bg-surface-hover disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover disabled:opacity-50"
                 title="Import Pravin kaka's Excel">
                 <Upload className="h-4 w-4" /> {importing ? 'Importing…' : 'Import'}
               </button>
               <button onClick={() => openAssign(false)}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-text-main font-medium hover:bg-surface-hover"
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover"
                 title="Assign leaders one by one">
                 <ListChecks className="h-4 w-4" /> Assign
               </button>
               <button onClick={() => setEditing({})}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-hover">
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary text-[12.5px] text-white font-semibold hover:bg-primary-hover">
                 <Plus className="h-4 w-4" /> Add buyer
               </button>
             </>
@@ -407,9 +409,9 @@ export default function GhariLeadersPage({ user, refreshing }) {
 
       {/* Grand totals */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <StatCard icon={<Users className="h-4 w-4" />} label="Buyers" value={totals.buyers} />
-        <StatCard icon={<Cookie className="h-4 w-4" />} label="Total Ghari" value={`${fmtKg(totals.kg)} kg`} />
-        <StatCard icon={<IndianRupee className="h-4 w-4" />} label="Amount" value={fmtRs(totals.amount)} />
+        <StatBox icon={Users} tone="blue" label="Buyers" value={totals.buyers} />
+        <StatBox icon={Cookie} tone="orange" label="Total Ghari" value={`${fmtKg(totals.kg)} kg`} />
+        <StatBox icon={IndianRupee} tone="green" label="Amount" value={fmtRs(totals.amount)} />
       </div>
 
       {/* Search */}
@@ -417,7 +419,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
         <input value={query} onChange={(e) => setQuery(e.target.value)}
           placeholder="Search buyer…"
-          className="w-full h-10 pl-9 pr-9 rounded-xl border border-border-light bg-surface text-text-main placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40" />
+          className="w-full h-10 pl-9 pr-9 rounded-lg border border-border-light bg-surface text-[13px] text-text-main placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/40" />
         {query && (
           <button onClick={() => setQuery('')} aria-label="Clear"
             className="absolute right-2 top-1/2 -translate-y-1/2 grid place-items-center h-7 w-7 rounded-md text-text-muted hover:bg-surface-hover">
@@ -429,9 +431,9 @@ export default function GhariLeadersPage({ user, refreshing }) {
       {/* Leader groups */}
       <div className="space-y-3">
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-text-muted">
-            <Users className="mx-auto h-8 w-8 mb-2 opacity-60" />
-            <p>No buyers{q ? ' match your search' : ' yet'}.</p>
+          <div className="flex flex-col items-center gap-2 text-center py-12 text-text-muted">
+            <IconTile icon={q ? SearchX : Users} tone="slate" size="lg" />
+            <p className="text-[12.5px]">No buyers{q ? ' match your search' : ' yet'}.</p>
           </div>
         )}
         {filtered.map((g) => {
@@ -446,9 +448,11 @@ export default function GhariLeadersPage({ user, refreshing }) {
                 <span className="grid place-items-center h-9 w-9 rounded-lg text-white text-xs font-semibold shrink-0"
                   style={{ background: accent }}>{g.leader.id ? initials(g.leader.name) : '—'}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-text-main truncate">{g.leader.name}</div>
-                  <div className="text-xs text-text-muted">
-                    {g.buyers} buyer{g.buyers !== 1 ? 's' : ''} · {fmtKg(g.kg)} kg · {fmtRs(g.amount)}
+                  <div className="flex items-center gap-1 text-[13px] font-semibold text-text-main truncate">{g.leader.id ? <Crown className="h-3.5 w-3.5 shrink-0 text-amber-500" /> : <UserX className="h-3.5 w-3.5 shrink-0 text-text-muted" />}<span className="truncate">{g.leader.name}</span></div>
+                  <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
+                    <span className="inline-flex items-center gap-0.5"><Users className="h-3 w-3" />{g.buyers} buyer{g.buyers !== 1 ? 's' : ''}</span>
+                    <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(g.kg)} kg</span>
+                    <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(g.amount)}</span>
                   </div>
                 </div>
                 {isCollapsed ? <ChevronRight className="h-5 w-5 text-text-muted shrink-0" />
@@ -464,10 +468,13 @@ export default function GhariLeadersPage({ user, refreshing }) {
                         <input type="checkbox" checked={!!selected[b.id]} onChange={() => toggleSel(b.id)}
                           className="h-4 w-4 accent-primary shrink-0" aria-label={`Select ${b.buyer}`} />
                       )}
+                      <IconTile icon={User} tone="slate" size="sm" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm text-text-main truncate">{b.buyer}</div>
-                        <div className="text-xs text-text-muted">
-                          {fmtKg(b.ghariKg)} kg · {b.orders} order{b.orders !== 1 ? 's' : ''} · {fmtRs(b.amount)}
+                        <div className="text-[12.5px] font-medium text-text-main truncate">{b.buyer}</div>
+                        <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
+                          <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(b.ghariKg)} kg</span>
+                          <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{b.orders} order{b.orders !== 1 ? 's' : ''}</span>
+                          <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(b.amount)}</span>
                         </div>
                       </div>
                       {canWrite && (
@@ -509,8 +516,8 @@ export default function GhariLeadersPage({ user, refreshing }) {
               {leaders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
             <button onClick={doTransfer} disabled={!transferTo || busy}
-              className="h-9 px-3 rounded-lg bg-primary text-white text-sm font-medium disabled:opacity-50 shrink-0">
-              Move
+              className="inline-flex items-center gap-1 h-9 px-3 rounded-lg bg-primary text-white text-[12.5px] font-semibold disabled:opacity-50 shrink-0">
+              <ArrowRightLeft className="h-3.5 w-3.5" /> Move
             </button>
             <button onClick={clearSel} aria-label="Clear selection"
               className="grid place-items-center h-9 w-9 rounded-lg text-text-muted hover:bg-surface-hover shrink-0">
@@ -542,7 +549,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={closeSummary}>
           <div className="w-full max-w-lg bg-surface rounded-xl shadow-2xl flex flex-col max-h-[92vh]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-3 border-b border-border-light">
-              <span className="font-semibold text-text-main">Summary · {summaryStamp}</span>
+              <span className="flex items-center gap-2 text-[13px] font-semibold text-text-main"><IconTile icon={ImageIcon} tone="purple" size="sm" />Summary · {summaryStamp}</span>
               <button onClick={closeSummary} aria-label="Close"
                 className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
                 <X className="h-5 w-5" />
@@ -554,11 +561,11 @@ export default function GhariLeadersPage({ user, refreshing }) {
             </div>
             <div className="p-3 flex gap-2 border-t border-border-light">
               <button onClick={() => downloadBlob_(summaryBlobRef.current, summaryName())}
-                className="flex-1 h-11 rounded-xl bg-primary text-white font-medium inline-flex items-center justify-center gap-1.5">
+                className="flex-1 h-10 rounded-lg bg-primary text-[13px] text-white font-semibold inline-flex items-center justify-center gap-1.5">
                 <Download className="h-4 w-4" /> Download
               </button>
               <button onClick={shareSummary}
-                className="h-11 px-4 rounded-xl border border-border-light text-text-main font-medium inline-flex items-center justify-center gap-1.5">
+                className="h-10 px-4 rounded-lg border border-border-light text-[13px] text-text-main font-semibold inline-flex items-center justify-center gap-1.5">
                 <Share2 className="h-4 w-4" /> Share
               </button>
             </div>
@@ -610,10 +617,10 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
     <div className="w-full mx-auto max-w-[1100px] px-4 py-4 sm:px-6 pb-28">
       {/* Top bar */}
       <div className="flex items-center gap-3 mb-3">
-        <button onClick={onExit} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-text-main font-medium hover:bg-surface-hover">
-          <ArrowLeft className="h-4 w-4" /> Done
+        <button onClick={onExit} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover">
+          <ArrowLeft className="h-3.5 w-3.5" /> Done
         </button>
-        <div className="ml-auto text-sm text-text-muted">{assignedCount}/{total} assigned</div>
+        <div className="ml-auto inline-flex items-center gap-1 text-[12px] text-text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />{assignedCount}/{total} assigned</div>
       </div>
 
       {/* Progress bar */}
@@ -623,17 +630,19 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
 
       {/* Buyer card */}
       <div className="rounded-xl border border-border-light bg-surface p-4 mb-4">
-        <div className="text-xs text-text-muted mb-1">Buyer {i + 1} of {total}</div>
+        <div className="mb-1 inline-flex items-center gap-1 text-[11px] text-text-muted"><Hash className="h-3 w-3" />Buyer {i + 1} of {total}</div>
         {buyer ? (
           <>
-            <div className="text-xl font-semibold text-text-main break-words">{buyer.buyer}</div>
-            <div className="text-sm text-text-muted mt-0.5">
-              {fmtKg(buyer.ghariKg)} kg · {buyer.orders} order{buyer.orders !== 1 ? 's' : ''} · {fmtRs(buyer.amount)}
+            <div className="flex items-center gap-2 text-[17px] font-semibold text-text-main break-words"><IconTile icon={User} tone="orange" size="md" />{buyer.buyer}</div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[12px] text-text-muted">
+              <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(buyer.ghariKg)} kg</span>
+              <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{buyer.orders} order{buyer.orders !== 1 ? 's' : ''}</span>
+              <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(buyer.amount)}</span>
             </div>
-            <div className="mt-2 text-sm">
+            <div className="mt-2 text-[12.5px]">
               {curLeaderId
-                ? <span className="text-text-main">Current: <span className="font-medium text-primary">{leaders.find((l) => l.id === curLeaderId)?.name || '—'}</span></span>
-                : <span className="text-text-muted">No leader yet — tap one below</span>}
+                ? <span className="inline-flex items-center gap-1 text-text-main"><Crown className="h-3.5 w-3.5 text-amber-500" />Current: <span className="font-medium text-primary">{leaders.find((l) => l.id === curLeaderId)?.name || '—'}</span></span>
+                : <span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3.5 w-3.5" />No leader yet — tap one below</span>}
             </div>
           </>
         ) : (
@@ -653,30 +662,30 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
               <span className="grid place-items-center h-8 w-8 rounded-lg text-white text-[11px] font-semibold shrink-0" style={{ background: accent }}>
                 {initials(l.name)}
               </span>
-              <span className="min-w-0 flex-1 text-sm font-medium text-text-main truncate">{l.name}</span>
+              <span className="min-w-0 flex-1 text-[12.5px] font-medium text-text-main truncate">{l.name}</span>
               {sel && <Check className="h-4 w-4 text-primary shrink-0" />}
             </button>
           );
         })}
         <button onClick={() => pick('')} disabled={saving}
-          className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-sm font-medium transition-colors disabled:opacity-60 ${!curLeaderId ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-surface text-text-muted hover:bg-surface-hover'}`}>
-          <X className="h-4 w-4" /> No leader
+          className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-[12.5px] font-medium transition-colors disabled:opacity-60 ${!curLeaderId ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-surface text-text-muted hover:bg-surface-hover'}`}>
+          <UserX className="h-4 w-4" /> No leader
         </button>
       </div>
 
       {/* Nav */}
       <div className="flex items-center gap-2">
         <button onClick={goPrev} disabled={i === 0}
-          className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-border-light text-text-main font-medium hover:bg-surface-hover disabled:opacity-40">
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover disabled:opacity-40">
           <ArrowLeft className="h-4 w-4" /> Prev
         </button>
         <button onClick={nextUnassigned}
-          className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl border border-border-light text-text-main font-medium hover:bg-surface-hover">
+          className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-border-light text-[12.5px] text-text-main font-semibold hover:bg-surface-hover">
           <SkipForward className="h-4 w-4" /> Next unassigned
         </button>
         <button onClick={atLast ? onExit : goNext}
-          className="ml-auto inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-primary text-white font-medium">
-          {atLast ? 'Finish' : 'Skip'} <ArrowRight className="h-4 w-4" />
+          className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-[12.5px] text-white font-semibold">
+          {atLast ? <Flag className="h-3.5 w-3.5" /> : null}{atLast ? 'Finish' : 'Skip'} <ArrowRight className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>
@@ -715,42 +724,42 @@ function BuyerModal({ buyer, leaders, actor, onClose, onSaved }) {
       <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light sticky top-0 bg-surface">
-          <h2 className="font-semibold text-text-main">{isNew ? 'Add buyer' : 'Edit buyer'}</h2>
+          <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main"><IconTile icon={isNew ? Plus : Pencil} tone="orange" size="sm" />{isNew ? 'Add buyer' : 'Edit buyer'}</h2>
           <button onClick={onClose} aria-label="Close"
             className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="p-4 space-y-3">
-          <Field label="Buyer name">
+          <Field label="Buyer name" icon={User}>
             <input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} autoFocus
               className="inp" placeholder="e.g. Rameshbhai Modi" />
           </Field>
-          <Field label="Leader">
+          <Field label="Leader" icon={Crown}>
             <select value={leaderId} onChange={(e) => setLeaderId(e.target.value)} className="inp">
               <option value="">— No leader —</option>
               {leaders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
             </select>
           </Field>
           <div className="grid grid-cols-3 gap-2">
-            <Field label="Ghari (kg)">
+            <Field label="Ghari (kg)" icon={Scale}>
               <input value={ghariKg} onChange={(e) => setGhariKg(e.target.value)} inputMode="decimal" className="inp" />
             </Field>
-            <Field label="Orders">
+            <Field label="Orders" icon={ShoppingBag}>
               <input value={orders} onChange={(e) => setOrders(e.target.value)} inputMode="numeric" className="inp" />
             </Field>
-            <Field label="Amount ₹">
+            <Field label="Amount ₹" icon={IndianRupee}>
               <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="numeric" className="inp" />
             </Field>
           </div>
         </div>
         <div className="p-4 flex gap-2 border-t border-border-light sticky bottom-0 bg-surface">
-          <button onClick={onClose} className="flex-1 h-11 rounded-xl border border-border-light text-text-main font-medium">
-            Cancel
+          <button onClick={onClose} className="flex-1 h-10 rounded-lg border border-border-light text-[13px] text-text-main font-semibold inline-flex items-center justify-center gap-1.5">
+            <X className="h-3.5 w-3.5" /> Cancel
           </button>
           <button onClick={save} disabled={saving}
-            className="flex-1 h-11 rounded-xl bg-primary text-white font-medium disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
-            <Check className="h-4 w-4" /> {saving ? 'Saving…' : 'Save'}
+            className="flex-1 h-10 rounded-lg bg-primary text-[13px] text-white font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
       </div>
@@ -808,8 +817,12 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
       <div className="w-full sm:max-w-lg bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light sticky top-0 bg-surface">
           <div className="min-w-0">
-            <h2 className="font-semibold text-text-main truncate">Split {buyer.buyer}</h2>
-            <p className="text-xs text-text-muted">{fmtKg(totKg)} kg · {totOrd} orders · {fmtRs(totAmt)}</p>
+            <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main truncate"><IconTile icon={SplitIcon} tone="purple" size="sm" /><span className="truncate">Split {buyer.buyer}</span></h2>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-text-muted">
+              <span className="inline-flex items-center gap-0.5"><Scale className="h-3 w-3" />{fmtKg(totKg)} kg</span>
+              <span className="inline-flex items-center gap-0.5"><ShoppingBag className="h-3 w-3" />{totOrd} orders</span>
+              <span className="inline-flex items-center gap-0.5"><IndianRupee className="h-3 w-3" />{fmtRs(totAmt)}</span>
+            </p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
             <X className="h-5 w-5" />
@@ -818,14 +831,14 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
 
         <div className="p-4 space-y-3">
           <button onClick={splitEqually}
-            className="w-full h-9 rounded-lg border border-border-light text-text-main text-sm font-medium hover:bg-surface-hover">
-            Split equally across {parts.length}
+            className="w-full h-9 rounded-lg border border-border-light text-text-main text-[12.5px] font-semibold hover:bg-surface-hover inline-flex items-center justify-center gap-1.5">
+            <Equal className="h-3.5 w-3.5" /> Split equally across {parts.length}
           </button>
 
           {parts.map((p, i) => (
             <div key={i} className="rounded-xl border border-border-light p-2.5 space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-text-muted w-10 shrink-0">Part {i + 1}</span>
+                <span className="inline-flex w-12 shrink-0 items-center gap-0.5 text-[11px] text-text-muted"><Layers className="h-3 w-3" />Part {i + 1}</span>
                 <select value={p.leaderId} onChange={(e) => setPart(i, 'leaderId', e.target.value)} className="inp flex-1">
                   <option value="">Choose leader…</option>
                   {leaders.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -838,39 +851,39 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
                 )}
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <label className="block"><span className="block text-[11px] text-text-muted mb-0.5">Kg</span>
+                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><Scale className="h-3 w-3" />Kg</span>
                   <input value={p.ghariKg} onChange={(e) => setPart(i, 'ghariKg', e.target.value)} inputMode="decimal" className="inp" /></label>
-                <label className="block"><span className="block text-[11px] text-text-muted mb-0.5">Orders</span>
+                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><ShoppingBag className="h-3 w-3" />Orders</span>
                   <input value={p.orders} onChange={(e) => setPart(i, 'orders', e.target.value)} inputMode="numeric" className="inp" /></label>
-                <label className="block"><span className="block text-[11px] text-text-muted mb-0.5">Amount ₹</span>
+                <label className="block"><span className="mb-0.5 flex items-center gap-0.5 text-[11px] text-text-muted"><IndianRupee className="h-3 w-3" />Amount</span>
                   <input value={p.amount} onChange={(e) => setPart(i, 'amount', e.target.value)} inputMode="numeric" className="inp" /></label>
               </div>
             </div>
           ))}
 
           <button onClick={addPart} disabled={parts.length >= 8}
-            className="w-full h-9 rounded-lg border border-dashed border-border-light text-text-muted text-sm hover:bg-surface-hover disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
-            <Plus className="h-4 w-4" /> Add leader
+            className="w-full h-9 rounded-lg border border-dashed border-border-light text-text-muted text-[12.5px] font-semibold hover:bg-surface-hover disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> Add leader
           </button>
 
-          <div className="rounded-xl bg-bg-base p-3 text-sm">
-            <div className="flex justify-between"><span className="text-text-muted">Assigned kg</span>
+          <div className="rounded-xl bg-bg-base p-3 text-[12.5px]">
+            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><Scale className="h-3 w-3" />Assigned kg</span>
               <span className="text-text-main">{fmtKg(sumKg)} / {fmtKg(totKg)}</span></div>
-            <div className="flex justify-between"><span className="text-text-muted">Remaining kg</span>
+            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3 w-3" />Remaining kg</span>
               <span className={remKg === 0 ? 'text-text-main' : 'text-primary font-medium'}>{fmtKg(remKg)}</span></div>
-            <div className="flex justify-between mt-1"><span className="text-text-muted">Assigned amount</span>
+            <div className="flex justify-between mt-1"><span className="inline-flex items-center gap-1 text-text-muted"><IndianRupee className="h-3 w-3" />Assigned amount</span>
               <span className="text-text-main">{fmtRs(sumAmt)} / {fmtRs(totAmt)}</span></div>
-            <div className="flex justify-between"><span className="text-text-muted">Remaining amount</span>
+            <div className="flex justify-between"><span className="inline-flex items-center gap-1 text-text-muted"><CircleDashed className="h-3 w-3" />Remaining amount</span>
               <span className={remAmt === 0 ? 'text-text-main' : 'text-primary font-medium'}>{fmtRs(remAmt)}</span></div>
           </div>
-          <p className="text-[11px] text-text-muted">Parts don't have to add up exactly — but matching the totals keeps the summary correct.</p>
+          <p className="flex items-start gap-1 text-[11px] text-text-muted"><Info className="mt-0.5 h-3 w-3 shrink-0" />Parts don't have to add up exactly — but matching the totals keeps the summary correct.</p>
         </div>
 
         <div className="p-4 flex gap-2 border-t border-border-light sticky bottom-0 bg-surface">
-          <button onClick={onClose} className="flex-1 h-11 rounded-xl border border-border-light text-text-main font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-10 rounded-lg border border-border-light text-[13px] text-text-main font-semibold inline-flex items-center justify-center gap-1.5"><X className="h-3.5 w-3.5" />Cancel</button>
           <button onClick={save} disabled={saving}
-            className="flex-1 h-11 rounded-xl bg-primary text-white font-medium disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
-            <SplitIcon className="h-4 w-4" /> {saving ? 'Splitting…' : 'Split'}
+            className="flex-1 h-10 rounded-lg bg-primary text-[13px] text-white font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+            <SplitIcon className="h-3.5 w-3.5" /> {saving ? 'Splitting…' : 'Split'}
           </button>
         </div>
         <style>{`.inp{width:100%;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--border-light);background:var(--surface);color:var(--text-main);outline:none}.inp:focus{box-shadow:0 0 0 2px color-mix(in srgb, var(--primary) 40%, transparent)}`}</style>
@@ -906,8 +919,8 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
       <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[92vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light">
           <div>
-            <h2 className="font-semibold text-text-main">Leader targets (kg)</h2>
-            <p className="text-xs text-text-muted">Done is auto-calculated from buyers</p>
+            <h2 className="flex items-center gap-2 text-[14px] font-semibold text-text-main"><IconTile icon={Target} tone="red" size="sm" />Leader targets (kg)</h2>
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted"><Info className="h-3 w-3" />Done is auto-calculated from buyers</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid place-items-center h-8 w-8 rounded-md text-text-muted hover:bg-surface-hover">
             <X className="h-5 w-5" />
@@ -920,21 +933,21 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
             const p = tgt > 0 ? (done / tgt) * 100 : 0;
             return (
               <div key={l.id} className="flex items-center gap-2">
-                <span className="flex-1 min-w-0 text-sm text-text-main truncate">{l.name}</span>
-                <span className="text-xs text-text-muted w-20 text-right shrink-0">{fmtKg(done)} done</span>
+                <span className="flex flex-1 min-w-0 items-center gap-1 text-[12.5px] text-text-main truncate"><Crown className="h-3 w-3 shrink-0 text-amber-500" /><span className="truncate">{l.name}</span></span>
+                <span className="inline-flex w-20 shrink-0 items-center justify-end gap-0.5 text-[11px] text-text-muted"><CheckCircle2 className="h-3 w-3" />{fmtKg(done)} done</span>
                 <input value={vals[l.id]} onChange={(e) => setVals((v) => ({ ...v, [l.id]: e.target.value }))}
                   inputMode="decimal" placeholder="target"
                   className="w-20 h-9 px-2 rounded-lg border border-border-light bg-surface text-text-main text-sm text-right focus:outline-none focus:ring-2 focus:ring-primary/40 shrink-0" />
-                <span className="text-xs w-12 text-right shrink-0 text-text-muted">{tgt > 0 ? p.toFixed(0) + '%' : '—'}</span>
+                <span className="text-[11px] w-12 text-right shrink-0 text-text-muted">{tgt > 0 ? p.toFixed(0) + '%' : '—'}</span>
               </div>
             );
           })}
         </div>
         <div className="p-4 flex gap-2 border-t border-border-light">
-          <button onClick={onClose} className="flex-1 h-11 rounded-xl border border-border-light text-text-main font-medium">Cancel</button>
+          <button onClick={onClose} className="flex-1 h-10 rounded-lg border border-border-light text-[13px] text-text-main font-semibold inline-flex items-center justify-center gap-1.5"><X className="h-3.5 w-3.5" />Cancel</button>
           <button onClick={save} disabled={saving}
-            className="flex-1 h-11 rounded-xl bg-primary text-white font-medium disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
-            <Check className="h-4 w-4" /> {saving ? 'Saving…' : 'Save targets'}
+            className="flex-1 h-10 rounded-lg bg-primary text-[13px] text-white font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Target className="h-3.5 w-3.5" />} {saving ? 'Saving…' : 'Save targets'}
           </button>
         </div>
       </div>
@@ -943,10 +956,10 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
   );
 }
 
-function Field({ label, children }) {
+function Field({ label, icon: Icon, children }) {
   return (
     <label className="block">
-      <span className="block text-xs font-medium text-text-muted mb-1">{label}</span>
+      <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted">{Icon && <Icon className="h-3 w-3" />}{label}</span>
       {children}
     </label>
   );

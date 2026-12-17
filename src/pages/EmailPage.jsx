@@ -4,7 +4,10 @@ import PageTitle from '../components/PageTitle';
 import {
   Mail, Send, Search, X, Users, History, Check, ShieldAlert,
   Sparkles, Eye, EyeOff, Loader2, AlertTriangle, UserPlus, FileText, Pencil, Trash2, Plus,
+  MapPin, Tag, User, AtSign, Type, AlignLeft, Lightbulb, Info, CalendarClock, Target, XCircle,
+  CheckCircle2, Filter, UserCheck, Inbox, Save, Mails, LayoutTemplate,
 } from 'lucide-react';
+import { SectionTitle, IconTile, ListCard, TONES } from '../components/Kit';
 import { dataService } from '../services/dataService';
 import { YUVAK_TYPES, GENDERS } from '../services/devoteeSchema';
 import { devoteeMatches } from '../utils/search';
@@ -204,9 +207,9 @@ export default function EmailPage({ user }) {
   if (!isStaff) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <ShieldAlert className="mx-auto h-12 w-12 text-text-muted" />
-        <h2 className="mt-4 text-lg font-bold text-text-main">Staff only</h2>
-        <p className="mt-1 text-sm text-text-muted">Email tools are available to Admins and Sevaks.</p>
+        <IconTile icon={ShieldAlert} tone="red" size="lg" className="mx-auto" />
+        <h2 className="mt-3 text-[15px] font-semibold text-text-main">Staff only</h2>
+        <p className="mt-1 text-[12px] text-text-muted">Email tools are available to Admins and Sevaks.</p>
       </div>
     );
   }
@@ -217,11 +220,11 @@ export default function EmailPage({ user }) {
       <PageTitle emoji="✉️" title="Email" sub={<>From Akshar Connect &lt;aksharconnect01@gmail.com&gt;{quota != null ? ` · ${quota} left today` : ''}</>} />
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-1 rounded-xl border border-border-light bg-bg-base p-1">
+      <div className="mt-4 flex gap-1 rounded-lg border border-border-light bg-bg-base p-0.5">
         {[{ id: 'compose', label: 'Compose', icon: Send }, { id: 'history', label: 'History', icon: History }, ...(isAdmin ? [{ id: 'templates', label: 'Templates', icon: FileText }] : [])].map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setTab(id)}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${tab === id ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
-            <Icon className="h-4 w-4" /> {label}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${tab === id ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
+            <Icon className="h-3.5 w-3.5" /> {label}
           </button>
         ))}
       </div>
@@ -233,43 +236,52 @@ export default function EmailPage({ user }) {
           {/* Recipients */}
           <div className="rounded-xl border border-border-light bg-surface p-4">
             <div className="mb-2 flex items-center justify-between">
-              <p className="flex items-center gap-1.5 text-sm font-bold text-text-main"><Users className="h-4 w-4 text-primary" /> Recipients</p>
-              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{recipients.length} selected</span>
+              <SectionTitle icon={Users} tone="orange" title="Recipients" className="flex-1" />
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary"><UserCheck className="h-3 w-3" /> {recipients.length} selected</span>
             </div>
-            <p className="mb-3 text-[11px] text-text-muted">{withEmail.length} of {devotees.length} devotees have an email address on file.</p>
+            <p className="mb-3 flex items-center gap-1 text-[11px] text-text-muted"><AtSign className="h-3 w-3 shrink-0" /> {withEmail.length} of {devotees.length} devotees have an email address on file.</p>
 
             {/* Filters */}
+            <div className="mb-1 grid grid-cols-3 gap-2">
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><MapPin className="h-3 w-3" /> Area</span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Tag className="h-3 w-3" /> Type</span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-text-muted"><User className="h-3 w-3" /> Gender</span>
+            </div>
             <div className="grid grid-cols-3 gap-2">
-              <select value={fArea} onChange={(e) => setFArea(e.target.value)} className="rounded-xl border border-border-light bg-bg-base px-2 py-2 text-xs font-semibold text-text-main focus:outline-none">
+              <select value={fArea} onChange={(e) => setFArea(e.target.value)} className="min-w-0 rounded-lg border border-border-light bg-bg-base px-2 py-2 text-[12px] text-text-main focus:outline-none">
                 <option value="">All areas</option>
                 {areaOptions.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
-              <select value={fYuvak} onChange={(e) => setFYuvak(e.target.value)} className="rounded-xl border border-border-light bg-bg-base px-2 py-2 text-xs font-semibold text-text-main focus:outline-none">
+              <select value={fYuvak} onChange={(e) => setFYuvak(e.target.value)} className="min-w-0 rounded-lg border border-border-light bg-bg-base px-2 py-2 text-[12px] text-text-main focus:outline-none">
                 <option value="">All types</option>
                 {YUVAK_TYPES.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
-              <select value={fGender} onChange={(e) => setFGender(e.target.value)} className="rounded-xl border border-border-light bg-bg-base px-2 py-2 text-xs font-semibold text-text-main focus:outline-none">
+              <select value={fGender} onChange={(e) => setFGender(e.target.value)} className="min-w-0 rounded-lg border border-border-light bg-bg-base px-2 py-2 text-[12px] text-text-main focus:outline-none">
                 <option value="">All genders</option>
                 {GENDERS.map((g) => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
             <ReachabilityPills className="mt-2" />
             <button onClick={() => addRecipients(matching)} disabled={matchingNew === 0}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary/5 py-2 text-xs font-bold text-primary transition-colors disabled:opacity-40">
-              <UserPlus className="h-4 w-4" /> Add {matchingNew} matching {fArea || fYuvak || fGender ? 'devotee' : ''}{matchingNew === 1 ? '' : 's'}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary/5 py-2 text-[12px] font-semibold text-primary transition-colors disabled:opacity-40">
+              <UserPlus className="h-3.5 w-3.5" /> Add {matchingNew} matching {fArea || fYuvak || fGender ? 'devotee' : ''}{matchingNew === 1 ? '' : 's'}
             </button>
 
             {/* Search add */}
             <div className="relative mt-2">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-text-muted" />
+              <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-text-muted" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search a devotee to add individually…"
-                className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                className="w-full rounded-lg border border-border-light bg-bg-base pl-8 pr-3 py-2 text-[12.5px] text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
               {searchResults.length > 0 && (
                 <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-border-light bg-surface shadow-xl">
                   {searchResults.map((d) => (
-                    <button key={d.id} onClick={() => { addRecipients([d]); setSearch(''); }} className="block w-full px-3.5 py-2.5 text-left text-sm hover:bg-bg-base">
-                      <span className="font-bold text-text-main">{shortName(d)}</span>
-                      <span className="text-xs text-text-muted"> · {d.email}</span>
+                    <button key={d.id} onClick={() => { addRecipients([d]); setSearch(''); }} className="flex w-full items-center gap-2 border-b border-border-light px-3 py-2 text-left last:border-0 hover:bg-bg-base">
+                      <IconTile icon={User} tone="orange" size="xs" />
+                      <span className="min-w-0 flex-1 truncate text-[12.5px]">
+                        <span className="font-medium text-text-main">{shortName(d)}</span>
+                        <span className="text-[11px] text-text-muted"> · {d.email}</span>
+                      </span>
+                      <Plus className="h-3.5 w-3.5 shrink-0 text-primary" />
                     </button>
                   ))}
                 </div>
@@ -280,13 +292,13 @@ export default function EmailPage({ user }) {
             {recipients.length > 0 && (
               <div className="mt-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Selected</p>
-                  <button onClick={() => setRecipients([])} className="text-[11px] font-bold text-red-500">Clear all</button>
+                  <p className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-text-muted"><UserCheck className="h-3 w-3" /> Selected</p>
+                  <button onClick={() => setRecipients([])} className="flex items-center gap-0.5 text-[11px] font-semibold text-red-500"><XCircle className="h-3 w-3" /> Clear all</button>
                 </div>
                 <div className="mt-1.5 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
                   {recipients.map((r) => (
-                    <span key={r.email} className="flex items-center gap-1 rounded-full bg-bg-base px-2.5 py-1 text-xs font-semibold text-text-main">
-                      {r.name || r.email}
+                    <span key={r.email} className="flex items-center gap-1 rounded-full bg-bg-base px-2 py-0.5 text-[11.5px] font-medium text-text-main">
+                      <Mail className="h-3 w-3 text-text-muted" /> {r.name || r.email}
                       <button onClick={() => removeRecipient(r.email)} className="text-text-muted hover:text-red-500"><X className="h-3 w-3" /></button>
                     </span>
                   ))}
@@ -297,17 +309,17 @@ export default function EmailPage({ user }) {
 
           {/* Templates */}
           <div className="rounded-xl border border-border-light bg-surface p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-text-main"><Sparkles className="h-4 w-4 text-accent" /> Start from a template</p>
+            <SectionTitle icon={Sparkles} tone="purple" title="Start from a template" sub="Fills subject and message" className="mb-2.5" />
             <div className="flex flex-wrap gap-1.5">
               {templates.map((t) => (
                 <button key={t.id || t.name} onClick={() => applyTemplate(t)}
-                  className="rounded-full border border-border-light bg-bg-base px-3 py-1.5 text-xs font-bold text-text-muted transition-colors hover:border-primary hover:text-primary">
-                  {t.name}
+                  className="inline-flex items-center gap-1 rounded-full border border-border-light bg-bg-base px-2.5 py-1 text-[11.5px] font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary">
+                  <FileText className="h-3 w-3" /> {t.name}
                 </button>
               ))}
               {isAdmin && (
                 <button onClick={() => setTab('templates')}
-                  className="rounded-full border border-dashed border-border-light bg-bg-base px-3 py-1.5 text-xs font-bold text-text-muted transition-colors hover:border-primary hover:text-primary">
+                  className="rounded-full border border-dashed border-border-light bg-bg-base px-2.5 py-1 text-[11.5px] font-semibold text-text-muted transition-colors hover:border-primary hover:text-primary">
                   <Pencil className="mr-1 inline h-3 w-3" />Edit templates
                 </button>
               )}
@@ -319,37 +331,40 @@ export default function EmailPage({ user }) {
         <div className="mt-4 space-y-4 lg:mt-0">
           {/* Compose */}
           <div className="rounded-xl border border-border-light bg-surface p-4">
+            <SectionTitle icon={Mails} tone="blue" title="Message" sub="From Akshar Connect" className="mb-3" />
+            <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Type className="h-3 w-3" /> Subject</span>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} placeholder="Subject"
-              className="w-full border-b border-border-light bg-transparent pb-2 text-base font-bold text-text-main outline-none placeholder:text-text-muted" />
+              className="w-full border-b border-border-light bg-transparent pb-2 text-[14px] font-semibold text-text-main outline-none placeholder:text-text-muted" />
+            <span className="mt-3 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><AlignLeft className="h-3 w-3" /> Message</span>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={9} placeholder="Write your message…"
-              className="mt-3 w-full resize-y bg-transparent text-sm text-text-main outline-none placeholder:text-text-muted" />
-            <p className="mt-1 text-[11px] text-text-muted">Tip: type <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> and each person sees their own name.</p>
+              className="mt-1 w-full resize-y bg-transparent text-[13px] text-text-main outline-none placeholder:text-text-muted" />
+            <p className="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-text-muted"><Lightbulb className="h-3 w-3 text-amber-500" /> Tip: type <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> and each person sees their own name.</p>
 
             <div className="mt-3 flex items-center justify-between">
-              <button onClick={() => setShowPreview((v) => !v)} className="flex items-center gap-1.5 text-xs font-bold text-text-muted hover:text-text-main">
-                {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {showPreview ? 'Hide' : 'Preview'}
+              <button onClick={() => setShowPreview((v) => !v)} className="flex items-center gap-1.5 rounded-lg border border-border-light px-3 py-1.5 text-[12px] font-semibold text-text-muted hover:text-text-main">
+                {showPreview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showPreview ? 'Hide' : 'Preview'}
               </button>
               <button onClick={send} disabled={sending}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/30 transition-opacity disabled:opacity-50">
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send{recipients.length ? ` (${recipients.length})` : ''}
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white transition-opacity hover:bg-primary-hover disabled:opacity-50">
+                {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Send{recipients.length ? ` (${recipients.length})` : ''}
               </button>
             </div>
 
             {showPreview && (
               <div className="mt-3 overflow-hidden rounded-xl border border-border-light">
-                <div className="bg-gradient-to-r from-[#E56F18] to-[#FF862A] px-4 py-2 text-sm font-bold text-white">🙏 Akshar Connect</div>
+                <div className="flex items-center gap-1.5 bg-primary px-4 py-2 text-[12.5px] font-semibold text-white"><Mail className="h-3.5 w-3.5" /> Akshar Connect</div>
                 <div className="bg-bg-base p-4">
-                  <p className="text-xs text-text-muted">Subject</p>
-                  <p className="mb-2 text-sm font-bold text-text-main">{personalize(subject) || '(no subject)'}</p>
-                  <p className="whitespace-pre-wrap text-sm text-text-main">{personalize(body) || '(empty message)'}</p>
-                  {recipients[0] && <p className="mt-3 text-[11px] text-text-muted">Preview for {recipients[0].name} &lt;{recipients[0].email}&gt;</p>}
+                  <p className="flex items-center gap-1 text-[11px] text-text-muted"><Type className="h-3 w-3" /> Subject</p>
+                  <p className="mb-2 text-[13px] font-semibold text-text-main">{personalize(subject) || '(no subject)'}</p>
+                  <p className="whitespace-pre-wrap text-[12.5px] text-text-main">{personalize(body) || '(empty message)'}</p>
+                  {recipients[0] && <p className="mt-3 flex items-center gap-1 text-[11px] text-text-muted"><Eye className="h-3 w-3" /> Preview for {recipients[0].name} &lt;{recipients[0].email}&gt;</p>}
                 </div>
               </div>
             )}
           </div>
 
           <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <p>Emails send from the Mandal's Google account and count toward a daily limit{quota != null ? ` (${quota} left today)` : ''}. Recipients without a valid email are skipped automatically.</p>
           </div>
         </div>{/* /right column */}
@@ -358,25 +373,27 @@ export default function EmailPage({ user }) {
 
       {tab === 'history' && (
         <div className="mt-4 grid grid-cols-1 gap-y-2 lg:grid-cols-2 lg:gap-x-4">
-          {loadingHist && <p className="text-sm text-text-muted">Loading…</p>}
+          {loadingHist && <p className="flex items-center gap-1.5 text-[12.5px] text-text-muted"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</p>}
           {!loadingHist && campaigns.length === 0 && (
             <div className="rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
-              <History className="mx-auto h-8 w-8 text-text-muted" />
-              <p className="mt-2 text-sm font-semibold text-text-main">No emails sent yet</p>
-              <p className="text-xs text-text-muted">Your sent emails will appear here.</p>
+              <IconTile icon={Inbox} tone="slate" size="lg" className="mx-auto" />
+              <p className="mt-2 text-[13px] font-semibold text-text-main">No emails sent yet</p>
+              <p className="text-[11.5px] text-text-muted">Your sent emails will appear here.</p>
             </div>
           )}
           {campaigns.map((c) => (
-            <div key={c.id} className="rounded-xl border border-border-light bg-surface p-4">
-              <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 flex-1 text-sm font-bold text-text-main">{c.subject}</p>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{c.sentCount} sent</span>
+            <div key={c.id} className="rounded-xl border border-border-light bg-surface p-3.5">
+              <div className="flex items-start gap-2.5">
+                <IconTile icon={Mail} tone="blue" />
+                <p className="min-w-0 flex-1 text-[13px] font-semibold text-text-main">{c.subject}</p>
+                <span className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${TONES.green.pill}`}><CheckCircle2 className="h-2.5 w-2.5" /> {c.sentCount} sent</span>
               </div>
-              <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-[12px] text-text-muted">{c.body}</p>
-              <p className="mt-2 text-[11px] text-text-muted">
-                {fmtDateTime(c.createdOn)}{c.createdBy ? ` · ${c.createdBy}` : ''}
-                {c.audience ? ` · ${c.audience}` : ''}
-                {Number(c.failedCount) > 0 ? ` · ${c.failedCount} failed` : ''}
+              <p className="mt-1 line-clamp-2 whitespace-pre-wrap pl-[38px] text-[12px] text-text-muted">{c.body}</p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pl-[38px] text-[11px] text-text-muted">
+                <span className="inline-flex items-center gap-0.5"><CalendarClock className="h-3 w-3" /> {fmtDateTime(c.createdOn)}</span>
+                {c.createdBy && <span className="inline-flex items-center gap-0.5"><User className="h-3 w-3" /> {c.createdBy}</span>}
+                {c.audience && <span className="inline-flex items-center gap-0.5"><Target className="h-3 w-3" /> {c.audience}</span>}
+                {Number(c.failedCount) > 0 && <span className="inline-flex items-center gap-0.5 text-red-500"><XCircle className="h-3 w-3" /> {c.failedCount} failed</span>}
               </p>
             </div>
           ))}
@@ -387,32 +404,35 @@ export default function EmailPage({ user }) {
         <div className="mt-4 space-y-3">
           {!editing && (
             <button onClick={() => setEditing({ id: '', name: '', subject: '', body: '' })}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary bg-primary/5 py-2.5 text-sm font-bold text-primary">
-              <Plus className="h-4 w-4" /> New template
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary bg-primary/5 py-2 text-[12.5px] font-semibold text-primary">
+              <Plus className="h-3.5 w-3.5" /> New template
             </button>
           )}
 
           {editing && (
             <div className="space-y-3 rounded-xl border border-primary/30 bg-surface p-4">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-bold text-text-main">{editing.id ? 'Edit template' : 'New template'}</p>
+                <SectionTitle icon={editing.id ? Pencil : Plus} tone="orange" title={editing.id ? 'Edit template' : 'New template'} className="flex-1" />
                 <button onClick={() => setEditing(null)} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
               </div>
+              <span className="-mb-2 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><LayoutTemplate className="h-3 w-3" /> Template name</span>
               <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} maxLength={80}
                 placeholder="Template name (e.g. Diwali greeting)"
-                className="w-full rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-sm font-bold text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                className="w-full rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] font-semibold text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
+              <span className="-mb-2 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Type className="h-3 w-3" /> Subject</span>
               <input value={editing.subject} onChange={(e) => setEditing({ ...editing, subject: e.target.value })} maxLength={200}
                 placeholder="Subject"
-                className="w-full rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-sm text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
+                className="w-full rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
+              <span className="-mb-2 flex items-center gap-1 text-[11px] font-semibold text-text-muted"><AlignLeft className="h-3 w-3" /> Message</span>
               <textarea value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} rows={8}
                 placeholder="Message… use {firstName} to personalize."
-                className="w-full resize-y rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-sm text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
-              <p className="text-[11px] text-text-muted">Tip: <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> is replaced with each recipient's name.</p>
+                className="w-full resize-y rounded-lg border border-border-light bg-bg-base px-3 py-2 text-[12.5px] text-text-main outline-none focus:ring-2 focus:ring-[#FF862A]" />
+              <p className="flex flex-wrap items-center gap-1 text-[11px] text-text-muted"><Lightbulb className="h-3 w-3 text-amber-500" /> Tip: <code className="rounded bg-bg-base px-1">{'{firstName}'}</code> is replaced with each recipient's name.</p>
               <div className="flex justify-end gap-2">
-                <button onClick={() => setEditing(null)} className="rounded-xl border border-border-light bg-surface px-4 py-2 text-sm font-bold text-text-muted">Cancel</button>
+                <button onClick={() => setEditing(null)} className="flex items-center gap-1.5 rounded-lg border border-border-light bg-surface px-4 py-2 text-[12.5px] font-semibold text-text-muted"><X className="h-3.5 w-3.5" /> Cancel</button>
                 <button onClick={saveTpl} disabled={tplSaving}
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-5 py-2 text-sm font-bold text-white disabled:opacity-50">
-                  {tplSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
+                  {tplSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save
                 </button>
               </div>
             </div>
@@ -420,21 +440,22 @@ export default function EmailPage({ user }) {
 
           <div className="space-y-2">
             {templates.map((t) => (
-              <div key={t.id || t.name} className="rounded-xl border border-border-light bg-surface p-4">
-                <div className="flex items-start justify-between gap-2">
+              <div key={t.id || t.name} className="rounded-xl border border-border-light bg-surface p-3.5">
+                <div className="flex items-start justify-between gap-2.5">
+                  <IconTile icon={FileText} tone="purple" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-text-main">{t.name}</p>
-                    <p className="truncate text-[12px] text-text-muted">{t.subject}</p>
+                    <p className="text-[13px] font-semibold text-text-main">{t.name}</p>
+                    <p className="flex items-center gap-1 truncate text-[12px] text-text-muted"><Type className="h-3 w-3 shrink-0" /> <span className="truncate">{t.subject}</span></p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button onClick={() => setEditing({ id: t.id || '', name: t.name || '', subject: t.subject || '', body: t.body || '' })}
-                      className="rounded-lg p-1.5 text-text-muted hover:text-primary" title="Edit"><Pencil className="h-4 w-4" /></button>
+                      className="rounded-lg p-1.5 text-text-muted hover:text-primary" title="Edit"><Pencil className="h-3.5 w-3.5" /></button>
                     {t.id && (
-                      <button onClick={() => deleteTpl(t)} className="rounded-lg p-1.5 text-text-muted hover:text-red-500" title="Delete"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => deleteTpl(t)} className="rounded-lg p-1.5 text-text-muted hover:text-red-500" title="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                     )}
                   </div>
                 </div>
-                <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-[12px] text-text-muted">{t.body}</p>
+                <p className="mt-1 line-clamp-2 whitespace-pre-wrap pl-[38px] text-[12px] text-text-muted">{t.body}</p>
               </div>
             ))}
           </div>
