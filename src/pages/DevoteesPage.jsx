@@ -7,7 +7,8 @@ import { dataService } from '../services/dataService';
 import AddDevoteeWizard from '../components/AddDevoteeWizard';
 import { alertDevoteeCreated, alertDevoteeSaved, alertDevoteeSaveFailed, alertError, alertInfo, confirmDialog } from '../utils/sweetAlert';
 import { tagsByCategory, tagLabel, tagChipStyle } from '../services/tagCatalog';
-import { useReachFilter, ReachabilityPills, REACH_PILLS } from '../context/ReachabilityFilter';
+import { useReachFilter, ReachabilityPills, REACH_PILLS, reachKeyOf } from '../context/ReachabilityFilter';
+import { REACH_BY, priorityBy } from '../components/ReachDashboard';
 import { isBirthdayToday, isBirthdayWithin } from '../utils/birthdays';
 import { scoreMatch, devoteeSearchText } from '../utils/search';
 import { focusNextOnEnter } from '../utils/formNav';
@@ -212,9 +213,9 @@ function AuditFooter({ d }) {
 // Collapsible card used for each profile section so a long profile stays tidy.
 function Collapsible({ title, open, onToggle, children }) {
   return (
-    <div className="rounded-2xl border border-border-light bg-surface shadow-xs overflow-hidden">
-      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left sm:px-5">
-        <span className="text-sm font-black text-text-main">{title}</span>
+    <div className="overflow-hidden rounded-3xl border border-border-light bg-surface">
+      <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-4 py-4 text-left hover:bg-bg-base/50 sm:px-5">
+        <span className="text-[15px] font-black text-text-main">{title}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="px-4 pb-4 sm:px-5">{children}</div>}
@@ -1633,120 +1634,114 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
             {/* Floating close — stays visible while the whole profile (header included) scrolls */}
             <button onClick={() => setSelectedDevotee(null)}
-              className="absolute right-4 z-30 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white hover:bg-black/45 backdrop-blur-sm transition-colors"
-              style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}>
+              className="absolute right-5 z-30 grid h-9 w-9 place-items-center rounded-full bg-black/20 text-white hover:bg-black/40 backdrop-blur-sm transition-colors sm:right-8"
+              style={{ top: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)' }}>
               <X className="h-5 w-5" />
             </button>
 
             {/* Everything scrolls — nothing is pinned */}
             <div ref={profileScrollRef} className="flex-1 min-h-0 overflow-y-auto bg-bg-base">
-            {/* Header: cover banner, overlapping avatar, headline, quick actions */}
-            <div className="relative border-b border-border-light">
-
-              {/* Cover — "Temple Dusk": indigo night sky fading to a saffron glow,
-                  with the sutra across the top (kept clear of the overlapping avatar). */}
-              <div className="relative h-44 sm:h-52 overflow-hidden"
-                style={{ background: "radial-gradient(1.5px 1.5px at 18% 30%, #fff, transparent 100%), radial-gradient(1.5px 1.5px at 40% 22%, rgba(255,255,255,.85), transparent 100%), radial-gradient(1.5px 1.5px at 62% 34%, rgba(255,255,255,.7), transparent 100%), radial-gradient(2px 2px at 30% 16%, rgba(255,255,255,.6), transparent 100%), radial-gradient(1.5px 1.5px at 82% 24%, #fff, transparent 100%), radial-gradient(circle at 50% 140%, rgba(255,157,82,.8), transparent 55%), linear-gradient(165deg,#15103a 0%,#3a2168 60%,#5b2f7e 100%)" }}>
-                <div className="absolute inset-x-0 top-0 flex justify-center px-4 pt-6 sm:pt-8">
-                  <span className="text-center font-extrabold leading-tight text-[22px] sm:text-[30px]"
-                    style={{ color: '#FFE4B5', fontFamily: "'Noto Sans Gujarati','Gujarati Sangam MN','Shruti','Nirmala UI',sans-serif", textShadow: '0 2px 12px rgba(0,0,0,.5)' }}>
-                    બસ ! એક, તું રાજી થા
-                  </span>
-                </div>
-              </div>
-
-              <div className="px-5 sm:px-7 pb-4 flex flex-col items-center text-center">
-                {/* Big centered avatar overlapping the cover (#99). Editing is done in the gradient wizard. */}
-                <div className="relative -mt-24 sm:-mt-32">
-                  <img src={selectedDevotee.photo || selectedDevotee.avatar || 'https://ui-avatars.com/api/?background=FF862A&color=ffffff&bold=true&size=400&name=' + encodeURIComponent(selectedDevotee.name || '?')}
-                    alt={selectedDevotee.name}
-                    className="h-44 w-44 sm:h-56 sm:w-56 max-w-[70vw] rounded-3xl object-cover ring-4 ring-surface shadow-2xl bg-surface" />
-                </div>
-
-                <h2 className="mt-3 text-2xl sm:text-3xl font-black text-text-main leading-tight break-words">{selectedDevotee.name}</h2>
-                {(() => {
-                  const age = deriveAge(selectedDevotee.dob);
-                  const headline = [selectedDevotee.yuvakType, selectedDevotee.professionField || selectedDevotee.profession, age !== '' ? `${age} yrs` : '']
-                    .filter(Boolean).join('  ·  ');
-                  return headline ? <p className="mt-1 text-sm font-semibold text-text-muted">{headline}</p> : null;
-                })()}
-
-                <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
-                  {selectedDevotee.type && (
-                    <span className="text-[10px] sm:text-[11px] font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full" title="Family membership">
-                      {selectedDevotee.type === 'Primary' ? 'Head of family' : 'Family member'}
-                    </span>
-                  )}
-                  {selectedDevotee.area && <span className="text-[10px] sm:text-[11px] font-semibold text-text-muted bg-bg-base border border-border-light px-2.5 py-1 rounded-full">{selectedDevotee.area}</span>}
-                  <span className="text-[10px] sm:text-[11px] font-bold text-text-muted bg-bg-base border border-border-light px-2.5 py-1 rounded-full">{selectedDevotee.id}</span>
-                </div>
-
-                {/* Quick actions */}
-                {canSeeMobileOf(selectedDevotee) && val(selectedDevotee.mobile) !== '—' && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <a href={`tel:${selectedDevotee.mobile}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#00223f] transition-colors">
-                      <Phone className="h-3.5 w-3.5" /> Call
-                    </a>
-                    <a href={`https://wa.me/${String(selectedDevotee.whatsapp || selectedDevotee.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`}
-                      target="_blank" rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border-light bg-surface px-4 py-2 text-xs font-bold text-text-main hover:border-primary transition-colors">
-                      <MessageSquare className="h-3.5 w-3.5 text-emerald-600" /> WhatsApp
-                    </a>
-                    {profileInviteLink(selectedDevotee) && (
-                      <a href={profileInviteLink(selectedDevotee)} target="_blank" rel="noreferrer"
-                        title="Send a WhatsApp asking them to log in and complete their profile"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 hover:border-emerald-400 transition-colors dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
-                        <MessageSquare className="h-3.5 w-3.5" /> Complete profile
-                      </a>
-                    )}
+            {/* Header — same look as Home: brand-orange hero card with photo,
+                name, chips and key facts, then action buttons and a contact card. */}
+            {(() => {
+              const sd = selectedDevotee;
+              const age = deriveAge(sd.dob);
+              const headline = [sd.yuvakType, sd.professionField || sd.profession].filter(Boolean).join('  ·  ');
+              const reach = REACH_BY[reachKeyOf(sd)];
+              const prio = priorityBy(sd);
+              const showMob = canSeeMobileOf(sd) && val(sd.mobile) !== '—';
+              const chip = 'rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold text-white';
+              const infoRows = [
+                showMob && sd.mobile ? [Phone, 'Mobile', sd.mobile] : null,
+                sd.address ? [MapPin, 'Address', sd.address] : null,
+                sd.followupKaryakarta ? [User, 'Karyakarta', firstLastName(sd.followupKaryakarta)] : null,
+                sd.reference ? [UserCheck, 'Reference', firstLastName(sd.reference)] : null,
+              ].filter(Boolean);
+              return (
+                <div className="mx-auto w-full max-w-4xl space-y-3 px-3 pt-3 sm:px-6 sm:pt-5">
+                  <div className="relative overflow-hidden rounded-3xl bg-primary p-5 pr-14 text-white shadow-md sm:p-7 sm:pr-16">
+                    <div className="pointer-events-none absolute -right-10 -top-10 h-64 w-64 rounded-full opacity-25"
+                      style={{ background: 'radial-gradient(circle, rgba(255,210,170,1) 0%, transparent 70%)' }} />
+                    <p className="relative text-xs font-bold text-white/85"
+                      style={{ fontFamily: "'Noto Sans Gujarati','Gujarati Sangam MN','Shruti','Nirmala UI',sans-serif" }}>બસ ! એક, તું રાજી થા 🙏</p>
+                    <div className="relative mt-3 flex items-center gap-4">
+                      <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=ffffff&color=E56F18&bold=true&size=400&name=' + encodeURIComponent(sd.name || '?')}
+                        alt={sd.name}
+                        className="h-24 w-24 shrink-0 rounded-3xl bg-white object-cover shadow-lg ring-4 ring-white/30 sm:h-32 sm:w-32" />
+                      <div className="min-w-0">
+                        <h2 className="font-display text-2xl font-bold leading-tight break-words sm:text-3xl">{sd.name}</h2>
+                        {headline && <p className="mt-0.5 text-sm font-semibold text-white/85">{headline}</p>}
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {sd.type && <span className={chip}>{sd.type === 'Primary' ? 'Head of family' : 'Family member'}</span>}
+                          {reach && <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-[#E56F18]">{reach.emoji} {reach.name}</span>}
+                          {prio && <span className={chip}>⭐ Priority</span>}
+                          {sd.area && <span className={chip}>📍 {sd.area}</span>}
+                          <span className={chip}>{sd.id}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-4 sm:max-w-md">
+                      {[
+                        [age === '' ? '—' : age, age === '' ? 'Age' : 'years'],
+                        [sd.gender || '—', 'Gender'],
+                        [sd.dob ? sd.dob.replace(/(\d{4})-(\d{2})-(\d{2})/, '$3-$2-$1') : '—', 'Birthday'],
+                      ].map(([v, l]) => (
+                        <div key={l} className="min-w-0">
+                          <p className="truncate text-xl font-black leading-none sm:text-2xl">{v}</p>
+                          <p className="mt-1 text-[11px] font-semibold text-white/80">{l}</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                )}
 
-                {/* Key satsang-contact info — left-aligned (#115) */}
-                <div className="mt-3 space-y-1.5 self-stretch text-left">
-                  {canSeeMobileOf(selectedDevotee) && selectedDevotee.mobile && (
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-text-muted">
-                      <Phone className="h-4 w-4 mt-0.5 shrink-0 text-primary/70" /><span className="font-semibold break-words">{selectedDevotee.mobile}</span>
+                  {/* Big action buttons */}
+                  {showMob && (
+                    <div className={`grid gap-2 ${profileInviteLink(sd) ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                      <a href={`tel:${sd.mobile}`}
+                        className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border-light bg-surface py-3 text-xs font-bold text-text-main hover:border-sky-300">
+                        <Phone className="h-5 w-5 text-sky-600" /> Call
+                      </a>
+                      <a href={`https://wa.me/${String(sd.whatsapp || sd.mobile).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer"
+                        className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border-light bg-surface py-3 text-xs font-bold text-text-main hover:border-emerald-300">
+                        <MessageSquare className="h-5 w-5 text-emerald-600" /> WhatsApp
+                      </a>
+                      {profileInviteLink(sd) && (
+                        <a href={profileInviteLink(sd)} target="_blank" rel="noreferrer" title="Send a WhatsApp asking them to log in and complete their profile"
+                          className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border-light bg-surface py-3 text-xs font-bold text-text-main hover:border-violet-300">
+                          <ShieldCheck className="h-5 w-5 text-violet-600" /> Complete profile
+                        </a>
+                      )}
                     </div>
                   )}
-                  {selectedDevotee.address && (
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-text-muted">
-                      <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-primary/70" /><span className="font-semibold break-words">{selectedDevotee.address}</span>
+
+                  {/* Priority note (introduced by Rakeshbhai / Ashishbhai) */}
+                  {prio && (
+                    <div className="flex items-start gap-3 rounded-3xl border border-violet-200 bg-violet-50/60 p-4 dark:border-violet-900 dark:bg-violet-950/30">
+                      <span className="text-2xl">⭐</span>
+                      <p className="text-sm text-text-main"><b>{prio} told you to follow up this yuvak on priority.</b> Please contact as soon as possible and meet in person ASAP. 🙏</p>
                     </div>
                   )}
-                  {/* "Get directions" button removed for now — pins were inaccurate.
-                      Will re-add once exact locations are provided. */}
-                  {selectedDevotee.followupKaryakarta && (
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-text-muted">
-                      <User className="h-4 w-4 mt-0.5 shrink-0 text-primary/70" /><span className="font-semibold break-words" title={selectedDevotee.followupKaryakarta}><span className="text-text-muted/70">Karyakarta:</span> {firstLastName(selectedDevotee.followupKaryakarta)}</span>
-                    </div>
-                  )}
-                  {selectedDevotee.reference && (
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-text-muted">
-                      <UserCheck className="h-4 w-4 mt-0.5 shrink-0 text-primary/70" /><span className="font-semibold break-words" title={selectedDevotee.reference}><span className="text-text-muted/70">Reference:</span> {firstLastName(selectedDevotee.reference)}</span>
+
+                  {/* Contact & satsang card */}
+                  {infoRows.length > 0 && (
+                    <div className="divide-y divide-border-light rounded-3xl border border-border-light bg-surface px-4">
+                      {infoRows.map(([Icon, label, v]) => (
+                        <div key={label} className="flex items-start gap-3 py-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-primary dark:bg-orange-950"><Icon className="h-4 w-4" /></span>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-semibold text-text-muted">{label}</p>
+                            <p className="break-words text-sm font-bold text-text-main">{v}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
-
-                {/* Key facts strip */}
-                <div className="mt-3 grid grid-cols-3 gap-2 max-w-md">
-                  {[
-                    ['Age', deriveAge(selectedDevotee.dob) === '' ? '—' : `${deriveAge(selectedDevotee.dob)} yrs`],
-                    ['Gender', selectedDevotee.gender || '—'],
-                    ['DOB', selectedDevotee.dob ? selectedDevotee.dob.replace(/(\d{4})-(\d{2})-(\d{2})/, '$3-$2-$1') : '—'],
-                  ].map(([k, v]) => (
-                    <div key={k} className="rounded-xl border border-border-light bg-bg-base px-2 py-2 text-center">
-                      <p className="text-xs sm:text-sm font-extrabold text-text-main truncate">{v}</p>
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-text-muted">{k}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Body — section cards (continues the same scroll as the header) */}
-              <div className="w-full p-3 sm:p-4 space-y-3" data-enter-nav onKeyDown={focusNextOnEnter}>
+              <div className="mx-auto w-full max-w-4xl space-y-3 px-3 pb-6 pt-3 sm:px-6" data-enter-nav onKeyDown={focusNextOnEnter}>
                 <div className="flex items-center justify-end gap-1.5">
                   <button type="button" onClick={() => setOpenSec(Object.fromEntries(ALL_PROFILE_SECS.map((k) => [k, true])))}
                     className="rounded-lg border border-border-light bg-surface px-2.5 py-1 text-[11px] font-bold text-text-muted hover:border-primary hover:text-primary">Expand all</button>
@@ -1843,10 +1838,10 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                       title={<span>{SECTION_EMOJI[sec] ? `${SECTION_EMOJI[sec]} ` : ''}{sec}</span>}>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {filled.map(([f, label]) => (
-                          <div key={f} className={`flex items-center gap-3 rounded-2xl border border-border-light bg-bg-base/60 px-3 py-2.5 ${FULL_WIDTH_FIELDS.has(f) ? 'sm:col-span-2' : ''}`}>
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-xl">{FIELD_EMOJI[f] || '•'}</span>
+                          <div key={f} className={`flex items-center gap-3 rounded-2xl bg-bg-base/70 px-3 py-2.5 ${FULL_WIDTH_FIELDS.has(f) ? 'sm:col-span-2' : ''}`}>
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface text-xl shadow-sm">{FIELD_EMOJI[f] || '•'}</span>
                             <div className="min-w-0 text-left">
-                              <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{label}</div>
+                              <div className="text-[11px] font-semibold text-text-muted">{label}</div>
                               <div className="text-sm font-bold text-text-main break-words whitespace-pre-wrap text-left">{val(fieldDisplay(selectedDevotee, f), f)}</div>
                             </div>
                           </div>
@@ -1868,7 +1863,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             {/* Footer actions — safe-area handled by the overlay padding now */}
             {canEditProfile && (
               <div className="flex items-center gap-2 px-4 py-3.5 border-t border-border-light bg-surface shrink-0">
-                <button onClick={() => setEditWizard(selectedDevotee)} className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 text-xs font-bold text-white hover:bg-[#00223f]"><Pencil className="h-4 w-4" /> Edit Profile</button>
+                <button onClick={() => setEditWizard(selectedDevotee)} className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-bold text-white hover:bg-primary-hover"><Pencil className="h-4 w-4" /> Edit Profile</button>
                 {canDelete && (
                   <button onClick={() => handleDelete(selectedDevotee.id)} className="rounded-2xl bg-red-50 px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-100"><Trash2 className="h-4 w-4" /></button>
                 )}
