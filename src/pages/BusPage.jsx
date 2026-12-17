@@ -80,7 +80,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
   };
   return (
     <div ref={boxRef} className="relative">
-      <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary transition-colors">
+      <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary transition-colors">
         <Icon className="h-4 w-4 shrink-0 text-text-muted" />
         <input ref={inputRef} value={q} onChange={(e) => change(e.target.value)} onKeyDown={onKeyDown}
           onFocus={() => { if (q) { setResults(busService.searchDevotees(q)); setOpen(true); } }}
@@ -88,7 +88,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
         {q && <button type="button" onClick={() => { change(''); onPick?.(null); }} className="text-text-muted hover:text-text-main"><X className="h-4 w-4" /></button>}
       </div>
       {open && results.length > 0 && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-2xl border border-border-light bg-surface shadow-xl">
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-border-light bg-surface shadow-xl">
           {results.map((d) => (
             <button key={d.id || `h:${d.name}`} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(d)}
               className="flex w-full items-center gap-3 border-b border-border-light px-3 py-2.5 text-left last:border-0 hover:bg-bg-base">
@@ -198,7 +198,7 @@ function BookingForm({ eventId, initialBooking, onSaved, onCancel, onDelete, rea
 
       {/* Mobile */}
       {showMobile ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
+        <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
           <span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-text-muted">Mobile</span>
           <input ref={mobileRef} inputMode="numeric" value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
             placeholder="Contact number" maxLength={13} className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
@@ -212,7 +212,7 @@ function BookingForm({ eventId, initialBooking, onSaved, onCancel, onDelete, rea
       )}
 
       <AutoTextarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Remarks (e.g. sharing with someone)" minRows={1}
-        className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
 
       {!readOnly && (
         <div className="flex items-center gap-2 pt-1">
@@ -238,7 +238,7 @@ function EventForm({ initialEvent, onSaved, onCancel }) {
   };
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onCancel}>
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Bus className="h-4 w-4 text-[#2563EB]" /> {initialEvent ? 'Edit bus seva' : 'New bus seva'}</h3>
           <button onClick={onCancel} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -247,26 +247,26 @@ function EventForm({ initialEvent, onSaved, onCancel }) {
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Title</label>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Sharad Purnima 2025"
-              className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Date</label>
-              <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
+              <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
                 <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
                 <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full bg-transparent text-sm font-semibold text-text-main outline-none" />
               </div>
             </div>
             <div>
               <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Destination</label>
-              <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
+              <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
                 <MapPin className="h-4 w-4 shrink-0 text-text-muted" />
                 <input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Where to" className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
               </div>
             </div>
           </div>
           <AutoTextarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Remarks (optional)" minRows={1}
-            className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+            className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
         </div>
         <div className="flex items-center gap-2 border-t border-border-light p-3">
           <button onClick={onCancel} className="flex-1 rounded-xl border border-border-light py-2.5 text-sm font-bold text-text-muted">Cancel</button>
@@ -368,7 +368,7 @@ function TallyGrid({ eventId, canEdit }) {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         {/* Header */}
         <div className="flex items-center gap-1 border-b border-border-light bg-bg-base px-1.5 py-2 text-[10px] font-black uppercase tracking-wide text-text-muted">
           <span className="min-w-0 flex-1 pl-1.5">Karyakarta</span>
@@ -466,7 +466,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
       </div>
 
       {/* View toggle: detailed bookings (existing) vs quick tally (new) */}
-      <div className="mb-3 flex gap-1 rounded-2xl border border-border-light bg-surface p-1">
+      <div className="mb-3 flex gap-1 rounded-xl border border-border-light bg-surface p-1">
         {[['bookings', 'Bookings', LayoutList], ['tally', 'Quick tally', Table2]].map(([id, label, Icon]) => (
           <button key={id} onClick={() => setView(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-black transition-all ${view === id ? 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow' : 'text-text-muted hover:bg-bg-base'}`}>
@@ -480,15 +480,15 @@ function EventDetail({ eventId, canEdit, onBack }) {
       ) : (<>
       {/* Stat row */}
       <div className="mb-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="text-[11px] font-bold uppercase tracking-wide text-text-muted">People</div>
           <div className="mt-0.5 text-xl font-black text-text-main">{stats.people}</div>
         </div>
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="text-[11px] font-bold uppercase tracking-wide text-text-muted">Bookings</div>
           <div className="mt-0.5 text-xl font-black text-text-main">{stats.bookings}</div>
         </div>
-        <div className="col-span-2 rounded-2xl border border-border-light bg-surface p-3">
+        <div className="col-span-2 rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-1 text-[11px] font-bold uppercase tracking-wide text-text-muted">By seat type</div>
           <div className="flex flex-wrap gap-1">
             {Object.values(BUS_SEAT_TYPES).map(t => stats.bySeatType[t.key] > 0 && (
@@ -518,7 +518,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
       </div>
 
       {/* Bookings list */}
-      <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         {bookings.length === 0 ? (
           <div className="py-12 text-center">
             <Bus className="mx-auto mb-2 h-10 w-10 text-text-muted" />
@@ -534,7 +534,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
       {/* Add / edit booking sheet */}
       {(adding || editing) && createPortal(
         <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => { setAdding(false); setEditing(null); }}>
-          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
               <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Armchair className="h-4 w-4 text-[#2563EB]" /> {editing ? 'Edit booking' : 'Add booking'}</h3>
               <button onClick={() => { setAdding(false); setEditing(null); }} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -559,8 +559,8 @@ function EventDetail({ eventId, canEdit, onBack }) {
 function EventCard({ event, onOpen }) {
   const stats = busService.eventStats(event.id);
   return (
-    <button onClick={() => onOpen(event)} className="flex w-full items-center gap-3 rounded-2xl border border-border-light bg-surface p-4 text-left shadow-sm transition-all hover:border-[#2563EB]/40 hover:shadow-md active:scale-[0.99]">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow"><Bus className="h-6 w-6" /></span>
+    <button onClick={() => onOpen(event)} className="flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface p-4 text-left shadow-sm transition-all hover:border-[#2563EB]/40 hover:shadow-md active:scale-[0.99]">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow"><Bus className="h-6 w-6" /></span>
       <div className="min-w-0 flex-1">
         <div className="truncate text-base font-black text-text-main">{event.title}</div>
         <div className="truncate text-[12px] font-semibold text-text-muted">{[event.destination, fmtDate(event.date)].filter(Boolean).join(' · ') || 'No date set'}</div>
@@ -642,13 +642,13 @@ export default function BusPage({ user }) {
       </div>
 
       {canEdit && (
-        <button onClick={() => setNewEvent(true)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#2563EB]/40 bg-[#2563EB]/5 py-3 text-sm font-black text-[#2563EB] active:scale-[0.99]">
+        <button onClick={() => setNewEvent(true)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#2563EB]/40 bg-[#2563EB]/5 py-3 text-sm font-black text-[#2563EB] active:scale-[0.99]">
           <Plus className="h-5 w-5" /> New bus seva event
         </button>
       )}
 
       {events.length === 0 ? (
-        <div className="rounded-2xl border border-border-light bg-surface py-16 text-center">
+        <div className="rounded-xl border border-border-light bg-surface py-16 text-center">
           <Bus className="mx-auto mb-3 h-12 w-12 text-text-muted" />
           <p className="text-sm font-bold text-text-muted">No bus seva events yet</p>
           {canEdit && <p className="mt-1 text-[12px] text-text-muted">Create one to start recording seat bookings.</p>}

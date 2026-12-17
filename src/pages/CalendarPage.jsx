@@ -55,7 +55,7 @@ function DevoteePicker({ value, name, onPick }) {
   // Show the chip whenever a name is set — a free-typed place/name has no id.
   if (name) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-primary/5 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5">
         <span className="flex items-center gap-2 text-sm font-bold text-text-main"><User className="h-4 w-4 text-primary" /> {name}{!value && <span className="rounded-full bg-bg-base px-1.5 py-0.5 text-[10px] font-bold text-text-muted">typed</span>}</span>
         <button onClick={() => onPick(null)} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
       </div>
@@ -67,9 +67,9 @@ function DevoteePicker({ value, name, onPick }) {
       <input value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (results.length) { onPick(results[0]); setQ(''); setOpen(false); } else addFree(); } }}
         placeholder="Search a devotee, or type any name / place"
-        className="w-full rounded-2xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+        className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
       {open && (results.length > 0 || showAddFree) && (
-        <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-2xl border border-border-light bg-surface shadow-lg">
+        <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
           {results.map((d) => (
             <button key={d.id} onClick={() => { onPick(d); setQ(''); setOpen(false); }}
               className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
@@ -140,9 +140,9 @@ function CompanionPicker({ companions, excludeIds, onAdd, onRemove }) {
         <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (results.length) addDevotee(results[0]); else if (typed) addGuest(); } }}
           placeholder="Add devotees or type a name"
-          className="w-full rounded-2xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+          className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
         {open && (results.length > 0 || showAddGuest) && (
-          <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-2xl border border-border-light bg-surface shadow-lg">
+          <div className="mt-1 w-full max-h-56 overflow-y-auto rounded-xl border border-border-light bg-surface shadow-lg">
             {results.map((d) => (
               <button key={d.id} onClick={() => addDevotee(d)}
                 className="block w-full border-b border-border-light/60 px-3.5 py-2.5 text-left text-sm last:border-0 hover:bg-bg-base">
@@ -304,7 +304,7 @@ export default function CalendarPage({ user }) {
       {/* Calendar + below-content: two columns on desktop, stacked on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
       {/* Calendar grid */}
-      <div className="mt-4 rounded-3xl border border-border-light bg-surface p-3 shadow-xs">
+      <div className="mt-4 rounded-xl border border-border-light bg-surface p-3 shadow-xs">
         {view === 'week' ? (
           /* Week view — one roomy card per day with the seva/plans listed in full. */
           <div className="space-y-2">
@@ -316,7 +316,7 @@ export default function CalendarPage({ user }) {
               const planned = (e?.plans || []).filter((p) => p.status !== 'done');
               return (
                 <button key={d} onClick={() => setOpenDay(d)}
-                  className={`flex w-full items-stretch gap-3 rounded-2xl border p-2.5 text-left transition-colors hover:bg-bg-base ${isToday ? 'border-primary bg-primary/5' : 'border-border-light bg-surface'}`}>
+                  className={`flex w-full items-stretch gap-3 rounded-xl border p-2.5 text-left transition-colors hover:bg-bg-base ${isToday ? 'border-primary bg-primary/5' : 'border-border-light bg-surface'}`}>
                   <div className={`flex w-12 shrink-0 flex-col items-center justify-center rounded-xl ${isToday ? 'bg-primary text-white' : 'bg-bg-base text-text-main'}`}>
                     <span className="text-[10px] font-bold uppercase">{dt.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
                     <span className="text-lg font-black leading-none">{dt.getDate()}</span>
@@ -378,14 +378,14 @@ export default function CalendarPage({ user }) {
           const value = t === 'seva' ? summary.sevaVisits : summary[t];
           const unit = t === 'seva' ? 'visits this month' : 'days this month';
           return (
-            <div key={t} className={`rounded-2xl border border-border-light ${TYPES[t].soft} p-3`}>
+            <div key={t} className={`rounded-xl border border-border-light ${TYPES[t].soft} p-3`}>
               <div className="flex items-center gap-1.5"><Icon className={`h-4 w-4 ${TYPES[t].text}`} /><span className="text-[11px] font-bold text-text-muted">{TYPES[t].label}</span></div>
               <p className="mt-1 text-2xl font-black text-text-main">{value}</p>
               <p className="text-[10px] font-semibold text-text-muted">{unit}</p>
             </div>
           );
         })}
-        <div className="rounded-2xl border border-dashed border-border-light bg-bg-base p-3">
+        <div className="rounded-xl border border-dashed border-border-light bg-bg-base p-3">
           <div className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-text-muted" /><span className="text-[11px] font-bold text-text-muted">Planned</span></div>
           <p className="mt-1 text-2xl font-black text-text-main">{summary.planned}</p>
           <p className="text-[10px] font-semibold text-text-muted">upcoming / to do</p>
@@ -504,7 +504,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
       icon: 'warning', title: 'Delete this seva entry?',
       html: `<div style="text-align:left;font-size:14px"><b>${(s.visitedName || 'Seva').replace(/</g, '&lt;')}</b><br>${fmtTimeRange(s.fromTime, s.toTime) || ''}</div>`,
       showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#dc2626', cancelButtonText: 'Cancel',
-      customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+      customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
     });
     if (!res.isConfirmed) return;
     // Optimistic: remove it from the UI immediately, then delete on the server in
@@ -515,7 +515,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/40 backdrop-blur-[1px] sm:items-center" onClick={onClose}>
-      <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-5 py-4">
           <h2 className="text-base font-black text-text-main">{dLabel}</h2>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -596,11 +596,11 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
             <div className="mb-3">
               {!sevaOpen ? (
                 <button onClick={() => { setSevaForm(emptySeva); setSevaOpen(true); }}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.99]">
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] py-3 text-sm font-black text-white shadow-md transition-transform active:scale-[0.99]">
                   <HeartHandshake className="h-4 w-4" /> {isFuture ? 'Plan a Seva visit' : 'Log a Seva visit'}
                 </button>
               ) : (
-                <div className="space-y-3 rounded-2xl border border-purple-200 bg-purple-50/60 p-3 dark:border-purple-900 dark:bg-purple-950/20">
+                <div className="space-y-3 rounded-xl border border-purple-200 bg-purple-50/60 p-3 dark:border-purple-900 dark:bg-purple-950/20">
                   <div className="flex items-center justify-between">
                     <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-main"><HeartHandshake className="h-4 w-4 text-[#7c3aed]" /> {sevaForm.id ? 'Edit Seva' : (sevaForm.planned ? 'Plan Seva' : 'Log Seva')}</p>
                     <button onClick={() => { setSevaOpen(false); setSevaForm(emptySeva); }} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
@@ -666,7 +666,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
                   </div>
 
                   <button onClick={saveSeva} disabled={sevaSaving}
-                    className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-black text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-60 ${sevaSaved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#7c3aed] to-[#9333ea]'}`}>
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black text-white shadow-md transition-all active:scale-[0.99] disabled:opacity-60 ${sevaSaved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#7c3aed] to-[#9333ea]'}`}>
                     {sevaSaved ? <><Check className="h-5 w-5" /> Seva saved!</> : sevaSaving ? 'Saving…' : <><Check className="h-4 w-4" /> {sevaForm.id ? 'Update Seva' : 'Save Seva'}</>}
                   </button>
                 </div>
@@ -675,7 +675,7 @@ function DaySheet({ date, data, devoteeId, isStaff, karyakartaName, karyakartaMo
           )}
 
           {/* Quick plan / mark done */}
-          <div className="rounded-2xl border border-border-light bg-bg-base p-3">
+          <div className="rounded-xl border border-border-light bg-bg-base p-3">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">Plan / mark an activity</p>
             <div className="mb-2 flex gap-1.5">
               {TYPE_KEYS.map((t) => (

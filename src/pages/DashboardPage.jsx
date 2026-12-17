@@ -76,7 +76,7 @@ function FeedPreview({ setActivePage }) {
   const firstMedia = (p) => { try { const m = JSON.parse(p.mediaJson || '[]'); return m[0] || null; } catch { return null; } };
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-5 shadow-xs sm:p-6">
+    <div className="rounded-xl border border-border-light bg-surface p-5 shadow-xs sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-bold text-text-main">
           <Sparkles className="h-5 w-5 text-[#FF862A]" /> Feed
@@ -88,19 +88,19 @@ function FeedPreview({ setActivePage }) {
 
       {/* Share prompt */}
       <button onClick={() => setActivePage('feed')}
-        className="mb-3 flex w-full items-center gap-3 rounded-2xl border border-dashed border-border-light bg-bg-base px-4 py-3 text-left transition-colors hover:border-primary/40">
+        className="mb-3 flex w-full items-center gap-3 rounded-xl border border-dashed border-border-light bg-bg-base px-4 py-3 text-left transition-colors hover:border-primary/40">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white"><Plus className="h-4 w-4" /></span>
         <span className="text-sm font-semibold text-text-muted">Share a photo or moment with the Mandal…</span>
       </button>
 
       {loading && (
         <div className="flex gap-3 overflow-hidden">
-          {[0, 1, 2].map((i) => <div key={i} className="h-44 w-36 shrink-0 animate-pulse rounded-2xl bg-bg-base" />)}
+          {[0, 1, 2].map((i) => <div key={i} className="h-44 w-36 shrink-0 animate-pulse rounded-xl bg-bg-base" />)}
         </div>
       )}
 
       {!loading && posts.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-border-light bg-bg-base px-4 py-6 text-center text-xs font-semibold text-text-muted">
+        <p className="rounded-xl border border-dashed border-border-light bg-bg-base px-4 py-6 text-center text-xs font-semibold text-text-muted">
           No posts yet — be the first to share 🙏
         </p>
       )}
@@ -111,7 +111,7 @@ function FeedPreview({ setActivePage }) {
             const media = firstMedia(p);
             return (
               <button key={p.id} onClick={() => setActivePage('feed')}
-                className="w-40 shrink-0 snap-start overflow-hidden rounded-2xl border border-border-light bg-bg-base text-left transition-transform active:scale-[0.98]">
+                className="w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-border-light bg-bg-base text-left transition-transform active:scale-[0.98]">
                 <div className="relative h-36 w-full bg-gradient-to-br from-bg-base to-border-light">
                   {media && media.type === 'image' && <img src={media.url} alt="" loading="lazy" className="h-full w-full object-cover" />}
                   {media && media.type === 'video' && (
@@ -136,7 +136,7 @@ function FeedPreview({ setActivePage }) {
             );
           })}
           <button onClick={() => setActivePage('feed')}
-            className="flex w-28 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border-light bg-bg-base text-text-muted transition-colors hover:border-primary/40 hover:text-primary">
+            className="flex w-28 shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-light bg-bg-base text-text-muted transition-colors hover:border-primary/40 hover:text-primary">
             <ArrowRight className="h-5 w-5" />
             <span className="text-[11px] font-bold">View all</span>
           </button>
@@ -182,7 +182,7 @@ function TagCounts({ devotees, onOpenTag }) {
         {groups.map(({ category, tags }) => {
           const isOpen = !!open[category.key];
           return (
-            <div key={category.key} className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+            <div key={category.key} className="overflow-hidden rounded-xl border border-border-light bg-surface">
               <button type="button" onClick={() => setOpen((o) => ({ ...o, [category.key]: !o[category.key] }))}
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-black/5">
                 <span className="flex items-center gap-2 min-w-0">
@@ -337,7 +337,7 @@ export default function DashboardPage({ setActivePage, user }) {
   };
 
   const statCardCls =
-    'rounded-2xl border border-border-light bg-surface p-5 shadow-xs transition-all hover:shadow-md hover:border-primary/30 text-left w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003158]';
+    'rounded-xl border border-border-light bg-surface p-5 shadow-xs transition-all hover:shadow-md hover:border-primary/30 text-left w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003158]';
 
   const openDevotees = (devoteesPreset) => setActivePage('devotees', { devoteesPreset });
   const openByTag = (key) => setActivePage('devotees', { filterPreset: { tags: [key] } });
@@ -363,7 +363,7 @@ export default function DashboardPage({ setActivePage, user }) {
           global search overlay. Sits at the very top, full width. */}
       <button
         onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
-        className="flex w-full items-center gap-3 rounded-2xl border border-border-light bg-surface px-4 py-3.5 text-left shadow-xs transition-colors hover:border-primary/40 lg:col-span-3 lg:order-0"
+        className="flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-4 py-3.5 text-left shadow-xs transition-colors hover:border-primary/40 lg:col-span-3 lg:order-0"
       >
         <Search className="h-5 w-5 shrink-0 text-text-muted" />
         <span className="truncate text-sm text-text-muted">Search devotees, vato, events &amp; more…</span>
@@ -383,7 +383,7 @@ export default function DashboardPage({ setActivePage, user }) {
             ]}
             action={(
               <button onClick={() => setActivePage('devotees')}
-                className="hidden sm:flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-black text-[#E56F18] shadow-md transition-all hover:bg-white/90 active:scale-95">
+                className="hidden sm:flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#E56F18] shadow-md transition-all hover:bg-white/90 active:scale-95">
                 <Users className="h-4 w-4" /> Devotees
               </button>
             )}
@@ -396,27 +396,23 @@ export default function DashboardPage({ setActivePage, user }) {
             onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
         </div>
       ) : (
-      <div className="relative overflow-hidden rounded-3xl bg-primary p-6 text-white shadow-lg sm:p-8 lg:col-span-3 lg:order-1">
-        <div
-          className="absolute -right-10 -top-10 h-64 w-64 rounded-full opacity-25 z-0"
-          style={{ background: 'radial-gradient(circle, rgba(255,210,170,1) 0%, transparent 70%)' }}
-        />
+      <div className="relative overflow-hidden rounded-xl border border-[#F8DCC1] bg-gradient-to-br from-[#FFF3E8] to-[#FDE6D0] p-4 text-[#7C3D0C] dark:border-orange-950 dark:from-orange-950/50 dark:to-orange-950/20 dark:text-orange-100 sm:p-5 lg:col-span-3 lg:order-1">
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-white/90 uppercase tracking-widest mb-1">
+            <div className="flex items-center gap-2 text-[11px] text-[#A2612A] dark:text-orange-300 mb-1">
               <ShieldCheck className="h-4 w-4" /> Role: {user?.role || 'Devotee'}
             </div>
-            <h1 className="font-display text-2xl font-bold sm:text-3xl">
+            <h1 className="text-base font-semibold sm:text-lg">
               Jai Swaminarayan, {user?.name || 'Devotee'}!
             </h1>
-            <p className="mt-1 text-sm text-white/80 max-w-xl">
+            <p className="mt-1 text-[12px] text-[#A2612A] dark:text-orange-300 max-w-xl">
               Everything for our Mandal in one place — daily Vato & darshan, the community Feed, your Swadhyay, Calendar & Seva, devotees, events, announcements and more. 🙏
             </p>
           </div>
 
           <button
             onClick={() => setActivePage('devotees')}
-            className="flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-[#E56F18] shadow-md transition-all hover:bg-white/90 active:scale-95"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-medium text-white transition-all hover:bg-primary-hover active:scale-95"
           >
             <Users className="h-5 w-5" /> View Devotees
           </button>
@@ -429,7 +425,7 @@ export default function DashboardPage({ setActivePage, user }) {
           stacked full-width on mobile. Darshan sits first, right after the banner. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:col-span-3 lg:order-2 lg:items-start">
         <DarshanSlider />
-        <div className="rounded-3xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col">
+        <div className="rounded-xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col">
         <div className="w-full p-6 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FF862A]">
@@ -495,7 +491,7 @@ export default function DashboardPage({ setActivePage, user }) {
         if (isAdmin && nMissingDobU) chips.push({ key: 'dob-u', label: `${nMissingDobU} missing DOB (unspecified)`, icon: Star, cls: amberCls, onClick: () => setActivePage('data') });
         if (!chips.length) return null;
         return (
-          <div className="rounded-3xl border border-border-light bg-surface p-4 shadow-xs lg:col-span-3 lg:order-3">
+          <div className="rounded-xl border border-border-light bg-surface p-4 shadow-xs lg:col-span-3 lg:order-3">
             <p className="mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">
               <TrendingUp className="h-4 w-4 text-[#FF862A]" /> Needs attention
             </p>
@@ -543,7 +539,7 @@ export default function DashboardPage({ setActivePage, user }) {
             { key: 'male', title: 'Male Karyakartas', rows: karyakartaPanes.male, tone: 'text-blue-600', chip: 'bg-blue-50 text-blue-600 dark:bg-blue-950' },
             { key: 'female', title: 'Female Karyakartas', rows: karyakartaPanes.female, tone: 'text-pink-600', chip: 'bg-pink-50 text-pink-600 dark:bg-pink-950' },
           ].map((pane) => (
-            <div key={pane.key} className="rounded-3xl border border-border-light bg-surface p-5 shadow-xs">
+            <div key={pane.key} className="rounded-xl border border-border-light bg-surface p-5 shadow-xs">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className={`flex items-center gap-2 text-base font-bold text-text-main`}>
                   <UserCheck className={`h-5 w-5 ${pane.tone}`} /> {pane.title}
@@ -551,14 +547,14 @@ export default function DashboardPage({ setActivePage, user }) {
                 <span className="shrink-0 text-xs font-bold text-text-muted">{pane.rows.length} people</span>
               </div>
               {pane.rows.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border-light bg-bg-base px-4 py-6 text-center text-xs font-semibold text-text-muted">None yet</p>
+                <p className="rounded-xl border border-dashed border-border-light bg-bg-base px-4 py-6 text-center text-xs font-semibold text-text-muted">None yet</p>
               ) : (
                 <div className="space-y-2">
                   {pane.rows.map(({ name, count }) => (
                     <button key={name} type="button"
                       onClick={() => setActivePage('devotees', { filterPreset: { karyakarta: name } })}
                       title={`View ${count} devotee${count === 1 ? '' : 's'} under ${name}`}
-                      className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-border-light bg-bg-base px-4 py-3 text-left transition-all hover:border-primary/40 hover:shadow-sm">
+                      className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border-light bg-bg-base px-4 py-3 text-left transition-all hover:border-primary/40 hover:shadow-sm">
                       <span className="flex min-w-0 items-center gap-3">
                         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${pane.chip}`}>
                           {name.trim()[0]?.toUpperCase() || '?'}
@@ -578,7 +574,7 @@ export default function DashboardPage({ setActivePage, user }) {
 
           {/* Karyakartas whose gender couldn't be matched to a devotee record. */}
           {karyakartaPanes.other.length > 0 && (
-            <div className="rounded-3xl border border-border-light bg-surface p-5 shadow-xs lg:col-span-2">
+            <div className="rounded-xl border border-border-light bg-surface p-5 shadow-xs lg:col-span-2">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-base font-bold text-text-main">
                   <UserCheck className="h-5 w-5 text-text-muted" /> Other Karyakartas
@@ -590,7 +586,7 @@ export default function DashboardPage({ setActivePage, user }) {
                   <button key={name} type="button"
                     onClick={() => setActivePage('devotees', { filterPreset: { karyakarta: name } })}
                     title={`View ${count} devotee${count === 1 ? '' : 's'} under ${name}`}
-                    className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-border-light bg-bg-base px-4 py-3 text-left transition-all hover:border-primary/40 hover:shadow-sm">
+                    className="group flex w-full items-center justify-between gap-3 rounded-xl border border-border-light bg-bg-base px-4 py-3 text-left transition-all hover:border-primary/40 hover:shadow-sm">
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-500 dark:bg-slate-800">
                         {name.trim()[0]?.toUpperCase() || '?'}
@@ -614,7 +610,7 @@ export default function DashboardPage({ setActivePage, user }) {
 
 
       {/* Upcoming Birthdays */}
-      <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs lg:col-span-3 lg:order-8">
+      <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs lg:col-span-3 lg:order-8">
         <div className="flex items-center justify-between mb-4 gap-3">
           <h2 className="text-base font-bold text-text-main flex items-center gap-2">
             <Cake className="h-5 w-5 text-rose-500" /> Upcoming Birthdays
@@ -632,7 +628,7 @@ export default function DashboardPage({ setActivePage, user }) {
               const wa = birthdayWaLink(devotee);
               return (
                 <div key={devotee.id}
-                  className={`rounded-2xl border transition-all ${info.isToday ? 'border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10' : 'border-border-light bg-bg-base'} ${open ? 'shadow-sm' : ''}`}>
+                  className={`rounded-xl border transition-all ${info.isToday ? 'border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10' : 'border-border-light bg-bg-base'} ${open ? 'shadow-sm' : ''}`}>
                   {/* header row (tap to expand) */}
                   <button
                     onClick={() => setExpandedBday(open ? null : devotee.id)}
@@ -695,12 +691,12 @@ export default function DashboardPage({ setActivePage, user }) {
 
       {/* Quick Actions */}
       {!isDevotee && (
-      <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs lg:col-span-3 lg:order-7">
+      <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs lg:col-span-3 lg:order-7">
         <h2 className="text-base font-bold text-text-main mb-4">⚡ Quick Actions</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <button
             onClick={() => setActivePage('devotees')}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
           >
             <UserPlus className="h-6 w-6 text-text-main" />
             <span className="text-xs font-bold text-text-main">Devotee Directory</span>
@@ -708,7 +704,7 @@ export default function DashboardPage({ setActivePage, user }) {
 
           <button
             onClick={() => setActivePage('followups')}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-[#FF862A] hover:shadow-md"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-[#FF862A] hover:shadow-md"
           >
             <PhoneCall className="h-6 w-6 text-[#FF862A]" />
             <span className="text-xs font-bold text-text-main">Run Follow-ups</span>
@@ -716,7 +712,7 @@ export default function DashboardPage({ setActivePage, user }) {
 
           <button
             onClick={() => setActivePage('reports')}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
           >
             <TrendingUp className="h-6 w-6 text-emerald-600" />
             <span className="text-xs font-bold text-text-main">Reports</span>
@@ -724,7 +720,7 @@ export default function DashboardPage({ setActivePage, user }) {
 
           <button
             onClick={() => setActivePage('ghari')}
-            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
+            className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border-light bg-bg-base p-4 text-center transition-all hover:bg-surface hover:border-primary hover:shadow-md"
           >
             <Award className="h-6 w-6 text-[#FF862A]" />
             <span className="text-xs font-bold text-text-main">Ghari Seva</span>
@@ -736,7 +732,7 @@ export default function DashboardPage({ setActivePage, user }) {
       {/* Today's Birthdays modal */}
       {showTodayBdays && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4" onClick={() => setShowTodayBdays(false)}>
-          <div className="w-full max-w-lg rounded-3xl bg-surface shadow-2xl max-h-[88vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-lg rounded-xl bg-surface shadow-2xl max-h-[88vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light p-5">
               <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
                 <Cake className="h-5 w-5 text-purple-600" /> Today's Birthdays
@@ -751,7 +747,7 @@ export default function DashboardPage({ setActivePage, user }) {
                 birthdaysToday.map((d) => {
                   const wa = birthdayWaLink(d);
                   return (
-                    <div key={d.id} className="rounded-2xl border border-purple-200 bg-purple-50/50 p-4">
+                    <div key={d.id} className="rounded-xl border border-purple-200 bg-purple-50/50 p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white shrink-0"><Cake className="h-5 w-5" /></div>
                         <div className="min-w-0">

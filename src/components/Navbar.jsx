@@ -20,6 +20,16 @@ import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
 import { isBirthdayToday } from '../utils/birthdays';
 
+// Soft coloured icon tiles for the Menu grid (cycled per item).
+const MENU_TINTS = [
+  'bg-[#EEF4FD] text-[#2A63B0] dark:bg-sky-950/50 dark:text-sky-300',
+  'bg-[#FDF3E8] text-[#B75B12] dark:bg-orange-950/50 dark:text-orange-300',
+  'bg-[#ECF7F1] text-[#16794C] dark:bg-emerald-950/50 dark:text-emerald-300',
+  'bg-[#FDEEF3] text-[#B8325A] dark:bg-rose-950/50 dark:text-rose-300',
+  'bg-[#F5EEFC] text-[#7A3FB0] dark:bg-violet-950/50 dark:text-violet-300',
+  'bg-[#E8F6F7] text-[#167680] dark:bg-teal-950/50 dark:text-teal-300',
+];
+
 export default function Navbar({ activePage, setActivePage, user, onLogout, onBack, canBack, onRefresh, refreshing, isDarkMode, toggleDarkMode, updateAvailable, onHardRefresh, sidebarCollapsed, onToggleSidebar, uiMode = 'advanced', onSetUiMode }) {
   const isAdmin = user?.role === 'Admin';
   const isSevak = user?.role === 'Sevak';
@@ -180,7 +190,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             </button>
             <div className="hidden sm:flex items-center gap-1.5">
               <button onClick={() => setActivePage('account')} title="My Account"
-                className="flex items-center gap-2 rounded-2xl border border-black/10 bg-black/[0.04] px-3 py-1.5 hover:border-primary transition-colors dark:border-white/15 dark:bg-white/5">
+                className="flex items-center gap-2 rounded-xl border border-black/10 bg-black/[0.04] px-3 py-1.5 hover:border-primary transition-colors dark:border-white/15 dark:bg-white/5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
                   {user?.name?.[0] || 'U'}
                 </div>
@@ -197,7 +207,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           </div>
         </div>
         {/* Saffron accent line along the bottom */}
-        <div className="h-[3px] w-full bg-gradient-to-r from-[#E56F18] via-[#FF862A] to-[#FFC08A]" />
+        <div className="h-[2px] w-full bg-[#F6C9A0] dark:bg-orange-900" />
       </header>
 
       {/* A new version no longer reloads the app on its own — the user is asked
@@ -224,7 +234,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             return (
               <button key={id} onClick={() => { setMoreOpen(false); setActivePage(id); }}
                 className={`flex flex-col items-center justify-center flex-1 py-2.5 gap-1 transition-colors ${active ? 'text-primary' : 'text-text-muted'}`}>
-                <div className={`flex items-center justify-center h-7 w-12 rounded-2xl transition-all duration-200 ${active ? 'bg-primary/10' : ''}`}>
+                <div className={`flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${active ? 'bg-primary/10' : ''}`}>
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 1.8} />
                 </div>
                 <span className={`text-[10px] font-semibold ${active ? 'font-bold' : ''}`}>{label}</span>
@@ -235,7 +245,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           {/* More button — always shown */}
           <button onClick={() => setMoreOpen((o) => !o)}
             className={`flex flex-col items-center justify-center flex-1 py-2.5 gap-1 transition-colors relative ${moreOpen || moreActive ? 'text-primary' : 'text-text-muted'}`}>
-            <div className={`flex items-center justify-center h-7 w-12 rounded-2xl transition-all duration-200 ${moreOpen || moreActive ? 'bg-primary/10' : ''}`}>
+            <div className={`flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${moreOpen || moreActive ? 'bg-primary/10' : ''}`}>
               {moreOpen ? <X className="h-5 w-5" strokeWidth={2.5} /> : <Menu className="h-5 w-5" strokeWidth={1.8} />}
             </div>
             <span className={`text-[10px] font-semibold ${moreOpen || moreActive ? 'font-bold' : ''}`}>Menu</span>
@@ -257,40 +267,41 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
 
           {/* Grab handle + "swipe down / tap to close" — the whole top strip is a
               big, easy close target (drag it down, or just tap it). */}
-          <div className="shrink-0 cursor-pointer select-none bg-primary pt-2"
+          <div className="shrink-0 cursor-pointer select-none bg-surface pt-2"
             onClick={() => setMoreOpen(false)}
             onTouchStart={onDragStart} onTouchMove={onDragMove} onTouchEnd={onDragEnd}
             onMouseDown={onDragStart} onMouseMove={onDragMove} onMouseUp={onDragEnd} onMouseLeave={onDragEnd}>
-            <div className="mx-auto h-1.5 w-12 rounded-full bg-white/50" />
-            <p className="py-1 text-center text-[10px] font-bold uppercase tracking-wider text-white/70">Swipe down or tap here to close</p>
+            <div className="mx-auto h-1 w-10 rounded-full bg-border-light" />
+            <p className="py-1 text-center text-[10px] text-text-muted">Swipe down or tap here to close</p>
           </div>
 
           {/* Header: My Account + close */}
-          <div className="flex shrink-0 items-center gap-3 border-b border-border-light bg-primary px-4 pb-3 pt-1">
+          <div className="mx-3 mb-1 flex shrink-0 items-center gap-3 rounded-xl border border-border-light bg-surface px-3 py-2.5">
             <button onClick={() => { setMoreOpen(false); navigate('account'); }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-sm font-bold text-white shadow-md">{user?.name?.[0] || 'U'}</div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">{user?.name?.[0] || 'U'}</div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold leading-tight text-white">{user?.name || 'User'}</p>
-                <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white ${isAdmin ? 'bg-red-500' : isSevak ? 'bg-amber-500' : 'bg-white/25'}`}>{user?.role || 'Devotee'}</span>
+                <p className="truncate text-[13px] font-semibold leading-tight text-text-main">{user?.name || 'User'}</p>
+                <span className={`mt-0.5 inline-block rounded px-1.5 py-px text-[10px] font-medium ${isAdmin ? 'bg-red-50 text-red-600' : isSevak ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-600'}`}>{user?.role || 'Devotee'}</span>
               </div>
-              <span className="text-[11px] font-bold text-white/70">My Account ›</span>
+              <span className="text-[11px] text-text-muted">My Account ›</span>
             </button>
-            <button onClick={() => setMoreOpen(false)} aria-label="Close menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 text-white hover:bg-white/25">
+            <button onClick={() => setMoreOpen(false)} aria-label="Close menu" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-border-light text-text-muted hover:bg-bg-base">
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Tile grid — sized to fit on one screen (auto-rows share the height). */}
-          <div className="grid flex-1 content-start grid-cols-3 gap-2.5 overflow-y-auto p-3">
-            {moreItems.map(({ id, label, icon: Icon, adminOnly }) => {
+          <div className="mx-3 my-2 grid flex-1 content-start grid-cols-4 gap-x-1 gap-y-3 overflow-y-auto rounded-xl border border-border-light bg-surface p-3">
+            {moreItems.map(({ id, label, icon: Icon, adminOnly }, i) => {
               const active = activePage === id;
+              const tint = MENU_TINTS[i % MENU_TINTS.length];
               return (
                 <button key={id} onClick={() => navigate(id)}
-                  className={`relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl border p-2 text-center transition-colors ${active ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-surface text-text-main hover:bg-bg-base'}`}>
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${active ? 'bg-primary text-white' : 'bg-bg-base border border-border-light text-text-muted'}`}>
-                    <Icon className="h-5 w-5" />
+                  className="relative flex flex-col items-center gap-1 rounded-lg p-1 text-center">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${active ? 'bg-primary text-white' : tint}`}>
+                    <Icon className="h-[18px] w-[18px]" />
                   </div>
-                  <span className="text-[11px] font-bold leading-tight">{label}</span>
+                  <span className={`text-[10.5px] leading-tight ${active ? 'font-semibold text-primary' : 'text-text-main'}`}>{label}</span>
                   {id === 'feed' && hasNewFeed && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500" />}
                   {adminOnly && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500" />}
                 </button>
@@ -304,7 +315,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             <div className="flex shrink-0 items-center gap-2 border-t border-border-light bg-surface px-3 pt-3">
               {[['basic', '✨ Basic', 'Simple view'], ['advanced', '⚙️ Advanced', 'Full app']].map(([m, label, sub]) => (
                 <button key={m} onClick={() => { onSetUiMode(m); setMoreOpen(false); }}
-                  className={`flex flex-1 flex-col items-center rounded-2xl border px-3 py-2 text-sm font-bold ${uiMode === m ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-bg-base text-text-main hover:bg-border-light'}`}>
+                  className={`flex flex-1 flex-col items-center rounded-xl border px-3 py-2 text-sm font-bold ${uiMode === m ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-bg-base text-text-main hover:bg-border-light'}`}>
                   {label}<span className="text-[10px] font-semibold text-text-muted">{sub}</span>
                 </button>
               ))}
@@ -312,7 +323,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           )}
           <div className="flex shrink-0 items-center gap-2 border-t border-border-light bg-surface px-3 py-3">
             <button onClick={toggleDarkMode}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-border-light bg-bg-base px-3 py-3 text-sm font-semibold text-text-main hover:bg-border-light">
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-border-light bg-bg-base px-3 py-2.5 text-[12.5px] font-medium text-text-main hover:bg-border-light">
               {isDarkModeOn ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4 text-indigo-400" />}
               {isDarkModeOn ? 'Light' : 'Dark'}
             </button>
@@ -321,19 +332,19 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
               onMouseDown={startLongPress} onMouseUp={cancelLongPress} onMouseLeave={cancelLongPress}
               onTouchStart={startLongPress} onTouchEnd={cancelLongPress}
               title="Refresh · Hold 1.5 s to clear cache & hard-reload"
-              className={`flex flex-1 items-center justify-center gap-2 rounded-2xl border bg-bg-base px-3 py-3 text-sm font-semibold text-text-main hover:bg-border-light ${updateAvailable ? 'border-amber-400 text-amber-600 dark:text-amber-400' : 'border-border-light'}`}>
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl border bg-bg-base px-3 py-2.5 text-[12.5px] font-medium text-text-main hover:bg-border-light ${updateAvailable ? 'border-amber-400 text-amber-600 dark:text-amber-400' : 'border-border-light'}`}>
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''} ${updateAvailable ? 'text-amber-500' : ''}`} />
               {updateAvailable ? 'Update' : 'Refresh'}
             </button>
             <button onClick={() => { setMoreOpen(false); onLogout(); }}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-3 py-3 text-sm font-bold text-red-500 hover:bg-red-100 dark:border-red-900 dark:bg-red-950">
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-[12.5px] font-medium text-red-500 hover:bg-red-100 dark:border-red-900 dark:bg-red-950">
               <LogOut className="h-4 w-4" /> Sign Out
             </button>
           </div>
 
           {/* Big, thumb-reachable Close — no need to reach the top-right ✕. */}
           <button onClick={() => setMoreOpen(false)}
-            className="mx-3 mb-3 flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-text-main/90 py-3.5 text-sm font-black text-bg-base active:scale-[0.99]">
+            className="mx-3 mb-3 flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-[12.5px] font-medium text-text-main active:scale-[0.99]">
             <X className="h-4 w-4" /> Close menu
           </button>
         </div>

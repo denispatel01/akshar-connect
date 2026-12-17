@@ -166,7 +166,7 @@ export default function FeedPage({ user }) {
     const res = await Swal.fire({
       icon: 'warning', title: 'Delete this post?', text: 'This removes it for everyone.',
       showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#dc2626', cancelButtonText: 'Cancel',
-      customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+      customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
     });
     if (!res.isConfirmed) return;
     const prev = posts;
@@ -186,7 +186,7 @@ export default function FeedPage({ user }) {
       <PageTitle emoji="✨" title="Feed" sub={<>Share moments with the Mandal</>} />
 
       {/* Composer */}
-      <div className="mt-4 rounded-3xl border border-border-light bg-surface p-3 shadow-sm">
+      <div className="mt-4 rounded-xl border border-border-light bg-surface p-3 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
             {myName[0] || 'U'}
@@ -252,19 +252,19 @@ export default function FeedPage({ user }) {
         {loading && (
           <>
             {[0, 1].map((i) => (
-              <div key={i} className="mb-4 break-inside-avoid animate-pulse rounded-3xl border border-border-light bg-surface p-4">
+              <div key={i} className="mb-4 break-inside-avoid animate-pulse rounded-xl border border-border-light bg-surface p-4">
                 <div className="flex items-center gap-3">
                   <div className="h-9 w-9 rounded-full bg-bg-base" />
                   <div className="h-3 w-28 rounded bg-bg-base" />
                 </div>
-                <div className="mt-3 aspect-video rounded-2xl bg-bg-base" />
+                <div className="mt-3 aspect-video rounded-xl bg-bg-base" />
               </div>
             ))}
           </>
         )}
 
         {!loading && posts.length === 0 && (
-          <div className="mb-4 break-inside-avoid rounded-3xl border border-dashed border-border-light bg-surface p-10 text-center">
+          <div className="mb-4 break-inside-avoid rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
             <Sparkles className="mx-auto h-8 w-8 text-text-muted" />
             <p className="mt-2 text-sm font-semibold text-text-main">No posts yet</p>
             <p className="text-xs text-text-muted">Be the first to share something with the Mandal.</p>
@@ -281,7 +281,7 @@ export default function FeedPage({ user }) {
 
         {hasMore && !loading && (
           <button onClick={() => load(false)} disabled={loadingMore}
-            className="mb-4 break-inside-avoid w-full rounded-2xl border border-border-light bg-surface py-3 text-sm font-bold text-text-muted transition-colors hover:text-text-main disabled:opacity-50">
+            className="mb-4 break-inside-avoid w-full rounded-xl border border-border-light bg-surface py-3 text-sm font-bold text-text-muted transition-colors hover:text-text-main disabled:opacity-50">
             {loadingMore ? <span className="flex items-center justify-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</span> : 'Load more'}
           </button>
         )}
@@ -359,7 +359,7 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
   };
 
   return (
-    <article className="mb-4 break-inside-avoid overflow-hidden rounded-3xl border border-border-light bg-surface shadow-sm">
+    <article className="mb-4 break-inside-avoid overflow-hidden rounded-xl border border-border-light bg-surface shadow-sm">
       {/* Header */}
       <div className="flex items-center gap-3 p-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
@@ -385,13 +385,13 @@ function PostCard({ post, liked, canDelete, canEdit, onToggleLike, onDelete, me 
       {editing ? (
         <div className="space-y-2 px-4 pb-3">
           <input value={eCap} onChange={(e) => setECap(e.target.value)} placeholder="Caption"
-            className="w-full rounded-2xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+            className="w-full rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           <textarea value={eDesc} onChange={(e) => setEDesc(e.target.value)} rows={3} placeholder="Write something…"
-            className="w-full resize-y rounded-2xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm text-text-main outline-none focus:border-primary" />
+            className="w-full resize-y rounded-xl border border-border-light bg-bg-base px-3.5 py-2.5 text-sm text-text-main outline-none focus:border-primary" />
           <div className="flex items-center gap-2">
             <button onClick={saveEdit} disabled={savingEdit}
-              className="rounded-2xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-50">{savingEdit ? 'Saving…' : 'Save'}</button>
-            <button onClick={() => setEditing(false)} className="rounded-2xl border border-border-light bg-surface px-4 py-2 text-sm font-bold text-text-muted hover:bg-bg-base">Cancel</button>
+              className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">{savingEdit ? 'Saving…' : 'Save'}</button>
+            <button onClick={() => setEditing(false)} className="rounded-xl border border-border-light bg-surface px-4 py-2 text-sm font-bold text-text-muted hover:bg-bg-base">Cancel</button>
           </div>
         </div>
       ) : (

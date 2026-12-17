@@ -256,7 +256,7 @@ function AuditFooter({ d }) {
 // Collapsible card used for each profile section so a long profile stays tidy.
 function Collapsible({ title, open, onToggle, children }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+    <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
       <button type="button" onClick={onToggle} className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-bg-base/50 sm:px-4">
         <span className="text-sm font-black text-text-main">{title}</span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -1041,7 +1041,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       {/* Devotee mode — limited view banner */}
       {isDevotee && (
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 flex items-center gap-3">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 flex items-center gap-3">
           <User className="h-5 w-5 text-primary shrink-0" />
           <div>
             <p className="text-sm font-bold text-text-main">My Family Profile</p>
@@ -1061,7 +1061,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           </>} />
         {canEdit && (
           <button onClick={() => { setFormData(blankForm); setShowAddModal(true); }}
-            className="flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00223f]">
+            className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-primary-hover">
             <Plus className="h-4 w-4" /> Add New Devotee
           </button>
         )}
@@ -1070,14 +1070,14 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       {!isDevotee && (<>
       {userGender && !filterGenders.length && !query && !familyFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-light bg-bg-base px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-light bg-bg-base px-4 py-2.5">
           <p className="text-xs font-semibold text-text-muted">Showing <span className="font-bold text-text-main">{userGender}</span> devotees by default. Search by name or pick a gender to see others.</p>
           <button type="button" onClick={() => setFilterGenders(['Male', 'Female'])}
             className="shrink-0 text-xs font-bold text-[#FF862A] hover:underline">Show all</button>
         </div>
       )}
       {presetMeta && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
           <p className="text-xs font-bold text-text-main">{presetMeta.banner}</p>
           {onClearDevoteesPreset && (
             <button
@@ -1098,7 +1098,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
             <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, DOB (dd-MM-yyyy) or mobile"
-              className="w-full rounded-2xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary dark:focus:border-primary-hover" />
+              className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary dark:focus:border-primary-hover" />
             {searchQuery && (
               <button type="button" onClick={() => setSearchQuery('')} title="Clear search"
                 className="absolute right-2.5 top-1.5 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base hover:text-text-main">
@@ -1108,17 +1108,17 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <button onClick={() => setShowTagFilter((s) => !s)}
-              className={'flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ' +
+              className={'flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ' +
                 (anyFilterActive ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
               <Filter className="h-4 w-4" /> Filters{anyFilterActive ? ' (Active)' : ''}
             </button>
             <button onClick={() => setShowTags((s) => !s)}
-              className={'flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ' +
+              className={'flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ' +
                 (selectedTags.length ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
               Tags{selectedTags.length ? ` (${selectedTags.length})` : ''}
             </button>
             <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} title="Sort"
-              className={'rounded-2xl border px-3 py-2.5 text-sm font-bold outline-none ' +
+              className={'rounded-xl border px-3 py-2.5 text-sm font-bold outline-none ' +
                 (sortBy ? 'border-primary bg-primary/5 text-text-main' : 'border-border-light bg-surface text-text-muted')}>
               <option value="">Sort: Name (A–Z)</option>
               <option value="joinedDesc">Recently joined</option>
@@ -1130,12 +1130,12 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
             <div className="flex gap-2">
                <button onClick={() => { setSelectMode((v) => { if (v) setSelectedIds(new Set()); return !v; }); }}
                  title={selectMode ? 'Exit selection' : 'Select devotees to export'}
-                 className={'flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-bold transition-colors ' +
+                 className={'flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors ' +
                    (selectMode ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
                  <CheckSquare className="h-4 w-4" /> {selectMode ? (selectedIds.size ? `${selectedIds.size} selected` : 'Selecting') : 'Select'}
                </button>
                <button onClick={exportDirectoryPdf} disabled={pdfBusy}
-                 title="Download / share PDF" className="flex items-center justify-center p-2.5 rounded-2xl border border-border-light bg-surface text-text-main hover:bg-bg-base transition-colors disabled:opacity-50">
+                 title="Download / share PDF" className="flex items-center justify-center p-2.5 rounded-xl border border-border-light bg-surface text-text-main hover:bg-bg-base transition-colors disabled:opacity-50">
                  <Printer className="h-4 w-4" />
                </button>
                <button onClick={async () => {
@@ -1186,7 +1186,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   const wb = XLSX.utils.book_new();
                   XLSX.utils.book_append_sheet(wb, ws, 'Devotees');
                   XLSX.writeFile(wb, `Devotees_Export_${new Date().toISOString().slice(0,10)}.xlsx`);
-               }} title="Export to Excel" className="flex items-center justify-center gap-2 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base transition-colors">
+               }} title="Export to Excel" className="flex items-center justify-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base transition-colors">
                  <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export</span>
                </button>
             </div>
@@ -1195,7 +1195,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
         {/* Phones: one-line summary of the quick filters; tap to show/hide them. */}
         <button type="button" onClick={() => setQuickOpen(v => !v)} aria-expanded={quickOpen}
-          className="sm:hidden flex w-full items-center gap-2 rounded-2xl border border-border-light bg-surface px-3.5 py-2.5 text-left">
+          className="sm:hidden flex w-full items-center gap-2 rounded-xl border border-border-light bg-surface px-3.5 py-2.5 text-left">
           <span className="text-base">🎛️</span>
           <span className="min-w-0 flex-1 truncate text-xs font-bold text-text-main">
             {[
@@ -1211,7 +1211,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
         <div className={`${quickOpen ? 'block' : 'hidden'} space-y-3 sm:block`}>
         {/* Row 2 — aligned filter bar (grouped, with dividers on wide screens) */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border border-border-light bg-surface/70 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,40,80,0.04)]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-border-light bg-surface/70 px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,40,80,0.04)]">
           <FilterGroup label="Gender">
             {['Male', 'Female'].map(g => (
               <Pill key={g} on={filterGenders.includes(g)}
@@ -1271,7 +1271,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
           grid below (the slide-up animation creates a stacking context, which
           otherwise let the list paint over a dropdown's lower items). */}
       {showTagFilter && (
-        <div className="relative z-30 rounded-2xl border border-border-light bg-surface shadow-sm p-4 space-y-4 animate-slide-up">
+        <div className="relative z-30 rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-4 animate-slide-up">
           {/* Many-option filters stay as searchable dropdowns */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <MultiSelect label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
@@ -1297,7 +1297,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       {/* Tags filter — separate toggle-able section (not part of Filters) */}
       {showTags && (
-        <div className="rounded-2xl border border-border-light bg-surface shadow-sm p-4 space-y-3 animate-slide-up">
+        <div className="rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-3 animate-slide-up">
           <div className="flex items-center justify-between">
             <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted">Filter by tags — showing devotees with ANY selected tag</p>
             {selectedTags.length > 0 && (
@@ -1321,7 +1321,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       )}
 
       {selectMode && (
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 animate-slide-up">
+        <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 animate-slide-up">
           <div className="flex items-center gap-4">
             <span className="text-sm font-bold text-text-main">{selectedIds.size} selected</span>
             <button onClick={() => {
@@ -1344,7 +1344,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
       
       {filterKaryakartas && filterKaryakartas.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2.5 mb-2 animate-slide-up">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 mb-2 animate-slide-up">
           <p className="text-sm font-bold text-text-main flex items-center gap-2 min-w-0">
             <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
             <span className="truncate">Karyakarta: {filterKaryakartas.length <= 3 ? filterKaryakartas.map(firstLastName).join(', ') : `${filterKaryakartas.length} selected`}</span>
@@ -1358,7 +1358,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       )}
 
       {familyFilter && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-[#EAF0F7] px-4 py-2.5">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-[#EAF0F7] px-4 py-2.5">
           <p className="text-sm font-bold text-text-main flex items-center gap-2 min-w-0">
             <Users className="h-4 w-4 shrink-0" />
             <span className="truncate">{familyName}'s family · {filteredDevotees.length} members</span>
@@ -1393,7 +1393,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
         <>
         {/* ── Desktop GRID (table) view — sticky header, scrollable body ── */}
         {viewMode === 'grid' && (
-          <div className="hidden md:block rounded-2xl border border-border-light bg-surface shadow-sm overflow-hidden">
+          <div className="hidden md:block rounded-xl border border-border-light bg-surface shadow-sm overflow-hidden">
             <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
               <table className="w-full border-collapse text-sm">
                 <thead className="sticky top-0 z-10">
@@ -1471,16 +1471,19 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
         {/* ── Card view — always on mobile; on desktop only when 'cards' selected ── */}
         <div className={viewMode === 'grid' ? 'md:hidden' : ''}>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredDevotees.map((devotee, i) => {
             const expanded = expandedCard === devotee.id;
             const stop = (e) => e.stopPropagation();
-            const Row = ({ icon: Icon, color, text, title, clamp }) => (
-              <p className="text-[11.5px] text-slate-600 flex items-start gap-2" title={title || text}>
-                <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-md ${color}`}><Icon className="h-2.5 w-2.5" /></span>
-                <span className={clamp ? 'line-clamp-2' : 'truncate'}>{text}</span>
+            const rk = REACH_BY[reachKeyOf(devotee)];
+            const Row = ({ icon: Icon, color, text, title }) => (
+              <p className="flex items-center gap-2 text-[11.5px] text-text-muted" title={title || text}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${color}`}><Icon className="h-3 w-3" /></span>
+                <span className="min-w-0 break-words">{text}</span>
               </p>
             );
+            const tel = telHref(mobileOf(devotee));
+            const wa = waHref(whatsappOf(devotee) || mobileOf(devotee), `Jai Swaminarayan ${devotee.firstName || devotee.name || ''} 🙏`);
             return (
             <div key={devotee.id}
               onClick={() => {
@@ -1493,109 +1496,59 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                 openProfile(devotee);
               }
             }}
-              className={`relative group flex flex-col rounded-3xl border p-4 sm:p-5 shadow-[0_1px_3px_rgba(16,40,80,0.05)] transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/30 hover:shadow-[0_10px_28px_rgba(16,40,80,0.12)]'}`}>
-              {/* Dynamic position number (changes with filters/sort) */}
-              <span className="absolute top-2 left-3 text-[11px] font-black text-text-muted/70 tabular-nums select-none">{i + 1}</span>
-              {selectMode && (
-                <div className="absolute top-4 right-4 z-10">
-                  <div className={`flex h-6 w-6 items-center justify-center rounded-md border ${selectedIds.has(devotee.id) ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface'}`}>
-                    {selectedIds.has(devotee.id) && <CheckSquare className="h-4 w-4" />}
+              className={`relative cursor-pointer rounded-xl border px-3 py-2.5 transition-colors ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
+              <div className="flex items-center gap-2.5">
+                {selectMode ? (
+                  <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${selectedIds.has(devotee.id) ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface'}`}>
+                    {selectedIds.has(devotee.id) && <CheckSquare className="h-3.5 w-3.5" />}
                   </div>
-                </div>
-              )}
-              <div className="flex items-start gap-3.5">
-                <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=003158&color=fff&bold=true&name='+encodeURIComponent(devotee.name||'?')}
-                  alt={devotee.name} className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-2xl object-cover ring-2 ring-[#EAF0F7] group-hover:ring-[#003158]/20 transition" />
+                ) : <span className="w-5 shrink-0 text-center text-[10px] tabular-nums text-text-muted">{i + 1}</span>}
+                <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=FDF3E8&color=B75B12&bold=true&name='+encodeURIComponent(devotee.name||'?')}
+                  alt={devotee.name} className="h-9 w-9 shrink-0 rounded-full object-cover" />
                 <div className="min-w-0 flex-1">
-                  {devotee.wing && <span className="text-[9.5px] font-bold text-accent uppercase tracking-wider block mb-0.5">{devotee.wing}</span>}
-                  <h3 className="text-[15px] font-bold text-text-main leading-tight truncate" title={devotee.name}>{shortName(devotee)}</h3>
-
-                  {/* First-glance priority: contact, full address, DOB, karyakarta */}
-                  <div className="mt-2 space-y-1.5">
-                    <Row icon={Phone} color="bg-sky-50 text-sky-600" text={val(mobileOf(devotee))} />
-                    {devotee.address && <Row icon={Home} color="bg-slate-100 text-slate-500" text={devotee.address} clamp />}
-                    {devotee.dob && <Row icon={Calendar} color="bg-purple-50 text-purple-600" text={dobShort(devotee.dob)} title={`DOB: ${dobShort(devotee.dob)}`} />}
-                    {devotee.followupKaryakarta && <Row icon={User} color="bg-blue-50 text-blue-600" text={firstLastName(devotee.followupKaryakarta)} title={`Follow-up Karyakarta: ${devotee.followupKaryakarta}`} />}
-                  </div>
-
-                  {Array.isArray(devotee.tags) && devotee.tags.length > 0 && (() => {
-                    const tagsOpen = tagsExpandedId === devotee.id;
-                    const shown = tagsOpen ? devotee.tags : devotee.tags.slice(0, 3);
-                    return (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {shown.map((key) => (
-                          <span key={key} style={tagChipStyle(key)} className="rounded-full px-2 py-0.5 text-[10px] font-bold">{tagLabel(key)}</span>
-                        ))}
-                        {devotee.tags.length > 3 && (
-                          <button onClick={(e) => { stop(e); setTagsExpandedId(tagsOpen ? null : devotee.id); }}
-                            title={tagsOpen ? 'Show fewer tags' : 'Show all tags'}
-                            className="rounded-full bg-bg-base px-2 py-0.5 text-[10px] font-bold text-primary hover:bg-primary/10 border border-transparent hover:border-primary/30">
-                            {tagsOpen ? 'Show less' : `+${devotee.tags.length - 3}`}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })()}
+                  <p className="break-words text-[13px] font-medium leading-snug text-text-main" title={devotee.name}>{shortName(devotee)}</p>
+                  <p className="mt-px flex flex-wrap items-center gap-x-1.5 text-[11px] text-text-muted">
+                    {rk && <span className={rk.text}>{rk.name}</span>}
+                    {devotee.area && <span>{rk ? '· ' : ''}{devotee.area}</span>}
+                    {mobileOf(devotee) && <span>· {mobileOf(devotee)}</span>}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {tel && <a href={tel} onClick={stop} title="Call" aria-label={`Call ${devotee.name}`}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-border-light bg-surface text-text-muted hover:text-sky-600"><Phone className="h-3.5 w-3.5" /></a>}
+                  {wa && <a href={wa} onClick={stop} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label={`WhatsApp ${devotee.name}`}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-border-light bg-surface text-emerald-600 hover:bg-emerald-50"><MessageCircle className="h-3.5 w-3.5" /></a>}
+                  <button onClick={(e) => { stop(e); setExpandedCard(expanded ? null : devotee.id); }} title={expanded ? 'Show less' : 'Quick details'}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-border-light bg-surface text-text-muted hover:text-text-main">
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                  </button>
                 </div>
               </div>
 
-              {/* Expanded inline details — same Row style as above, aligned under the avatar */}
               {expanded && (
-                <div className="flex gap-3.5 animate-slide-up mt-1">
-                  {/* Spacer aligns content under the text column, matching avatar width */}
-                  <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0" />
-                  <div className="flex-1 min-w-0 border-t border-border-light pt-2.5 space-y-1.5">
-                    {devotee.area && (
-                      <Row icon={MapPin} color="bg-slate-100 text-slate-500" text={devotee.area} />
+                <div className="mt-2 space-y-1.5 border-t border-border-light pt-2 pl-[3.25rem]" onClick={stop}>
+                  {devotee.address && <Row icon={Home} color="bg-[#FDF3E8] text-[#B75B12]" text={devotee.address} />}
+                  {devotee.dob && <Row icon={Cake} color="bg-[#FDEEF3] text-[#B8325A]" text={dobShort(devotee.dob)} title={`DOB: ${dobShort(devotee.dob)}`} />}
+                  {devotee.followupKaryakarta && <Row icon={User} color="bg-[#EEF4FD] text-[#2A63B0]" text={`Karyakarta: ${firstLastName(devotee.followupKaryakarta)}`} />}
+                  {devotee.reference && <Row icon={UserCheck} color="bg-[#F5EEFC] text-[#7A3FB0]" text={`Ref: ${firstLastName(devotee.reference)}`} />}
+                  {(devotee.profession || devotee.education) && <Row icon={Briefcase} color="bg-[#E8F6F7] text-[#167680]" text={[devotee.profession, devotee.education].filter(Boolean).join(' · ')} />}
+                  {devotee.bloodGroup && <Row icon={Droplet} color="bg-red-50 text-red-500" text={devotee.bloodGroup} />}
+                  {Array.isArray(devotee.tags) && devotee.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 pt-0.5">
+                      {devotee.tags.map((key) => <span key={key} style={tagChipStyle(key)} className="rounded-full px-2 py-px text-[10px] font-medium">{tagLabel(key)}</span>)}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="rounded bg-slate-100 px-1.5 py-px font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">{devotee.id}</span>
+                    {!familyFilter && devotee.familyId && familySizes[devotee.familyId] > 1 && (
+                      <button onClick={() => { setFamilyFilter(devotee.familyId); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        className="flex items-center gap-1 rounded bg-[#F5EEFC] px-1.5 py-px text-[10px] font-medium text-[#7A3FB0]"><Users className="h-3 w-3" /> Family · {familySizes[devotee.familyId]}</button>
                     )}
-                    {devotee.gender && <Row icon={User} color="bg-slate-100 text-slate-500" text={devotee.gender} />}
-                    {(devotee.profession || devotee.education) && (
-                      <Row icon={Briefcase} color="bg-amber-50 text-amber-500" text={[devotee.profession, devotee.education].filter(Boolean).join(' · ')} />
-                    )}
-                    {devotee.bloodGroup && <Row icon={Droplet} color="bg-red-50 text-red-400" text={devotee.bloodGroup} />}
-                    {devotee.yuvakType && <Row icon={GraduationCap} color="bg-emerald-50 text-emerald-500" text={devotee.yuvakType} />}
-                    {devotee.followupKaryakartaMobile && <Row icon={Phone} color="bg-blue-50 text-blue-500" text={`Karyakarta: ${devotee.followupKaryakartaMobile}`} />}
-                    {devotee.reference && <Row icon={Users} color="bg-slate-100 text-slate-500" text={`Ref: ${firstLastName(devotee.reference)}`} title={`Reference: ${devotee.reference}`} />}
+                    <button onClick={() => setQrModalDevotee(devotee)} className="flex items-center gap-1 rounded bg-amber-50 px-1.5 py-px text-[10px] font-medium text-amber-700"><QrCode className="h-3 w-3" /> QR pass</button>
+                    <button onClick={() => openProfile(devotee)} className="ml-auto rounded-lg bg-primary px-2.5 py-1 text-[11px] font-medium text-white hover:bg-primary-hover">Open profile</button>
                   </div>
                 </div>
               )}
-
-              <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[10.5px] font-bold text-text-main bg-bg-base px-2 py-1 rounded-full shrink-0 border border-border-light">{devotee.id}</span>
-                  {!familyFilter && devotee.familyId && familySizes[devotee.familyId] > 1 && (
-                    <button onClick={(e) => { stop(e); setFamilyFilter(devotee.familyId); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      title="View family members"
-                      className="flex items-center gap-1 rounded-full bg-[#EAF0F7] px-2 py-1 text-[10.5px] font-bold text-text-main hover:bg-[#dbe6f2] shrink-0 dark:bg-surface dark:hover:bg-bg-base border border-border-light">
-                      <Users className="h-3 w-3" /> {familySizes[devotee.familyId]}
-                    </button>
-                  )}
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {(() => {
-                    const tel = telHref(mobileOf(devotee));
-                    const wa = waHref(whatsappOf(devotee) || mobileOf(devotee), `Jai Swaminarayan ${devotee.firstName || devotee.name || ''} 🙏`);
-                    return (
-                      <>
-                        {tel && (
-                          <a href={tel} onClick={stop} title="Call" aria-label={`Call ${devotee.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600 hover:bg-sky-100 dark:bg-sky-950 dark:hover:bg-sky-900 border border-transparent"><Phone className="h-4 w-4" /></a>
-                        )}
-                        {wa && (
-                          <a href={wa} onClick={stop} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label={`WhatsApp ${devotee.name}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 border border-transparent"><MessageCircle className="h-4 w-4" /></a>
-                        )}
-                      </>
-                    );
-                  })()}
-                  <button onClick={(e) => { stop(e); setExpandedCard(expanded ? null : devotee.id); }} title={expanded ? 'Show less' : 'Quick details'}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-bg-base text-text-main hover:bg-[#E4EBF3] dark:hover:bg-surface border border-transparent hover:border-border-light">
-                    <ChevronDown className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                  </button>
-                  <button onClick={(e) => { stop(e); setQrModalDevotee(devotee); }} title="QR Pass" className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-accent hover:bg-amber-100 dark:bg-amber-950 dark:hover:bg-amber-900 border border-transparent"><QrCode className="h-4 w-4" /></button>
-                  <button onClick={(e) => { stop(e); openProfile(devotee); }} className="rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-hover shadow-sm transition-colors border border-transparent">Profile</button>
-                </div>
-              </div>
             </div>
             );
           })}
@@ -1743,7 +1696,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               return (
                 <div className="mx-auto w-full max-w-4xl px-3 pt-3 pb-6 sm:px-6 sm:pt-4" data-enter-nav onKeyDown={focusNextOnEnter}>
                   {/* ── Profile card ── */}
-                  <div className="rounded-2xl border border-[#F8DCC1] bg-gradient-to-b from-[#FFF1E4] to-surface p-3 pr-11 dark:border-orange-950 dark:from-orange-950/40 sm:p-4">
+                  <div className="rounded-xl border border-[#F8DCC1] bg-gradient-to-b from-[#FFF1E4] to-surface p-3 pr-11 dark:border-orange-950 dark:from-orange-950/40 sm:p-4">
                     <div className="flex items-center gap-3">
                       <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=E8711A&color=ffffff&bold=true&size=200&name=' + encodeURIComponent(sd.name || '?')}
                         alt={sd.name} className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white sm:h-14 sm:w-14" />
@@ -1890,11 +1843,11 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       {/* QR Modal */}
       {qrModalDevotee && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-2xl text-center relative">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-2xl text-center relative">
             <button onClick={() => setQrModalDevotee(null)} className="absolute right-4 top-4 text-text-muted hover:text-text-main"><X className="h-5 w-5" /></button>
             <span className="text-[10px] font-bold uppercase tracking-widest text-[#FF862A] block mb-1">Akshar Connect Pass</span>
             <h3 className="text-lg font-bold text-text-main mb-4">{qrModalDevotee.name}</h3>
-            <div className="mx-auto flex h-48 w-48 items-center justify-center rounded-2xl border-4 border-primary bg-slate-950 p-4 shadow-inner">
+            <div className="mx-auto flex h-48 w-48 items-center justify-center rounded-xl border-4 border-primary bg-slate-950 p-4 shadow-inner">
               <img src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrModalDevotee.id)}`} alt="QR" className="h-full w-full rounded-xl bg-surface p-2" />
             </div>
             <p className="mt-4 text-xs font-bold text-text-main">{qrModalDevotee.id}</p>

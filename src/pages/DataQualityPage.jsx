@@ -219,7 +219,7 @@ export default function DataQualityPage({ user, setActivePage }) {
       confirmButtonText: 'Delete',
       confirmButtonColor: '#dc2626',
       cancelButtonText: 'Cancel',
-      customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+      customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
     });
     if (!res.isConfirmed) return;
     setDeleting(d.id);
@@ -262,7 +262,7 @@ export default function DataQualityPage({ user, setActivePage }) {
         confirmButtonText: `Fill ${n}`,
         confirmButtonColor: '#E56F18',
         cancelButtonText: 'Cancel',
-        customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+        customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
       });
       if (!res.isConfirmed) return;
       const done = await dataService.backfillFamilyAddresses({ dryRun: false });
@@ -313,7 +313,7 @@ export default function DataQualityPage({ user, setActivePage }) {
       <PageTitle emoji="🧹" title="Data Quality" sub={<>Complete profiles · find duplicates · health insights</>} />
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-1 rounded-2xl border border-border-light bg-bg-base p-1">
+      <div className="mt-4 flex gap-1 rounded-xl border border-border-light bg-bg-base p-1">
         {[
           { id: 'complete', label: 'Completeness', icon: CheckCircle2 },
           { id: 'duplicates', label: `Duplicates${dupGroups.length ? ` (${dupGroups.length})` : ''}`, icon: Copy },
@@ -335,7 +335,7 @@ export default function DataQualityPage({ user, setActivePage }) {
               <button key={b.key}
                 onClick={() => setOpenBucket((cur) => (cur === b.key ? '' : b.key))}
                 aria-expanded={openBucket === b.key}
-                className={`rounded-2xl border p-3 text-left transition-transform active:scale-95 ${bucketTone[b.color]} ${openBucket === b.key ? 'ring-2 ring-primary ring-offset-1 ring-offset-bg-base' : ''}`}>
+                className={`rounded-xl border p-3 text-left transition-transform active:scale-95 ${bucketTone[b.color]} ${openBucket === b.key ? 'ring-2 ring-primary ring-offset-1 ring-offset-bg-base' : ''}`}>
                 <p className="text-2xl font-extrabold leading-none">{bucketCounts[b.key]}</p>
                 <p className="mt-1 text-[11px] font-bold opacity-80">{b.label}</p>
               </button>
@@ -344,7 +344,7 @@ export default function DataQualityPage({ user, setActivePage }) {
 
           {/* Bucket drilldown — inline expandable list of the devotees in the chosen bucket */}
           {openBucket && (
-            <div className="mt-2 rounded-2xl border border-border-light bg-bg-base p-3">
+            <div className="mt-2 rounded-xl border border-border-light bg-bg-base p-3">
               <div className="mb-2 flex items-center justify-between">
                 <p className="text-xs font-bold text-text-main">
                   {BUCKETS.find((x) => x.key === openBucket)?.label} completeness
@@ -377,7 +377,7 @@ export default function DataQualityPage({ user, setActivePage }) {
           )}
 
           {/* Search + quick filters */}
-          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2">
             <Search className="h-4 w-4 shrink-0 text-text-muted" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, mobile, area, family ID…"
               className="w-full bg-transparent text-sm text-text-main outline-none placeholder:text-text-muted" />
@@ -404,7 +404,7 @@ export default function DataQualityPage({ user, setActivePage }) {
           <div className="mt-2 space-y-2">
             {list.map(({ d, pct, missing }) => (
               <button key={d.id} onClick={() => openProfile(d.id)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-border-light bg-surface p-3 text-left transition-colors hover:border-primary">
+                className="group flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface p-3 text-left transition-colors hover:border-primary">
                 {/* Percent ring-ish badge */}
                 <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg-base">
                   <span className={`text-sm font-extrabold ${pct >= 100 ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-rose-600'}`}>{pct}</span>
@@ -433,7 +433,7 @@ export default function DataQualityPage({ user, setActivePage }) {
               </button>
             ))}
             {list.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center text-sm text-text-muted">
+              <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center text-sm text-text-muted">
                 No profiles match this filter.
               </div>
             )}
@@ -444,13 +444,13 @@ export default function DataQualityPage({ user, setActivePage }) {
       {/* ── Duplicates tab ────────────────────────────────────────────────────── */}
       {tab === 'duplicates' && (
         <div className="mt-4 space-y-3">
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Possible duplicates grouped by shared mobile, matching name + DOB, or name + family. Review each group and delete only the records you're sure about — a shared family phone is normal, so judge before removing.</p>
           </div>
 
           {dupGroups.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center">
+            <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
               <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500" />
               <p className="mt-2 text-sm font-semibold text-text-main">No duplicates found</p>
               <p className="text-xs text-text-muted">Every record looks unique.</p>
@@ -458,7 +458,7 @@ export default function DataQualityPage({ user, setActivePage }) {
           )}
 
           {dupGroups.map((g, gi) => (
-            <div key={gi} className="rounded-2xl border border-border-light bg-surface p-3">
+            <div key={gi} className="rounded-xl border border-border-light bg-surface p-3">
               <div className="mb-2 flex items-center gap-2">
                 <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">{g.reason}</span>
                 <span className="text-[11px] text-text-muted">{g.recs.length} records</span>
@@ -490,9 +490,9 @@ export default function DataQualityPage({ user, setActivePage }) {
       {tab === 'insights' && (
         <div className="mt-4 space-y-4">
           {/* Fix-it: backfill blank family-member addresses from their head. */}
-          <div className="flex flex-col gap-3 rounded-3xl border border-border-light bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-border-light bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <MapPin className="h-5 w-5" />
               </div>
               <div>
@@ -505,13 +505,13 @@ export default function DataQualityPage({ user, setActivePage }) {
               </div>
             </div>
             <button onClick={handleBackfill} disabled={backfilling || fillableAddresses === 0}
-              className="flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#FF862A] px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:bg-[#e06f19] active:scale-95 disabled:opacity-40">
+              className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-40">
               <Wand2 className="h-4 w-4" /> {backfilling ? 'Working…' : 'Fill blanks'}
             </button>
           </div>
 
           {/* Health score headline */}
-          <div className="flex items-center gap-4 rounded-3xl border border-border-light bg-gradient-to-br from-primary/5 to-accent/5 p-5">
+          <div className="flex items-center gap-4 rounded-xl border border-border-light bg-gradient-to-br from-primary/5 to-accent/5 p-5">
             <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
               style={{ background: `conic-gradient(${insights.health >= 70 ? '#10b981' : insights.health >= 40 ? '#f59e0b' : '#ef4444'} ${insights.health * 3.6}deg, rgba(148,163,184,0.25) 0deg)` }}>
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface">
@@ -533,7 +533,7 @@ export default function DataQualityPage({ user, setActivePage }) {
               { label: 'Missing mobile · Female (expected)', value: `${mobileByGender.Female.missing} / ${mobileByGender.Female.total}`, icon: Phone, warn: false },
               { label: 'Missing DOB', value: missingDob, icon: CalendarDays, warn: missingDob > 0 },
             ].map((s) => (
-              <div key={s.label} className={`rounded-2xl border p-3 ${s.warn ? 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
+              <div key={s.label} className={`rounded-xl border p-3 ${s.warn ? 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
                 <s.icon className={`h-4 w-4 ${s.warn ? 'text-amber-600' : 'text-text-muted'}`} />
                 <p className="mt-1.5 text-2xl font-extrabold text-text-main">{s.value}</p>
                 <p className="text-[11px] font-semibold text-text-muted">{s.label}</p>
@@ -542,7 +542,7 @@ export default function DataQualityPage({ user, setActivePage }) {
           </div>
 
           {/* Gender split */}
-          <div className="rounded-2xl border border-border-light bg-surface p-4">
+          <div className="rounded-xl border border-border-light bg-surface p-4">
             <p className="mb-3 text-sm font-bold text-text-main">Gender split</p>
             <div className="flex gap-2">
               {[['Male', 'bg-indigo-500'], ['Female', 'bg-rose-500'], ['Other', 'bg-slate-400']].map(([g, c]) => {
@@ -564,7 +564,7 @@ export default function DataQualityPage({ user, setActivePage }) {
           </div>
 
           {/* Area coverage */}
-          <div className="rounded-2xl border border-border-light bg-surface p-4">
+          <div className="rounded-xl border border-border-light bg-surface p-4">
             <p className="mb-3 text-sm font-bold text-text-main">Devotees per area</p>
             <div className="space-y-2">
               {insights.areas.map(([area, n]) => {

@@ -39,13 +39,13 @@ const relationLabel = (d) => (d.type === 'Primary' ? 'Head' : (d.relation || 'Me
 function Card({ title, count, icon: Icon, color, onClick, hint }) {
   return (
     <div onClick={onClick}
-      className={`bg-surface rounded-3xl p-5 border shadow-sm flex items-start gap-4 transition-all ${onClick ? 'cursor-pointer border-primary/30 hover:border-primary hover:shadow-md active:scale-[.99]' : 'border-border-light'}`}>
-      <div className={`p-3 rounded-2xl ${color}`}>
-        <Icon className="h-6 w-6" />
+      className={`bg-surface rounded-xl p-3 border flex items-center gap-2.5 transition-all ${onClick ? 'cursor-pointer border-primary/30 hover:border-primary active:scale-[.99]' : 'border-border-light'}`}>
+      <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${color}`}>
+        <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-text-muted mb-1 truncate">{title}</p>
-        <p className="text-2xl font-black text-text-main leading-none">{count}</p>
+        <p className="text-[11px] text-text-muted truncate">{title}</p>
+        <p className="text-lg font-semibold text-text-main leading-tight">{count}</p>
         {hint && <p className="text-[10px] font-semibold text-primary mt-1.5">{hint}</p>}
       </div>
     </div>
@@ -59,7 +59,7 @@ function StatList({ title, data, icon: Icon, isComplex, onRowClick }) {
     return bVal - aVal;
   });
   return (
-    <div className="bg-surface rounded-3xl border border-border-light shadow-sm overflow-hidden flex flex-col h-full animate-fade-in">
+    <div className="bg-surface rounded-xl border border-border-light shadow-sm overflow-hidden flex flex-col h-full animate-fade-in">
       <div className="px-5 py-4 border-b border-border-light flex items-center gap-2 bg-bg-base">
         <Icon className="h-4 w-4 text-primary" />
         <h3 className="font-bold text-text-main">{title}</h3>
@@ -188,13 +188,13 @@ export default function ReportsPage({ setActivePage }) {
         <PageTitle emoji="📊" title="Reports & Insights" sub={<>Analytics and data export for your mandal.</>} />
         <button
           onClick={exportCSV}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary-hover shadow-sm transition-all"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-medium text-white hover:bg-primary-hover transition-all"
         >
           <Download className="h-4 w-4" /> Export CSV
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 mb-5">
         <Card title="Total Devotees" count={stats.total} icon={Users} color="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" />
         <Card title="Active Devotees" count={stats.active} icon={Activity} color="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400" />
         <Card title="Yuvak (15–45 age)" count={stats.yuva} icon={User} color="bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400"
@@ -230,7 +230,7 @@ export default function ReportsPage({ setActivePage }) {
       {/* Karyakarta report chooser (#83) */}
       {kkChoice && (
         <div className="fixed inset-0 z-[75] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={() => setKkChoice(null)}>
-          <div className="w-full max-w-sm rounded-3xl bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-black text-text-main flex items-center gap-2">🙏 {kkChoice}</h3>
             <p className="mt-1 text-sm font-semibold text-text-muted">Choose which PDF to download:</p>
             <div className="mt-4 space-y-2.5">
@@ -246,7 +246,7 @@ export default function ReportsPage({ setActivePage }) {
                     { header: 'Address', get: (d) => [d.address, d.area].filter(Boolean).join(', ') },
                   ]);
                 }}
-                className="w-full flex items-center gap-3 rounded-2xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
+                className="w-full flex items-center gap-3 rounded-xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
                 <span className="text-xl">👤</span>
                 <div><div className="text-sm">Only family heads</div><div className="text-[11px] font-semibold text-text-muted">One row per family</div></div>
               </button>
@@ -269,19 +269,19 @@ export default function ReportsPage({ setActivePage }) {
                     { header: 'Address', get: (d) => [d.address, d.area].filter(Boolean).join(', ') },
                   ]);
                 }}
-                className="w-full flex items-center gap-3 rounded-2xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
+                className="w-full flex items-center gap-3 rounded-xl border-2 border-border-light bg-surface px-4 py-3 text-left font-bold text-text-main hover:border-primary transition-colors">
                 <span className="text-xl">👨‍👩‍👧</span>
                 <div><div className="text-sm">With family members</div><div className="text-[11px] font-semibold text-text-muted">Includes a Relation column</div></div>
               </button>
             </div>
-            <button onClick={() => setKkChoice(null)} className="mt-4 w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">Cancel</button>
+            <button onClick={() => setKkChoice(null)} className="mt-4 w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">Cancel</button>
           </div>
         </div>
       )}
 
       {busy && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-surface px-8 py-6 shadow-2xl">
+          <div className="flex flex-col items-center gap-3 rounded-xl bg-surface px-8 py-6 shadow-2xl">
             <Loader2 className="h-8 w-8 text-primary animate-spin" />
             <p className="text-sm font-bold text-text-main">Preparing PDF…</p>
             <p className="text-xs text-text-muted">{busy}</p>

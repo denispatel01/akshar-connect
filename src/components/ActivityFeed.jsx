@@ -231,7 +231,7 @@ export default function ActivityFeed({ mine = false }) {
                 {!isCollapsed && (
                 <ol className="space-y-2">
                   {buckets[g.key].map((r, i) => (
-                    <li key={i} className="flex items-start gap-3 rounded-2xl border border-border-light bg-surface px-3.5 py-3">
+                    <li key={i} className="flex items-start gap-3 rounded-xl border border-border-light bg-surface px-3.5 py-3">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-xl">{ACTION_EMOJI[r.action] || '•'}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-text-main break-words">
@@ -257,7 +257,7 @@ export default function ActivityFeed({ mine = false }) {
       {!loading && rows.length > 0 && hasMore && (
         <div className="mt-4 flex justify-center">
           <button onClick={loadMore} disabled={loadingMore}
-            className="inline-flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
+            className="inline-flex items-center gap-2 rounded-xl border border-border-light bg-surface px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
             {loadingMore ? <><RefreshCw className="h-4 w-4 animate-spin" /> Loading…</> : 'Load more'}
           </button>
         </div>

@@ -24,7 +24,7 @@ function SwadhyayPushModal({ onClose }) {
   };
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Bell className="h-4 w-4 text-[#FF862A]" /> Send Swadhyay reminder</h3>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -33,17 +33,17 @@ function SwadhyayPushModal({ onClose }) {
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Title</label>
             <input value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Message</label>
             <textarea value={body} onChange={e => setBody(e.target.value)} rows={3}
-              className="w-full resize-y rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full resize-y rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Send to</label>
             <select value={audience} onChange={e => setAudience(e.target.value)}
-              className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-bold text-text-main outline-none focus:border-primary">
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-bold text-text-main outline-none focus:border-primary">
               <option value="all">Everyone</option>
               <option value="devotees">Devotees</option>
               <option value="staff">Staff (Admin/Sevak)</option>
@@ -126,10 +126,10 @@ function SwadhyayGroupReport({ onClose }) {
         {people.length > 0 && (
           <>
             <div className="mb-3 grid grid-cols-2 gap-2">
-              <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Active this week</div><div className="text-2xl font-black text-text-main">{activeThisWeek}</div></div>
-              <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">People logged</div><div className="text-2xl font-black text-text-main">{people.length}</div></div>
+              <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Active this week</div><div className="text-2xl font-black text-text-main">{activeThisWeek}</div></div>
+              <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">People logged</div><div className="text-2xl font-black text-text-main">{people.length}</div></div>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+            <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
               {people.map((p, i) => (
                 <div key={p.id} className="flex items-center gap-3 border-b border-border-light/60 px-3 py-2.5 last:border-0">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>{i < 3 ? <Trophy className="h-3.5 w-3.5" /> : i + 1}</span>
@@ -340,24 +340,24 @@ export default function SwadhyayPage({ user }) {
       {showGroup && <SwadhyayGroupReport onClose={() => setShowGroup(false)} />}
       {showPush && <SwadhyayPushModal onClose={() => setShowPush(false)} />}
       {!devoteeId && (
-        <div className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
           Your login isn’t linked to a devotee record yet, so Swadhyay can’t load or save your Bhajan/Shravan/Vanchan. Please ask an admin to link your mobile number to your devotee profile.
         </div>
       )}
       {isAdmin && (
         <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <button onClick={() => setShowGroup(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
             <BarChart3 className="h-4 w-4 text-[#FF862A]" /> Group report &amp; leaderboard
           </button>
           <button onClick={() => setShowPush(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
             <Bell className="h-4 w-4 text-[#FF862A]" /> Send Swadhyay reminder
           </button>
         </div>
       )}
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#001F3D] via-[#06325c] to-[#0a4a7a] p-6 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#001F3D] via-[#06325c] to-[#0a4a7a] p-6 text-white shadow-lg">
         <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full bg-[#FF862A]/20 blur-2xl" />
         <div className="relative">
           <div className="flex items-center justify-between gap-2">
@@ -366,7 +366,7 @@ export default function SwadhyayPage({ user }) {
             </div>
             {/* Date switcher — log today or a previous day. Big tap targets so
                 moving between days is easy (the small chevrons were fiddly). */}
-            <div className="flex items-center gap-1.5 rounded-2xl bg-white/10 p-1 backdrop-blur">
+            <div className="flex items-center gap-1.5 rounded-xl bg-white/10 p-1 backdrop-blur">
               <button onClick={() => shiftDate(-1)} aria-label="Previous day"
                 className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 hover:bg-white/25 active:scale-95"><ChevronLeft className="h-6 w-6" /></button>
               <label className="relative grid min-w-[84px] place-items-center px-2 py-1 text-sm font-black">
@@ -405,11 +405,11 @@ export default function SwadhyayPage({ user }) {
       {/* Month calendar view — tap any day to log/view it (green = logged). */}
       <div className="mt-4">
         <button onClick={() => setShowCal((v) => !v)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-2.5 text-sm font-bold text-text-main shadow-xs hover:border-primary">
           📅 {showCal ? 'Hide calendar' : 'Calendar view'}
         </button>
         {showCal && (
-          <div className="mt-3 rounded-3xl border border-border-light bg-surface p-4 shadow-xs">
+          <div className="mt-3 rounded-xl border border-border-light bg-surface p-4 shadow-xs">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-black text-text-main">{calLabel}</h3>
               <div className="flex items-center gap-1">
@@ -448,9 +448,9 @@ export default function SwadhyayPage({ user }) {
             const Icon = p.icon;
             const val = Number(form[p.key]) || 0;
             return (
-              <div key={p.key} className="rounded-3xl border border-border-light bg-surface p-5 shadow-xs">
+              <div key={p.key} className="rounded-xl border border-border-light bg-surface p-5 shadow-xs">
                 <div className="flex items-center gap-3">
-                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${p.from} ${p.to} text-white shadow-md`}>
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${p.from} ${p.to} text-white shadow-md`}>
                     <Icon className="h-6 w-6" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -510,7 +510,7 @@ export default function SwadhyayPage({ user }) {
             <p className="text-lg font-black text-text-main leading-none">{fmtMin(totalToday)}</p>
           </div>
           <button onClick={save} disabled={saving}
-            className={`flex items-center justify-center gap-2 rounded-2xl px-8 py-3.5 text-sm font-black text-white shadow-lg transition-all active:scale-[0.98] disabled:opacity-60 ${saved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#E56F18] to-[#FF862A]'}`}>
+            className={`flex items-center justify-center gap-2 rounded-xl px-8 py-3.5 text-sm font-black text-white shadow-lg transition-all active:scale-[0.98] disabled:opacity-60 ${saved ? 'bg-emerald-500' : 'bg-gradient-to-r from-[#E56F18] to-[#FF862A]'}`}>
             {saved ? <><Check className="h-5 w-5" /> Saved!</> : saving ? 'Saving…' : 'Save Swadhyay'}
           </button>
         </div>

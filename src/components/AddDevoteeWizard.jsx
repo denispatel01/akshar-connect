@@ -24,7 +24,7 @@ const blank = () => ({
   familyId: '', type: 'Primary', relation: 'Self', dateOfJoining: todayISO(), oldNew: 'New',
 });
 
-const inputCls = 'w-full rounded-2xl border border-border-light bg-surface px-4 py-3 text-sm font-semibold text-text-main outline-none transition-colors placeholder:font-medium placeholder:text-text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/15';
+const inputCls = 'w-full rounded-xl border border-border-light bg-surface px-4 py-3 text-sm font-semibold text-text-main outline-none transition-colors placeholder:font-medium placeholder:text-text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 // Colorful section cards (#56) — each step section gets its own soft gradient wash
 // and matching border so the Add form isn't a wall of white. Dark mode falls back
@@ -33,7 +33,7 @@ const inputCls = 'w-full rounded-2xl border border-border-light bg-surface px-4 
 // overrides), so the section cards keep their light gradients even in dark mode —
 // no dark: variants here, guaranteeing it always matches the target design.
 const DARK_CARD = '';
-const CARD_BASE = 'rounded-3xl border bg-gradient-to-br p-5 sm:p-6 shadow-xs space-y-5';
+const CARD_BASE = 'rounded-xl border bg-gradient-to-br p-5 sm:p-6 shadow-xs space-y-5';
 const CARD = {
   basics:     `${CARD_BASE} from-orange-50 to-amber-50 border-orange-200/70 ${DARK_CARD}`,
   contact:    `${CARD_BASE} from-sky-50 to-cyan-50 border-sky-200/70 ${DARK_CARD}`,
@@ -366,13 +366,13 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
         <div className="mx-auto w-full max-w-3xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button type="button" onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-border-light bg-surface text-text-main hover:bg-bg-base hover:border-primary transition-colors">
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border-light bg-surface text-text-main hover:bg-bg-base hover:border-primary transition-colors">
               <ChevronLeft className="h-5 w-5" />
             </button>
             <h2 className="text-lg sm:text-xl font-black text-text-main truncate">{isEdit ? 'Edit Devotee' : 'Add New Devotee'}</h2>
           </div>
           <button type="button" onClick={onClose}
-            className="shrink-0 rounded-2xl border border-border-light bg-surface px-4 sm:px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base hover:border-primary transition-colors">
+            className="shrink-0 rounded-xl border border-border-light bg-surface px-4 sm:px-5 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base hover:border-primary transition-colors">
             Cancel
           </button>
         </div>
@@ -426,15 +426,15 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
 
               {/* FIRST: head or member? A member picks their family head here, which
                   pre-fills address / area / karyakarta / surname before anything else. */}
-              <div className="rounded-2xl border border-rose-200/70 bg-gradient-to-br from-rose-50 to-pink-50 p-4 space-y-3">
+              <div className="rounded-xl border border-rose-200/70 bg-gradient-to-br from-rose-50 to-pink-50 p-4 space-y-3">
                 <Label>👨‍👩‍👧 Is this a family head or a member?</Label>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={setHeadMode}
-                    className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${!isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${!isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
                     <span className="text-lg">🏠</span> Family Head
                   </button>
                   <button type="button" onClick={setMemberMode}
-                    className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                    className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition-all ${isMemberMode ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
                     <span className="text-lg">👥</span> Family Member
                   </button>
                 </div>
@@ -455,7 +455,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
               </div>
 
               <div className="flex items-center gap-4">
-                <img src={avatar} alt="" className="h-20 w-20 rounded-2xl object-cover border-2 border-border-light bg-surface" />
+                <img src={avatar} alt="" className="h-20 w-20 rounded-xl object-cover border-2 border-border-light bg-surface" />
                 <div>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onPhotoFile(e.target.files && e.target.files[0])} />
                   <button type="button" onClick={() => fileRef.current && fileRef.current.click()} className="inline-flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-3 py-2 text-xs font-bold text-text-main hover:border-primary">
@@ -499,14 +499,14 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
             return (
             <div className="space-y-4">
               {/* Yuvak type — prominent, drives which fields show below */}
-              <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 to-amber-50 p-5 shadow-xs">
+              <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 to-amber-50 p-5 shadow-xs">
                 <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wide text-primary mb-3">🧑‍🤝‍🧑 Yuvak Type</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {YUVAK_TYPES.map((t) => {
                     const on = form.yuvakType === t;
                     return (
                       <button type="button" key={t} onClick={() => set({ yuvakType: t })}
-                        className={`flex flex-col items-center gap-1 rounded-2xl border-2 px-3 py-3 text-sm font-bold transition-all ${on ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
+                        className={`flex flex-col items-center gap-1 rounded-xl border-2 px-3 py-3 text-sm font-bold transition-all ${on ? 'border-primary bg-primary text-white shadow-md' : 'border-border-light bg-surface text-text-main hover:border-primary/50'}`}>
                         <span className="text-xl">{YT_META[t] || '•'}</span>{t}
                       </button>
                     );
@@ -597,7 +597,7 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
             <div className={CARD.family}>
               <h3 className="flex items-center gap-2 text-lg font-black text-rose-700">🙏 {SECTION_TITLE[2]}</h3>
               {form.familyId && headName && (
-                <div className="flex items-center gap-2 rounded-2xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                <div className="flex items-center gap-2 rounded-xl border border-rose-200/70 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
                   <span className="text-base">👨‍👩‍👧</span> {form.relation || 'Member'} of {headName} — set on step 1.
                 </div>
               )}
@@ -667,10 +667,10 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
           {step === 3 && (
             <div className="space-y-4">
               <p className="text-xs font-bold text-text-muted">Review — this is how the profile will look:</p>
-              <div className="rounded-3xl border border-border-light bg-surface overflow-hidden shadow-sm">
+              <div className="rounded-xl border border-border-light bg-surface overflow-hidden shadow-sm">
                 <div className="h-16 bg-gradient-to-br from-[#FF9D52] to-[#E56F18]" />
                 <div className="px-5 pb-4">
-                  <img src={avatar} alt="" className="h-20 w-20 rounded-2xl object-cover ring-4 ring-surface -mt-10 bg-surface" />
+                  <img src={avatar} alt="" className="h-20 w-20 rounded-xl object-cover ring-4 ring-surface -mt-10 bg-surface" />
                   <h3 className="mt-2 text-lg font-black text-text-main">{fullName || '—'}</h3>
                   <p className="text-xs font-semibold text-text-muted">{[form.yuvakType, form.professionField || form.profession, deriveAge(form.dob) !== '' ? `${deriveAge(form.dob)} yrs` : ''].filter(Boolean).join('  ·  ')}</p>
                   <div className="mt-3 space-y-1.5 text-xs font-semibold text-text-muted">
@@ -717,11 +717,11 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                 ].filter(([, , v]) => v && String(v).trim());
                 if (!rows.length) return null;
                 return (
-                  <div className="rounded-2xl border border-border-light bg-surface p-4">
+                  <div className="rounded-xl border border-border-light bg-surface p-4">
                     <p className="mb-3 text-xs font-black uppercase tracking-wider text-text-main">📋 All entered details</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {rows.map(([icon, label, value, wide]) => (
-                        <div key={label} className={`flex items-center gap-3 rounded-2xl border border-border-light bg-bg-base/60 px-3 py-2.5 ${wide ? 'sm:col-span-2' : ''}`}>
+                        <div key={label} className={`flex items-center gap-3 rounded-xl border border-border-light bg-bg-base/60 px-3 py-2.5 ${wide ? 'sm:col-span-2' : ''}`}>
                           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-xl">{icon}</span>
                           <div className="min-w-0">
                             <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">{label}</div>
@@ -747,24 +747,24 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
 
       <div className="shrink-0 border-t border-border-light bg-surface px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
         <button type="button" onClick={() => (step === 0 ? onClose() : setStep(step - 1))}
-          className="inline-flex items-center gap-1.5 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base">
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base">
           <ChevronLeft className="h-4 w-4" /> {step === 0 ? 'Cancel' : 'Back'}
         </button>
         {step < STEPS.length - 1 ? (
           <button type="button" disabled={!canNext} onClick={() => setStep(step + 1)}
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:bg-[#00223f]">
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40 hover:bg-primary-hover">
             Next <ChevronRight className="h-4 w-4" />
           </button>
         ) : (
           <div className="flex items-center gap-2">
             {!isEdit && (
               <button type="button" disabled={saving} onClick={() => save(true)}
-                className="inline-flex items-center gap-1.5 rounded-2xl border border-primary bg-surface px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5 disabled:opacity-50">
+                className="inline-flex items-center gap-1.5 rounded-xl border border-primary bg-surface px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/5 disabled:opacity-50">
                 <UserPlus className="h-4 w-4" /> Save &amp; add another
               </button>
             )}
             <button type="button" disabled={saving} onClick={() => save(false)}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
               <Save className="h-4 w-4" /> {saving ? 'Saving…' : (isEdit ? 'Save Changes' : 'Save Devotee')}
             </button>
           </div>

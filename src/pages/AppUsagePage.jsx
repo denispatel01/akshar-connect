@@ -46,7 +46,7 @@ const timeAgo = (iso) => {
 function DetailModal({ title, rows, onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Activity className="h-4 w-4 text-[#FF862A]" /> {title}</h3>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -157,23 +157,23 @@ export default function AppUsagePage({ user }) {
         <>
           {/* Headline totals */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-2xl border border-border-light bg-surface p-3">
+            <div className="rounded-xl border border-border-light bg-surface p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted"><Users className="h-3.5 w-3.5 text-[#2563EB]" /> Members</div>
               <div className="mt-1 text-2xl font-black text-text-main">{users.length}</div>
               <div className="text-[11px] font-semibold text-text-muted">used the app</div>
             </div>
-            <div className="rounded-2xl border border-border-light bg-surface p-3">
+            <div className="rounded-xl border border-border-light bg-surface p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted"><Clock className="h-3.5 w-3.5 text-emerald-600" /> Active</div>
               <div className="mt-1 text-2xl font-black text-text-main">{activeThisWeek}</div>
               <div className="text-[11px] font-semibold text-text-muted">this week</div>
             </div>
             <button onClick={() => drillActions('Logins', ['login'])}
-              className="rounded-2xl border border-border-light bg-surface p-3 text-left transition-all hover:border-primary/40 active:scale-[0.98]">
+              className="rounded-xl border border-border-light bg-surface p-3 text-left transition-all hover:border-primary/40 active:scale-[0.98]">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted"><LogIn className="h-3.5 w-3.5 text-[#2563EB]" /> Logins</div>
               <div className="mt-1 text-2xl font-black text-text-main">{byAction.login || 0}</div>
               <div className="flex items-center gap-0.5 text-[11px] font-semibold text-primary">View who <ChevronRight className="h-3 w-3" /></div>
             </button>
-            <div className="rounded-2xl border border-border-light bg-surface p-3">
+            <div className="rounded-xl border border-border-light bg-surface p-3">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted"><Activity className="h-3.5 w-3.5 text-[#FF862A]" /> Events</div>
               <div className="mt-1 text-2xl font-black text-text-main">{rows.length}</div>
               <div className="text-[11px] font-semibold text-text-muted">{data.truncated ? `recent of ${data.total}` : 'total actions'}</div>
@@ -192,7 +192,7 @@ export default function AppUsagePage({ user }) {
               const Icon = m.icon;
               return (
                 <button key={m.key} onClick={() => drillActions(m.label, m.actions)} disabled={count === 0}
-                  className="flex items-center gap-3 rounded-2xl border border-border-light bg-surface p-3 text-left transition-all hover:border-primary/40 active:scale-[0.98] disabled:opacity-50 disabled:hover:border-border-light">
+                  className="flex items-center gap-3 rounded-xl border border-border-light bg-surface p-3 text-left transition-all hover:border-primary/40 active:scale-[0.98] disabled:opacity-50 disabled:hover:border-border-light">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: m.color }}><Icon className="h-5 w-5" /></span>
                   <div className="min-w-0 flex-1">
                     <div className="text-xl font-black leading-none text-text-main">{count}</div>
@@ -212,7 +212,7 @@ export default function AppUsagePage({ user }) {
               className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
             {q && <button onClick={() => setQ('')}><X className="h-4 w-4 text-text-muted" /></button>}
           </div>
-          <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+          <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
             {shownUsers.length === 0 && <p className="py-10 text-center text-sm text-text-muted">No members{q ? ' match your search' : ' yet'}.</p>}
             {shownUsers.map((u) => (
               <button key={u.key} onClick={() => drillMember(u)}

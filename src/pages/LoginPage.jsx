@@ -79,7 +79,7 @@ export default function LoginPage({ onLoginSuccess }) {
         </div>
 
         {/* Right Side Login Form Container */}
-        <div className="relative flex h-full flex-1 flex-col overflow-y-auto bg-surface">
+        <div className="relative flex h-full flex-1 flex-col overflow-y-auto bg-gradient-to-b from-[#FFF1E3] via-surface to-surface dark:from-orange-950/40">
           {/* Header Branding */}
           <div className="relative flex flex-shrink-0 flex-col items-center justify-center gap-2 px-4 pb-2 pt-6 sm:pt-8">
             <img
@@ -87,13 +87,13 @@ export default function LoginPage({ onLoginSuccess }) {
               alt="Akshar Connect — Connecting Devotees with Divinity"
               className="h-16 w-auto max-w-[240px] object-contain sm:h-20"
             />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted block text-center">
+            <span className="text-[11px] text-text-muted block text-center">
               Adajan Satsang Mandal
             </span>
           </div>
 
           {/* Mobile / tablet devotional banner (desktop uses the side hero instead) */}
-          <div className="relative mx-4 mt-2 flex-shrink-0 overflow-hidden rounded-3xl shadow-sm ring-1 ring-black/5 lg:hidden">
+          <div className="relative mx-4 mt-2 flex-shrink-0 overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5 lg:hidden">
             <img
               src={`${import.meta.env.BASE_URL}images/quote-rajipo.webp`}
               alt="Kariye aej kam jema Taro Rajipo"
@@ -104,49 +104,49 @@ export default function LoginPage({ onLoginSuccess }) {
 
           <div className="relative mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-6 sm:px-10">
             <div className="mb-5 text-center">
-              <h2 className="text-2xl font-bold text-text-main">Welcome Back</h2>
-              <p className="text-sm font-medium text-text-muted mt-1">Jai Swaminarayan 🙏</p>
+              <h2 className="text-[17px] font-semibold text-text-main">Welcome back</h2>
+              <p className="text-[12px] text-text-muted mt-0.5">Jai Swaminarayan 🙏 Sign in to continue</p>
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               {/* Mobile */}
-              <div className="rounded-2xl border border-border-light bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-[#003158]/10 transition-all">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">Mobile Number</label>
+              <div className="rounded-xl border border-border-light bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-all">
+                <label className="block text-[11px] text-text-muted mb-1">Mobile number</label>
                 <div className="flex items-center gap-3">
-                  <Phone className="h-5 w-5 text-text-muted" />
-                  <span className="text-sm font-bold text-text-main">+91</span>
+                  <Phone className="h-4 w-4 text-text-muted" />
+                  <span className="text-[12.5px] text-text-muted">+91</span>
                   <input type="text" inputMode="numeric" value={mobile} onChange={handleMobileChange}
                     placeholder="10-digit mobile number"
-                    className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:text-slate-300" />
+                    className="w-full bg-transparent text-[13px] font-medium text-text-main outline-none placeholder:text-slate-300" />
                 </div>
               </div>
 
               {/* PIN */}
               <div>
-                <span className="text-xs font-bold text-text-muted mb-2 block px-1">6-Digit PIN</span>
+                <span className="text-[11px] text-text-muted mb-1.5 block px-1">6-digit PIN</span>
                 <PinDigitInput length={6} value={pin} onChange={(val) => { setPin(val); setErrorMessage(''); }} onComplete={(val) => submitLogin(val)} masked={true} />
                 <p className="mt-2 px-1 text-[11px] text-text-muted">Devotees: your PIN is your date of birth as <span className="font-bold">DDMMYY</span> — e.g. 01-12-95 → <span className="font-bold">011295</span>.</p>
               </div>
 
               {errorMessage && (
-                <div className="flex items-center gap-2.5 rounded-2xl border border-red-100 bg-red-50 p-3 text-red-600">
+                <div className="flex items-center gap-2.5 rounded-xl border border-red-100 bg-red-50 p-3 text-red-600">
                   <AlertCircle className="h-4 w-4 flex-shrink-0" /><p className="text-xs font-semibold">{errorMessage}</p>
                 </div>
               )}
 
               <button type="submit" disabled={loading || !isPinValid}
-                className="w-full rounded-2xl bg-primary py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-[#00223f] active:scale-[0.99] disabled:opacity-50">
-                {loading ? 'Authenticating...' : 'Sign In →'}
+                className="w-full rounded-lg bg-primary py-2.5 text-[13px] font-semibold text-white transition-all hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50">
+                {loading ? 'Signing in…' : 'Sign in'}
               </button>
 
               {/* Help: forgot PIN / first time — the Mandal admin manages accounts,
                   so there is no self-service reset (no demo OTP). */}
               <button type="button" onClick={() => setShowHelp((v) => !v)}
-                className="w-full flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#FF862A] hover:underline pt-1">
+                className="w-full flex items-center justify-center gap-1.5 text-center text-[12px] font-medium text-primary hover:underline pt-1">
                 <HelpCircle className="h-3.5 w-3.5" /> Forgot PIN / Trouble signing in?
               </button>
               {showHelp && (
-                <div className="rounded-2xl border border-amber-100 bg-amber-50 p-3.5 text-[12px] leading-relaxed text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                <div className="rounded-xl border border-amber-100 bg-amber-50 p-3.5 text-[12px] leading-relaxed text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
                   <p className="font-bold mb-1">How to sign in</p>
                   <ul className="list-disc space-y-1 pl-4">
                     <li><b>Devotees:</b> PIN is your <b>date of birth</b> as DDMMYY (e.g. 01-12-95 → <b>011295</b>). If it doesn't work, ask your Mandal admin to check the date of birth on your record.</li>

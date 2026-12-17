@@ -216,7 +216,7 @@ export default function FamilyTagPage({ user }) {
 
       {/* Toast */}
       {toast && (
-        <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700 animate-slide-up">
+        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-700 animate-slide-up">
           <CheckSquare className="h-4 w-4 shrink-0" /> {toast}
         </div>
       )}
@@ -228,7 +228,7 @@ export default function FamilyTagPage({ user }) {
           <input
             type="text" value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search by name, area, mobile…"
-            className="w-full rounded-2xl border border-border-light bg-surface pl-10 pr-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary"
           />
           {search && (
             <button onClick={() => setSearch('')} className="absolute right-3.5 top-3 text-text-muted hover:text-text-main">
@@ -237,7 +237,7 @@ export default function FamilyTagPage({ user }) {
           )}
         </div>
         <button onClick={() => setShowFilters(s => !s)}
-          className={'flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold shrink-0 ' +
+          className={'flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold shrink-0 ' +
             (anyFilterActive ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-main hover:bg-bg-base')}>
           <Filter className="h-4 w-4" /> Filters{anyFilterActive ? ' (Active)' : ''}
         </button>
@@ -245,7 +245,7 @@ export default function FamilyTagPage({ user }) {
 
       {/* Filter panel */}
       {showFilters && (
-        <div className="rounded-2xl border border-border-light bg-surface shadow-sm p-4 space-y-4 animate-slide-up">
+        <div className="rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-4 animate-slide-up">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
             <select value={filterArea} onChange={e => setFilterArea(e.target.value)}
               className="rounded-xl border border-border-light bg-bg-base px-3 py-2 text-xs font-semibold text-text-main outline-none focus:border-primary">
@@ -307,7 +307,7 @@ export default function FamilyTagPage({ user }) {
       )}
 
       {/* Selection toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-light bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-light bg-surface px-4 py-3">
         <div className="flex items-center gap-3">
           <button onClick={allSelected ? clearAll : selectAll}
             className="flex items-center gap-2 text-sm font-bold text-primary hover:underline">
@@ -341,7 +341,7 @@ export default function FamilyTagPage({ user }) {
 
       {/* Bulk tag panel */}
       {panelOpen && (
-        <div className="rounded-2xl border border-primary/30 bg-surface shadow-lg p-5 space-y-5 animate-slide-up">
+        <div className="rounded-xl border border-primary/30 bg-surface shadow-lg p-5 space-y-5 animate-slide-up">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-bold text-text-main">Bulk Tag Operation</p>
@@ -389,7 +389,7 @@ export default function FamilyTagPage({ user }) {
           <button
             onClick={applyTags}
             disabled={saving || !hasChanges || selectedIds.size === 0}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-colors">
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-[12.5px] font-medium text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed shadow-md transition-colors">
             <Save className="h-4 w-4" />
             {saving ? 'Saving…' : `Apply to ${selectedIds.size} family head${selectedIds.size !== 1 ? 's' : ''}`}
           </button>
@@ -409,7 +409,7 @@ export default function FamilyTagPage({ user }) {
 
           return (
             <div key={d.id}
-              className={`rounded-2xl border transition-all ${selected ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border-light bg-surface'}`}>
+              className={`rounded-xl border transition-all ${selected ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border-light bg-surface'}`}>
 
               {/* Main row */}
               <div className="flex items-center gap-3 p-3.5 cursor-pointer" onClick={() => toggleId(d.id)}>
@@ -532,13 +532,13 @@ export default function FamilyTagPage({ user }) {
                       <button
                         onClick={() => saveIndividualTags(d)}
                         disabled={savingIndividual || !changed}
-                        className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-primary py-3 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                        className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-[12.5px] font-medium text-white hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
                         <Save className="h-4 w-4" />
                         {savingIndividual ? 'Saving…' : changed ? 'Save Changes' : 'No Changes'}
                       </button>
                       <button
                         onClick={() => discardDraft(d.id)}
-                        className="flex items-center justify-center h-12 w-12 rounded-2xl border border-border-light bg-bg-base text-text-muted hover:bg-border-light transition-colors">
+                        className="flex items-center justify-center h-12 w-12 rounded-xl border border-border-light bg-bg-base text-text-muted hover:bg-border-light transition-colors">
                         <X className="h-4 w-4" />
                       </button>
                     </div>

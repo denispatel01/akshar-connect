@@ -105,15 +105,15 @@
 }
 
 .pin-digit {
-  width: 44px;
-  height: 52px;
+  width: 42px;
+  height: 44px;
   text-align: center;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #26303B;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1F2328;
   background-color: #FFFFFF;
-  border: 1.5px solid #F0E0D0;
-  border-radius: 1rem;
+  border: 1px solid #E6E8EB;
+  border-radius: 0.6rem;
   transition: all 0.2s ease;
 }
 /* Mask PIN digits instantly as dots — avoids the mobile "reveal last character"
@@ -125,8 +125,8 @@
 
 .pin-digit:focus {
   outline: none;
-  border-color: #FF862A;
-  box-shadow: 0 0 0 3px rgba(255, 134, 42, 0.18);
+  border-color: #E8711A;
+  box-shadow: 0 0 0 3px rgba(232, 113, 26, 0.15);
 }
 
 /* Responsive pin digits for narrow screens */

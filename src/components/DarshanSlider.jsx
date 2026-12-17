@@ -23,7 +23,7 @@ export default function DarshanSlider() {
   }, [paused, n]);
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-4 sm:p-5 shadow-xs">
+    <div className="rounded-xl border border-border-light bg-surface p-4 sm:p-5 shadow-xs">
       <div className="flex items-center justify-between mb-3 gap-2">
         <h2 className="text-base font-bold text-text-main flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-[#FF862A]" /> Darshan
@@ -32,7 +32,7 @@ export default function DarshanSlider() {
       </div>
 
       <div
-        className="group relative overflow-hidden rounded-2xl bg-[#001a33] aspect-[16/10] sm:aspect-[16/9]"
+        className="group relative overflow-hidden rounded-xl bg-[#001a33] aspect-[16/10] sm:aspect-[16/9]"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={(e) => { startX.current = e.touches[0].clientX; setPaused(true); }}

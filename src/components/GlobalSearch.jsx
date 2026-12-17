@@ -137,7 +137,7 @@ export default function GlobalSearch({ open, onClose, onOpenDevotee, onNavigate,
 
   return createPortal(
     <div className="fixed inset-0 z-[130] flex flex-col bg-black/50 backdrop-blur-sm" onClick={onClose}>
-      <div className="mx-auto mt-0 flex w-full max-w-xl flex-col overflow-hidden bg-surface shadow-2xl sm:mt-16 sm:rounded-3xl" style={{ maxHeight: '100vh' }} onClick={(e) => e.stopPropagation()}>
+      <div className="mx-auto mt-0 flex w-full max-w-xl flex-col overflow-hidden bg-surface shadow-2xl sm:mt-16 sm:rounded-xl" style={{ maxHeight: '100vh' }} onClick={(e) => e.stopPropagation()}>
         {/* Search bar */}
         <div className="flex items-center gap-2 border-b border-border-light px-4 py-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
           <Search className="h-5 w-5 shrink-0 text-text-muted" />

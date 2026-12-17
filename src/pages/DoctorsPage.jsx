@@ -98,7 +98,7 @@ export default function DoctorsPage({ user }) {
       )}
 
       {/* Emergency quick-dial */}
-      <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900 dark:bg-rose-950/30">
+      <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-3 dark:border-rose-900 dark:bg-rose-950/30">
         <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300"><Siren className="h-4 w-4" /> Emergency</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {EMERGENCY.map(e => (
@@ -115,7 +115,7 @@ export default function DoctorsPage({ user }) {
         <div className="relative">
           <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search doctor, specialty, area…"
-            className="w-full rounded-2xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+            className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           {q && <button onClick={() => setQ('')} className="absolute right-2.5 top-2 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base"><X className="h-4 w-4" /></button>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ export default function DoctorsPage({ user }) {
 
       <div className="space-y-2.5">
         {list.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center">
+          <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
             <Stethoscope className="mx-auto mb-2 h-10 w-10 text-text-muted" />
             <p className="font-bold text-text-main">No doctors{all.length ? ' match your filter' : ' yet'}</p>
             {canEdit && !all.length && <p className="mt-1 text-sm text-text-muted">Tap “Add” to add a doctor.</p>}
@@ -153,7 +153,7 @@ export default function DoctorsPage({ user }) {
         {list.map(d => {
           const fav = doctorService.isFav(d.id);
           return (
-            <div key={d.id} className="rounded-2xl border border-border-light bg-surface p-4">
+            <div key={d.id} className="rounded-xl border border-border-light bg-surface p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -196,7 +196,7 @@ function DoctorEditor({ form, setForm, areas, specialties, onSave, onCancel, isN
   const rmMobile = (i) => setForm(f => ({ ...f, mobiles: f.mobiles.filter((_, j) => j !== i) }));
   const inputCls = 'mt-1 w-full rounded-xl border border-border-light bg-surface px-3 py-2 text-sm text-text-main outline-none focus:border-primary';
   return (
-    <div className="rounded-2xl border border-primary/40 bg-surface p-4 shadow-sm space-y-3">
+    <div className="rounded-xl border border-primary/40 bg-surface p-4 shadow-sm space-y-3">
       <datalist id="doc-spec">{specialties.map(s => <option key={s} value={s} />)}</datalist>
       <datalist id="doc-area">{areas.map(a => <option key={a} value={a} />)}</datalist>
       <div className="flex items-center justify-between">

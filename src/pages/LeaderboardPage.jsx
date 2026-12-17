@@ -255,7 +255,7 @@ function BoardModal({ board, onClose, onSaved, user }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-surface p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-xl bg-surface p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-black text-text-main">{isEdit ? 'Edit leaderboard' : 'New leaderboard'}</h3>
           <button onClick={onClose} className="rounded-full p-1 text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -568,7 +568,7 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:max-w-lg sm:rounded-2xl"
+      <div className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:max-w-lg sm:rounded-xl"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} onClick={(e) => e.stopPropagation()}>
         {/* header */}
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
@@ -588,7 +588,7 @@ function LogBatchModal({ board, entries, onClose, onCommitted, user }) {
           </div>
 
           {/* add-line builder */}
-          <div className="rounded-2xl border border-primary/30 bg-primary/5 p-3">
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
             <p className="mb-2 text-xs font-black text-primary">Add a challan line</p>
             <div className="space-y-2">
               {/* Tap a leader (stays selected), type the amount, Add. Far faster than a
@@ -703,7 +703,7 @@ function HistoryPanel({ boardId, board, canEdit, onChanged }) {
 
   if (!logs.length) {
     return (
-      <div className="mt-3 rounded-2xl border border-dashed border-border-light py-10 text-center">
+      <div className="mt-3 rounded-xl border border-dashed border-border-light py-10 text-center">
         <History className="mx-auto h-8 w-8 text-text-muted/40" />
         <p className="mt-2 text-sm font-bold text-text-main">No seva logged yet</p>
         <p className="mt-1 text-xs text-text-muted">Use “Add seva” to log the day's challans — the history builds here.</p>
@@ -714,7 +714,7 @@ function HistoryPanel({ boardId, board, canEdit, onChanged }) {
   return (
     <div className="mt-3 space-y-3">
       {byDay.map((day) => (
-        <div key={day.date} className="overflow-hidden rounded-2xl border border-border-light">
+        <div key={day.date} className="overflow-hidden rounded-xl border border-border-light">
           <div className="flex items-center justify-between bg-bg-base px-3 py-2">
             <span className="flex items-center gap-1.5 text-sm font-black text-text-main"><CalendarDays className="h-4 w-4 text-primary" /> {dayLabel_(day.date)}</span>
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary">+{fmt(day.total)} {unit}</span>
@@ -775,7 +775,7 @@ export default function LeaderboardPage({ user }) {
       <p className="mb-5 text-xs font-semibold text-text-muted">Adajan Mandal · progress board for every seva</p>
 
       {boards.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border-light py-14 text-center">
+        <div className="rounded-xl border border-dashed border-border-light py-14 text-center">
           <Trophy className="mx-auto h-10 w-10 text-text-muted/40" />
           <p className="mt-3 font-bold text-text-main">No leaderboards yet</p>
           <p className="mt-1 text-xs text-text-muted">{canEdit ? 'Tap “New” to create one — the 17 leaders are added for you.' : 'Nothing to show yet.'}</p>
@@ -786,7 +786,7 @@ export default function LeaderboardPage({ user }) {
             const t = boardTotals(leaderboardService.entriesFor(b.id));
             return (
               <button key={b.id} onClick={() => setOpenId(b.id)}
-                className="group overflow-hidden rounded-2xl border border-border-light bg-surface text-left transition-shadow hover:shadow-md">
+                className="group overflow-hidden rounded-xl border border-border-light bg-surface text-left transition-shadow hover:shadow-md">
                 <div className="bg-gradient-to-b from-green-800 to-green-700 px-4 py-3 text-white">
                   <div className="text-sm font-black leading-snug">🌸 {b.title}</div>
                   {b.subtitle && <div className="mt-0.5 line-clamp-1 text-[11px] font-semibold text-green-100">{b.subtitle}</div>}

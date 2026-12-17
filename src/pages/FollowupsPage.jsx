@@ -112,7 +112,7 @@ function ReminderModal({ event, who, audience, karyakartaMobileFor, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><PhoneCall className="h-4 w-4 text-[#FF862A]" /> Push reminder to {who}</h3>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -121,14 +121,14 @@ function ReminderModal({ event, who, audience, karyakartaMobileFor, onClose }) {
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Title</label>
             <input value={title} onChange={e => setTitle(e.target.value)}
-              className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Message</label>
             <AutoTextarea value={body} onChange={e => setBody(e.target.value)} minRows={3}
-              className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
           </div>
-          <div className="rounded-2xl border border-border-light bg-bg-base px-3 py-2">
+          <div className="rounded-xl border border-border-light bg-bg-base px-3 py-2">
             <p className="text-[11px] font-black uppercase tracking-wide text-text-muted">{recipients.length} recipient{recipients.length === 1 ? '' : 's'}</p>
             <p className="mt-1 text-[12px] text-text-main/90 line-clamp-3">{recipients.map(r => r.name).join(', ') || 'None with a mobile number'}</p>
           </div>
@@ -473,7 +473,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
   // ---------------- EVENT LIST VIEW ----------------
   // Transient success toast shown after creating / editing an event (#63).
   const eventToast = eventMsg ? (
-    <div className="fixed left-1/2 top-4 z-[70] -translate-x-1/2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xl animate-[fadeIn_0.2s_ease-out]">
+    <div className="fixed left-1/2 top-4 z-[70] -translate-x-1/2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xl animate-[fadeIn_0.2s_ease-out]">
       {eventMsg}
     </div>
   ) : null;
@@ -488,7 +488,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
           {canManage && (
             <button
               onClick={openNewEvent}
-              className="flex shrink-0 items-center gap-2 rounded-2xl bg-[#FF862A] px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:bg-[#e06f19] active:scale-95"
+              className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white transition-all hover:bg-primary-hover active:scale-95"
             >
               <Plus className="h-4 w-4" /> New Event
             </button>
@@ -496,7 +496,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
         </div>
 
         {events.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-[#CBD8E6] bg-surface p-10 text-center">
+          <div className="rounded-xl border border-dashed border-[#CBD8E6] bg-surface p-10 text-center">
             <CalendarCheck className="mx-auto h-8 w-8 text-text-muted" />
             <p className="mt-2 text-sm font-semibold text-text-main">No events yet</p>
             <p className="text-xs text-slate-400">Use “+ New Event” to create a Sabha — it becomes an event here.</p>
@@ -508,7 +508,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
             const done = dataService.getFollowupsForEvent(ev.id).filter(contacted).length;
             return (
               <div key={ev.id} id={`event-card-${ev.id}`}
-                className={`rounded-3xl border bg-surface p-6 shadow-xs transition-all hover:border-primary hover:shadow-md ${highlightEventId === ev.id ? 'border-primary ring-4 ring-primary/30 animate-[fadeIn_0.3s_ease-out]' : 'border-border-light'}`}>
+                className={`rounded-xl border bg-surface p-6 shadow-xs transition-all hover:border-primary hover:shadow-md ${highlightEventId === ev.id ? 'border-primary ring-4 ring-primary/30 animate-[fadeIn_0.3s_ease-out]' : 'border-border-light'}`}>
                 <div className="flex items-center justify-between mb-3">
                   <span className="rounded-full bg-[#EAF0F7] px-3 py-1 text-[11px] font-bold text-[#1F3A5F]">{ev.type || 'Sabha'}</span>
                   <div className="flex items-center gap-2">
@@ -554,37 +554,37 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Title *</label>
                   <input required value={eventForm.title} onChange={e => setEventForm(f => ({ ...f, title: e.target.value }))}
                     placeholder="e.g. Weekly Satsang Sabha"
-                    className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                    className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Date</label>
                     <input type="date" value={eventForm.date} onChange={e => setEventForm(f => ({ ...f, date: e.target.value }))}
-                      className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                      className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Time</label>
                     <input value={eventForm.time} onChange={e => setEventForm(f => ({ ...f, time: e.target.value }))}
                       placeholder="06:00 PM"
-                      className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                      className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
                   </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Venue</label>
                   <input value={eventForm.venue} onChange={e => setEventForm(f => ({ ...f, venue: e.target.value }))}
                     placeholder="e.g. Mandir Hall"
-                    className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                    className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Type</label>
                   <select value={eventForm.type} onChange={e => setEventForm(f => ({ ...f, type: e.target.value }))}
-                    className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary">
+                    className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary">
                     {EVENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 {/* Family-wise drives (e.g. Annakutt Seva) are tracked per household,
                     so the drive opens showing one card per family head. */}
-                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border-light bg-surface px-4 py-3">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border-light bg-surface px-4 py-3">
                   <input type="checkbox" checked={!!eventForm.familyWise}
                     onChange={e => setEventForm(f => ({ ...f, familyWise: e.target.checked }))}
                     className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#FF862A]" />
@@ -625,7 +625,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Description <span className="normal-case text-slate-400">(optional)</span></label>
                   <AutoTextarea value={eventForm.description} onChange={e => setEventForm(f => ({ ...f, description: e.target.value }))}
                     minRows={2} placeholder="Notes about this event…"
-                    className="w-full rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                    className="w-full rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-text-muted">Devotee tags <span className="normal-case text-slate-400">(optional)</span></label>
@@ -655,11 +655,11 @@ export default function FollowupsPage({ user, openEventId = null }) {
               </div>
               <div className="shrink-0 border-t border-border-light bg-surface px-4 sm:px-6 py-3 flex items-center justify-end gap-2">
                 <button type="button" onClick={() => { setShowEventModal(false); setEditingEventId(null); }}
-                  className="rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">
+                  className="rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">
                   Cancel
                 </button>
                 <button type="submit"
-                  className="rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00264a] active:scale-95">
+                  className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00264a] active:scale-95">
                   {editingEventId ? 'Save Changes' : 'Create Event'}
                 </button>
               </div>
@@ -836,7 +836,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {chips.map(c => (
           <button key={c.label} onClick={() => applyChip(c.apply)}
-            className={`rounded-2xl border px-3 py-2 text-center shadow-xs transition-all active:scale-95 ${c.active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
+            className={`rounded-xl border px-3 py-2 text-center shadow-xs transition-all active:scale-95 ${c.active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
             <p className={`text-xl font-extrabold ${c.cls}`}>{c.value}</p>
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">{c.label}</p>
           </button>
@@ -846,12 +846,12 @@ export default function FollowupsPage({ user, openEventId = null }) {
       {/* Reminder bar — send a push to the devotees currently listed, or to their
           karyakartas, nudging them about this event. Staff only. */}
       {canManage && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5">
           <span className="text-xs font-bold text-text-muted">
             Send push reminder{outcomeFilter ? ` · ${outcomeFilter}` : viewFilter === 'sevaPending' ? ' · seva pending' : viewFilter !== 'all' ? ` · ${viewFilter}` : ''}:
           </span>
           <button onClick={() => setReminder({ who: 'devotees' })}
-            className="flex items-center gap-1.5 rounded-xl bg-[#FF862A] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#e06f19] active:scale-95">
+            className="flex items-center gap-1.5 rounded-xl bg-[#FF862A] px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-hover active:scale-95">
             <PhoneCall className="h-3.5 w-3.5" /> To devotees ({audience.length})
           </button>
           <button onClick={() => setReminder({ who: 'karyakartas' })}
@@ -899,7 +899,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, DOB or mobile…"
-              className="w-full rounded-2xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+              className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-10 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
             {search && (
               <button type="button" onClick={() => setSearch('')} title="Clear search"
                 className="absolute right-2.5 top-2 grid h-7 w-7 place-items-center rounded-full text-text-muted hover:bg-bg-base hover:text-text-main">
@@ -909,7 +909,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2">
             <select value={sortBy} onChange={e => setSortBy(e.target.value)} title="Sort"
-              className={`col-span-2 sm:col-auto w-full sm:w-auto min-w-0 truncate rounded-2xl border px-3 py-2.5 text-sm font-bold outline-none ${sortBy ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
+              className={`col-span-2 sm:col-auto w-full sm:w-auto min-w-0 truncate rounded-xl border px-3 py-2.5 text-sm font-bold outline-none ${sortBy ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
               <option value="">Sort: Name (A–Z)</option>
               <option value="joinedDesc">Recently joined</option>
               <option value="joinedAsc">Oldest joined</option>
@@ -918,17 +918,17 @@ export default function FollowupsPage({ user, openEventId = null }) {
             </select>
             <button onClick={() => setHeadsOnly(v => !v)}
               title="Show only family heads (primary members)"
-              className={`col-span-2 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ${headsOnly ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-muted'}`}>
+              className={`col-span-2 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ${headsOnly ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface text-text-muted'}`}>
               <UserRound className="h-4 w-4" /> Family heads
             </button>
             <button onClick={() => setShowTagPanel(v => !v)}
-              className={`col-span-2 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-bold ${selectedTags.length ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
+              className={`col-span-2 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ${selectedTags.length ? 'border-primary bg-[#EAF0F7] text-text-main' : 'border-border-light bg-surface text-text-muted'}`}>
               <Filter className="h-4 w-4" /> Tags{selectedTags.length ? ` (${selectedTags.length})` : ''}
             </button>
             {/* Segmented filter takes its own full-width row on mobile with equal-width
                 buttons so "Contacted" never clips off the screen edge. */}
             {/* Layer 1 — contact status */}
-            <div className="col-span-2 sm:col-auto flex w-full sm:w-auto overflow-hidden rounded-2xl border border-border-light">
+            <div className="col-span-2 sm:col-auto flex w-full sm:w-auto overflow-hidden rounded-xl border border-border-light">
               {[['all', 'All'], ['pending', 'Pending'], ['contacted', 'Contacted']].map(([v, label]) => (
                 <button key={v} onClick={() => setViewFilter(v)}
                   className={`flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2.5 text-sm font-bold transition-colors ${viewFilter === v ? (v === 'contacted' ? 'bg-emerald-500 text-white' : v === 'pending' ? 'bg-[#FF862A] text-white' : 'bg-primary text-white') : 'bg-surface text-text-muted'}`}>
@@ -938,7 +938,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
             </div>
             {/* Layer 2 — seva received / not received (seva drives only) */}
             {sevaReceivedOutcome && (
-              <div className="col-span-2 sm:col-auto flex w-full sm:w-auto overflow-hidden rounded-2xl border border-border-light">
+              <div className="col-span-2 sm:col-auto flex w-full sm:w-auto overflow-hidden rounded-xl border border-border-light">
                 {[['', 'Seva: All'], ['received', `Received (${summary.sevaReceived})`], ['notReceived', `Not received (${summary.sevaNotReceived})`]].map(([v, label]) => (
                   <button key={v || 'all'} onClick={() => setSevaLayer(v)}
                     className={`flex-1 sm:flex-none px-2.5 sm:px-3.5 py-2.5 text-xs sm:text-sm font-bold transition-colors ${sevaLayer === v ? (v === 'received' ? 'bg-emerald-600 text-white' : v === 'notReceived' ? 'bg-orange-500 text-white' : 'bg-primary text-white') : 'bg-surface text-text-muted'}`}>
@@ -949,19 +949,19 @@ export default function FollowupsPage({ user, openEventId = null }) {
             )}
             <button onClick={exportListPdf} disabled={pdfBusy}
               title="Download the listed devotees (name, mobile, address) as PDF"
-              className="col-span-1 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl border border-rose-500 bg-rose-500 px-4 py-2.5 text-sm font-bold text-white active:scale-95 disabled:opacity-60">
+              className="col-span-1 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-rose-500 bg-rose-500 px-4 py-2.5 text-sm font-bold text-white active:scale-95 disabled:opacity-60">
               <Download className="h-4 w-4" /> {pdfBusy ? '…' : 'PDF'}
             </button>
             <button onClick={exportListExcel} disabled={xlsxBusy}
               title="Download the listed devotees (name, mobile, address) as Excel"
-              className="col-span-1 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-2xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white active:scale-95 disabled:opacity-60">
+              className="col-span-1 sm:col-auto w-full sm:w-auto flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white active:scale-95 disabled:opacity-60">
               <Download className="h-4 w-4" /> {xlsxBusy ? '…' : 'Excel'}
             </button>
           </div>
         </div>
 
         {showTagPanel && (
-          <div className="rounded-2xl border border-border-light bg-surface p-4 space-y-3 max-h-[40vh] overflow-y-auto">
+          <div className="rounded-xl border border-border-light bg-surface p-4 space-y-3 max-h-[40vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-text-main">Filter devotees by tag — showing devotees with ANY selected tag</p>
               {selectedTags.some(k => !lockedEventTags.includes(k)) && (
@@ -1014,18 +1014,18 @@ export default function FollowupsPage({ user, openEventId = null }) {
           tagged). One tap opens a searchable picker. */}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button onClick={() => { setAddPick(true); setAddQuery(''); }}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-primary/50 bg-primary/5 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/10 active:scale-[0.99]">
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 bg-primary/5 px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary/10 active:scale-[0.99]">
           <Plus className="h-4 w-4" /> Add a devotee to this drive
         </button>
         <button onClick={() => { setExtForm({ name: '', mobile: '', karyakarta: karyakarta || '', outcome: '' }); setExtErr(''); }}
           title="Add someone who is not in the app (e.g. a guest or child) — only for this drive"
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-violet-400/60 bg-violet-50 px-4 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-100 active:scale-[0.99]">
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-violet-400/60 bg-violet-50 px-4 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-100 active:scale-[0.99]">
           <UserRound className="h-4 w-4" /> Add external person
         </button>
       </div>
       {extForm && createPortal(
         <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setExtForm(null)}>
-          <div className="w-full max-w-md overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+          <div className="w-full max-w-md overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
               <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><UserRound className="h-4 w-4 text-violet-600" /> Add external person</h3>
               <button onClick={() => setExtForm(null)} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -1035,29 +1035,29 @@ export default function FollowupsPage({ user, openEventId = null }) {
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-muted">Name *</label>
                 <input autoFocus value={extForm.name} onChange={e => { setExtForm(f => ({ ...f, name: e.target.value })); setExtErr(''); }} placeholder="Ritaben Anilbhai Dumaliya"
-                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-muted">Mobile</label>
                 <input value={extForm.mobile} inputMode="numeric" onChange={e => { setExtForm(f => ({ ...f, mobile: e.target.value })); setExtErr(''); }} placeholder="9876543210"
-                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-muted">Karyakarta</label>
                 <input value={extForm.karyakarta} list="followup-karyakarta-list" onChange={e => setExtForm(f => ({ ...f, karyakarta: e.target.value }))} placeholder="Prerak Madanlal Ariwala"
-                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-text-muted">Outcome</label>
                 <select value={extForm.outcome} onChange={e => setExtForm(f => ({ ...f, outcome: e.target.value }))}
-                  className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary">
+                  className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary">
                   <option value="">No response yet</option>
                   {eventOutcomes.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
               {extErr && <p className="text-xs font-semibold text-red-600">{extErr}</p>}
               <button onClick={addExternal}
-                className="w-full rounded-2xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-700 active:scale-[0.99]">
+                className="w-full rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-700 active:scale-[0.99]">
                 Add to drive
               </button>
             </div>
@@ -1067,7 +1067,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
       )}
       {addPick && createPortal(
         <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setAddPick(false)}>
-          <div className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+          <div className="flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
               <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Plus className="h-4 w-4 text-[#FF862A]" /> Add devotee to drive</h3>
               <button onClick={() => setAddPick(false)} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -1076,7 +1076,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
               <div className="relative">
                 <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
                 <input autoFocus value={addQuery} onChange={e => setAddQuery(e.target.value)} placeholder="Search name, DOB or mobile…"
-                  className="w-full rounded-2xl border border-border-light bg-surface pl-10 pr-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border-light bg-surface pl-10 pr-3 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -1126,7 +1126,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
           const coveredBy = contacted(f) && doneBy && assigned && doneBy.toLowerCase() !== assigned.toLowerCase();
           const expanded = !collapsedCards.has(d.id);
           return (
-            <div key={d.id} className="rounded-2xl border border-border-light bg-surface p-3 shadow-xs">
+            <div key={d.id} className="rounded-xl border border-border-light bg-surface p-3 shadow-xs">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 {/* identity — tap to collapse/expand this card */}
                 <div className="min-w-0 flex-1 cursor-pointer" onClick={() => toggleCard(d.id)}>
@@ -1327,7 +1327,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
                 const list = groups.get(area);
                 const collapsed = collapsedAreas.has(area);
                 return (
-                  <div key={area} className="overflow-hidden rounded-2xl border border-border-light bg-bg-base">
+                  <div key={area} className="overflow-hidden rounded-xl border border-border-light bg-bg-base">
                     <button onClick={() => toggleArea(area)}
                       className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-surface">
                       <span className="flex items-center gap-2 text-sm font-black text-text-main">

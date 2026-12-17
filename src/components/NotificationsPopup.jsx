@@ -179,7 +179,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   <div key={a.id}
                     onClick={route ? () => go(route.page, route.options) : undefined}
                     role={route ? 'button' : undefined} tabIndex={route ? 0 : undefined}
-                    className={`rounded-2xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3 py-2.5 ${route ? 'cursor-pointer transition-colors hover:bg-amber-100 dark:hover:bg-amber-500/20' : ''}`}>
+                    className={`rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3 py-2.5 ${route ? 'cursor-pointer transition-colors hover:bg-amber-100 dark:hover:bg-amber-500/20' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-bold text-text-main">{a.title}</p>
                       <span className="shrink-0 text-[10px] font-bold text-text-muted">{fmtWhen(a.createdOn)}</span>
@@ -210,7 +210,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
                   return (
                     <div key={d.id} role="button" tabIndex={0}
                       onClick={() => go('devotees', { openDevoteeId: d.id })}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10 px-3 py-2.5 transition-colors hover:bg-rose-100 dark:hover:bg-rose-500/20">
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-500/30 dark:bg-rose-500/10 px-3 py-2.5 transition-colors hover:bg-rose-100 dark:hover:bg-rose-500/20">
                       <span className="text-sm font-bold text-text-main truncate">{shortName(d)}</span>
                       {wa && (
                         <a href={wa} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
@@ -287,7 +287,7 @@ export default function NotificationsPopup({ user, onNavigate }) {
         </div>
 
         <div className="border-t border-border-light p-3">
-          <button onClick={close} className="w-full rounded-2xl bg-primary py-2.5 text-sm font-bold text-white hover:bg-[#00223f]">
+          <button onClick={close} className="w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-white hover:bg-primary-hover">
             Close
           </button>
         </div>

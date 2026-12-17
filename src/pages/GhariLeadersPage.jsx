@@ -438,7 +438,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
           const accent = accentFor(g.leader.id);
           const isCollapsed = collapsed[g.leader.id];
           return (
-            <section key={g.leader.id || 'none'} className="rounded-2xl border border-border-light bg-surface overflow-hidden">
+            <section key={g.leader.id || 'none'} className="rounded-xl border border-border-light bg-surface overflow-hidden">
               {/* Leader header */}
               <button onClick={() => setCollapsed((c) => ({ ...c, [g.leader.id]: !c[g.leader.id] }))}
                 className="w-full flex items-center gap-3 p-3 text-left hover:bg-surface-hover"
@@ -498,7 +498,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
       {/* Transfer action bar (sticky above the app's bottom nav) */}
       {canWrite && selCount > 0 && (
         <div className="fixed left-0 right-0 bottom-16 z-30 px-3 sm:px-6">
-          <div className="mx-auto max-w-[1600px] rounded-2xl border border-border-light bg-surface shadow-lg p-2.5 flex items-center gap-2">
+          <div className="mx-auto max-w-[1600px] rounded-xl border border-border-light bg-surface shadow-lg p-2.5 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-text-main shrink-0">
               <ArrowRightLeft className="h-4 w-4 text-primary" />
               {selCount} selected
@@ -540,7 +540,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
 
       {summaryUrl && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={closeSummary}>
-          <div className="w-full max-w-lg bg-surface rounded-2xl shadow-2xl flex flex-col max-h-[92vh]" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-lg bg-surface rounded-xl shadow-2xl flex flex-col max-h-[92vh]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-3 border-b border-border-light">
               <span className="font-semibold text-text-main">Summary · {summaryStamp}</span>
               <button onClick={closeSummary} aria-label="Close"
@@ -622,7 +622,7 @@ function AssignScreen({ order, startIndex, buyers, leaders, onAssign, onExit }) 
       </div>
 
       {/* Buyer card */}
-      <div className="rounded-2xl border border-border-light bg-surface p-4 mb-4">
+      <div className="rounded-xl border border-border-light bg-surface p-4 mb-4">
         <div className="text-xs text-text-muted mb-1">Buyer {i + 1} of {total}</div>
         {buyer ? (
           <>
@@ -712,7 +712,7 @@ function BuyerModal({ buyer, leaders, actor, onClose, onSaved }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto"
+      <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light sticky top-0 bg-surface">
           <h2 className="font-semibold text-text-main">{isNew ? 'Add buyer' : 'Edit buyer'}</h2>
@@ -805,7 +805,7 @@ function SplitModal({ buyer, leaders, actor, onClose, onSaved }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-lg bg-surface rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full sm:max-w-lg bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light sticky top-0 bg-surface">
           <div className="min-w-0">
             <h2 className="font-semibold text-text-main truncate">Split {buyer.buyer}</h2>
@@ -903,7 +903,7 @@ function TargetsModal({ leaders, groups, actor, onClose, onSaved }) {
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={onClose}>
-      <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full sm:max-w-md bg-surface rounded-t-3xl sm:rounded-xl shadow-2xl max-h-[92vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border-light">
           <div>
             <h2 className="font-semibold text-text-main">Leader targets (kg)</h2>

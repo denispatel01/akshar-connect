@@ -102,7 +102,7 @@ export default function AdminPage({ user, onViewAs }) {
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
           {[['announcements', '📣 Announcements'], ['users', '👥 Users'], ['areas', '🗺️ Areas'], ['notifications', '🔔 Notifications'], ['system', '🗄️ System']].map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)}
-              className={`shrink-0 rounded-2xl px-4 py-2 text-sm font-bold transition-colors ${tab === k ? 'bg-primary text-white shadow-md' : 'border border-border-light bg-surface text-text-muted hover:text-text-main'}`}>
+              className={`shrink-0 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${tab === k ? 'bg-primary text-white shadow-md' : 'border border-border-light bg-surface text-text-muted hover:text-text-main'}`}>
               {label}
             </button>
           ))}
@@ -119,7 +119,7 @@ export default function AdminPage({ user, onViewAs }) {
 
       {/* USERS TAB */}
       {isAdmin && tab === 'users' && (
-        <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+        <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
             <UserPlus className="h-4 w-4 text-[#FF862A]" /> 👥 User Management
           </div>
@@ -130,7 +130,7 @@ export default function AdminPage({ user, onViewAs }) {
                 type="text" value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Full name" required
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
               />
             </div>
             <div>
@@ -139,7 +139,7 @@ export default function AdminPage({ user, onViewAs }) {
                 type="tel" inputMode="numeric" maxLength={10} value={form.mobile}
                 onChange={(e) => setForm({ ...form, mobile: e.target.value.replace(/\D/g, '') })}
                 placeholder="10-digit mobile" required disabled={!!editingMobile}
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A] disabled:opacity-60"
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A] disabled:opacity-60"
               />
             </div>
             <div>
@@ -148,7 +148,7 @@ export default function AdminPage({ user, onViewAs }) {
                 type="text" inputMode="numeric" maxLength={6} value={form.pin}
                 onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, '') })}
                 placeholder={editingMobile ? 'Leave blank to keep' : '6-digit PIN'} required={!editingMobile}
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
               />
             </div>
             <div>
@@ -157,7 +157,7 @@ export default function AdminPage({ user, onViewAs }) {
                 type="text" value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder={editingMobile ? 'Leave blank to keep' : 'Optional password for login'}
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
               />
             </div>
             <div>
@@ -165,7 +165,7 @@ export default function AdminPage({ user, onViewAs }) {
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]"
               >
                 <option value="Admin">Admin</option>
                 <option value="Sevak">Sevak</option>
@@ -178,7 +178,7 @@ export default function AdminPage({ user, onViewAs }) {
               <div>
                 <label className="text-xs font-bold text-slate-500 block mb-1">🧩 Module Access</label>
                 <button type="button" onClick={() => setForm({ ...form, ghari: !form.ghari })}
-                  className={`flex w-full items-center justify-between rounded-2xl border px-4 py-2.5 text-sm font-bold transition-colors ${form.ghari ? 'border-[#FF862A] bg-[#FF862A]/10 text-[#E56F18]' : 'border-border-light bg-bg-base text-text-muted'}`}>
+                  className={`flex w-full items-center justify-between rounded-xl border px-4 py-2.5 text-sm font-bold transition-colors ${form.ghari ? 'border-[#FF862A] bg-[#FF862A]/10 text-[#E56F18]' : 'border-border-light bg-bg-base text-text-muted'}`}>
                   <span className="flex items-center gap-2">🪔 Ghari Seva <span className="text-[10px] font-semibold opacity-70">— can add &amp; edit orders</span></span>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-black ${form.ghari ? 'bg-[#FF862A] text-white' : 'bg-slate-200 text-slate-600'}`}>{form.ghari ? 'Can add/edit' : 'Delivery only'}</span>
                 </button>
@@ -186,12 +186,12 @@ export default function AdminPage({ user, onViewAs }) {
             )}
             <div className="flex flex-wrap items-center gap-3">
               <button type="submit"
-                className="flex items-center gap-2 rounded-2xl bg-[#FF862A] px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#e5741f]">
+                className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-[#e5741f]">
                 <UserPlus className="h-4 w-4" /> {editingMobile ? 'Save Changes' : 'Add User'}
               </button>
               {editingMobile && (
                 <button type="button" onClick={() => { setForm(emptyForm); setEditingMobile(null); setFormErr(''); setFormMsg(''); }}
-                  className="rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">
+                  className="rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-bold text-text-muted hover:text-text-main">
                   Cancel
                 </button>
               )}
@@ -219,7 +219,7 @@ export default function AdminPage({ user, onViewAs }) {
 
       {/* SYSTEM TAB — activity push watch */}
       {isAdmin && tab === 'system' && (
-        <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+        <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
           <div className="mb-3 flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
             <Bell className="h-4 w-4 text-[#FF862A]" /> 🔔 Activity Alerts
           </div>
@@ -246,7 +246,7 @@ export default function AdminPage({ user, onViewAs }) {
 
       {/* SYSTEM TAB — Drive backup */}
       {isAdmin && tab === 'system' && (
-        <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+        <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
           <div className="mb-3 flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
             <Database className="h-4 w-4 text-[#FF862A]" /> 💾 Backup &amp; Archive
           </div>
@@ -256,7 +256,7 @@ export default function AdminPage({ user, onViewAs }) {
               <p className="text-[11px] text-text-muted mt-0.5">Saves a dated copy of every tab to <b>akshar-connect/backups</b> (keeps the latest 30, older ones auto-removed). A daily copy runs automatically at 1&nbsp;AM.</p>
             </div>
             <button onClick={doBackup} disabled={backupBusy}
-              className="flex shrink-0 items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00223f] disabled:opacity-60">
+              className="flex shrink-0 items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-primary-hover disabled:opacity-60">
               <RefreshCw className={`h-4 w-4 ${backupBusy ? 'animate-spin' : ''}`} /> {backupBusy ? 'Backing up…' : 'Backup now'}
             </button>
           </div>
@@ -273,7 +273,7 @@ export default function AdminPage({ user, onViewAs }) {
               <p className="text-[11px] text-text-muted mt-0.5">Exceptions &amp; recent activity, grouped date-wise, as a plain text file you can share to get an issue resolved.</p>
             </div>
             <button onClick={async () => { setLogsBusy(true); try { await downloadLogsTxt(); } finally { setLogsBusy(false); } }} disabled={logsBusy}
-              className="flex shrink-0 items-center gap-2 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
+              className="flex shrink-0 items-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main hover:bg-bg-base disabled:opacity-60">
               <RefreshCw className={`h-4 w-4 ${logsBusy ? 'animate-spin' : ''}`} /> {logsBusy ? 'Preparing…' : 'Download logs'}
             </button>
           </div>
@@ -282,7 +282,7 @@ export default function AdminPage({ user, onViewAs }) {
 
       {/* USERS TAB — Registered System Users */}
       {isAdmin && tab === 'users' && (
-      <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+      <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-bold text-text-main">👥 System User Accounts</h2>
           {isAdmin && (
@@ -296,7 +296,7 @@ export default function AdminPage({ user, onViewAs }) {
         <div className="space-y-3">
           {users.length === 0 && <p className="text-xs text-text-muted">No users yet.</p>}
           {users.map((u, i) => (
-            <div key={i} className="p-3.5 rounded-2xl border border-border-light bg-bg-base">
+            <div key={i} className="p-3.5 rounded-xl border border-border-light bg-bg-base">
               <div className="flex items-start gap-3">
                 <div className="h-10 w-10 shrink-0 grid place-items-center rounded-xl bg-primary text-white text-sm font-bold">{(u.name || 'U')[0]}</div>
                 <div className="min-w-0 flex-1">
@@ -336,7 +336,7 @@ export default function AdminPage({ user, onViewAs }) {
 
       {/* Non-admin (e.g. Sevak) — the admin hub is Admin-only */}
       {!isAdmin && (
-        <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs text-center">
+        <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs text-center">
           <Shield className="mx-auto h-8 w-8 text-text-muted" />
           <p className="mt-2 text-sm font-bold text-text-main">Admin access required</p>
           <p className="text-xs text-text-muted">These settings are available to administrators only.</p>
@@ -376,7 +376,7 @@ function AnnouncementSender() {
   };
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
       <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
         <Megaphone className="h-4 w-4 text-[#FF862A]" /> 📣 Send Notification
       </div>
@@ -386,29 +386,29 @@ function AnnouncementSender() {
           <label className="text-xs font-bold text-slate-500 block mb-1">Title</label>
           <input type="text" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Sabha this Sunday 6 PM" required
-            className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+            className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
         </div>
         <div>
           <label className="text-xs font-bold text-slate-500 block mb-1">Message</label>
           <textarea value={body} maxLength={2000} rows={3} onChange={(e) => setBody(e.target.value)}
             placeholder="Write the announcement…"
-            className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+            className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
         </div>
         <div>
           <label className="text-xs font-bold text-slate-500 block mb-1">Send to</label>
           <select value={audience} onChange={(e) => setAudience(e.target.value)}
-            className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]">
+            className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]">
             <option value="all">Everyone</option>
             <option value="staff">Karyakartas / staff only</option>
             <option value="devotees">Devotees only</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 rounded-2xl border border-border-light bg-bg-base px-3 py-2.5">
+        <label className="flex items-center gap-2 rounded-xl border border-border-light bg-bg-base px-3 py-2.5">
           <input type="checkbox" checked={saveInBell} onChange={(e) => setSaveInBell(e.target.checked)} className="h-4 w-4 accent-[#FF862A]" />
           <span className="text-xs font-semibold text-text-main">Also save in the 🔔 list <span className="font-normal text-text-muted">(uncheck to send a one-off push only)</span></span>
         </label>
         <button type="submit" disabled={busy || !title.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-60">
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">
           {busy ? 'Sending…' : (saveInBell ? 'Send announcement' : 'Send push')}
         </button>
         {result && (result.ok
@@ -454,7 +454,7 @@ function AnnouncementManager() {
   const fmt = (iso) => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-3">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
           <Megaphone className="h-4 w-4 text-[#FF862A]" /> Posted announcements
@@ -466,7 +466,7 @@ function AnnouncementManager() {
         : (
           <div className="space-y-2">
             {list.map(a => (
-              <div key={a.id} className="rounded-2xl border border-border-light bg-bg-base p-3">
+              <div key={a.id} className="rounded-xl border border-border-light bg-bg-base p-3">
                 {editId === a.id ? (
                   <div className="space-y-2">
                     <input value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
@@ -525,7 +525,7 @@ function PushLogPanel() {
   };
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
           <Bell className="h-4 w-4 text-[#FF862A]" /> 🔔 Push Notification Log
@@ -543,7 +543,7 @@ function PushLogPanel() {
           const isOpen = openId === n.id;
           const list = recips[n.id] || [];
           return (
-            <div key={n.id} className="overflow-hidden rounded-2xl border border-border-light bg-bg-base">
+            <div key={n.id} className="overflow-hidden rounded-xl border border-border-light bg-bg-base">
               <button onClick={() => toggle(n.id)} className="flex w-full items-start gap-3 p-3 text-left">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-text-main">{n.title || '(no title)'}</p>
@@ -598,7 +598,7 @@ function NotifReadsPanel() {
   React.useEffect(() => { load(); }, [load]);
   const fmt = (iso) => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
           <Bell className="h-4 w-4 text-[#FF862A]" /> ✅ Marked as Read
@@ -644,7 +644,7 @@ function NotificationsReport() {
   const label = (st) => ({ granted: 'Allowed', denied: 'Rejected', default: 'Not decided' }[String(st || '').toLowerCase()] || st || '—');
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
           <Bell className="h-4 w-4 text-[#FF862A]" /> Notification permissions
@@ -652,13 +652,13 @@ function NotificationsReport() {
         <button onClick={load} className="rounded-lg border border-border-light bg-bg-base px-2.5 py-1 text-[11px] font-bold text-text-muted hover:text-text-main"><RefreshCw className="h-3.5 w-3.5" /></button>
       </div>
       <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 text-center"><p className="text-2xl font-extrabold text-emerald-700">{stats.granted}</p><p className="text-[11px] font-bold text-emerald-700">Receiving</p></div>
-        <div className="rounded-2xl border border-red-100 bg-red-50/60 p-3 text-center"><p className="text-2xl font-extrabold text-red-600">{stats.denied}</p><p className="text-[11px] font-bold text-red-600">Rejected</p></div>
-        <div className="rounded-2xl border border-border-light bg-bg-base p-3 text-center"><p className="text-2xl font-extrabold text-text-muted">{stats.default + stats.other}</p><p className="text-[11px] font-bold text-text-muted">Not decided</p></div>
+        <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 text-center"><p className="text-2xl font-extrabold text-emerald-700">{stats.granted}</p><p className="text-[11px] font-bold text-emerald-700">Receiving</p></div>
+        <div className="rounded-xl border border-red-100 bg-red-50/60 p-3 text-center"><p className="text-2xl font-extrabold text-red-600">{stats.denied}</p><p className="text-[11px] font-bold text-red-600">Rejected</p></div>
+        <div className="rounded-xl border border-border-light bg-bg-base p-3 text-center"><p className="text-2xl font-extrabold text-text-muted">{stats.default + stats.other}</p><p className="text-[11px] font-bold text-text-muted">Not decided</p></div>
       </div>
 
       {/* What the app sends — so an admin knows what "Receiving" people actually get. */}
-      <div className="rounded-2xl border border-border-light bg-bg-base p-3">
+      <div className="rounded-xl border border-border-light bg-bg-base p-3">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">What notifications are sent</p>
         <div className="space-y-1.5">
           {[
@@ -713,7 +713,7 @@ function MailToggle() {
     dataService.setMailEnabled(next).then((v) => setEnabled(v)).catch(() => {});
   };
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs">
       <div className="mb-4 flex items-center gap-2 text-xs font-bold text-text-main uppercase tracking-wider">
         <Mail className="h-4 w-4 text-[#FF862A]" /> 📧 Email Notifications
       </div>
@@ -721,7 +721,7 @@ function MailToggle() {
         Send an email to <strong>aksharconnect01@gmail.com</strong> on every add / edit / delete.
       </p>
       <button onClick={toggle}
-        className={`flex w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 transition-all ${enabled ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950' : 'border-border-light bg-bg-base'}`}>
+        className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-4 py-3.5 transition-all ${enabled ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950' : 'border-border-light bg-bg-base'}`}>
         <span className="text-sm font-bold text-text-main">
           {enabled ? '✅ Emails are ON' : '🔕 Emails are OFF'}
         </span>
@@ -830,7 +830,7 @@ function AreaMaster() {
   const searching = ql.length > 0;
 
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
       {/* Header + summary chips */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 text-sm font-black text-text-main">
@@ -844,13 +844,13 @@ function AreaMaster() {
       </div>
 
       {/* Add new area — highlighted */}
-      <div className="rounded-2xl border border-dashed border-[#FF862A]/40 bg-[#FF862A]/[0.04] p-3">
+      <div className="rounded-xl border border-dashed border-[#FF862A]/40 bg-[#FF862A]/[0.04] p-3">
         <div className="flex flex-col gap-2 sm:flex-row">
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New area name" onKeyDown={(e) => { if (e.key === 'Enter') add(); }}
             className="flex-1 rounded-xl border border-border-light bg-surface px-3.5 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
           <input value={newNumber} onChange={(e) => setNewNumber(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="No." onKeyDown={(e) => { if (e.key === 'Enter') add(); }}
             className="w-full sm:w-20 rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm text-center text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
-          <button onClick={add} className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FF862A] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#e5741f]">
+          <button onClick={add} className="flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#e5741f]">
             <Plus className="h-4 w-4" /> Add
           </button>
         </div>
@@ -859,7 +859,7 @@ function AreaMaster() {
       {/* Quick search */}
       <div className="relative">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search areas…"
-          className="w-full rounded-2xl border border-border-light bg-bg-base pl-4 pr-9 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
+          className="w-full rounded-xl border border-border-light bg-bg-base pl-4 pr-9 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
         {q && <button onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-lg text-text-muted hover:bg-surface"><X className="h-4 w-4" /></button>}
       </div>
 
@@ -878,7 +878,7 @@ function AreaMaster() {
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => { reorder(dragIdx, idx); setDragIdx(null); }}
               onDragEnd={() => setDragIdx(null)}
-              className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 transition-colors ${dragIdx === idx ? 'opacity-50 border-primary bg-primary/5' : 'border-border-light bg-bg-base'}`}>
+              className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${dragIdx === idx ? 'opacity-50 border-primary bg-primary/5' : 'border-border-light bg-bg-base'}`}>
               {!searching && <span className="shrink-0 cursor-grab active:cursor-grabbing text-text-muted/60" title="Drag to reorder"><GripVertical className="h-4 w-4" /></span>}
               {/* Number badge (editable) */}
               <input value={numFor(r)} onChange={(e) => setEdits({ ...edits, [r.name.toLowerCase()]: e.target.value.replace(/\D/g, '') })}

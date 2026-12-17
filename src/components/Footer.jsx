@@ -37,7 +37,7 @@ export default function Footer() {
         {/* F5 — Card stack: a full-width white logo banner on top, then each link
             group in its own soft card. */}
         {/* Logo banner — the logo fills the full width of the banner. */}
-        <div className="rounded-2xl bg-white/95 p-5 text-center shadow-lg sm:p-6">
+        <div className="rounded-xl bg-white/95 p-5 text-center shadow-lg sm:p-6">
           <img src={`${BASE}images/logo.webp`} alt="Akshar Connect"
             className="mx-auto block h-auto w-full max-w-2xl object-contain" />
           <p className="mt-4 text-base font-extrabold text-[#022c54]">Adajan Satsang Mandal</p>
@@ -49,7 +49,7 @@ export default function Footer() {
         {/* Section cards */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SECTIONS.map((sec) => (
-            <div key={sec.title} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+            <div key={sec.title} className="rounded-xl border border-white/10 bg-white/[0.06] p-4">
               <h3 className="mb-3 text-[11px] font-bold uppercase tracking-widest text-[#FFB27D]">{sec.title}</h3>
               <ul className="space-y-2.5">
                 {sec.links.map((l) => {

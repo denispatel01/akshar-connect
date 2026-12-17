@@ -364,7 +364,7 @@ export default function SevaRoutePage({ user }) {
       <ReachabilityPills className="mb-3" />
 
       {/* Tabs */}
-      <div className="mb-3 flex gap-1 rounded-2xl bg-black/5 p-1 text-[13px] font-bold">
+      <div className="mb-3 flex gap-1 rounded-xl bg-black/5 p-1 text-[13px] font-bold">
         {[['visit', 'Visit', CheckCircle2], ['pins', 'Pins', MapPin], ['plan', 'Plan', Route], ['nearest', 'Nearest', Navigation]].map(([id, label, Icon]) => (
           <button key={id} onClick={() => setTab(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 transition-colors ${tab === id ? 'bg-surface text-sky-600 shadow-sm' : 'text-text-muted'}`}>
@@ -374,7 +374,7 @@ export default function SevaRoutePage({ user }) {
       </div>
 
       {tab === 'pins' && (
-        <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
           <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs text-text-muted">
             {pinnedCount} of {areas.length} areas pinned.
             {!canEdit && ' You have view-only access.'}
@@ -391,7 +391,7 @@ export default function SevaRoutePage({ user }) {
       )}
 
       {tab !== 'pins' && !drive && (
-        <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center">
+        <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
           <ClipboardList className="mx-auto mb-2 h-10 w-10 text-text-muted" />
           <p className="font-bold text-text">Pick a seva first</p>
           <p className="mt-1 text-sm text-text-muted">Choose a seva above, or create one (e.g. Annakut, Shravan padhramani) and pick its devotees by tag.</p>
@@ -444,7 +444,7 @@ function PlanRoute({ areas, locMap, homesByArea, onNeedPins }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-border-light bg-surface p-3">
+      <div className="rounded-xl border border-border-light bg-surface p-3">
         <div className="mb-2 text-sm font-bold text-text">Areas to cover today</div>
         <div className="flex flex-wrap gap-2">
           {pinned.map((a) => (
@@ -466,7 +466,7 @@ function PlanRoute({ areas, locMap, homesByArea, onNeedPins }) {
       </div>
 
       {ordered && (
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="text-sm font-bold text-text">Your order</div>
             <div className="text-xs text-text-muted">≈ {formatKm(total)} total</div>
@@ -527,7 +527,7 @@ function NearestFromHere({ areas, locMap, homesByArea, onNeedPins }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border border-border-light bg-surface p-3">
+      <div className="rounded-xl border border-border-light bg-surface p-3">
         <div className="mb-2 text-sm font-bold text-text">Where are you?</div>
         <button onClick={fromGps} disabled={busy}
           className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-sky-500 to-sky-600 px-4 py-2.5 text-sm font-black text-white shadow-md active:scale-95 disabled:opacity-50">
@@ -545,7 +545,7 @@ function NearestFromHere({ areas, locMap, homesByArea, onNeedPins }) {
       </div>
 
       {from && (
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-2 text-sm font-bold text-text">Nearest from <span className="text-sky-600">{from.label}</span></div>
           <div className="space-y-2">
             {ranked.map(({ area, km }) => (
@@ -783,7 +783,7 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
     else if (teamFilter) { const t = teams.find((x) => x.id === teamFilter); withHomes = withHomes.filter((a) => t && (t.areas || []).includes(a)); }
     return (
       <div className="space-y-3">
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <div className="mb-1 flex items-center justify-between">
             <div className="text-sm font-bold text-text">{driveName}</div>
             <div className="text-xs font-bold text-emerald-600">{areaProgress.doneT} / {areaProgress.totalT} homes</div>
@@ -808,7 +808,7 @@ function VisitTracker({ areas, devoteesByArea, areaPins, canEdit, drive }) {
             </button>
           )}
         </div>
-        <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
           {withHomes.map((a) => {
             const pr = areaProgress.out[a];
             const complete = pr.total > 0 && pr.done >= pr.total;
@@ -976,7 +976,7 @@ function VisitReport({ areas, devoteesByArea, visits, driveName, onBack }) {
         <Stat label="Prasad boxes" value={boxes} cls="text-sky-600" />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs font-bold text-text-muted">By area</div>
         {rows.map((r) => (
           <div key={r.area} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-sm last:border-0">
@@ -988,7 +988,7 @@ function VisitReport({ areas, devoteesByArea, visits, driveName, onBack }) {
       </div>
 
       {newOnes.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
           <div className="border-b border-border-light bg-black/[0.02] px-3 py-2 text-xs font-bold text-text-muted">New devotees (joined &lt; 120 days) — {newOnes.length}</div>
           {newOnes.slice(0, 50).map((d, i) => (
             <div key={`${d.id}-${i}`} className="flex items-center gap-2 border-b border-border-light px-3 py-2 text-sm last:border-0">
@@ -1029,7 +1029,7 @@ function ManageTeamsModal({ areas, teams, driveName, onClose }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
-      <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <div className="flex items-center gap-2 font-black text-text"><Users className="h-5 w-5 text-sky-500" /> Teams — {driveName}</div>
           <button onClick={onClose} className="rounded-full p-1.5 text-text-muted hover:bg-black/5"><X className="h-5 w-5" /></button>
@@ -1115,7 +1115,7 @@ function ManageDrivesModal({ drives, currentId, onClose, onSelect }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <div className="flex items-center gap-2 font-black text-text"><ClipboardList className="h-5 w-5 text-sky-500" /> {editing ? (editing.id ? 'Edit seva' : 'New seva') : 'Sevas'}</div>
           <button onClick={onClose} className="rounded-full p-1.5 text-text-muted hover:bg-black/5"><X className="h-5 w-5" /></button>
@@ -1187,7 +1187,7 @@ function ManageDrivesModal({ drives, currentId, onClose, onSelect }) {
 
 function EmptyPins({ onNeedPins }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center">
+    <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
       <CloudOff className="mx-auto mb-2 h-10 w-10 text-text-muted" />
       <p className="font-bold text-text">No area pins yet</p>
       <p className="mt-1 text-sm text-text-muted">Set at least two area GPS pins first.</p>

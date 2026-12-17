@@ -46,7 +46,7 @@ export default function AttendancePage({ user }) {
       )}
 
       {!loading && !data && (
-        <div className="mt-6 rounded-3xl border border-dashed border-border-light bg-surface p-10 text-center text-sm text-text-muted">
+        <div className="mt-6 rounded-xl border border-dashed border-border-light bg-surface p-10 text-center text-sm text-text-muted">
           Couldn't load attendance right now. Pull to refresh or try again later.
         </div>
       )}
@@ -55,22 +55,22 @@ export default function AttendancePage({ user }) {
         <>
           {/* Summary */}
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-border-light bg-surface p-3 text-center">
+            <div className="rounded-xl border border-border-light bg-surface p-3 text-center">
               <p className="text-2xl font-black text-text-main">{data.devoteeCount}</p>
               <p className="text-[11px] font-semibold text-text-muted">Our devotees</p>
             </div>
-            <div className="rounded-2xl border border-border-light bg-surface p-3 text-center">
+            <div className="rounded-xl border border-border-light bg-surface p-3 text-center">
               <p className="text-2xl font-black text-text-main">{data.sessionCount}</p>
               <p className="text-[11px] font-semibold text-text-muted">Sabhas</p>
             </div>
-            <div className="rounded-2xl border border-border-light bg-surface p-3 text-center">
+            <div className="rounded-xl border border-border-light bg-surface p-3 text-center">
               <p className="text-2xl font-black text-text-main">{avg}%</p>
               <p className="text-[11px] font-semibold text-text-muted">Avg turnout</p>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="mt-4 flex gap-1 rounded-2xl border border-border-light bg-bg-base p-1">
+          <div className="mt-4 flex gap-1 rounded-xl border border-border-light bg-bg-base p-1">
             {[{ id: 'sessions', label: 'By Sabha', icon: CalendarCheck }, { id: 'devotees', label: 'By Devotee', icon: Users }].map(({ id, label, icon: Icon }) => (
               <button key={id} onClick={() => setTab(id)}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${tab === id ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
@@ -85,7 +85,7 @@ export default function AttendancePage({ user }) {
                 const pct = s.total ? Math.round((s.present / s.total) * 100) : 0;
                 const open = openId === s.id;
                 return (
-                  <div key={s.id} className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+                  <div key={s.id} className="overflow-hidden rounded-xl border border-border-light bg-surface">
                     <button onClick={() => setOpenId(open ? null : s.id)} className="flex w-full items-center gap-3 p-3 text-left">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-text-main">{s.title || fmtDate(s.date)}</p>
@@ -129,7 +129,7 @@ export default function AttendancePage({ user }) {
           )}
 
           {tab === 'devotees' && (
-            <div className="mt-3 overflow-hidden rounded-2xl border border-border-light bg-surface lg:grid lg:grid-cols-2">
+            <div className="mt-3 overflow-hidden rounded-xl border border-border-light bg-surface lg:grid lg:grid-cols-2">
               {data.byDevotee.map((d, i) => (
                 <div key={d.id} className="flex items-center gap-3 border-b border-border-light/60 px-3 py-2.5 last:border-0">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>

@@ -96,7 +96,7 @@ export default function SabhasPage({ user }) {
         {(user?.role === 'Admin' || user?.role === 'Sevak') && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 rounded-2xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#00223f] transition-all"
+            className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-[12.5px] font-medium text-white hover:bg-primary-hover transition-all"
           >
             <Plus className="h-4 w-4" /> Schedule New Sabha
           </button>
@@ -108,7 +108,7 @@ export default function SabhasPage({ user }) {
         {sabhas.map((sabha) => (
           <div
             key={sabha.id}
-            className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs transition-all hover:border-primary hover:shadow-md"
+            className="rounded-xl border border-border-light bg-surface p-6 shadow-xs transition-all hover:border-primary hover:shadow-md"
           >
             <div className="flex items-center justify-between mb-3">
               <span className={`rounded-full px-3 py-1 text-xs font-bold ${sabha.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
@@ -128,7 +128,7 @@ export default function SabhasPage({ user }) {
 
               <button
                 onClick={() => handleOpenAttendance(sabha)}
-                className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-[#00223f]"
+                className="flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-primary-hover"
               >
                 <UserCheck className="h-4 w-4" /> Mark Attendance
               </button>
@@ -140,7 +140,7 @@ export default function SabhasPage({ user }) {
       {/* Manual Attendance Marking Modal */}
       {activeSabha && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-surface p-6 shadow-2xl flex flex-col max-h-[85vh]">
+          <div className="w-full max-w-2xl rounded-xl bg-surface p-6 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="flex items-center justify-between border-b border-border-light pb-4 mb-4">
               <div>
                 <h2 className="text-lg font-bold text-text-main">{activeSabha.title}</h2>
@@ -159,7 +159,7 @@ export default function SabhasPage({ user }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search devotees..."
-                className="w-full rounded-2xl border border-border-light bg-bg-base pl-10 pr-4 py-2.5 text-xs font-semibold text-text-main outline-none"
+                className="w-full rounded-xl border border-border-light bg-bg-base pl-10 pr-4 py-2.5 text-xs font-semibold text-text-main outline-none"
               />
             </div>
 
@@ -173,7 +173,7 @@ export default function SabhasPage({ user }) {
                   <div
                     key={dev.id}
                     onClick={() => toggleAttendance(dev.id)}
-                    className={`flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition-all ${
+                    className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                       isPresent ? 'border-emerald-500 bg-emerald-50/50' : 'border-border-light bg-surface'
                     }`}
                   >
@@ -205,7 +205,7 @@ export default function SabhasPage({ user }) {
               </span>
               <button
                 onClick={handleSaveAttendance}
-                className="rounded-2xl bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#00223f]"
+                className="rounded-xl bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-primary-hover"
               >
                 Save Attendance
               </button>
@@ -217,7 +217,7 @@ export default function SabhasPage({ user }) {
       {/* Schedule Sabha Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+          <div className="w-full max-w-md rounded-xl bg-surface p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border-light pb-4 mb-4">
               <h2 className="text-lg font-bold text-text-main">Schedule Sabha</h2>
               <button onClick={() => setShowCreateModal(false)} className="text-text-muted hover:text-text-main">
@@ -234,7 +234,7 @@ export default function SabhasPage({ user }) {
                   value={newSabha.title}
                   onChange={(e) => setNewSabha({ ...newSabha, title: e.target.value })}
                   placeholder="e.g. Weekly Yuva Sabha"
-                  className="w-full rounded-2xl border border-border-light p-3 text-xs font-semibold outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border-light p-3 text-xs font-semibold outline-none focus:border-primary"
                 />
               </div>
 
@@ -245,7 +245,7 @@ export default function SabhasPage({ user }) {
                     type="date"
                     value={newSabha.date}
                     onChange={(e) => setNewSabha({ ...newSabha, date: e.target.value })}
-                    className="w-full rounded-2xl border border-border-light p-3 text-xs font-semibold outline-none"
+                    className="w-full rounded-xl border border-border-light p-3 text-xs font-semibold outline-none"
                   />
                 </div>
                 <div>
@@ -255,7 +255,7 @@ export default function SabhasPage({ user }) {
                     value={newSabha.time}
                     onChange={(e) => setNewSabha({ ...newSabha, time: e.target.value })}
                     placeholder="e.g. 06:00 PM"
-                    className="w-full rounded-2xl border border-border-light p-3 text-xs font-semibold outline-none"
+                    className="w-full rounded-xl border border-border-light p-3 text-xs font-semibold outline-none"
                   />
                 </div>
               </div>
@@ -268,7 +268,7 @@ export default function SabhasPage({ user }) {
                     value={newSabha.venue}
                     onChange={(e) => setNewSabha({ ...newSabha, venue: e.target.value })}
                     placeholder="e.g. Akshar Hall"
-                    className="w-full rounded-2xl border border-border-light p-3 text-xs font-semibold outline-none"
+                    className="w-full rounded-xl border border-border-light p-3 text-xs font-semibold outline-none"
                   />
                 </div>
                 <div>
@@ -276,7 +276,7 @@ export default function SabhasPage({ user }) {
                   <select
                     value={newSabha.type}
                     onChange={(e) => setNewSabha({ ...newSabha, type: e.target.value })}
-                    className="w-full rounded-2xl border border-border-light p-3 text-xs font-semibold outline-none bg-surface"
+                    className="w-full rounded-xl border border-border-light p-3 text-xs font-semibold outline-none bg-surface"
                   >
                     {['Sabha', 'Seva', 'Event', 'Padhramani'].map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
@@ -285,7 +285,7 @@ export default function SabhasPage({ user }) {
 
               <button
                 type="submit"
-                className="w-full rounded-2xl bg-primary py-3 text-xs font-bold text-white shadow-md hover:bg-[#00223f] mt-2"
+                className="w-full rounded-xl bg-primary py-3 text-xs font-bold text-white shadow-md hover:bg-primary-hover mt-2"
               >
                 Create Sabha
               </button>

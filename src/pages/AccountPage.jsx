@@ -65,8 +65,8 @@ export default function AccountPage({ user, setActivePage }) {
         <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">My Details</h2>
         <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
           {/* Identity */}
-          <div className="flex items-center gap-4 rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-white text-xl font-black">{initials}</div>
+          <div className="flex items-center gap-4 rounded-xl border border-border-light bg-surface p-6 shadow-xs">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary text-white text-xl font-black">{initials}</div>
             <div className="min-w-0">
               <p className="truncate text-lg font-bold text-text-main">{user?.name || 'Devotee'}</p>
               <p className="flex items-center gap-1.5 text-sm text-text-muted"><Phone className="h-3.5 w-3.5" /> +91 {user?.mobile || '—'}</p>
@@ -77,13 +77,13 @@ export default function AccountPage({ user, setActivePage }) {
           </div>
 
           {/* My devotee profile */}
-          <div className="flex flex-col rounded-3xl border border-border-light bg-surface p-6 shadow-xs">
+          <div className="flex flex-col rounded-xl border border-border-light bg-surface p-6 shadow-xs">
             <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><UserCircle className="h-4 w-4 text-primary" /> My Profile</h3>
             {myDevotee ? (
               <>
                 <p className="mt-2 flex-1 text-sm text-text-muted">Your devotee record — view your full details and edit your profile.</p>
                 <button onClick={openMyProfile}
-                  className="mt-3 inline-flex w-fit items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00223f]">
+                  className="mt-3 inline-flex w-fit items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover">
                   <Pencil className="h-4 w-4" /> View / Edit My Profile
                 </button>
               </>
@@ -101,7 +101,7 @@ export default function AccountPage({ user, setActivePage }) {
         <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Account Settings</h2>
 
         {msg && (
-          <div className={`mb-4 flex items-center gap-2.5 rounded-2xl border p-3 text-sm font-semibold ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
+          <div className={`mb-4 flex items-center gap-2.5 rounded-xl border p-3 text-sm font-semibold ${msg.type === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}`}>
             {msg.type === 'ok' ? <Check className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />}
             {msg.text}
           </div>
@@ -112,22 +112,22 @@ export default function AccountPage({ user, setActivePage }) {
           <NotificationCard user={user} />
 
           {/* Change password */}
-          <form onSubmit={savePassword} className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+          <form onSubmit={savePassword} className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
             <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><Lock className="h-4 w-4 text-primary" /> Change Password</h3>
             <div className="space-y-3">
               <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="New password"
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
               <input type="password" value={pw2} onChange={e => setPw2(e.target.value)} placeholder="Confirm new password"
-                className="w-full rounded-2xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
+                className="w-full rounded-xl border border-border-light bg-bg-base px-4 py-2.5 text-sm font-semibold text-text-main outline-none focus:border-primary" />
             </div>
             <button type="submit" disabled={busy}
-              className="rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-50">
+              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
               {busy ? 'Saving…' : 'Update Password'}
             </button>
           </form>
 
           {/* Change PIN */}
-          <form onSubmit={savePin} className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
+          <form onSubmit={savePin} className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-4">
             <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><KeyRound className="h-4 w-4 text-primary" /> Change 6-Digit PIN</h3>
             <div className="space-y-3">
               <div>
@@ -140,7 +140,7 @@ export default function AccountPage({ user, setActivePage }) {
               </div>
             </div>
             <button type="submit" disabled={busy}
-              className="rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-50">
+              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50">
               {busy ? 'Saving…' : 'Update PIN'}
             </button>
           </form>
@@ -176,16 +176,16 @@ function NotificationCard({ user }) {
 
   const on = perm === 'granted';
   return (
-    <div className="rounded-3xl border border-border-light bg-surface p-6 shadow-xs space-y-3">
+    <div className="rounded-xl border border-border-light bg-surface p-6 shadow-xs space-y-3">
       <h3 className="flex items-center gap-2 text-base font-bold text-text-main"><Bell className="h-4 w-4 text-primary" /> Notifications</h3>
       <p className="text-sm text-text-muted">Get announcements from the Mandal as notifications on this device.</p>
       {on ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
           <Check className="h-4 w-4" /> Notifications are enabled on this device.
         </div>
       ) : (
         <button onClick={enable} disabled={busy}
-          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00223f] disabled:opacity-60">
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-60">
           <Bell className="h-4 w-4" /> {busy ? 'Enabling…' : 'Enable Notifications'}
         </button>
       )}

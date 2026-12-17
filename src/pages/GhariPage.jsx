@@ -113,7 +113,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
   };
   return (
     <div ref={boxRef} className="relative">
-      <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary transition-colors">
+      <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary transition-colors">
         <Icon className="h-4 w-4 shrink-0 text-text-muted" />
         <input
           ref={inputRef}
@@ -123,7 +123,7 @@ function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, 
         {q && <button type="button" onClick={() => { change(''); onPick?.(null); }} className="text-text-muted hover:text-text-main"><X className="h-4 w-4" /></button>}
       </div>
       {open && results.length > 0 && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-2xl border border-border-light bg-surface shadow-xl">
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-border-light bg-surface shadow-xl">
           {results.map((d) => (
             <button key={d.id || `h:${d.name}`} type="button" onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(d)}
@@ -360,7 +360,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
   return (
     <fieldset disabled={readOnly} className="space-y-2.5 m-0 min-w-0 border-0 p-0">
       {readOnly && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
           👁️ View only — Sevaks can see orders but cannot edit or delete.
         </div>
       )}
@@ -382,7 +382,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
             onText={(t) => { setCustomerName(t); setDevoteeId(''); }}
             onPick={(d) => { if (d) { setCustomerName(d.name); setDevoteeId(d.id); if (d.mobile) { setCustomerMobile(String(d.mobile)); setShowMobile(true); } } else { setCustomerName(''); setDevoteeId(''); setCustomerMobile(''); } }} />
           {showMobile ? (
-            <div className="mt-1.5 flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
+            <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
               <Phone className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               <input ref={mobileRef} inputMode="numeric" value={customerMobile}
                 onChange={(e) => setCustomerMobile(e.target.value.replace(/[^\d]/g, ''))}
@@ -424,7 +424,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
           )}
         </div>
         {products.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border-light bg-surface py-8 text-center">
+          <div className="rounded-xl border border-dashed border-border-light bg-surface py-8 text-center">
             <Package className="mx-auto mb-2 h-9 w-9 text-text-muted" />
             <p className="text-sm font-bold text-text-muted">No items in the catalog</p>
             <button onClick={() => (onManageItems ? onManageItems() : ghariService.restoreDefaults())} className="mt-3 rounded-xl bg-primary px-4 py-2 text-xs font-black text-white">Add items in Settings</button>
@@ -434,7 +434,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
             {recipients.map((r, idx) => {
               const rTotals = ghariService.computeTotals(cartToItems(r.cart));
               return (
-                <div key={r.key} className="rounded-2xl border border-border-light bg-surface p-2.5">
+                <div key={r.key} className="rounded-xl border border-border-light bg-surface p-2.5">
                   <div className="mb-2 flex items-center gap-2">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-black text-primary">{idx + 1}</span>
                     <div className="min-w-0 flex-1">
@@ -453,7 +453,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
                 </div>
               );
             })}
-            <button type="button" onClick={addRecipient} className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-border-light bg-surface py-2.5 text-[12px] font-bold text-text-muted hover:border-primary hover:text-primary">
+            <button type="button" onClick={addRecipient} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-light bg-surface py-2.5 text-[12px] font-bold text-text-muted hover:border-primary hover:text-primary">
               <Plus className="h-4 w-4" /> Add recipient
             </button>
           </div>
@@ -466,7 +466,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
 
       {/* Payment + delivery */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <div className="rounded-2xl border border-border-light bg-surface p-3">
+        <div className="rounded-xl border border-border-light bg-surface p-3">
           <label className="mb-2 block text-[11px] font-black uppercase tracking-wide text-text-muted">Payment</label>
           <div className="mb-2.5 flex flex-wrap gap-1.5">
             {['Cash', 'G-Pay', 'Office', 'Pending', 'Split'].map(pt => (
@@ -536,7 +536,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
           </>)}
         </div>
         <button onClick={() => setDelivered(d => !d)}
-          className={`flex items-center justify-center gap-2.5 rounded-2xl border-2 p-3 text-sm font-black transition-all ${delivered ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-muted'}`}>
+          className={`flex items-center justify-center gap-2.5 rounded-xl border-2 p-3 text-sm font-black transition-all ${delivered ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-muted'}`}>
           <Truck className="h-5 w-5" />
           {delivered ? 'Delivered ✓' : 'Mark delivered'}
         </button>
@@ -545,7 +545,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
       {/* Delivery date — hidden by default; added only when the admin wants it.
           Two reminder emails (evening before + on the day, 8 PM) are sent for it. */}
       {showDeliveryDate ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
+        <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2 focus-within:border-primary">
           <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
           <span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-text-muted">Delivery date</span>
           <input type="date" value={deliveryDate}
@@ -561,7 +561,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
       )}
 
       <AutoTextarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Remarks (optional)" minRows={1}
-        className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
 
       {/* Category mini-breakdown */}
       {items.length > 0 && (
@@ -576,7 +576,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
           cut off. In the entry form it floats above the app's bottom nav; inside
           the full-screen editor (which covers the nav) it pins to bottom:0. */}
       {!readOnly && (
-      <div className={`sticky z-20 ${embedded ? 'bottom-[76px] md:bottom-3' : 'bottom-0'} flex items-center gap-2 rounded-2xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur`}>
+      <div className={`sticky z-20 ${embedded ? 'bottom-[76px] md:bottom-3' : 'bottom-0'} flex items-center gap-2 rounded-xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur`}>
         <div className="pl-1">
           <div className="text-[10px] font-bold uppercase text-text-muted">{unitsText_(items)}</div>
           <div className="text-2xl font-black leading-none text-text-main">{rupee(totals.total)}</div>
@@ -595,13 +595,13 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
       {/* Confirm-order preview — one place to check everything before saving. */}
       {review && createPortal(
         <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setReview(null)}>
-          <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+          <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
               <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><ShoppingCart className="h-4 w-4 text-primary" /> Confirm order</h3>
               <button onClick={() => setReview(null)} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-3">
-              <div className="rounded-2xl bg-bg-base px-3 py-2">
+              <div className="rounded-xl bg-bg-base px-3 py-2">
                 <p className="text-sm font-black text-text-main">{customerName || (split ? `${subPayload.length} recipients` : '(no name)')}</p>
                 <p className="text-[11px] font-semibold text-text-muted">{[customerMobile && `📱 ${customerMobile}`, karyakarta && `via ${karyakarta}`].filter(Boolean).join(' · ') || 'No mobile / karyakarta'}</p>
               </div>
@@ -610,7 +610,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
                   {subPayload.map((so, i) => {
                     const st = ghariService.computeTotals(so.items);
                     return (
-                      <div key={i} className="overflow-hidden rounded-2xl border border-border-light">
+                      <div key={i} className="overflow-hidden rounded-xl border border-border-light">
                         <div className="flex items-center justify-between gap-2 bg-bg-base px-3 py-1.5">
                           <span className="truncate text-[12px] font-black text-text-main">{i + 1}. {so.name}</span>
                           <span className="shrink-0 text-[11px] font-bold text-text-muted">{unitsText_(so.items)} · {rupee(st.total)}</span>
@@ -630,7 +630,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
                   })}
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl border border-border-light">
+                <div className="overflow-hidden rounded-xl border border-border-light">
                   {items.map(it => (
                     <div key={it.sku} className="flex items-center justify-between gap-2 border-b border-border-light px-3 py-2 last:border-0">
                       <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-text-main">{it.name.replace('Ghari ', '')} <span className="text-text-muted">{it.size}</span></span>
@@ -648,7 +648,7 @@ function OrderForm({ initialOrder, onSaved, onCancel, embedded, onManageItems, o
                   <span key={c.key} className="rounded-full px-2.5 py-1 text-[11px] font-bold text-white" style={{ background: c.color }}>{c.short}: {rupee(totals.byCategory[c.key])}</span>
                 ))}
               </div>
-              <div className="space-y-1 rounded-2xl bg-bg-base px-3 py-2.5 text-sm">
+              <div className="space-y-1 rounded-xl bg-bg-base px-3 py-2.5 text-sm">
                 <div className="flex justify-between"><span className="font-semibold text-text-muted">{unitsText_(items)} · Total</span><span className="font-black text-text-main">{rupee(totals.total)}</span></div>
                 {paymentType === 'Office'
                   ? <div className="flex justify-between"><span className="font-semibold text-text-muted">Payment · At office</span><span className="font-bold text-indigo-600">{rupee(paid)} paid at office</span></div>
@@ -715,7 +715,7 @@ function KaryakartaOrdersGroup({ season, group, onOpen }) {
   let ghariKg = 0, bhusuKg = 0;
   orders.forEach(o => { const k = ghariService.orderKg(o); ghariKg += k.ghariKg; bhusuKg += k.bhusuKg; });
   return (
-    <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+    <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
       <div className="flex items-center gap-2 border-b border-border-light bg-bg-base px-3 py-2.5">
         <button onClick={() => setOpen(o => !o)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${open ? '' : '-rotate-90'}`} />
@@ -821,7 +821,7 @@ function DeliverySchedule({ season, orders, onOpen }) {
   if (totalPending === 0) return null;
 
   return (
-    <div className="mb-3 overflow-hidden rounded-2xl border border-border-light bg-surface">
+    <div className="mb-3 overflow-hidden rounded-xl border border-border-light bg-surface">
       <button onClick={() => setOpen(o => !o)} className="flex w-full items-center gap-2 px-3 py-2.5 text-left">
         <BarChart3 className="h-4 w-4 shrink-0 text-primary" />
         <span className="flex-1 text-sm font-black text-text-main">Delivery schedule</span>
@@ -955,7 +955,7 @@ function OrderRow({ order, onOpen }) {
 // ───────────────────────── Report view ──────────────────────────────────────
 function StatTile({ label, value, sub, color = '#E56F18', icon: Icon }) {
   return (
-    <div className="rounded-2xl border border-border-light bg-surface p-3">
+    <div className="rounded-xl border border-border-light bg-surface p-3">
       <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
         {Icon && <Icon className="h-3.5 w-3.5" style={{ color }} />}{label}
       </div>
@@ -993,7 +993,7 @@ function SettleKaryakartaModal({ season, cardKey, name, onClose, onDone }) {
   };
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex min-w-0 items-center gap-2 text-sm font-black text-text-main"><Wallet className="h-4 w-4 shrink-0 text-primary" /> <span className="truncate">Settle · {name}</span></h3>
           <button onClick={onClose} className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -1230,7 +1230,7 @@ function KaryakartaExportModal({ season, onClose }) {
   };
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={e => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-border-light px-4 py-3">
           <h3 className="flex items-center gap-2 text-sm font-black text-text-main"><Users className="h-4 w-4 text-primary" /> Export by karyakarta</h3>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -1358,7 +1358,7 @@ function StockReconCard({ r }) {
   };
 
   return (
-    <div className="rounded-2xl border border-border-light bg-surface p-4">
+    <div className="rounded-xl border border-border-light bg-surface p-4">
       <h3 className="mb-2 flex items-center gap-1.5 text-sm font-black text-text-main"><BarChart3 className="h-4 w-4 text-primary" /> Stock — bought vs sold <span className="font-bold text-text-muted">(kg)</span></h3>
       <div className="flex items-center gap-1 border-b border-border-light pb-1 pl-8 text-[9px] font-black uppercase tracking-wide text-text-muted">
         <span className="min-w-0 flex-1">Item</span>
@@ -1438,18 +1438,18 @@ function ReportView({ season, canEdit = false }) {
 
       {/* Weight sold — the quick answer to "how many kg of Ghari / Bhusu did we sell?" */}
       {r.totalKg > 0 && (
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <h3 className="mb-3 text-sm font-black text-text-main">Weight sold</h3>
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-2xl p-3 text-center" style={{ background: tint('#EA580C', 0.12) }}>
+            <div className="rounded-xl p-3 text-center" style={{ background: tint('#EA580C', 0.12) }}>
               <div className="text-2xl font-black text-text-main">{(+r.ghariKg.toFixed(1)).toLocaleString('en-IN')}<span className="text-sm font-bold text-text-muted"> kg</span></div>
               <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#EA580C' }}>Ghari</div>
             </div>
-            <div className="rounded-2xl p-3 text-center" style={{ background: tint('#9333EA', 0.12) }}>
+            <div className="rounded-xl p-3 text-center" style={{ background: tint('#9333EA', 0.12) }}>
               <div className="text-2xl font-black text-text-main">{(+r.bhusuKg.toFixed(1)).toLocaleString('en-IN')}<span className="text-sm font-bold text-text-muted"> kg</span></div>
               <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#9333EA' }}>Bhusu</div>
             </div>
-            <div className="rounded-2xl p-3 text-center" style={{ background: tint('#0D9488', 0.12) }}>
+            <div className="rounded-xl p-3 text-center" style={{ background: tint('#0D9488', 0.12) }}>
               <div className="text-2xl font-black text-text-main">{(+r.totalKg.toFixed(1)).toLocaleString('en-IN')}<span className="text-sm font-bold text-text-muted"> kg</span></div>
               <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#0D9488' }}>Total</div>
             </div>
@@ -1464,7 +1464,7 @@ function ReportView({ season, canEdit = false }) {
 
       {/* Boxes to prepare — the operational packing list: which item + how many
           boxes. No ₹ here (money lives in the tiles above). */}
-      <div className="rounded-2xl border border-border-light bg-surface p-4">
+      <div className="rounded-xl border border-border-light bg-surface p-4">
         <div className="mb-3 flex items-baseline justify-between">
           <h3 className="text-sm font-black text-text-main">Boxes to prepare</h3>
           <span className="text-[11px] font-bold text-text-muted">{(() => { const s = ghariService.getProducts().reduce((a, p) => { const q = r.bySku[p.sku]?.qty || 0; if (p.category === 'bhusu') a.pkt += q; else a.box += q; return a; }, { box: 0, pkt: 0 }); return [s.box ? `${s.box} boxes` : '', s.pkt ? `${s.pkt} packets` : ''].filter(Boolean).join(' · ') || '0'; })()} total</span>
@@ -1494,7 +1494,7 @@ function ReportView({ season, canEdit = false }) {
       </div>
 
       {kkList.length > 0 && (
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <button onClick={() => setOpenKk(o => !o)} className="flex w-full items-center gap-2 text-left">
             <h3 className="flex-1 text-sm font-black text-text-main">By karyakarta <span className="font-bold text-text-muted">· {kkList.length}</span></h3>
             <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${openKk ? 'rotate-180' : ''}`} />
@@ -1511,7 +1511,7 @@ function ReportView({ season, canEdit = false }) {
       )}
 
       {custList.length > 0 && (
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <button onClick={() => setOpenCust(o => !o)} className="flex w-full items-center gap-2 text-left">
             <h3 className="flex-1 text-sm font-black text-text-main">By customer <span className="font-bold text-text-muted">· {custList.length}</span></h3>
             <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${openCust ? 'rotate-180' : ''}`} />
@@ -1552,10 +1552,10 @@ function ReportView({ season, canEdit = false }) {
       )}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <button onClick={() => ghariService.exportReportPdf(season).catch(e => alertError('Export failed', e.message))} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md">
+        <button onClick={() => ghariService.exportReportPdf(season).catch(e => alertError('Export failed', e.message))} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md">
           <Download className="h-4 w-4" /> Report PDF
         </button>
-        <button onClick={() => ghariService.exportXlsx(season)} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-primary/5 py-3 text-sm font-black text-primary">
+        <button onClick={() => ghariService.exportXlsx(season)} className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary/5 py-3 text-sm font-black text-primary">
           <Download className="h-4 w-4" /> Excel ledger
         </button>
       </div>
@@ -1563,13 +1563,13 @@ function ReportView({ season, canEdit = false }) {
       {/* Two shareable 4K contribution posters (kg only) — Ghari + Bhusu, ranked by
           karyakarta and customer. Great for sharing the season's insight. */}
       <button onClick={downloadImages} disabled={imgBusy}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#9333EA] to-[#6D28D9] py-3 text-sm font-black text-white shadow-md disabled:opacity-60">
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#9333EA] to-[#6D28D9] py-3 text-sm font-black text-white shadow-md disabled:opacity-60">
         <BarChart3 className="h-4 w-4" /> {imgBusy ? 'Preparing image…' : 'Contribution image (Ghari + Bhusu)'}
       </button>
 
       {/* Share just one or a few karyakartas' orders — e.g. for an out-of-town
           team to follow up with the devotees who order Ghari every year. */}
-      <button onClick={() => setExportKk(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border-light bg-surface py-3 text-sm font-black text-text-main">
+      <button onClick={() => setExportKk(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-border-light bg-surface py-3 text-sm font-black text-text-main">
         <Users className="h-4 w-4 text-primary" /> Export orders by karyakarta (PDF / Excel)
       </button>
       {exportKk && <KaryakartaExportModal season={season} onClose={() => setExportKk(false)} />}
@@ -1706,7 +1706,7 @@ function SettingsView({ season, onSeason }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-border-light bg-surface p-4">
+      <div className="rounded-xl border border-border-light bg-surface p-4">
         <h3 className="mb-2 text-sm font-black text-text-main">Season</h3>
         <div className="flex flex-wrap gap-1.5">
           {ghariService.getSeasons().map(s => (
@@ -1720,7 +1720,7 @@ function SettingsView({ season, onSeason }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border-light bg-surface p-4">
+      <div className="rounded-xl border border-border-light bg-surface p-4">
         <div className="mb-1 flex items-center justify-between">
           <h3 className="text-sm font-black text-text-main">Items & prices</h3>
           {!adding && <button onClick={() => setAdding(true)} className="flex items-center gap-1 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-3 py-1.5 text-xs font-black text-white"><Plus className="h-3.5 w-3.5" /> Add item</button>}
@@ -1738,7 +1738,7 @@ function SettingsView({ season, onSeason }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
         <AlertCircle className="mb-1 inline h-3.5 w-3.5" /> Every order is saved on this device first, so entry keeps working with no internet. When you're back online it syncs to the cloud automatically — the badge at the top shows what's left to sync.
       </div>
     </div>
@@ -1790,7 +1790,7 @@ function GhariHistoryModal({ entityId, title = 'Change history', onClose, onReve
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl sm:rounded-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex shrink-0 items-center justify-between border-b border-border-light px-5 py-4">
           <span className="flex items-center gap-2 text-base font-black text-text-main"><History className="h-5 w-5 text-[#E56F18]" /> {title}</span>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-xl text-text-muted hover:bg-bg-base"><X className="h-5 w-5" /></button>
@@ -1805,7 +1805,7 @@ function GhariHistoryModal({ entityId, title = 'Change history', onClose, onReve
               const st = ACTION_STYLE[log.action] || { label: log.action, cls: 'bg-slate-100 text-slate-700' };
               const canRevert = log.action !== 'create' && !!log.beforeJson;
               return (
-                <div key={log.id} className="rounded-2xl border border-border-light bg-bg-base p-3">
+                <div key={log.id} className="rounded-xl border border-border-light bg-bg-base p-3">
                   <div className="flex items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${st.cls}`}>{st.label}</span>
                     <span className="text-[11px] font-semibold text-text-muted">{new Date(log.ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span>
@@ -1919,12 +1919,12 @@ function GhariLogView({ flash, selfOnly = false }) {
   return (
     <div className="space-y-3">
       {selfOnly && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
           👤 Showing only your own actions.
         </div>
       )}
       {/* Three sections so an admin can read the log at a glance. */}
-      <div className="flex gap-1 rounded-2xl border border-border-light bg-surface p-1">
+      <div className="flex gap-1 rounded-xl border border-border-light bg-surface p-1">
         {GHARI_LOG_SECTIONS.map((sec) => (
           <button key={sec.id} onClick={() => setSection(sec.id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-black transition-all ${section === sec.id ? 'bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow' : 'text-text-muted hover:bg-bg-base'}`}>
@@ -1934,7 +1934,7 @@ function GhariLogView({ flash, selfOnly = false }) {
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2">
+      <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2">
         <Search className="h-4 w-4 text-text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customer, karyakarta, supplier or who changed it"
           className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
@@ -1953,7 +1953,7 @@ function GhariLogView({ flash, selfOnly = false }) {
           const m = metaOf(log);
           const canRevert = !selfOnly && log.action !== 'create' && !!log.beforeJson;
           return (
-            <div key={log.id} className="rounded-2xl border border-border-light bg-surface p-3">
+            <div key={log.id} className="rounded-xl border border-border-light bg-surface p-3">
               <div className="flex items-center gap-2">
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${st.cls}`}>{st.label}</span>
                 <span className="min-w-0 flex-1 truncate text-sm font-black text-text-main">{m.title}
@@ -2008,7 +2008,7 @@ function DeliveryPanel({ order, canDeliver, onSaved }) {
     onSaved?.();
   };
   return (
-    <div className={`mb-3 rounded-2xl border-2 p-3 ${full ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : count > 0 ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
+    <div className={`mb-3 rounded-xl border-2 p-3 ${full ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : count > 0 ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-text-muted">
           <Truck className="h-3.5 w-3.5" /> Delivery
@@ -2066,7 +2066,7 @@ function PaymentPanel({ order, canDeliver }) {
     else { setPaid(total); setPtype(type); }
   };
   return (
-    <div className={`mb-3 rounded-2xl border-2 p-3 ${fullyPaid ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : paid > 0 ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
+    <div className={`mb-3 rounded-xl border-2 p-3 ${fullyPaid ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : paid > 0 ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40' : 'border-border-light bg-surface'}`}>
       <div className="mb-2 flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-text-muted">
           <Wallet className="h-3.5 w-3.5" /> Payment
@@ -2247,7 +2247,7 @@ function BuyCard({ product, qty, onChange }) {
   const qtyRef = useRef(null);
   const pick = () => { onChange(qty + 1); setTimeout(() => { try { qtyRef.current?.focus(); qtyRef.current?.select(); } catch { /* ignore */ } }, 0); };
   return (
-    <div className="relative overflow-hidden rounded-2xl border-2 p-3 transition-all"
+    <div className="relative overflow-hidden rounded-xl border-2 p-3 transition-all"
       style={{ background: active ? (cat?.bgActive || tint(color, 0.22)) : (cat?.bg || tint(color, 0.11)), borderColor: active ? color : tint(color, 0.5) }}>
       <div className="absolute right-0 top-0 h-full w-1.5" style={{ background: color }} />
       <button onClick={pick} className="block w-full text-left">
@@ -2322,7 +2322,7 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
   return (
     <fieldset disabled={readOnly} className="space-y-4 m-0 min-w-0 border-0 p-0">
       {readOnly && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
           👁️ View only — Sevaks can see purchases but cannot edit or delete.
         </div>
       )}
@@ -2341,7 +2341,7 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
         </div>
         <div>
           <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Date &amp; time</label>
-          <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
+          <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
             <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
             <input type="datetime-local" value={date} onChange={e => setDate(e.target.value)} className="w-full bg-transparent text-sm font-semibold text-text-main outline-none" />
           </div>
@@ -2363,7 +2363,7 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
               <button type="button" onClick={() => { setAmountTouched(false); setAmount(String(autoAmount)); }} className="normal-case text-[10px] font-bold text-primary">Use auto ₹{autoAmount.toLocaleString('en-IN')}</button>
             )}
           </label>
-          <div className="flex items-center gap-1 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+          <div className="flex items-center gap-1 rounded-xl border border-border-light bg-surface px-3 py-2.5">
             <span className="text-sm font-black text-text-main">₹</span>
             <input inputMode="numeric" value={amount} onChange={e => { setAmountTouched(true); setAmount(e.target.value.replace(/[^\d]/g, '')); }} placeholder="0" className="w-full bg-transparent text-sm font-black text-text-main outline-none" />
           </div>
@@ -2372,7 +2372,7 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
         <div>
           <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Challan / bill (photo or PDF)</label>
           {challan ? (
-            <div className="overflow-hidden rounded-2xl border border-border-light">
+            <div className="overflow-hidden rounded-xl border border-border-light">
               {isPdfChallan_(challan)
                 ? <button type="button" onClick={() => openChallan_(challan)} className="flex w-full items-center justify-center gap-2 bg-bg-base py-8 text-sm font-bold text-text-main"><Package className="h-6 w-6 text-primary" /> PDF challan — tap to open</button>
                 : <button type="button" onClick={() => openChallan_(challan)} className="block w-full"><img src={challan} alt="challan" className="max-h-44 w-full object-contain bg-bg-base" /></button>}
@@ -2388,11 +2388,11 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-light bg-surface py-3.5 text-xs font-bold text-text-muted">
+              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border-light bg-surface py-3.5 text-xs font-bold text-text-muted">
                 <Camera className="h-4 w-4" /> Scan / Camera
                 <input type="file" accept="image/*" capture="environment" onChange={pickChallan} className="hidden" />
               </label>
-              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-border-light bg-surface py-3.5 text-xs font-bold text-text-muted">
+              <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border-light bg-surface py-3.5 text-xs font-bold text-text-muted">
                 <Download className="h-4 w-4 rotate-180" /> Photo or PDF
                 <input type="file" accept="image/*,application/pdf" onChange={pickChallan} className="hidden" />
               </label>
@@ -2402,10 +2402,10 @@ function PurchaseForm({ initialPurchase, onSaved, onCancel, onDelete, readOnly }
       </div>
 
       <AutoTextarea value={remarks} onChange={e => setRemarks(e.target.value)} placeholder="Remarks (optional)" minRows={1}
-        className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
 
       {!readOnly && (
-      <div className="sticky bottom-0 z-20 flex items-center gap-2 rounded-2xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur">
+      <div className="sticky bottom-0 z-20 flex items-center gap-2 rounded-xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur">
         <div className="pl-1">
           <div className="text-[10px] font-bold uppercase text-text-muted">{unitsText_(items)} bought</div>
           <div className="text-xl font-black leading-none text-text-main">{amount ? rupee(amount) : '—'}</div>
@@ -2508,7 +2508,7 @@ function MandalPaymentForm({ initialPayment, presetSupplier, onSaved, onCancel, 
   return (
     <fieldset disabled={readOnly} className="space-y-4 m-0 min-w-0 border-0 p-0">
       {readOnly && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
           👁️ View only — Sevaks can see payments but cannot edit or delete.
         </div>
       )}
@@ -2528,14 +2528,14 @@ function MandalPaymentForm({ initialPayment, presetSupplier, onSaved, onCancel, 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Amount paid</label>
-          <div className="flex items-center gap-1 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+          <div className="flex items-center gap-1 rounded-xl border border-border-light bg-surface px-3 py-2.5">
             <span className="text-sm font-black text-text-main">₹</span>
             <input inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value.replace(/[^\d]/g, ''))} placeholder="0" className="w-full bg-transparent text-sm font-black text-text-main outline-none" autoFocus={!isEdit} />
           </div>
         </div>
         <div>
           <label className="mb-1 block text-[11px] font-black uppercase tracking-wide text-text-muted">Date &amp; time</label>
-          <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
+          <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary">
             <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
             <input type="datetime-local" value={date} onChange={e => setDate(e.target.value)} className="w-full bg-transparent text-sm font-semibold text-text-main outline-none" />
           </div>
@@ -2552,10 +2552,10 @@ function MandalPaymentForm({ initialPayment, presetSupplier, onSaved, onCancel, 
       </div>
 
       <AutoTextarea value={remarks} onChange={e => setRemarks(e.target.value)} placeholder="Remarks (optional) — e.g. cheque no., instalment" minRows={1}
-        className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
 
       {!readOnly && (
-      <div className="sticky bottom-0 z-20 flex items-center gap-2 rounded-2xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur">
+      <div className="sticky bottom-0 z-20 flex items-center gap-2 rounded-xl border border-border-light bg-surface/95 p-2.5 shadow-lg backdrop-blur">
         <div className="pl-1">
           <div className="text-[10px] font-bold uppercase text-text-muted">Paying {method}</div>
           <div className="text-xl font-black leading-none text-text-main">{amount ? rupee(amount) : '—'}</div>
@@ -2604,7 +2604,7 @@ function MandalLedger({ season, canEdit = true, tick }) {
   if (!mandals.length) {
     return (
       <>
-        <div className="mb-3 rounded-2xl border border-border-light bg-surface p-4 text-center">
+        <div className="mb-3 rounded-xl border border-border-light bg-surface p-4 text-center">
           <Wallet className="mx-auto mb-2 h-8 w-8 text-text-muted" />
           <p className="text-sm font-bold text-text-muted">No mandal payments yet</p>
           <p className="mt-1 text-[11px] text-text-muted">Record what you pay each mandal to track paid vs remaining.</p>
@@ -2616,7 +2616,7 @@ function MandalLedger({ season, canEdit = true, tick }) {
   }
 
   return (
-    <div className="mb-3 overflow-hidden rounded-2xl border border-border-light bg-surface">
+    <div className="mb-3 overflow-hidden rounded-xl border border-border-light bg-surface">
       <div className="flex items-center gap-2 border-b border-border-light bg-bg-base px-3 py-2.5">
         <Wallet className="h-4 w-4 shrink-0 text-primary" />
         <span className="text-[12px] font-black uppercase tracking-wide text-text-muted">Paid to mandals</span>
@@ -2749,13 +2749,13 @@ function PurchasesView({ season, canEdit = true }) {
       {/* No combined "boxes bought" — Ghari (boxes) and Bhusu (packets) are different
           items; the per-item split lives in the "Total bought" breakdown below. */}
       <div className="mb-3 grid grid-cols-2 gap-2">
-        <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Purchases</div><div className="text-xl font-black text-text-main">{list.length}</div></div>
-        <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Total cost</div><div className="text-xl font-black text-text-main">{totalCost ? rupee(totalCost) : '—'}</div>{totalCost > 0 && anyEstimated && <div className="text-[9px] font-bold text-text-muted">incl. estimates</div>}</div>
+        <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Purchases</div><div className="text-xl font-black text-text-main">{list.length}</div></div>
+        <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Total cost</div><div className="text-xl font-black text-text-main">{totalCost ? rupee(totalCost) : '—'}</div>{totalCost > 0 && anyEstimated && <div className="text-[9px] font-bold text-text-muted">incl. estimates</div>}</div>
       </div>
       {/* Total bought — overall Ghari/Bhusu, then a per-product breakdown you can
           expand to see each size's box count + kg (ghee/sugar-free = Ghari, bhusu = Bhusu). */}
       {(totalKg.ghariKg > 0 || totalKg.bhusuKg > 0) && (
-        <div className="mb-3 rounded-2xl border border-border-light bg-surface p-3">
+        <div className="mb-3 rounded-xl border border-border-light bg-surface p-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wide text-text-muted">Total bought</span>
             {totalKg.ghariKg > 0 && <span className="rounded-full bg-orange-100 px-2.5 py-1 text-[12px] font-black text-orange-700 dark:bg-orange-950 dark:text-orange-300">🪔 {fmtKg(totalKg.ghariKg)} kg Ghari</span>}
@@ -2797,15 +2797,15 @@ function PurchasesView({ season, canEdit = true }) {
       )}
       {/* Mandal payment ledger — how much paid to each mandal vs remaining. */}
       <MandalLedger season={season} canEdit={canEdit} tick={tick} />
-      {canEdit && <button onClick={() => setAdding(true)} className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md"><Plus className="h-4 w-4" /> Add purchase</button>}
+      {canEdit && <button onClick={() => setAdding(true)} className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md"><Plus className="h-4 w-4" /> Add purchase</button>}
       {list.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border-light bg-surface py-12 text-center">
+        <div className="rounded-xl border border-dashed border-border-light bg-surface py-12 text-center">
           <ShoppingCart className="mx-auto mb-2 h-10 w-10 text-text-muted" />
           <p className="text-sm font-bold text-text-muted">No purchases recorded for {season}</p>
           <p className="mt-1 text-[11px] text-text-muted">Record boxes you bought, the supplier, and the challan photo.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
           {list.map(p => <PurchaseRow key={p.id} purchase={p} onOpen={setEditing} priceBySku={priceBySku} />)}
         </div>
       )}
@@ -2834,7 +2834,7 @@ function TrashView({ season, onRestored, flash }) {
   };
   if (!voided.length) {
     return (
-      <div className="rounded-2xl border border-dashed border-border-light bg-surface py-12 text-center">
+      <div className="rounded-xl border border-dashed border-border-light bg-surface py-12 text-center">
         <RotateCcw className="mx-auto mb-2 h-10 w-10 text-text-muted" />
         <p className="text-sm font-bold text-text-muted">No voided orders</p>
         <p className="mt-1 text-[11px] text-text-muted">Deleted orders appear here and can be restored. Order numbers are never reused, so a deleted order leaves a gap in the list.</p>
@@ -2843,10 +2843,10 @@ function TrashView({ season, onRestored, flash }) {
   }
   return (
     <div>
-      <p className="mb-3 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+      <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
         🗑️ {voided.length} voided order{voided.length === 1 ? '' : 's'} this season. They keep their number (so the active list skips it) and are excluded from totals. Restore any deleted by mistake.
       </p>
-      <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+      <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
         {voided.map(o => {
           const summary = o.items.map(i => `${i.qty}× ${i.name.replace('Ghari ', '')} ${i.size}`).join(', ');
           const when = String(o.updatedOn || o.createdOn || '').slice(0, 10);
@@ -2909,7 +2909,7 @@ function StockIssueForm({ season, initialStock, onSaved, onCancel }) {
     onSaved?.();
   };
   return (
-    <div className="space-y-2.5 rounded-2xl border border-border-light bg-surface p-3">
+    <div className="space-y-2.5 rounded-xl border border-border-light bg-surface p-3">
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-sm font-black text-text-main"><Boxes className="h-4 w-4 text-primary" /> {isEdit ? 'Edit advance stock' : 'Issue advance stock'}</h3>
         {onCancel && <button onClick={onCancel} className="grid h-7 w-7 place-items-center rounded-lg text-text-muted hover:bg-bg-base"><X className="h-4 w-4" /></button>}
@@ -2926,13 +2926,13 @@ function StockIssueForm({ season, initialStock, onSaved, onCancel }) {
           {products.map(p => <ProductCard key={p.sku} product={p} qty={cart[p.sku] || 0} onChange={(q) => setQty(p.sku, q)} />)}
         </div>
       </div>
-      <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-bg-base px-3 py-2">
+      <div className="flex items-center gap-2 rounded-xl border border-border-light bg-bg-base px-3 py-2">
         <Calendar className="h-4 w-4 shrink-0 text-text-muted" />
         <span className="shrink-0 text-[11px] font-black uppercase tracking-wide text-text-muted">Date</span>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full bg-transparent text-sm font-semibold text-text-main outline-none" />
       </div>
       <AutoTextarea value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Remarks (optional)" minRows={1}
-        className="w-full rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface px-3 py-2.5 text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted focus:border-primary" />
       <div className="flex items-center gap-2">
         <div className="pl-1 text-[11px] font-black uppercase text-text-muted">{unitsText_(items)}</div>
         <button onClick={save} className="ml-auto rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-5 py-2.5 text-sm font-black text-white shadow-md active:scale-95">{isEdit ? 'Save changes' : 'Issue stock'}</button>
@@ -3015,12 +3015,12 @@ function StockView({ season, canEdit = true }) {
       {/* Distributed vs at-home summary — what I've handed to karyakartas, and what
           I'm still holding (purchased − distributed). */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-text-muted"><Truck className="h-3.5 w-3.5 text-rose-500" /> Distributed</div>
           <div className="mt-1 text-lg font-black text-text-main leading-tight">{summary.distributed.box} <span className="text-xs font-bold text-text-muted">boxes</span> · {summary.distributed.pkt} <span className="text-xs font-bold text-text-muted">packets</span></div>
           <div className="text-[11px] font-bold text-text-muted">{fmtKg(summary.distributed.ghariKg)} kg Ghari · {fmtKg(summary.distributed.bhusuKg)} kg Bhusu</div>
         </div>
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-text-muted"><Package className="h-3.5 w-3.5 text-emerald-500" /> At home</div>
           <div className={`mt-1 text-lg font-black leading-tight ${(summary.atHome.box < 0 || summary.atHome.pkt < 0) ? 'text-red-600' : 'text-text-main'}`}>{summary.atHome.box} <span className="text-xs font-bold text-text-muted">boxes</span> · {summary.atHome.pkt} <span className="text-xs font-bold text-text-muted">packets</span></div>
           <div className="text-[11px] font-bold text-text-muted">{fmtKg(summary.atHome.ghariKg)} kg Ghari · {fmtKg(summary.atHome.bhusuKg)} kg Bhusu</div>
@@ -3033,10 +3033,10 @@ function StockView({ season, canEdit = true }) {
       ) : adding ? (
         <StockIssueForm season={season} onCancel={() => setAdding(false)} onSaved={() => { setAdding(false); refresh(); }} />
       ) : (
-        <button onClick={() => setAdding(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md"><Plus className="h-4 w-4" /> Issue advance stock</button>
+        <button onClick={() => setAdding(true)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] py-3 text-sm font-black text-white shadow-md"><Plus className="h-4 w-4" /> Issue advance stock</button>
       ))}
 
-      <div className="rounded-2xl border border-border-light bg-surface p-4">
+      <div className="rounded-xl border border-border-light bg-surface p-4">
         <h3 className="mb-3 text-sm font-black text-text-main">Stock in hand — by Karyakarta</h3>
         {balances.length === 0 ? (
           <p className="py-6 text-center text-xs text-text-muted">No advance stock issued yet. Use “Issue advance stock” above.</p>
@@ -3048,7 +3048,7 @@ function StockView({ season, canEdit = true }) {
       </div>
 
       {issues.length > 0 && (
-        <div className="rounded-2xl border border-border-light bg-surface p-4">
+        <div className="rounded-xl border border-border-light bg-surface p-4">
           <h3 className="mb-3 text-sm font-black text-text-main">Recent issues</h3>
           <div className="divide-y divide-border-light">
             {issues.map(st => {
@@ -3172,11 +3172,11 @@ function GhariFollowupView({ season }) {
   return (
     <div>
       <div className="mb-3 grid grid-cols-2 gap-2">
-        <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Ghari-tagged</div><div className="text-xl font-black text-text-main">{tagged.length}</div></div>
-        <div className="rounded-2xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Yet to order</div><div className="text-xl font-black text-[#EA580C]">{pending.length}</div></div>
+        <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Ghari-tagged</div><div className="text-xl font-black text-text-main">{tagged.length}</div></div>
+        <div className="rounded-xl border border-border-light bg-surface p-3"><div className="text-[11px] font-bold uppercase text-text-muted">Yet to order</div><div className="text-xl font-black text-[#EA580C]">{pending.length}</div></div>
       </div>
       {kkOptions.length > 0 && (
-        <div className="mb-3 flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5">
           <User className="h-4 w-4 shrink-0 text-text-muted" />
           <select value={kk} onChange={e => setKk(e.target.value)}
             className="w-full min-w-0 bg-transparent text-sm font-bold text-text-main outline-none">
@@ -3186,19 +3186,19 @@ function GhariFollowupView({ season }) {
           <ChevronDown className="h-4 w-4 shrink-0 text-text-muted" />
         </div>
       )}
-      <div className="mb-3 flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+      <div className="mb-3 flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5">
         <Search className="h-4 w-4 text-text-muted" />
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, mobile or area…" className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
         {q && <button onClick={() => setQ('')}><X className="h-4 w-4 text-text-muted" /></button>}
       </div>
       {pending.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border-light bg-surface py-12 text-center">
+        <div className="rounded-xl border border-dashed border-border-light bg-surface py-12 text-center">
           <UserPlus className="mx-auto mb-2 h-10 w-10 text-text-muted" />
           <p className="text-sm font-bold text-text-muted">{(q || kk !== 'all') ? 'No devotees match this filter.' : (tagged.length ? 'Everyone tagged for Ghaari Seva has ordered 🎉' : 'No devotees carry the “Ghaari Seva” tag yet.')}</p>
           <p className="mt-1 text-[11px] text-text-muted">{(q || kk !== 'all') ? 'Try “All karyakartas” or clear the search.' : 'This list shows devotees with the “Ghaari Seva” tag who haven\'t placed a Ghari order this season.'}</p>
         </div>
       ) : (
-        <div className="divide-y divide-border-light overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="divide-y divide-border-light overflow-hidden rounded-xl border border-border-light bg-surface">
           {pending.map(d => {
             const tel = telHref(d), wa = waHref(d);
             return (
@@ -3403,14 +3403,14 @@ function CallListView({ season }) {
       {/* Filters */}
       <div className="mb-3 space-y-2">
         {/* Customer search */}
-        <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2">
+        <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2">
           <Search className="h-4 w-4 text-text-muted" />
           <input value={custQ} onChange={e => setCustQ(e.target.value)} placeholder="Search customer name"
             className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
           {custQ && <button onClick={() => setCustQ('')}><X className="h-4 w-4 text-text-muted" /></button>}
         </div>
         {/* Karyakarta — own row so the dropdown has full width */}
-        <div className="flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2">
+        <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2">
           <Users className="h-4 w-4 shrink-0 text-text-muted" />
           <select value={kkKey} onChange={e => setKkKey(e.target.value)}
             className="w-full bg-transparent text-sm font-bold text-text-main outline-none">
@@ -3438,7 +3438,7 @@ function CallListView({ season }) {
       </div>
 
       {/* Dashboard — selected orders only */}
-      <div className="mb-3 rounded-2xl border border-primary/30 bg-primary/5 p-3">
+      <div className="mb-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs font-black text-text-main">
             <BarChart3 className="h-4 w-4 text-primary" />
@@ -3567,12 +3567,12 @@ function CallListView({ season }) {
           never freezes a phone rendering them all at once — narrow with the
           karyakarta / search filters (the normal call-list flow) to see the rest. */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border-light bg-surface py-10 text-center">
+        <div className="rounded-xl border border-dashed border-border-light bg-surface py-10 text-center">
           <Package className="mx-auto mb-2 h-10 w-10 text-text-muted" />
           <p className="text-sm font-bold text-text-muted">No orders match these filters</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+        <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
           {filtered.slice(0, LIST_CAP).map(o => {
             const on = picked.has(o.id);
             const rec = Number(o.paymentReceived || 0);
@@ -3740,7 +3740,7 @@ export default function GhariPage({ user }) {
       </div>
 
       {/* Sub-nav */}
-      <div className="mb-4 flex gap-1 rounded-2xl border border-border-light bg-surface p-1">
+      <div className="mb-4 flex gap-1 rounded-xl border border-border-light bg-surface p-1">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-black transition-all ${tab === t.id ? 'bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow' : 'text-text-muted hover:bg-bg-base'}`}>
@@ -3759,7 +3759,7 @@ export default function GhariPage({ user }) {
 
       {tab === 'orders' && (
         <div>
-          <div className="mb-2.5 flex items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2">
+          <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2">
             <Search className="h-4 w-4 text-text-muted" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search customer or karyakarta"
               className="w-full bg-transparent text-sm font-semibold text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
@@ -3792,7 +3792,7 @@ export default function GhariPage({ user }) {
             </div>
           </div>
           {orders.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border-light bg-surface py-12 text-center">
+            <div className="rounded-xl border border-dashed border-border-light bg-surface py-12 text-center">
               <Package className="mx-auto mb-2 h-10 w-10 text-text-muted" />
               <p className="text-sm font-bold text-text-muted">No orders yet</p>
               <button onClick={() => setTab('entry')} className="mt-3 rounded-xl bg-primary px-4 py-2 text-xs font-black text-white">+ New order</button>
@@ -3804,7 +3804,7 @@ export default function GhariPage({ user }) {
               ))}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-border-light bg-surface">
+            <div className="overflow-hidden rounded-xl border border-border-light bg-surface">
               {orders.map(o => <OrderRow key={o.id} order={o} onOpen={setEditing} />)}
             </div>
           )}

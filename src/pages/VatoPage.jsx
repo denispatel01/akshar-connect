@@ -120,14 +120,14 @@ export default function VatoPage({ user }) {
       <div className="min-w-0">
 
       {loading && list.length === 0 && (
-        <div className="mt-5 animate-pulse rounded-3xl border border-border-light bg-surface p-8">
+        <div className="mt-5 animate-pulse rounded-xl border border-border-light bg-surface p-8">
           <div className="h-4 w-24 rounded bg-bg-base" />
           <div className="mt-4 space-y-2"><div className="h-4 w-full rounded bg-bg-base" /><div className="h-4 w-5/6 rounded bg-bg-base" /><div className="h-4 w-4/6 rounded bg-bg-base" /></div>
         </div>
       )}
 
       {!loading && list.length === 0 && (
-        <div className="mt-6 rounded-3xl border border-dashed border-border-light bg-surface p-10 text-center">
+        <div className="mt-6 rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-text-muted" />
           <p className="mt-2 text-sm font-semibold text-text-main">No Vato yet</p>
           <p className="text-xs text-text-muted">Add rows to the “Vato” sheet (SN · Gujarati · English) and they’ll appear here.</p>
@@ -181,25 +181,25 @@ export default function VatoPage({ user }) {
 
           {/* Controls */}
           <div className="mt-4 flex items-center justify-between gap-2">
-            <button onClick={() => go(-1)} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
+            <button onClick={() => go(-1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
               <ChevronLeft className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2">
               {!isToday && (
-                <button onClick={() => setIdx(todayIdx)} className="rounded-2xl border border-border-light bg-surface px-3 py-2.5 text-xs font-bold text-text-main hover:border-primary">Today</button>
+                <button onClick={() => setIdx(todayIdx)} className="rounded-xl border border-border-light bg-surface px-3 py-2.5 text-xs font-bold text-text-main hover:border-primary">Today</button>
               )}
-              <button onClick={random} title="Random" className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
+              <button onClick={random} title="Random" className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
                 <Shuffle className="h-4 w-4" />
               </button>
               <button onClick={copy} title="Copy to clipboard"
-                className={`flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-sm font-bold active:scale-95 transition-colors ${copied ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-main hover:border-primary'}`}>
+                className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-bold active:scale-95 transition-colors ${copied ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'border-border-light bg-surface text-text-main hover:border-primary'}`}>
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy'}
               </button>
-              <button onClick={share} className="flex items-center gap-1.5 rounded-2xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/30 active:scale-95">
+              <button onClick={share} className="flex items-center gap-1.5 rounded-xl bg-gradient-to-br from-[#FF9D52] to-[#E56F18] px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-primary/30 active:scale-95">
                 <Share2 className="h-4 w-4" /> Share
               </button>
             </div>
-            <button onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
+            <button onClick={() => go(1)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-border-light bg-surface text-text-main hover:border-primary active:scale-95">
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
@@ -212,7 +212,7 @@ export default function VatoPage({ user }) {
       {/* Index — desktop only. Click any entry to jump to it. */}
       {list.length > 0 && (
         <aside className="hidden lg:block mt-5">
-          <div className="overflow-hidden rounded-3xl border border-border-light bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-border-light bg-surface shadow-sm">
             <div className="flex items-center gap-2 border-b border-border-light bg-bg-base px-4 py-3">
               <BookOpen className="h-4 w-4 text-primary" />
               <h3 className="text-sm font-bold text-text-main">All Vato</h3>

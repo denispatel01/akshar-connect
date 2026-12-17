@@ -113,7 +113,7 @@ export default function BalSabhaPlanPage({ user }) {
       </div>
 
       {/* Download the whole schedule as a 4K portrait image to share on WhatsApp. */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border-light bg-surface px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5">
         <span className="flex items-center gap-1.5 text-xs font-bold text-text-muted"><ImageIcon className="h-4 w-4" /> Schedule image (4K):</span>
         {[1, 2, 3].map(m => (
           <button key={m} onClick={() => downloadScheduleImage(balSabhaService.getPlans(), { months: m })}
@@ -149,7 +149,7 @@ export default function BalSabhaPlanPage({ user }) {
       {/* Plans list */}
       <div className="space-y-2.5">
         {plans.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-border-light bg-surface p-8 text-center">
+          <div className="rounded-xl border border-dashed border-border-light bg-surface p-8 text-center">
             <Calendar className="mx-auto mb-2 h-10 w-10 text-text-muted" />
             <p className="font-bold text-text-main">No upcoming Bal Sabha yet</p>
             {canEdit && <p className="mt-1 text-sm text-text-muted">Tap “Add next 12 Sundays”, then fill in the karyakarta and snacks.</p>}
@@ -158,7 +158,7 @@ export default function BalSabhaPlanPage({ user }) {
         {plans.map(p => {
           const cancelled = p.status === 'cancelled';
           return (
-            <div key={p.id} className={`rounded-2xl border bg-surface p-4 ${cancelled ? 'border-border-light opacity-70' : 'border-border-light'}`}>
+            <div key={p.id} className={`rounded-xl border bg-surface p-4 ${cancelled ? 'border-border-light opacity-70' : 'border-border-light'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -203,7 +203,7 @@ export default function BalSabhaPlanPage({ user }) {
       {/* Snack ideas modal */}
       {showIdeas && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4" onClick={() => setShowIdeas(false)}>
-          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-surface shadow-2xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-xl bg-surface shadow-2xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-border-light p-4">
               <h2 className="flex items-center gap-2 font-bold text-text-main"><Utensils className="h-5 w-5 text-amber-500" /> Snack ideas</h2>
               <button onClick={() => setShowIdeas(false)} className="text-text-muted hover:text-text-main"><X className="h-5 w-5" /></button>
@@ -262,7 +262,7 @@ function NameCombo({ inputValue, setInputValue, onSelect, options, placeholder }
 function PlanEditor({ form, setForm, nameOptions, ideas, kkInput, setKkInput, addKk, removeKk, onSave, onCancel, isNew }) {
   const set = (patch) => setForm(f => ({ ...f, ...patch }));
   return (
-    <div className="rounded-2xl border border-primary/40 bg-surface p-4 shadow-sm space-y-3">
+    <div className="rounded-xl border border-primary/40 bg-surface p-4 shadow-sm space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="font-bold text-text-main">{isNew ? 'Add a week' : 'Edit week'}</h3>
         <button onClick={onCancel} className="text-text-muted hover:text-text-main"><X className="h-5 w-5" /></button>

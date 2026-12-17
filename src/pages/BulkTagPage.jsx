@@ -263,7 +263,7 @@ export default function BulkTagPage() {
           <button
             disabled={changedCount === 0 || saving}
             onClick={handleSaveAll}
-            className="flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+            className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-hover shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all">
             {saving ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Save className="h-4 w-4" />}
             {saving ? 'Saving…' : `Save${changedCount ? ` (${changedCount})` : ''}`}
           </button>
@@ -311,7 +311,7 @@ export default function BulkTagPage() {
 
       {/* Full Devotee-style filter panel (#141) */}
       {showFilters && (
-        <div className="mb-3 rounded-2xl border border-border-light bg-surface shadow-sm p-4 space-y-3">
+        <div className="mb-3 rounded-xl border border-border-light bg-surface shadow-sm p-4 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             <MultiSelect label="All Areas" options={uniqueAreas} selected={filterAreas} onChange={setFilterAreas} />
             <MultiSelect label="All References" options={uniqueReferences} selected={filterReferences} onChange={setFilterReferences} />
@@ -361,7 +361,7 @@ export default function BulkTagPage() {
             key={current.id}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="rounded-3xl border border-border-light bg-surface p-5 shadow-sm animate-fade-in">
+            className="rounded-xl border border-border-light bg-surface p-5 shadow-sm animate-fade-in">
             {/* Identity */}
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -435,7 +435,7 @@ export default function BulkTagPage() {
 
           {/* Family panel — rate the whole family at once, or each separately */}
           {familyMembers.length > 1 && (
-            <div className="mt-4 rounded-3xl border border-primary/30 bg-primary/5 p-4 shadow-sm animate-fade-in">
+            <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 shadow-sm animate-fade-in">
               <p className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5 mb-2">
                 <User className="h-3.5 w-3.5" /> Family · {familyMembers.length} members
               </p>
@@ -486,11 +486,11 @@ export default function BulkTagPage() {
           {/* Prev / Next */}
           <div className="mt-4 flex items-center justify-between gap-3">
             <button onClick={() => go(-1)} disabled={index === 0}
-              className="flex items-center gap-1.5 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
+              className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
               <ChevronLeft className="h-4 w-4" /> Previous
             </button>
             <button onClick={() => go(1)} disabled={index >= deck.length - 1}
-              className="flex items-center gap-1.5 rounded-2xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
+              className="flex items-center gap-1.5 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-sm font-bold text-text-main disabled:opacity-40 hover:border-primary transition-all">
               Next <ChevronRight className="h-4 w-4" />
             </button>
           </div>

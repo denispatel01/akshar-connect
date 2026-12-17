@@ -106,7 +106,7 @@ export default function EmailPage({ user }) {
     const res = await Swal.fire({
       icon: 'warning', title: 'Delete this template?', text: t.name,
       showCancelButton: true, confirmButtonText: 'Delete', confirmButtonColor: '#dc2626', cancelButtonText: 'Cancel',
-      customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+      customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
     });
     if (!res.isConfirmed) return;
     try { await dataService.deleteEmailTemplate(t.id); await loadTemplates(); }
@@ -178,7 +178,7 @@ export default function EmailPage({ user }) {
         <span style="color:#6b7280">Each person gets their own email${/\{\s*(first)?name\s*\}/i.test(subject + body) ? ', personalized by name' : ''}.</span>
       </div>`,
       showCancelButton: true, confirmButtonText: 'Send now', confirmButtonColor: '#E56F18', cancelButtonText: 'Cancel',
-      customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold', cancelButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+      customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold', cancelButton: 'rounded-xl px-6 py-2.5 font-bold' },
     });
     if (!res.isConfirmed) return;
     setSending(true);
@@ -193,7 +193,7 @@ export default function EmailPage({ user }) {
         icon: 'success', title: 'Sent!',
         html: `Delivered to <b>${r.sent}</b> recipient${r.sent === 1 ? '' : 's'}.${r.failed ? `<br>${r.failed} failed.` : ''}${r.skipped ? `<br>${r.skipped} skipped (no/duplicate email or over daily limit).` : ''}`,
         confirmButtonColor: '#E56F18',
-        customClass: { popup: 'rounded-3xl font-sans', confirmButton: 'rounded-2xl px-6 py-2.5 font-bold' },
+        customClass: { popup: 'rounded-xl font-sans', confirmButton: 'rounded-xl px-6 py-2.5 font-bold' },
       });
       setSubject(''); setBody(''); setRecipients([]);
     } catch (e) {
@@ -217,7 +217,7 @@ export default function EmailPage({ user }) {
       <PageTitle emoji="✉️" title="Email" sub={<>From Akshar Connect &lt;aksharconnect01@gmail.com&gt;{quota != null ? ` · ${quota} left today` : ''}</>} />
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-1 rounded-2xl border border-border-light bg-bg-base p-1">
+      <div className="mt-4 flex gap-1 rounded-xl border border-border-light bg-bg-base p-1">
         {[{ id: 'compose', label: 'Compose', icon: Send }, { id: 'history', label: 'History', icon: History }, ...(isAdmin ? [{ id: 'templates', label: 'Templates', icon: FileText }] : [])].map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setTab(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${tab === id ? 'bg-surface text-primary shadow-sm' : 'text-text-muted hover:text-text-main'}`}>
@@ -231,7 +231,7 @@ export default function EmailPage({ user }) {
         {/* Left column (desktop): recipients + templates */}
         <div className="space-y-4">
           {/* Recipients */}
-          <div className="rounded-3xl border border-border-light bg-surface p-4">
+          <div className="rounded-xl border border-border-light bg-surface p-4">
             <div className="mb-2 flex items-center justify-between">
               <p className="flex items-center gap-1.5 text-sm font-bold text-text-main"><Users className="h-4 w-4 text-primary" /> Recipients</p>
               <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{recipients.length} selected</span>
@@ -265,7 +265,7 @@ export default function EmailPage({ user }) {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search a devotee to add individually…"
                 className="w-full rounded-xl border border-border-light bg-bg-base pl-9 pr-3 py-2.5 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-[#FF862A]" />
               {searchResults.length > 0 && (
-                <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-2xl border border-border-light bg-surface shadow-xl">
+                <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-border-light bg-surface shadow-xl">
                   {searchResults.map((d) => (
                     <button key={d.id} onClick={() => { addRecipients([d]); setSearch(''); }} className="block w-full px-3.5 py-2.5 text-left text-sm hover:bg-bg-base">
                       <span className="font-bold text-text-main">{shortName(d)}</span>
@@ -296,7 +296,7 @@ export default function EmailPage({ user }) {
           </div>
 
           {/* Templates */}
-          <div className="rounded-3xl border border-border-light bg-surface p-4">
+          <div className="rounded-xl border border-border-light bg-surface p-4">
             <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-text-main"><Sparkles className="h-4 w-4 text-accent" /> Start from a template</p>
             <div className="flex flex-wrap gap-1.5">
               {templates.map((t) => (
@@ -318,7 +318,7 @@ export default function EmailPage({ user }) {
         {/* Right column (desktop): the message + send */}
         <div className="mt-4 space-y-4 lg:mt-0">
           {/* Compose */}
-          <div className="rounded-3xl border border-border-light bg-surface p-4">
+          <div className="rounded-xl border border-border-light bg-surface p-4">
             <input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={200} placeholder="Subject"
               className="w-full border-b border-border-light bg-transparent pb-2 text-base font-bold text-text-main outline-none placeholder:text-text-muted" />
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={9} placeholder="Write your message…"
@@ -336,7 +336,7 @@ export default function EmailPage({ user }) {
             </div>
 
             {showPreview && (
-              <div className="mt-3 overflow-hidden rounded-2xl border border-border-light">
+              <div className="mt-3 overflow-hidden rounded-xl border border-border-light">
                 <div className="bg-gradient-to-r from-[#E56F18] to-[#FF862A] px-4 py-2 text-sm font-bold text-white">🙏 Akshar Connect</div>
                 <div className="bg-bg-base p-4">
                   <p className="text-xs text-text-muted">Subject</p>
@@ -348,7 +348,7 @@ export default function EmailPage({ user }) {
             )}
           </div>
 
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Emails send from the Mandal's Google account and count toward a daily limit{quota != null ? ` (${quota} left today)` : ''}. Recipients without a valid email are skipped automatically.</p>
           </div>
@@ -360,14 +360,14 @@ export default function EmailPage({ user }) {
         <div className="mt-4 grid grid-cols-1 gap-y-2 lg:grid-cols-2 lg:gap-x-4">
           {loadingHist && <p className="text-sm text-text-muted">Loading…</p>}
           {!loadingHist && campaigns.length === 0 && (
-            <div className="rounded-3xl border border-dashed border-border-light bg-surface p-10 text-center">
+            <div className="rounded-xl border border-dashed border-border-light bg-surface p-10 text-center">
               <History className="mx-auto h-8 w-8 text-text-muted" />
               <p className="mt-2 text-sm font-semibold text-text-main">No emails sent yet</p>
               <p className="text-xs text-text-muted">Your sent emails will appear here.</p>
             </div>
           )}
           {campaigns.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-border-light bg-surface p-4">
+            <div key={c.id} className="rounded-xl border border-border-light bg-surface p-4">
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 text-sm font-bold text-text-main">{c.subject}</p>
                 <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{c.sentCount} sent</span>
@@ -387,13 +387,13 @@ export default function EmailPage({ user }) {
         <div className="mt-4 space-y-3">
           {!editing && (
             <button onClick={() => setEditing({ id: '', name: '', subject: '', body: '' })}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-primary bg-primary/5 py-2.5 text-sm font-bold text-primary">
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary bg-primary/5 py-2.5 text-sm font-bold text-primary">
               <Plus className="h-4 w-4" /> New template
             </button>
           )}
 
           {editing && (
-            <div className="space-y-3 rounded-3xl border border-primary/30 bg-surface p-4">
+            <div className="space-y-3 rounded-xl border border-primary/30 bg-surface p-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-text-main">{editing.id ? 'Edit template' : 'New template'}</p>
                 <button onClick={() => setEditing(null)} className="rounded-lg p-1 text-text-muted hover:text-red-500"><X className="h-4 w-4" /></button>
@@ -420,7 +420,7 @@ export default function EmailPage({ user }) {
 
           <div className="space-y-2">
             {templates.map((t) => (
-              <div key={t.id || t.name} className="rounded-2xl border border-border-light bg-surface p-4">
+              <div key={t.id || t.name} className="rounded-xl border border-border-light bg-surface p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-text-main">{t.name}</p>

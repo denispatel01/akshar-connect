@@ -20,7 +20,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const fmtDay = (s) => { const d = new Date(String(s || '').slice(0, 10)); return isNaN(d) ? '' : `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 
 export function Card({ className = '', children, ...rest }) {
-  return <div className={`rounded-3xl border border-border-light bg-surface ${className}`} {...rest}>{children}</div>;
+  return <div className={`rounded-xl border border-border-light bg-surface ${className}`} {...rest}>{children}</div>;
 }
 
 export function Avatar({ id, name, size = 'h-10 w-10 text-sm' }) {
@@ -65,7 +65,7 @@ export function SearchBox({ value, onChange, placeholder = 'Search' }) {
     <div className="relative">
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full rounded-2xl border border-border-light bg-surface py-3 pl-10 pr-10 text-sm text-text-main outline-none placeholder:text-text-muted focus:border-primary" />
+        className="w-full rounded-xl border border-border-light bg-surface py-3 pl-10 pr-10 text-sm text-text-main outline-none placeholder:text-text-muted focus:border-primary" />
       {value && (
         <button onClick={() => onChange('')} aria-label="Clear search" className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-text-muted hover:bg-bg-base">
           <X className="h-4 w-4" />
