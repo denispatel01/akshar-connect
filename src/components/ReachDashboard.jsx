@@ -33,6 +33,26 @@ export const TOTAL_KEYS = ['reach-active', ...SADBHAV_KEYS];
 export const isCounted = (d) => TOTAL_KEYS.includes(reachKeyOf(d));
 export const isAmbrish = (d) => (d.tags || []).includes('ambrish') && !(d.tags || []).includes('sahradyi');
 // Does devotee d pass a group/key filter ('all' = counted, 'sadbhav', a reach key, 'none', 'priority')?
+// Each FAMILY belongs to exactly one group: its highest reach among members
+// (Regular > 75% > 50% > darshan only > not rated), so family counts add up.
+const FAMILY_RANK = ['reach-active', 'reach-moderate', 'reach-50', 'reach-unknown'];
+export function familyReachMap(list) {
+  const m = new Map();
+  list.forEach(d => {
+    const fk = d.familyId || d.id, k = reachKeyOf(d);
+    const cur = m.get(fk), ri = FAMILY_RANK.indexOf(k), ci = FAMILY_RANK.indexOf(cur ?? '');
+    if (cur === undefined || (ri >= 0 && (ci < 0 || ri < ci))) m.set(fk, k);
+  });
+  return m;
+}
+// Like passesGroup but for a reach key already decided (e.g. a family's key).
+export const passesKey = (k, sel) => {
+  if (sel === 'all') return TOTAL_KEYS.includes(k);
+  if (sel === 'everyone') return true;
+  if (sel === 'sadbhav') return SADBHAV_KEYS.includes(k);
+  if (sel === 'none') return !REACH_BY[k];
+  return k === sel;
+};
 export const passesGroup = (d, sel) => {
   const k = reachKeyOf(d);
   if (sel === 'all') return TOTAL_KEYS.includes(k);
@@ -57,24 +77,21 @@ export const isPriority = (d) => !!priorityBy(d);
 // Counts per reach key (+ none, touch, priority, all) for a devotee list.
 export function reachCounts(list) {
   const c = { all: list.length, none: 0, touch: 0, priority: 0, total: 0, sadbhav: 0, families: 0, ambrish: 0 };
-  const fams = new Set();
-  // Families per group (a family is counted in a group if any member is in it).
-  const famBy = { sadbhav: new Set() };
-  REACH.forEach(r => { famBy[r.key] = new Set(); });
   REACH.forEach(r => { c[r.key] = 0; });
   list.forEach(d => {
     const k = reachKeyOf(d);
     if (k in c) c[k]++; else c.none++;
     if (NEEDS_TOUCH.includes(k)) c.touch++;
     if (isPriority(d)) c.priority++;
-    const fk = d.familyId || d.id;
-    if (famBy[k]) famBy[k].add(fk);
-    if (SADBHAV_KEYS.includes(k)) famBy.sadbhav.add(fk);
-    if (TOTAL_KEYS.includes(k)) { c.total++; fams.add(d.familyId || d.id); if (isAmbrish(d)) c.ambrish++; }
+    if (TOTAL_KEYS.includes(k)) { c.total++; if (isAmbrish(d)) c.ambrish++; }
   });
   c.sadbhav = c.touch;
-  c.families = fams.size;
-  c.fam = Object.fromEntries(Object.entries(famBy).map(([key, set]) => [key, set.size]));
+  // Families: one group per family (its highest reach) → Regular + 75% + 50% = families.
+  c.fam = { sadbhav: 0, none: 0 };
+  REACH.forEach(r => { c.fam[r.key] = 0; });
+  familyReachMap(list).forEach(k => { if (k in c.fam) c.fam[k]++; else c.fam.none++; });
+  c.fam.sadbhav = c.fam['reach-moderate'] + c.fam['reach-50'];
+  c.families = c.fam['reach-active'] + c.fam.sadbhav;
   return c;
 }
 

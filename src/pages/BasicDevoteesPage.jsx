@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap } from '../components/ReachDashboard';
 
 // The full profile (edit, tags, QR, timeline) is reused from the Advanced page.
 const DevoteesPage = lazy(() => import('./DevoteesPage'));
@@ -79,6 +79,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   // Reach counts — the heart of the dashboard.
   // total / families / ambrish count Regular + Sadbhav only (not darshan-only).
   const counts = useMemo(() => reachCounts(mine), [mine]);
+  // Each family's group (its highest reach) — used by the 🏠 Families view so a
+  // family appears under exactly one card, matching the card counts.
+  const famKey = useMemo(() => familyReachMap(mine), [mine]);
 
   // Everyone matching the reach chip + search (every filter except area).
   const beforeArea = useMemo(() => {
@@ -87,12 +90,13 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
     return mine.filter(d => {
       // "All" = Regular + Sadbhav; but a search under "All" looks through everyone,
       // so a darshan-only devotee can still be found by name.
-      if (!passesGroup(d, reach === 'all' && t ? 'everyone' : reach)) return false;
+      const sel = reach === 'all' && t ? 'everyone' : reach;
+      if (view === 'families' ? !passesKey(famKey.get(d.familyId || d.id) ?? '', sel) : !passesGroup(d, sel)) return false;
       if (!t) return true;
       return norm(d.name).includes(t) || norm(d.area).includes(t) || norm(d.id).includes(t)
         || (digits.length >= 3 && (String(d.mobile || '').includes(digits) || String(d.whatsapp || '').includes(digits)));
     });
-  }, [mine, q, reach]);
+  }, [mine, q, reach, view, famKey]);
 
   // Area pills follow the other filters: only areas (and counts) of the people
   // currently matching — e.g. pick "Distant" and you see the Distant devotees' areas.
