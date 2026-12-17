@@ -550,12 +550,19 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const allDevoteeNames = useMemo(
     () => [...new Set(devotees.map(d => d.name).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
     [devotees]);
-  const karyakartaOptions = allDevoteeNames;
+  // Karyakarta picker = everyone tagged "karyakarta" in the WHOLE mandal (not the
+  // sevak's scoped list — a sevak must be able to hand a devotee to another
+  // karyakarta, e.g. Prerakbhai → Ravibhai). Falls back to scoped names if no
+  // one is tagged yet.
+  const karyakartaOptions = useMemo(() => {
+    const tagged = allDevotees.filter(d => d.name && (d.tags || []).includes('karyakarta')).map(d => d.name.trim());
+    return tagged.length ? [...new Set(tagged)].sort((a, b) => a.localeCompare(b)) : allDevoteeNames;
+  }, [allDevotees, allDevoteeNames]);
   const devoteeByName = useMemo(() => {
     const m = new Map();
-    devotees.forEach(d => { if (d.name) m.set(d.name.trim().toLowerCase(), d); });
+    allDevotees.forEach(d => { if (d.name) m.set(d.name.trim().toLowerCase(), d); });
     return m;
-  }, [devotees]);
+  }, [allDevotees]);
   const karyakartaMobileFor = (name) => devoteeByName.get(String(name || '').trim().toLowerCase())?.mobile || '';
   // Normalize an area for de-duping: trim + collapse spaces + lowercase, so
   // "Rama ", "rama" and "Rama" collapse to one option (different names like
