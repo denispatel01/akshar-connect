@@ -6,7 +6,15 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+
+// Tiles that filter the on-page list to a tag/group (within this sevak's own
+// devotees). Each predicate matches the number shown on its hero stat tile.
+const TAG_FILTERS = {
+  ambrish: { label: 'Ambrish', pred: (d) => isCounted(d) && isAmbrish(d) },
+  karyakarta: { label: 'Karyakarta', pred: (d) => (d.tags || []).includes('karyakarta') },
+  'swayam-sevak': { label: 'Swayam Sevak', pred: isSwayamSevak },
+};
 
 // The full profile (edit, tags, QR, timeline) is reused from the Advanced page.
 const DevoteesPage = lazy(() => import('./DevoteesPage'));
@@ -72,13 +80,14 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
   const [q, setQ] = useState('');
   const [reach, setReach] = useState('all');
+  const [tagFilter, setTagFilter] = useState(null); // null | 'ambrish' | 'karyakarta' | 'swayam-sevak'
   const [view, setView] = useState('people');
   const [area, setArea] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [openFam, setOpenFam] = useState(() => new Set());
   const [profileId, setProfileId] = useState(openDevoteeId || null);
   useEffect(() => { if (openDevoteeId) { setProfileId(openDevoteeId); onClearOpenDevotee?.(); } }, [openDevoteeId]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setLimit(PAGE); }, [q, reach, view, area]);
+  useEffect(() => { setLimit(PAGE); }, [q, reach, view, area, tagFilter]);
 
   // Reach counts — the heart of the dashboard.
   // total / families / ambrish count Regular + Sadbhav only (not darshan-only).
@@ -91,16 +100,23 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const beforeArea = useMemo(() => {
     const t = norm(q).trim();
     const digits = t.replace(/\D/g, '');
+    const tagPred = tagFilter ? TAG_FILTERS[tagFilter]?.pred : null;
     return mine.filter(d => {
-      // "All" = Regular + Sadbhav; but a search under "All" looks through everyone,
-      // so a darshan-only devotee can still be found by name.
-      const sel = reach === 'all' && t ? 'everyone' : reach;
-      if (view === 'families' ? !passesKey(famKey.get(d.familyId || d.id) ?? '', sel) : !passesGroup(d, sel)) return false;
+      if (tagPred) {
+        // A hero-tile tag filter (Ambrish / Karyakarta / Swayam Sevak) is its own
+        // axis — show every matching devotee in this sevak's group, regardless of reach.
+        if (!tagPred(d)) return false;
+      } else {
+        // "All" = Regular + Sadbhav; but a search under "All" looks through everyone,
+        // so a darshan-only devotee can still be found by name.
+        const sel = reach === 'all' && t ? 'everyone' : reach;
+        if (view === 'families' ? !passesKey(famKey.get(d.familyId || d.id) ?? '', sel) : !passesGroup(d, sel)) return false;
+      }
       if (!t) return true;
       return norm(d.name).includes(t) || norm(d.area).includes(t) || norm(d.id).includes(t)
         || (digits.length >= 3 && (String(d.mobile || '').includes(digits) || String(d.whatsapp || '').includes(digits)));
     });
-  }, [mine, q, reach, view, famKey]);
+  }, [mine, q, reach, view, famKey, tagFilter]);
 
   // Area pills follow the other filters: only areas (and counts) of the people
   // currently matching — e.g. pick "Distant" and you see the Distant devotees' areas.
@@ -137,15 +153,22 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const priorityList = useMemo(() => mine.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name))), [mine]);
   const shown = view === 'families' ? families.slice(0, limit) : filtered.slice(0, limit);
   const totalShown = view === 'families' ? families.length : filtered.length;
+  const scrollToList = () => setTimeout(() => document.getElementById('basic-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   const pickReach = (k) => {
+    setTagFilter(null);
     setReach(prev => (prev === k ? 'all' : k));
-    setTimeout(() => document.getElementById('basic-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    scrollToList();
   };
   // Dashboard cards count FAMILIES → open that group in the 🏠 Families view.
   const pickReachFamilies = (k) => {
+    setTagFilter(null);
     setReach(k); setView('families'); setArea('');
-    setTimeout(() => document.getElementById('basic-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    scrollToList();
   };
+  // Hero stat tiles → show that group's list, scoped to this sevak's devotees.
+  const openAllDevotees = () => { setTagFilter(null); setReach('all'); setView('people'); setArea(''); scrollToList(); };
+  const openFamilies = () => { setTagFilter(null); setReach('all'); setView('families'); setArea(''); scrollToList(); };
+  const openTag = (tf) => { setTagFilter(tf); setView('people'); setReach('all'); setArea(''); scrollToList(); };
   const coordWa = `🙏 Jay Swaminarayan ${COORDINATOR.name}! I am ${user?.name || ''}. There are some devotees in my list whom I don't know personally yet. Please help me get in touch with them so I can meet them. 🙏`;
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
   // Yuva seva section starts collapsed and joins the shared expand/collapse-all.
@@ -160,7 +183,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <span className="truncate text-[13px] text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
       <ReachHero title={`${firstName(user?.name) || 'Welcome'}, your devotees`} counts={counts}
-        stats={[[counts.total, 'devotees'], [counts.families, 'families'], [counts.ambrish, 'ambrish'], ...(() => { const n = mine.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta']] : []; })(), ...(() => { const n = mine.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => document.getElementById('swayam-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })]] : []; })()]} />
+        stats={[[counts.total, 'devotees', openAllDevotees], [counts.families, 'families', openFamilies], [counts.ambrish, 'ambrish', () => openTag('ambrish')], ...(() => { const n = mine.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta', () => openTag('karyakarta')]] : []; })(), ...(() => { const n = mine.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => openTag('swayam-sevak')]] : []; })()]} />
 
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
@@ -234,6 +257,12 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
 
         {/* ── List ─────────────────────────────────────────────────────── */}
         <div id="basic-list" className="scroll-mt-2" />
+        {tagFilter && (
+          <div className="mt-5 flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-orange-50 px-3 py-2 dark:bg-orange-500/10">
+            <span className="text-[12.5px] font-semibold text-primary">Showing {TAG_FILTERS[tagFilter].label} in your group · {totalShown}</span>
+            <button onClick={() => setTagFilter(null)} className="text-[12px] font-semibold text-text-muted underline hover:text-text-main">Clear</button>
+          </div>
+        )}
         <div className="sticky top-0 z-10 -mx-3 mt-5 space-y-2.5 bg-bg-base/95 px-3 pb-3 pt-2 backdrop-blur sm:mx-0 sm:px-0">
           <div className="flex gap-2">
             <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="Search name, mobile or area" /></div>
@@ -241,13 +270,13 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {/* Groww-style underline tabs: People | Families */}
           <div className="flex gap-5 border-b border-border-light">
             {[['people', 'People', User], ['families', 'Families', Home]].map(([id, label, Ic]) => (
-              <button key={id} onClick={() => setView(id)} aria-pressed={view === id}
+              <button key={id} onClick={() => { setTagFilter(null); setView(id); }} aria-pressed={view === id}
                 className={`-mb-px inline-flex items-center gap-1.5 border-b-2 py-2 text-[12.5px] ${view === id ? 'border-primary font-semibold text-text-main' : 'border-transparent text-text-muted hover:text-text-main'}`}>
                 <Ic className="h-3.5 w-3.5" />{label}
               </button>
             ))}
           </div>
-          <Chips value={reach === 'sadbhav' || SADBHAV_KEYS.includes(reach) ? 'sadbhav' : reach} onChange={setReach} items={[
+          <Chips value={reach === 'sadbhav' || SADBHAV_KEYS.includes(reach) ? 'sadbhav' : reach} onChange={(k) => { setTagFilter(null); setReach(k); }} items={[
             ['all', 'All', counts.total, LayoutList],
             ['reach-active', 'Regular', counts['reach-active'], BadgeCheck],
             ['sadbhav', 'Sadbhav', counts.sadbhav, Sun],
@@ -259,7 +288,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             <div className="flex items-center gap-1.5 pl-1">
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Sun className="h-3 w-3" />Sadbhav:</span>
               {[['sadbhav', 'Both', counts.sadbhav, Sun], ['reach-moderate', '75% · more', counts['reach-moderate'], Sun], ['reach-50', '50% · less', counts['reach-50'], CloudSun]].map(([id, label, n, Ic]) => (
-                <button key={id} onClick={() => setReach(id)} aria-pressed={reach === id}
+                <button key={id} onClick={() => { setTagFilter(null); setReach(id); }} aria-pressed={reach === id}
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${reach === id ? 'border-primary bg-orange-50 text-primary dark:bg-orange-500/15' : 'border-border-light bg-surface text-text-muted'}`}>
                   <Ic className="h-3 w-3" />{label} <span className="opacity-70">{n}</span>
                 </button>
