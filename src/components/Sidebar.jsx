@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { getNavGroups } from '../utils/navItems';
+import { THEMES, getTheme, setTheme } from '../utils/theme';
 import { useNewFeed } from '../utils/useNewFeed';
 
 /**
@@ -12,6 +13,8 @@ import { useNewFeed } from '../utils/useNewFeed';
  * hamburger, so the main content can reserve the matching left space.
  */
 export default function Sidebar({ activePage, setActivePage, user, onLogout, collapsed, uiMode = 'advanced', onSetUiMode }) {
+  const [theme, setThemeState] = useState(getTheme());
+  const pickTheme = (id) => setThemeState(setTheme(id));
   const groups = getNavGroups(user, uiMode);
   const [hasNewFeed, clearNewFeed] = useNewFeed();
 
@@ -89,6 +92,23 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
             {!collapsed && <span className="flex-1 text-left">{uiMode === 'basic' ? 'Basic view' : 'Advanced view'}<span className="block text-[10px] font-semibold text-text-muted">Tap to switch</span></span>}
           </button>
         )}
+        {/* Theme picker — each theme restyles the whole app (colour, font, shape). */}
+        <div className="mb-2">
+          {!collapsed && <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">Theme</p>}
+          <div className={collapsed ? 'flex flex-col items-center gap-1.5' : 'flex items-center justify-between gap-1'}>
+            {THEMES.map((t) => {
+              const on = theme === t.id;
+              return (
+                <button key={t.id} onClick={() => pickTheme(t.id)} title={`${t.name} — ${t.tag}`} aria-pressed={on}
+                  className={`grid place-items-center rounded-full transition-transform hover:scale-110 ${collapsed ? 'h-6 w-6' : 'h-7 w-7'} ${on ? 'ring-2 ring-primary ring-offset-1 ring-offset-surface' : 'ring-1 ring-black/10'}`}
+                  style={{ background: t.swatch }}>
+                  {on && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <button
           onClick={() => setActivePage('account')}
           title={collapsed ? (user?.name || 'My Account') : undefined}

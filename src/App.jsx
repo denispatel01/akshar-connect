@@ -50,7 +50,7 @@ import { getPrimaryMobile } from './utils/navItems';
 function PageLoading() {
   return (
     <div className="flex items-center justify-center py-24 text-text-muted">
-      <span className="h-7 w-7 animate-spin rounded-full border-[3px] border-border-light border-t-[#FF862A]" />
+      <span className="h-7 w-7 animate-spin rounded-full border-[3px] border-border-light border-t-primary" />
     </div>
   );
 }
@@ -333,8 +333,8 @@ export default function App() {
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-bg-base flex flex-col font-sans transition-colors duration-200" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       {/* Non-blocking top loading bar */}
-      <div className={`pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-[#FF862A]/10 transition-opacity duration-200 ${(refreshing || navPulse || dataLoading) ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-[#FF862A] to-transparent" style={{ animation: 'ac-progress 0.9s linear infinite' }} />
+      <div className={`pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 overflow-hidden bg-primary/10 transition-opacity duration-200 ${(refreshing || navPulse || dataLoading) ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent" style={{ animation: 'ac-progress 0.9s linear infinite' }} />
       </div>
       {/* View-as banner — always visible while impersonating, with a one-tap exit. */}
       {viewAs && realIsAdmin && (
