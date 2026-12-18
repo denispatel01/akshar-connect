@@ -1,8 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
 import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3 } from 'lucide-react';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Smart accordion: the Home sections (Priority follow-up, Swayam Sevak, Yuva
+// seva) start collapsed and each header toggles its own body. A shared
+// "Expand all / Collapse all" control broadcasts to every section through one
+// window event, so one tap opens or closes them all — and tapping a single
+// header still works on its own.
+// ─────────────────────────────────────────────────────────────────────────────
+const ACCORDION_EVT = 'ac-accordion-set';
+export function useCollapsible(defaultOpen = false) {
+  const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => {
+    const on = (e) => { if (e?.detail && typeof e.detail.open === 'boolean') setOpen(e.detail.open); };
+    window.addEventListener(ACCORDION_EVT, on);
+    return () => window.removeEventListener(ACCORDION_EVT, on);
+  }, []);
+  return [open, setOpen];
+}
+export function ExpandCollapseAll({ className = '' }) {
+  const [allOpen, setAllOpen] = useState(false);
+  const toggle = () => {
+    const next = !allOpen;
+    setAllOpen(next);
+    window.dispatchEvent(new CustomEvent(ACCORDION_EVT, { detail: { open: next } }));
+  };
+  return (
+    <div className={`flex justify-end ${className}`}>
+      <button type="button" onClick={toggle}
+        className="inline-flex items-center gap-1 rounded-lg border border-border-light bg-surface px-2.5 py-1.5 text-[11.5px] font-semibold text-text-muted transition-colors hover:border-primary/40 hover:text-text-main">
+        {allOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        {allOpen ? 'Collapse all' : 'Expand all'}
+      </button>
+    </div>
+  );
+}
 
 // Icon for a hero stat by its label (devotees / families / ambrish / …).
 const statIcon = (l) => /famil/i.test(l) ? Home : /ambrish/i.test(l) ? Sparkles : /swayam/i.test(l) ? HandHeart : /karyakarta|sevak/i.test(l) ? UserCheck : Users;
@@ -227,19 +262,23 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
 // Priority follow-up card: devotees introduced by Rakeshbhai / Ashishbhai.
 export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' }) {
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useCollapsible(false);
   if (!list.length) return null;
   const by = [...new Set(list.map(priorityBy))].join(' / ');
   const limit = all ? list.length : max;
   return (
     <div className={`overflow-hidden rounded-xl border border-violet-100 bg-[#FAF7FE] dark:border-violet-900 ${className}`}>
-      <div className="flex items-start gap-3 border-b border-violet-100 p-3 dark:border-violet-900 dark:bg-violet-950/30 sm:p-5">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        className={`flex w-full items-start gap-3 p-3 text-left dark:bg-violet-950/30 sm:p-5 ${open ? 'border-b border-violet-100 dark:border-violet-900' : ''}`}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"><Star className="h-4 w-4" /></span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">Priority follow-up · {list.length}</p>
           <h2 className="text-[13px] font-semibold leading-snug text-text-main">{by} told you to follow up {list.length === 1 ? 'this yuvak' : 'these yuvaks'} on priority</h2>
-          <p className="mt-0.5 text-[11.5px] text-text-muted">Please contact them as soon as possible and meet them in person ASAP. 🙏</p>
+          {open && <p className="mt-0.5 text-[11.5px] text-text-muted">Please contact them as soon as possible and meet them in person ASAP. 🙏</p>}
         </div>
-      </div>
+        <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-violet-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (<>
       <ul className="divide-y divide-border-light px-4">
         {list.slice(0, limit).map(d => (
           <li key={d.id} className="flex items-center gap-2.5 py-1.5">
@@ -262,6 +301,7 @@ export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' 
           <span className="inline-flex items-center gap-0.5">Show all {list.length}<ChevronRight className="h-3.5 w-3.5" /></span>
         </button>
       )}
+      </>)}
     </div>
   );
 }
@@ -273,26 +313,32 @@ export function SwayamSevakBadge() {
 // Swayam Sevak card: devotees who can help the karyakarta in seva. The sevak
 // should take their help and keep them close so they grow into karyakartas.
 export function SwayamSevakCard({ list, onOpen, whole = false, className = '' }) {
+  const [open, setOpen] = useCollapsible(false);
   if (!list.length) return null;
   const names = list.map(d => firstName(d.name));
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   return (
     <div className={`overflow-hidden rounded-xl border border-sky-100 bg-[#F6FAFE] dark:border-sky-900 ${className}`}>
-      <div className="flex items-start gap-3 border-b border-sky-100 p-3 dark:border-sky-900 dark:bg-sky-950/30 sm:p-5">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
+        className={`flex w-full items-start gap-3 p-3 text-left dark:bg-sky-950/30 sm:p-5 ${open ? 'border-b border-sky-100 dark:border-sky-900' : ''}`}>
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"><Handshake className="h-4 w-4" /></span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">Swayam Sevak · {list.length}</p>
           {whole ? (
             <h2 className="text-[13px] font-semibold leading-snug text-text-main">These devotees help their karyakartas in seva — future karyakartas</h2>
           ) : (<>
             <h2 className="text-[13px] font-semibold leading-snug text-text-main">{who} can help you in seva</h2>
+            {open && (
             <ul className="mt-1 space-y-0.5 text-[11.5px] text-text-muted">
               <li>Take their help to call and meet your devotees.</li>
               <li>Give them small seva and keep them close — they are your future karyakartas.</li>
             </ul>
+            )}
           </>)}
         </div>
-      </div>
+        <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-sky-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
       <ul className="divide-y divide-border-light px-4">
         {list.map(d => (
           <li key={d.id} className="flex items-center gap-2.5 py-1.5">
@@ -310,6 +356,7 @@ export function SwayamSevakCard({ list, onOpen, whole = false, className = '' })
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }

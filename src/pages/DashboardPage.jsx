@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
@@ -394,6 +394,8 @@ export default function DashboardPage({ setActivePage, user }) {
             )}
           />
           <ReachTiles counts={reach} onPick={openReach} ofLabel={isScopedUser(user) ? 'of your devotees' : 'of all devotees'} />
+          {/* Smart accordion: the cards below start collapsed; expand/collapse them all at once. */}
+          {(devotees.filter(isPriority).length > 0 || devotees.filter(isSwayamSevak).length > 0) && <ExpandCollapseAll />}
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}
           <PriorityCard list={devotees.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name)))}
             onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />

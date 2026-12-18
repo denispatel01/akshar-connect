@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible } from '../components/ReachDashboard';
 
 // The full profile (edit, tags, QR, timeline) is reused from the Advanced page.
 const DevoteesPage = lazy(() => import('./DevoteesPage'));
@@ -148,6 +148,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   };
   const coordWa = `🙏 Jay Swaminarayan ${COORDINATOR.name}! I am ${user?.name || ''}. There are some devotees in my list whom I don't know personally yet. Please help me get in touch with them so I can meet them. 🙏`;
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
+  // Yuva seva section starts collapsed and joins the shared expand/collapse-all.
+  const [yuvaOpen, setYuvaOpen] = useCollapsible(false);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-6 sm:pt-5">
@@ -170,6 +172,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         <ReachTiles className="mt-4" counts={counts} active={view === 'families' ? reach : null} onPick={pickReachFamilies} />
 
+        {/* Smart accordion control for the collapsible sections below. */}
+        <ExpandCollapseAll className="mt-4" />
+
         {/* ── Priority follow-up (Rakeshbhai / Ashishbhai references) ───── */}
         <PriorityCard className="mt-4" list={priorityList} onOpen={open} />
 
@@ -182,7 +187,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             Only the get-introduced line remains (hidden for the coordinator). */}
         {((counts.fam?.sadbhav || 0) > 0 || !isCoordinator) && (
         <Card className="mt-4 overflow-hidden">
-          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+          <button type="button" onClick={() => setYuvaOpen((o) => !o)} aria-expanded={yuvaOpen}
+            className="flex w-full items-center gap-4 p-5 text-left">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-primary dark:bg-orange-500/15"><Target className="h-4.5 w-4.5" /></div>
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Your yuva seva</p>
@@ -191,7 +197,14 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
                   ? <>{counts.fam.sadbhav} Sadbhav {counts.fam.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏</>
                   : <>Keep your families close 🙏</>}
               </h2>
-              <ul className="mt-2 space-y-1.5 text-[12.5px] text-text-main">
+            </div>
+            <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${yuvaOpen ? 'rotate-180' : ''}`} />
+          </button>
+          {yuvaOpen && (
+          <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-center">
+            <div className="hidden h-9 w-9 shrink-0 sm:block" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <ul className="mt-0 space-y-1.5 text-[12.5px] text-text-main">
                 {(counts.fam?.sadbhav || 0) > 0 && <li><span>Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</span></li>}
                 {!isCoordinator && <li><span>Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</span></li>}
                 <li className="font-semibold text-primary">Every devotee you bring closer is your yuva seva.</li>
@@ -215,6 +228,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
               )}
             </div>
           </div>
+          )}
         </Card>
         )}
 
