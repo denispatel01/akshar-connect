@@ -35,6 +35,8 @@ import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
 import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
+import { useUiVariant } from '../utils/uiVariant';
+import HomeVariants from './HomeVariants';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { tagLabel, tagChipStyle, tagsByCategory } from '../services/tagCatalog';
 
@@ -232,6 +234,7 @@ function TagCounts({ devotees, onOpenTag }) {
 }
 
 export default function DashboardPage({ setActivePage, user }) {
+  const uiVariant = useUiVariant();
   const [devotees, setDevotees] = useState([]);
   const [thoughts, setThoughts] = useState([]);
   const [expandedBday, setExpandedBday] = useState(null);
@@ -356,6 +359,12 @@ export default function DashboardPage({ setActivePage, user }) {
   };
   // Totals count Regular + Sadbhav only; open the directory with that reach set.
   const openCounted = (preset) => { setReachSel(TOTAL_KEYS); openDevotees(preset); };
+
+  // A non-"classic" UI variant renders a structurally different Home layout
+  // (devotees only — Devotee-role users keep the classic welcome below).
+  if (uiVariant !== 'classic' && !isDevotee) {
+    return <HomeVariants variant={uiVariant} user={user} setActivePage={setActivePage} />;
+  }
 
   // Mobile: single column (grid-cols-1 = identical stack). Desktop: a real
   // multi-column dashboard via lg:col-span / lg:order — DOM order is unchanged so

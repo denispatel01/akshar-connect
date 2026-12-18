@@ -5,10 +5,12 @@ import 'sweetalert2/dist/sweetalert2.min.css'
 import App from './App.jsx'
 import { ReachabilityProvider } from './context/ReachabilityFilter.jsx'
 import { applyTheme, getTheme } from './utils/theme'
+import { applyUiVariant, getUiVariant } from './utils/uiVariant'
 import { dataService } from './services/dataService'
 
-// Apply the saved professional theme before the app paints (no flash of default).
+// Apply the saved theme + UI variant before the app paints (no flash of default).
 applyTheme(getTheme());
+applyUiVariant(getUiVariant());
 import { ghariService } from './services/ghariService'
 import { busService } from './services/busService'
 

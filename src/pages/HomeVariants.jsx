@@ -1,0 +1,250 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Users, Home as HomeIcon, Sparkles, UserCheck, HandHeart, ChevronRight, Search,
+  Phone, Calendar, TrendingUp, Award, BookOpen, Bus, Star, ArrowRight,
+} from 'lucide-react';
+import { dataService } from '../services/dataService';
+import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
+import { getAllNavItems } from '../utils/navItems';
+import DarshanSlider from '../components/DarshanSlider';
+import { Avatar, ContactButtons, firstName } from '../components/BasicUi';
+import {
+  ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, reachCounts,
+  isPriority, isSwayamSevak, priorityBy, TOTAL_KEYS, SADBHAV_KEYS,
+} from '../components/ReachDashboard';
+import { useReachFilter } from '../context/ReachabilityFilter';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Alternative Home interfaces. Each layout presents the SAME data in a
+// structurally different way — this is the "different UI" axis (distinct from
+// the colour/font theme). The original look stays in DashboardPage ("classic").
+// ─────────────────────────────────────────────────────────────────────────────
+
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
+
+function useHomeData(user) {
+  const [devotees, setDevotees] = useState([]);
+  useEffect(() => {
+    const read = () => setDevotees(scopeDevotees(user, dataService.getDevotees()));
+    read();
+    window.addEventListener('ac-data-refreshed', read);
+    return () => window.removeEventListener('ac-data-refreshed', read);
+  }, [user]);
+  const reach = useMemo(() => reachCounts(devotees), [devotees]);
+  const priority = useMemo(() => devotees.filter(isPriority).sort((a, b) => String(a.name).localeCompare(String(b.name))), [devotees]);
+  const swayam = useMemo(() => devotees.filter(isSwayamSevak).sort((a, b) => String(a.name).localeCompare(String(b.name))), [devotees]);
+  const karyakarta = useMemo(() => devotees.filter(d => (d.tags || []).includes('karyakarta')).length, [devotees]);
+  return { devotees, reach, priority, swayam, karyakarta };
+}
+
+// Shared navigation helpers (mirror the Classic dashboard's behaviour).
+function useHomeNav(user, setActivePage) {
+  const { setSel } = useReachFilter();
+  const openCounted = (preset) => { setSel(TOTAL_KEYS); setActivePage('devotees', { devoteesPreset: preset }); };
+  const openByTag = (key) => setActivePage('devotees', { filterPreset: { tags: [key] } });
+  const openReach = (key) => { const keys = key === 'sadbhav' ? SADBHAV_KEYS : [key]; setSel(keys); setActivePage('devotees', { devoteesPreset: 'total' }); };
+  return { openCounted, openByTag, openReach };
+}
+
+const WANT_TOOLS = ['devotees', 'followups', 'attendance', 'calendar', 'reports', 'ghari', 'swadhyay', 'bus', 'vato', 'feed'];
+function toolItems(user, max = 8) {
+  const items = getAllNavItems(user, 'advanced');
+  return WANT_TOOLS.map(id => items.find(i => i.id === id)).filter(Boolean).slice(0, max);
+}
+
+function heroStats(reach, karyakarta, swayam, openCounted, openByTag) {
+  return [
+    [reach.total, 'devotees', () => openCounted('total')],
+    [reach.families, 'families', () => openCounted('families')],
+    [reach.ambrish, 'ambrish', () => openCounted('ambrish')],
+    ...(karyakarta ? [[karyakarta, 'karyakarta', () => openByTag('karyakarta')]] : []),
+    ...(swayam.length ? [[swayam.length, 'swayam sevak', () => openByTag('swayam-sevak')]] : []),
+  ];
+}
+
+// ── Variant: DASHBOARD — KPI tiles up top, data-dense ──────────────────────
+function DashboardLayout({ user, setActivePage }) {
+  const { reach, priority, swayam, karyakarta } = useHomeData(user);
+  const { openCounted, openByTag, openReach } = useHomeNav(user, setActivePage);
+  const scoped = isScopedUser(user);
+  const kpis = [
+    { n: reach.total, l: 'Devotees', ic: Users, on: () => openCounted('total') },
+    { n: reach.families, l: 'Families', ic: HomeIcon, on: () => openCounted('families') },
+    { n: reach.ambrish, l: 'Ambrish', ic: Sparkles, on: () => openCounted('ambrish') },
+    { n: karyakarta, l: 'Karyakarta', ic: UserCheck, on: () => openByTag('karyakarta') },
+    { n: swayam.length, l: 'Swayam Sevak', ic: HandHeart, on: () => openByTag('swayam-sevak') },
+    { n: reach.sadbhav, l: 'Sadbhav', ic: TrendingUp, on: () => openReach('sadbhav') },
+  ];
+  return (
+    <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6">
+      <div className="mb-4">
+        <p className="text-[11px] font-medium text-text-muted">{greet()} · Jay Swaminarayan 🙏</p>
+        <h1 className="font-display text-xl font-bold text-text-main">{firstName(user?.name) || 'Welcome'}, {scoped ? 'your devotees' : 'our mandal'}</h1>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        {kpis.map(k => (
+          <button key={k.l} onClick={k.on} className="rounded-xl border border-border-light bg-surface p-3 text-left shadow-xs transition-all hover:border-primary/40 hover:shadow-md">
+            <k.ic className="h-5 w-5 text-primary" />
+            <p className="mt-2 text-2xl font-bold tabular-nums text-text-main">{k.n}</p>
+            <p className="text-[11px] font-medium text-text-muted">{k.l}</p>
+          </button>
+        ))}
+      </div>
+      <div className="mt-4">
+        <ReachTiles counts={reach} onPick={openReach} ofLabel={scoped ? 'of your devotees' : 'of all devotees'} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <PriorityCard list={priority} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+        <SwayamSevakCard whole={!scoped} list={swayam} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+      </div>
+    </div>
+  );
+}
+
+// ── Variant: LIST — compact rows, utilitarian, fast ────────────────────────
+function ListRow({ icon: Ic, label, sub, onClick, right }) {
+  return (
+    <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-bg-base active:bg-black/5">
+      {Ic && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Ic className="h-4.5 w-4.5" /></span>}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold text-text-main">{label}</span>
+        {sub && <span className="block truncate text-[11px] text-text-muted">{sub}</span>}
+      </span>
+      {right ?? <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />}
+    </button>
+  );
+}
+function ListLayout({ user, setActivePage }) {
+  const { reach, priority, swayam, karyakarta } = useHomeData(user);
+  const { openCounted, openByTag, openReach } = useHomeNav(user, setActivePage);
+  const tools = toolItems(user);
+  const chips = [
+    [reach.total, 'Devotees', () => openCounted('total')],
+    [reach.families, 'Families', () => openCounted('families')],
+    [reach.sadbhav, 'Sadbhav', () => openReach('sadbhav')],
+    [reach.ambrish, 'Ambrish', () => openCounted('ambrish')],
+    [karyakarta, 'Karyakarta', () => openByTag('karyakarta')],
+    [swayam.length, 'Swayam', () => openByTag('swayam-sevak')],
+  ];
+  return (
+    <div className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-6">
+      <h1 className="font-display text-lg font-bold text-text-main">{greet()}, {firstName(user?.name) || 'Welcome'} 🙏</h1>
+      <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
+        className="mt-3 flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-4 py-2.5 text-left text-sm text-text-muted">
+        <Search className="h-4 w-4" /> Search devotees, vato, events…
+      </button>
+      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+        {chips.map(([n, l, on]) => (
+          <button key={l} onClick={on} className="flex shrink-0 items-baseline gap-1.5 rounded-full border border-border-light bg-surface px-3 py-1.5">
+            <span className="text-sm font-bold tabular-nums text-primary">{n}</span>
+            <span className="text-[11px] font-medium text-text-muted">{l}</span>
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-5 mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Quick links</p>
+      <div className="divide-y divide-border-light overflow-hidden rounded-xl border border-border-light bg-surface">
+        {tools.map(t => <ListRow key={t.id} icon={t.icon} label={t.label} onClick={() => setActivePage(t.id)} />)}
+      </div>
+
+      {priority.length > 0 && (<>
+        <p className="mt-5 mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Priority follow-up · {priority.length}</p>
+        <div className="divide-y divide-border-light overflow-hidden rounded-xl border border-border-light bg-surface">
+          {priority.slice(0, 8).map(d => (
+            <div key={d.id} className="flex items-center gap-2.5 px-4 py-2">
+              <button onClick={() => setActivePage('devotees', { openDevoteeId: d.id })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+                <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold text-text-main">{d.name}</span>
+                  <span className="block truncate text-[11px] text-text-muted">Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}</span></span>
+              </button>
+              <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
+            </div>
+          ))}
+        </div>
+      </>)}
+    </div>
+  );
+}
+
+// ── Variant: MINIMAL — essentials only, lots of air ────────────────────────
+function MinimalLayout({ user, setActivePage }) {
+  const { reach, karyakarta } = useHomeData(user);
+  const { openCounted } = useHomeNav(user, setActivePage);
+  const nums = [[reach.total, 'Devotees', () => openCounted('total')], [reach.families, 'Families', () => openCounted('families')], [reach.ambrish, 'Ambrish', () => openCounted('ambrish')]];
+  const actions = [
+    { l: 'Devotees', ic: Users, id: 'devotees' },
+    { l: 'Follow-up', ic: Phone, id: 'followups' },
+    { l: 'Calendar', ic: Calendar, id: 'calendar' },
+    { l: 'Reports', ic: TrendingUp, id: 'reports' },
+  ];
+  return (
+    <div className="mx-auto flex w-full max-w-md flex-col items-center px-6 py-12 text-center">
+      <p className="text-sm text-text-muted">{greet()} · Jay Swaminarayan 🙏</p>
+      <h1 className="mt-1 font-display text-2xl font-bold text-text-main">{firstName(user?.name) || 'Welcome'}</h1>
+
+      <div className="mt-8 flex w-full items-stretch justify-center gap-3">
+        {nums.map(([n, l, on]) => (
+          <button key={l} onClick={on} className="flex-1 rounded-2xl border border-border-light bg-surface py-4 shadow-xs transition-transform active:scale-95">
+            <p className="text-3xl font-bold tabular-nums text-primary">{n}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-text-muted">{l}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid w-full grid-cols-2 gap-3">
+        {actions.map(a => (
+          <button key={a.id} onClick={() => setActivePage(a.id)}
+            className="flex flex-col items-center gap-2 rounded-2xl border border-border-light bg-surface py-6 shadow-xs transition-all hover:border-primary/40 active:scale-95">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 text-primary"><a.ic className="h-5 w-5" /></span>
+            <span className="text-[13px] font-semibold text-text-main">{a.l}</span>
+          </button>
+        ))}
+      </div>
+
+      <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
+        className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+        <Search className="h-4 w-4" /> Search anything
+      </button>
+    </div>
+  );
+}
+
+// ── Variant: MAGAZINE — imagery & content forward ──────────────────────────
+function MagazineLayout({ user, setActivePage }) {
+  const { reach, priority, swayam, karyakarta } = useHomeData(user);
+  const { openCounted, openByTag, openReach } = useHomeNav(user, setActivePage);
+  const [thought, setThought] = useState(null);
+  useEffect(() => { try { const t = dataService.getThoughts?.() || []; setThought(t[Math.floor(Math.random() * t.length)] || null); } catch (e) {} }, []);
+  const scoped = isScopedUser(user);
+  return (
+    <div className="mx-auto w-full max-w-4xl px-3 py-4 sm:px-6">
+      <div className="overflow-hidden rounded-2xl shadow-sm"><DarshanSlider /></div>
+
+      {thought && (
+        <button onClick={() => setActivePage('vato')} className="mt-4 block w-full rounded-2xl border border-border-light bg-surface p-6 text-left shadow-xs transition-colors hover:border-primary/40">
+          <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-primary"><Sparkles className="h-4 w-4" /> Today's Inspiration</span>
+          <p className="mt-3 font-display text-xl font-semibold italic leading-relaxed text-text-main">“{thought.thought}”</p>
+          <p className="mt-3 text-xs font-semibold text-text-muted">{thought.author}</p>
+        </button>
+      )}
+
+      <div className="mt-4"><ReachHero title={`${firstName(user?.name) || 'Welcome'}, ${scoped ? 'your devotees' : 'our mandal'}`} counts={reach}
+        stats={heroStats(reach, karyakarta, swayam, openCounted, openByTag)} /></div>
+
+      <div className="mt-4"><ReachTiles counts={reach} onPick={openReach} ofLabel={scoped ? 'of your devotees' : 'of all devotees'} /></div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <PriorityCard list={priority} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+        <SwayamSevakCard whole={!scoped} list={swayam} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
+      </div>
+    </div>
+  );
+}
+
+export default function HomeVariants({ variant, user, setActivePage }) {
+  if (variant === 'dashboard') return <DashboardLayout user={user} setActivePage={setActivePage} />;
+  if (variant === 'list') return <ListLayout user={user} setActivePage={setActivePage} />;
+  if (variant === 'minimal') return <MinimalLayout user={user} setActivePage={setActivePage} />;
+  if (variant === 'magazine') return <MagazineLayout user={user} setActivePage={setActivePage} />;
+  return null; // 'classic' is rendered by DashboardPage itself
+}

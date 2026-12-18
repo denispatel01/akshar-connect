@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { getAllNavItems, getPrimaryMobile } from '../utils/navItems';
 import { THEMES, getTheme, setTheme } from '../utils/theme';
+import { UI_VARIANTS, getUiVariant, setUiVariant } from '../utils/uiVariant';
 import { useNewFeed } from '../utils/useNewFeed';
 import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
@@ -38,6 +39,8 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setThemeState] = useState(getTheme());
   const pickTheme = (id) => { setThemeState(setTheme(id)); };
+  const [uiVariant, setUiVariantState] = useState(getUiVariant());
+  const pickVariant = (id) => { setUiVariantState(setUiVariant(id)); };
 
   // The Home page's search bar (and any other entry point) opens global search by
   // firing this event, so we don't have to thread a callback through the app.
@@ -310,6 +313,24 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
                 </button>
               );
             })}
+          </div>
+
+          {/* Layout picker — each variant is a structurally different interface
+              (section arrangement + component style), not just a recolour. */}
+          <div className="shrink-0 border-t border-border-light bg-surface px-3 pt-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Layout</p>
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+              {UI_VARIANTS.map((v) => {
+                const on = uiVariant === v.id;
+                return (
+                  <button key={v.id} onClick={() => pickVariant(v.id)} title={v.tag} aria-pressed={on}
+                    className={`shrink-0 rounded-xl border px-3 py-2 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'border-border-light bg-bg-base hover:bg-border-light'}`}>
+                    <span className={`block text-[12px] font-bold ${on ? 'text-primary' : 'text-text-main'}`}>{v.name}</span>
+                    <span className="block text-[10px] text-text-muted">{v.tag}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Theme picker — each theme restyles the whole app (colour, font,
