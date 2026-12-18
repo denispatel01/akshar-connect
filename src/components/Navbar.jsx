@@ -15,6 +15,7 @@ import {
   Bell,
 } from 'lucide-react';
 import { getAllNavItems, getPrimaryMobile } from '../utils/navItems';
+import { THEMES, getTheme, setTheme } from '../utils/theme';
 import { useNewFeed } from '../utils/useNewFeed';
 import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
@@ -35,6 +36,8 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   const isSevak = user?.role === 'Sevak';
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [theme, setThemeState] = useState(getTheme());
+  const pickTheme = (id) => { setThemeState(setTheme(id)); };
 
   // The Home page's search bar (and any other entry point) opens global search by
   // firing this event, so we don't have to thread a callback through the app.
@@ -307,6 +310,24 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
                 </button>
               );
             })}
+          </div>
+
+          {/* Theme picker — each theme restyles the whole app (colour, font,
+              shape, density). Light/dark stays a separate toggle below. */}
+          <div className="shrink-0 border-t border-border-light bg-surface px-3 pt-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Theme</p>
+            <div className="grid grid-cols-5 gap-2">
+              {THEMES.map((t) => {
+                const on = theme === t.id;
+                return (
+                  <button key={t.id} onClick={() => pickTheme(t.id)} title={`${t.name} — ${t.tag}`} aria-pressed={on}
+                    className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-colors ${on ? 'border-primary bg-primary/10' : 'border-border-light bg-bg-base hover:bg-border-light'}`}>
+                    <span className="h-6 w-6 rounded-full border border-black/10 shadow-inner" style={{ background: t.swatch }} />
+                    <span className={`text-[10px] leading-tight ${on ? 'font-semibold text-primary' : 'text-text-main'}`}>{t.name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Footer: theme, refresh, sign out. Refresh = tap to refresh, hold 1.5s

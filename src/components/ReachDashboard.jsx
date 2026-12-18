@@ -162,12 +162,22 @@ export const greetingPart = () => { const h = new Date().getHours(); return h < 
 // Hero: greeting, title, big stats [[value, label, onClick?], …], optional
 // action, and a subtle reach distribution bar (white shades on brand orange).
 export function ReachHero({ title, stats = [], counts, action, className = '' }) {
+  // The hero derives its tints from the active theme's --accent, so it recolours
+  // with every professional theme (and adapts to light/dark via --surface).
+  const heroStyle = {
+    background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent) 22%, var(--surface)))',
+    borderColor: 'color-mix(in srgb, var(--accent) 28%, var(--border-light))',
+  };
+  const tileStyle = {
+    background: 'color-mix(in srgb, var(--accent) 7%, var(--surface))',
+    borderColor: 'color-mix(in srgb, var(--accent) 18%, var(--border-light))',
+  };
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-[#F8DCC1] bg-gradient-to-br from-[#FFF3E8] to-[#FDE6D0] p-4 text-[#7C3D0C] dark:border-orange-950 dark:from-orange-950/50 dark:to-orange-950/20 dark:text-orange-100 sm:p-5 ${className}`}>
+    <div style={heroStyle} className={`relative overflow-hidden rounded-xl border p-4 sm:p-5 ${className}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] text-[#A2612A] dark:text-orange-300">{greetingPart()} · Jay Swaminarayan 🙏</p>
-          <h1 className="text-base font-semibold sm:text-lg">{title}</h1>
+          <p className="text-[11px] font-medium text-text-muted">{greetingPart()} · Jay Swaminarayan 🙏</p>
+          <h1 className="font-display text-base font-semibold text-text-main sm:text-lg">{title}</h1>
         </div>
         {action}
       </div>
@@ -177,9 +187,9 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
             const Tag = onClick ? 'button' : 'div';
             const Ic = statIcon(l);
             return (
-              <Tag key={l} onClick={onClick} className={`min-w-0 rounded-lg border border-white/70 bg-white/70 px-2.5 py-2 text-left dark:border-white/10 dark:bg-white/5 ${onClick ? 'transition-colors hover:bg-white' : ''}`}>
-                <p className="flex items-start gap-1 text-[10.5px] capitalize leading-tight text-[#A2612A] dark:text-orange-300"><Ic className="mt-px h-3 w-3 shrink-0" /><span className="min-w-0 break-words">{l}</span></p>
-                <p className="mt-0.5 text-lg font-semibold leading-tight text-[#7C3D0C] dark:text-orange-100">{v}</p>
+              <Tag key={l} onClick={onClick} style={tileStyle} className={`min-w-0 rounded-lg border px-2.5 py-2 text-left ${onClick ? 'transition-transform active:scale-95' : ''}`}>
+                <p className="flex items-start gap-1 text-[10.5px] capitalize leading-tight text-primary"><Ic className="mt-px h-3 w-3 shrink-0" /><span className="min-w-0 break-words">{l}</span></p>
+                <p className="mt-0.5 text-lg font-semibold leading-tight text-text-main">{v}</p>
               </Tag>
             );
           })}

@@ -203,3 +203,58 @@
 }
 
 .dark .pin-digit { background-color: #16181B; color: #E8EAED; border-color: #26292E; }
+
+/* ===========================================================================
+   PROFESSIONAL THEMES
+   Each theme is a full visual personality, not just a recolour: it changes the
+   accent colour, font family, corner radius, shadow depth, icon stroke weight
+   and overall density. Themes are selected with a `data-theme` attribute on
+   <html> (utils/theme.js); light + dark are handled per theme. Saffron is the
+   default and matches the base tokens above.
+   =========================================================================== */
+:root { --icon-stroke: 2; }
+/* Lucide icons honour the theme's stroke weight (presentation attr < CSS). */
+svg.lucide { stroke-width: var(--icon-stroke, 2); }
+
+/* 1 · SAFFRON (default) — warm, friendly, rounded. Inter. */
+:root[data-theme="saffron"] { --font-sans: 'Inter', system-ui, sans-serif; --font-display: 'Inter', system-ui, sans-serif; --icon-stroke: 2; }
+
+/* 2 · INDIGO — modern SaaS. Plus Jakarta Sans, rounder cards, medium shadow. */
+:root[data-theme="indigo"] {
+  --primary: #4F46E5; --primary-hover: #4338CA; --accent: #4F46E5;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif; --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --icon-stroke: 1.75;
+  --radius-md: .5rem; --radius-lg: .75rem; --radius-xl: 1rem; --radius-2xl: 1.25rem; --radius-3xl: 1.75rem;
+  --shadow-xs: 0 1px 3px 0 rgb(79 70 229 / .08); --shadow-sm: 0 2px 8px -1px rgb(79 70 229 / .12); --shadow-md: 0 6px 18px -4px rgb(79 70 229 / .18);
+}
+.dark[data-theme="indigo"] { --primary: #818CF8; --primary-hover: #A5B4FC; --accent: #818CF8; }
+
+/* 3 · GRAPHITE — minimal, crisp, sharp corners, nearly flat. Space Grotesk, compact. */
+:root[data-theme="graphite"] {
+  --primary: #0D9488; --primary-hover: #0F766E; --accent: #0D9488;
+  --font-sans: 'Space Grotesk', system-ui, sans-serif; --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --icon-stroke: 1.5; font-size: 15px;
+  --radius-md: .25rem; --radius-lg: .3125rem; --radius-xl: .375rem; --radius-2xl: .5rem; --radius-3xl: .625rem;
+  --shadow-xs: 0 0 0 1px rgb(0 0 0 / .05); --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / .06); --shadow-md: 0 2px 6px -1px rgb(0 0 0 / .1);
+}
+.dark[data-theme="graphite"] { --primary: #2DD4BF; --primary-hover: #5EEAD4; --accent: #2DD4BF; }
+
+/* 4 · ROYAL — corporate, serif display, blue, defined shadows. */
+:root[data-theme="royal"] {
+  --primary: #2563EB; --primary-hover: #1D4ED8; --accent: #2563EB;
+  --font-sans: 'Inter', system-ui, sans-serif; --font-display: 'Lora', Georgia, serif;
+  --icon-stroke: 2;
+  --radius-md: .375rem; --radius-lg: .4375rem; --radius-xl: .5rem; --radius-2xl: .625rem; --radius-3xl: .875rem;
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / .08); --shadow-sm: 0 2px 6px -1px rgb(15 23 42 / .12); --shadow-md: 0 8px 20px -6px rgb(15 23 42 / .2);
+}
+.dark[data-theme="royal"] { --primary: #60A5FA; --primary-hover: #93C5FD; --accent: #60A5FA; }
+
+/* 5 · PLUM — elegant, airy, very rounded, soft large shadows. Poppins. */
+:root[data-theme="plum"] {
+  --primary: #7C3AED; --primary-hover: #6D28D9; --accent: #7C3AED;
+  --font-sans: 'Poppins', system-ui, sans-serif; --font-display: 'Poppins', system-ui, sans-serif;
+  --icon-stroke: 1.75; font-size: 16.5px;
+  --radius-md: .625rem; --radius-lg: .875rem; --radius-xl: 1.125rem; --radius-2xl: 1.5rem; --radius-3xl: 2rem;
+  --shadow-xs: 0 2px 6px -1px rgb(124 58 237 / .1); --shadow-sm: 0 6px 16px -4px rgb(124 58 237 / .15); --shadow-md: 0 12px 30px -8px rgb(124 58 237 / .22);
+}
+.dark[data-theme="plum"] { --primary: #A78BFA; --primary-hover: #C4B5FD; --accent: #A78BFA; }

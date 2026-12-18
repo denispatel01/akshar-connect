@@ -4,7 +4,11 @@ import './index.css'
 import 'sweetalert2/dist/sweetalert2.min.css'
 import App from './App.jsx'
 import { ReachabilityProvider } from './context/ReachabilityFilter.jsx'
+import { applyTheme, getTheme } from './utils/theme'
 import { dataService } from './services/dataService'
+
+// Apply the saved professional theme before the app paints (no flash of default).
+applyTheme(getTheme());
 import { ghariService } from './services/ghariService'
 import { busService } from './services/busService'
 
