@@ -102,10 +102,21 @@ export const passesGroup = (d, sel) => {
   return k === sel;
 };
 
-// Priority follow-up: devotees introduced by Rakeshbhai (stored as "Rakeshkaka"
-// / "Rakesh Kaka") or Ashishbhai. "Tarak Ashishbhai …" is someone else, so the
-// reference must START with the name.
+// Is this devotee a "Reference"-type (not Old / New)? The `oldNew` column is
+// authoritative; a blank value falls back to Reference only when the record
+// actually carries a reference. Matches bucketOldNew_ in DevoteesPage.
+export const isReferenceType = (d) => {
+  const s = String(d?.oldNew || '').trim().toLowerCase();
+  if (s === 'old' || s === 'new') return false;
+  if (s === 'reference') return true;
+  return !!String(d?.reference || '').trim();
+};
+// Priority follow-up: Reference-type devotees introduced by Rakeshbhai (stored
+// as "Rakeshkaka" / "Rakesh Kaka") or Ashishbhai. "Tarak Ashishbhai …" is someone
+// else, so the reference must START with the name. Old/New devotees are never
+// priority, even if a reference name happens to be on the record.
 export const priorityBy = (d) => {
+  if (!isReferenceType(d)) return '';
   const r = String(d?.reference || '').trim().toLowerCase();
   if (r.startsWith('rakesh')) return 'Rakeshbhai';
   if (r.startsWith('ashish')) return 'Ashishbhai';
