@@ -203,28 +203,12 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
         <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active', 'border-[#D3ECDD] bg-[#EEF8F2] dark:border-emerald-900 dark:bg-emerald-950/30')}>
           <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#16794C] dark:text-emerald-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-emerald-500/15"><BadgeCheck className="h-3.5 w-3.5" /></span>Regular</span>
           <GroupNums f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
-          <p className="mt-1.5 text-[11px] text-text-muted">{reg.sub}</p>
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#D3ECDD] dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
           <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
         </button>
         <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn, 'border-[#F8E0C8] bg-[#FFF5EB] dark:border-orange-900 dark:bg-orange-950/30')}`}>
           <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#B75B12] dark:text-orange-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-orange-500/15"><Sun className="h-3.5 w-3.5" /></span>Sadbhav</span>
           <GroupNums f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
-          <p className="mt-1.5 text-[11px] text-text-muted">{counts.fam?.sadbhav ? 'Have sadbhav — need your personal touch' : 'No Sadbhav families right now 🙏'}</p>
-          {/* 75% / 50% split — tap one to see just those */}
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            {SADBHAV_KEYS.map(k => {
-              const r = REACH_BY[k];
-              const on = active === k;
-              return (
-                <button key={k} onClick={(e) => { e.stopPropagation(); onPick?.(k); }} aria-pressed={on} title={r.sub}
-                  className={`rounded-lg px-2 py-1.5 text-left transition-colors ${on ? 'bg-primary text-white' : 'bg-white/80 hover:bg-white dark:bg-orange-950/50'}`}>
-                  <span className={`block text-sm font-semibold leading-none ${on ? '' : r.text}`}>{counts.fam?.[k] ?? 0}</span>
-                  <span className={`block whitespace-nowrap text-[10px] font-bold ${on ? 'text-white/90' : 'text-text-muted'}`}>at {r.short}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
       {(counts['reach-unknown'] > 0 || counts.none > 0) && (
