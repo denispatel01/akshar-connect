@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { getAllNavItems, getPrimaryMobile } from '../utils/navItems';
 import { THEMES, getTheme, setTheme } from '../utils/theme';
-import { UI_VARIANTS, getUiVariant, setUiVariant } from '../utils/uiVariant';
+import { UI_VARIANTS, getUiVariant, setUiVariant, useUiVariant } from '../utils/uiVariant';
 import { useNewFeed } from '../utils/useNewFeed';
 import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
@@ -39,8 +39,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   const [searchOpen, setSearchOpen] = useState(false);
   const [theme, setThemeState] = useState(getTheme());
   const pickTheme = (id) => { setThemeState(setTheme(id)); };
-  const [uiVariant, setUiVariantState] = useState(getUiVariant());
-  const pickVariant = (id) => { setUiVariantState(setUiVariant(id)); };
+  const pickVariant = (id) => { setUiVariant(id); };
 
   // The Home page's search bar (and any other entry point) opens global search by
   // firing this event, so we don't have to thread a callback through the app.
@@ -118,6 +117,26 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // ── Mobile: 3 core tabs + a Menu (hamburger). Everything else goes in the Menu,
   // so adding modules never makes the bar taller/crowded. ──────────────────────
   const primaryMobile = getPrimaryMobile(user, uiMode);
+
+  // Per-variant bottom-nav personality. The bar stays full-width and `fixed`
+  // (never detached/scrollable) and routing is identical — only the look changes.
+  const uiVariant = useUiVariant();
+  const NAV_CFG = {
+    classic:   { label: true,  indicator: 'pill', py: 'py-2.5', stroke: 1.8 },
+    dashboard: { label: true,  indicator: 'top',  py: 'py-2.5', stroke: 2 },
+    list:      { label: true,  indicator: 'dot',  py: 'py-2',   stroke: 1.9, dense: true },
+    minimal:   { label: false, indicator: 'fill', py: 'py-3',   stroke: 2 },
+    magazine:  { label: true,  indicator: 'fill', py: 'py-3',   stroke: 2, raised: true },
+  };
+  const navCfg = NAV_CFG[uiVariant] || NAV_CFG.classic;
+  const navItemCls = (on) => `flex flex-col items-center justify-center flex-1 ${navCfg.py} gap-1 transition-colors ${on ? 'text-primary' : 'text-text-muted'}`;
+  // Icon wrapper reflects the active-indicator style of the chosen variant.
+  const navIconWrap = (on) => {
+    if (navCfg.indicator === 'fill') return `flex items-center justify-center ${navCfg.label ? 'h-7 w-12 rounded-xl' : 'h-10 w-10 rounded-full'} transition-all duration-200 ${on ? 'bg-primary text-white' : ''}`;
+    if (navCfg.indicator === 'dot') return 'flex items-center justify-center h-6 w-10';
+    if (navCfg.indicator === 'top') return 'flex items-center justify-center h-7 w-12';
+    return `flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${on ? 'bg-primary/10' : ''}`; // pill
+  };
 
   // The Menu holds every nav item that isn't a primary tab — nothing is lost.
   const primaryIds = new Set(primaryMobile.map((i) => i.id));
@@ -230,7 +249,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
       {createPortal(
       <>
       {/* ── Mobile Bottom Tab Bar ────────────────────────────────────────────── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border-light shadow-[0_-2px_16px_rgba(0,0,0,0.08)]"
+      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border-light ${navCfg.raised ? 'shadow-[0_-6px_24px_rgba(0,0,0,0.14)]' : 'shadow-[0_-2px_16px_rgba(0,0,0,0.08)]'}`}
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="flex items-stretch">
 
@@ -238,23 +257,23 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           {primaryMobile.map(({ id, label, icon: Icon }) => {
             const active = activePage === id && !moreOpen;
             return (
-              <button key={id} onClick={() => { setMoreOpen(false); setActivePage(id); }}
-                className={`flex flex-col items-center justify-center flex-1 py-2.5 gap-1 transition-colors ${active ? 'text-primary' : 'text-text-muted'}`}>
-                <div className={`flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${active ? 'bg-primary/10' : ''}`}>
-                  <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 1.8} />
+              <button key={id} onClick={() => { setMoreOpen(false); setActivePage(id); }} className={`relative ${navItemCls(active)}`}>
+                {navCfg.indicator === 'top' && <span className={`absolute top-0 h-0.5 w-8 rounded-full transition-colors ${active ? 'bg-primary' : 'bg-transparent'}`} />}
+                <div className={navIconWrap(active)}>
+                  <Icon className={navCfg.dense ? 'h-[18px] w-[18px]' : 'h-5 w-5'} strokeWidth={active ? navCfg.stroke + 0.6 : navCfg.stroke} />
                 </div>
-                <span className={`text-[10px] font-semibold ${active ? 'font-bold' : ''}`}>{label}</span>
+                {navCfg.label && <span className={`text-[10px] font-semibold flex items-center gap-1 ${active ? 'font-bold' : ''}`}>{navCfg.indicator === 'dot' && <span className={`h-1 w-1 rounded-full ${active ? 'bg-primary' : 'bg-transparent'}`} />}{label}</span>}
               </button>
             );
           })}
 
           {/* More button — always shown */}
-          <button onClick={() => setMoreOpen((o) => !o)}
-            className={`flex flex-col items-center justify-center flex-1 py-2.5 gap-1 transition-colors relative ${moreOpen || moreActive ? 'text-primary' : 'text-text-muted'}`}>
-            <div className={`flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${moreOpen || moreActive ? 'bg-primary/10' : ''}`}>
-              {moreOpen ? <X className="h-5 w-5" strokeWidth={2.5} /> : <Menu className="h-5 w-5" strokeWidth={1.8} />}
+          <button onClick={() => setMoreOpen((o) => !o)} className={`relative ${navItemCls(moreOpen || moreActive)}`}>
+            {navCfg.indicator === 'top' && <span className={`absolute top-0 h-0.5 w-8 rounded-full transition-colors ${(moreOpen || moreActive) ? 'bg-primary' : 'bg-transparent'}`} />}
+            <div className={navIconWrap(moreOpen || moreActive)}>
+              {moreOpen ? <X className="h-5 w-5" strokeWidth={navCfg.stroke + 0.6} /> : <Menu className={navCfg.dense ? 'h-[18px] w-[18px]' : 'h-5 w-5'} strokeWidth={navCfg.stroke} />}
             </div>
-            <span className={`text-[10px] font-semibold ${moreOpen || moreActive ? 'font-bold' : ''}`}>Menu</span>
+            {navCfg.label && <span className={`text-[10px] font-semibold flex items-center gap-1 ${moreOpen || moreActive ? 'font-bold' : ''}`}>{navCfg.indicator === 'dot' && <span className={`h-1 w-1 rounded-full ${(moreOpen || moreActive) ? 'bg-primary' : 'bg-transparent'}`} />}Menu</span>}
           </button>
         </div>
       </div>

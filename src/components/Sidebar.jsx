@@ -18,6 +18,16 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
   const pickTheme = (id) => setThemeState(setTheme(id));
   const [uiVariant, setUiVariantState] = useState(getUiVariant());
   const pickVariant = (id) => setUiVariantState(setUiVariant(id));
+  // Per-variant active nav-item style (theme-tokenised, no hardcoded orange).
+  const SIDE_ACTIVE = {
+    classic:   'bg-primary text-white shadow-md shadow-primary/30',
+    magazine:  'bg-primary text-white shadow-md shadow-primary/30',
+    dashboard: 'bg-primary/10 text-primary border-l-2 border-primary rounded-l-sm',
+    list:      'bg-primary/10 text-primary',
+    minimal:   'bg-primary/5 text-primary',
+  };
+  const sideActiveCls = SIDE_ACTIVE[uiVariant] || SIDE_ACTIVE.classic;
+  const sideActiveIcon = (uiVariant === 'classic' || uiVariant === 'magazine') ? 'text-white' : 'text-primary';
   const groups = getNavGroups(user, uiMode);
   const [hasNewFeed, clearNewFeed] = useNewFeed();
 
@@ -54,12 +64,12 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
                     className={`group relative flex items-center rounded-xl text-sm font-semibold transition-all duration-150
                       ${collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3 py-2.5'}
                       ${active
-                        ? 'bg-gradient-to-br from-[#FF9D52] to-[#E56F18] text-white shadow-md shadow-primary/30'
+                        ? sideActiveCls
                         : 'text-text-muted hover:text-text-main hover:bg-bg-base'}`}
                   >
                     <Icon
                       className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150
-                        ${active ? 'text-white' : 'text-text-muted group-hover:text-accent group-hover:scale-110'}`}
+                        ${active ? sideActiveIcon : 'text-text-muted group-hover:text-accent group-hover:scale-110'}`}
                       strokeWidth={active ? 2.4 : 2}
                     />
                     {!collapsed && <span className="flex-1 text-left truncate">{label}</span>}
