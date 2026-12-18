@@ -431,7 +431,10 @@ export default function DashboardPage({ setActivePage, user }) {
           stacked full-width on mobile. Darshan sits first, right after the banner. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:col-span-3 lg:order-2 lg:items-start">
         <DarshanSlider />
-        <div className="rounded-xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col">
+        <div role="button" tabIndex={0} onClick={() => setActivePage('vato')}
+          onKeyDown={(e) => { if (e.key === 'Enter') setActivePage('vato'); }}
+          title="Open Today's Vato"
+          className="cursor-pointer rounded-xl border border-border-light bg-surface shadow-xs relative overflow-hidden flex flex-col transition-colors hover:border-primary/40">
         <div className="w-full p-6 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FF862A]">
@@ -439,11 +442,11 @@ export default function DashboardPage({ setActivePage, user }) {
             </span>
             {thoughtSlides.length > 1 && (
               <div className="flex items-center gap-1.5 shrink-0">
-                <button onClick={() => slideThought(-1)} aria-label="Previous thought"
+                <button onClick={(e) => { e.stopPropagation(); slideThought(-1); }} aria-label="Previous thought"
                   className="flex h-8 w-8 items-center justify-center rounded-xl border border-border-light text-text-main hover:bg-bg-base">
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <button onClick={() => slideThought(1)} aria-label="Next thought"
+                <button onClick={(e) => { e.stopPropagation(); slideThought(1); }} aria-label="Next thought"
                   className="flex h-8 w-8 items-center justify-center rounded-xl border border-border-light text-text-main hover:bg-bg-base">
                   <ChevronRight className="h-4 w-4" />
                 </button>
