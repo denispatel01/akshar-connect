@@ -18,6 +18,7 @@ import { devoteeMatches } from '../utils/search';
 import { alertSuccess, alertError, confirmDialog } from '../utils/sweetAlert';
 import { useReachFilter, ReachabilityPills } from '../context/ReachabilityFilter';
 import { scopeDevotees, isScopedUser, karyakartaNameMatches } from '../utils/myDevotees';
+import { useUiDensity } from '../utils/uiVariant';
 
 // Default outcome options for a normal (attendance) event. Each event can now
 // define its OWN set — e.g. a Ghari Seva drive uses order-focused outcomes.
@@ -158,6 +159,7 @@ function ReminderModal({ event, who, audience, karyakartaMobileFor, onClose }) {
 }
 
 export default function FollowupsPage({ user, openEventId = null }) {
+  const ui = useUiDensity();
   const canManage = user?.role === 'Admin' || user?.role === 'Sevak';
   const { sel: reachSel, passesReach } = useReachFilter();
   const [showEventModal, setShowEventModal] = useState(false);
@@ -493,7 +495,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
     return (
       <>
       {eventToast}
-      <div className="w-full mx-auto max-w-[1600px] px-4 py-6 sm:px-6 space-y-6">
+      <div className={`w-full mx-auto ${ui.variant === 'classic' ? 'max-w-[1600px]' : ui.wrapWide} px-4 py-6 sm:px-6 space-y-6`}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <PageTitle emoji={<PhoneCall className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Event Follow-ups" sub={<>Pick an event to run a follow-up drive — call, meet, or message devotees and track who is coming.</>} />
           {canManage && (
@@ -514,12 +516,12 @@ export default function FollowupsPage({ user, openEventId = null }) {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className={`grid ${ui.cardGrid}`}>
           {[...events].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(ev => {
             const done = dataService.getFollowupsForEvent(ev.id).filter(contacted).length;
             return (
               <div key={ev.id} id={`event-card-${ev.id}`}
-                className={`rounded-xl border bg-surface p-3 transition-all hover:border-primary ${highlightEventId === ev.id ? 'border-primary ring-4 ring-primary/30 animate-[fadeIn_0.3s_ease-out]' : 'border-border-light'}`}>
+                className={`${ui.cardRadius} border bg-surface p-3 transition-all hover:border-primary ${highlightEventId === ev.id ? 'border-primary ring-4 ring-primary/30 animate-[fadeIn_0.3s_ease-out]' : 'border-border-light'}`}>
                 <div className="flex items-start gap-2.5">
                   <DateBox date={ev.date} />
                   <button onClick={() => openEvent(ev)} className="min-w-0 flex-1 text-left">
@@ -835,7 +837,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
   return (
     <>
     {eventToast}
-    <div className="w-full max-w-none px-4 py-6 sm:px-6 space-y-5">
+    <div className={`w-full mx-auto ${ui.variant === 'classic' ? 'max-w-none' : ui.wrapWide} px-4 py-6 sm:px-6 space-y-5`}>
       <button onClick={() => setSelectedEvent(null)} className="flex items-center gap-1.5 text-[12px] font-semibold text-text-main hover:text-[#FF862A]">
         <ArrowLeft className="h-3.5 w-3.5" /> All events
       </button>
@@ -1145,7 +1147,7 @@ export default function FollowupsPage({ user, openEventId = null }) {
           const coveredBy = contacted(f) && doneBy && assigned && doneBy.toLowerCase() !== assigned.toLowerCase();
           const expanded = !collapsedCards.has(d.id);
           return (
-            <div key={d.id} className="rounded-xl border border-border-light bg-surface px-3 py-2.5">
+            <div key={d.id} className={`${ui.cardRadius} border border-border-light bg-surface ${ui.cardPad}`}>
               <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
                 {/* identity — tap to collapse/expand this card */}
                 <div className="min-w-0 flex-1 cursor-pointer" onClick={() => toggleCard(d.id)}>
