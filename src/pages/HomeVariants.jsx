@@ -255,9 +255,12 @@ function useSevaData(user) {
     const ev = evs[0];
     if (!ev) return null;
     const fs = dataService.getFollowupsForEvent(ev.id);
-    const done = fs.filter(f => f && (f.call || f.inPerson || f.message || f.outcome)).length;
+    const isDone = (f) => !!(f && (f.call || f.inPerson || f.message || f.outcome));
+    const done = fs.filter(isDone).length;
     const total = fs.length;
-    return { ev, done, total, pending: Math.max(0, total - done), pct: total ? Math.round((done / total) * 100) : 0 };
+    // Which devotees are already contacted on this drive (for the Call-today chips).
+    const contactedIds = new Set(fs.filter(isDone).map(f => String(f.devoteeId)));
+    return { ev, done, total, pending: Math.max(0, total - done), pct: total ? Math.round((done / total) * 100) : 0, contactedIds };
   }, [devotees]);
   const bdays = useMemo(() => devotees
     .map(d => ({ d, bi: birthdayInfo(d.dob) }))
@@ -289,6 +292,10 @@ function SevaLayout({ user, setActivePage }) {
   const { devotees, reach, priority, drive, bdays, bToday, att } = useSevaData(user);
   const { openCounted } = useHomeNav(user, setActivePage);
   const scoped = isScopedUser(user);
+  // Call-today chips: All / Pending / Registered, by this drive's contacted set.
+  const [callTab, setCallTab] = useState('all');
+  const contactedIds = drive?.contactedIds || new Set();
+  const isReg = (d) => contactedIds.has(String(d.id));
   const actions = [
     { l: 'Follow-up', ic: Phone, id: 'followups' },
     { l: 'Attendance', ic: CheckCircle2, id: 'attendance' },
@@ -369,25 +376,47 @@ function SevaLayout({ user, setActivePage }) {
     ) : null
   );
 
+  const callReg = priority.filter(isReg);
+  const callPending = priority.filter(d => !isReg(d));
+  const callFiltered = callTab === 'pending' ? callPending : callTab === 'registered' ? callReg : priority;
+  const callChips = [
+    ['all', 'All', priority.length, null],
+    ['pending', 'Pending', callPending.length, PhoneCall],
+    ['registered', 'Registered', callReg.length, CheckCircle2],
+  ];
   const CallList = (
     <div className="rounded-2xl border border-border-light bg-surface p-3 shadow-xs">
-      <div className="mb-1 flex items-center justify-between px-1">
+      <div className="mb-2 flex items-center justify-between px-1">
         <span className="flex items-center gap-1.5 text-[14px] font-bold text-text-main"><PhoneCall className="h-4 w-4 text-primary" /> Call today</span>
         <button onClick={() => setActivePage('followups')} className="text-[12px] font-semibold text-primary">See all ›</button>
       </div>
-      {priority.length === 0 && <p className="px-1 py-6 text-center text-[13px] text-text-muted">No priority calls today 🙏</p>}
-      {priority.slice(0, 6).map(d => (
+      <div className="mb-1 flex flex-wrap gap-1.5 px-1">
+        {callChips.map(([id, label, n, Ic]) => (
+          <button key={id} onClick={() => setCallTab(id)} aria-pressed={callTab === id}
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold ${callTab === id ? 'border-primary bg-primary/10 text-primary' : 'border-border-light bg-surface text-text-muted hover:text-text-main'}`}>
+            {Ic && <Ic className="h-3 w-3" />}{label} <span className="opacity-70">{n}</span>
+          </button>
+        ))}
+      </div>
+      {priority.length === 0 ? (
+        <p className="px-1 py-6 text-center text-[13px] text-text-muted">No priority calls today 🙏</p>
+      ) : callFiltered.length === 0 ? (
+        <p className="px-1 py-6 text-center text-[13px] text-text-muted">{callTab === 'registered' ? 'No one contacted yet.' : 'All done — nothing pending 🙏'}</p>
+      ) : callFiltered.slice(0, 6).map(d => {
+        const reg = isReg(d);
+        return (
         <div key={d.id} className="flex items-center gap-2.5 border-t border-border-light px-1 py-2 first:border-t-0">
           <button onClick={() => setActivePage('devotees', { openDevoteeId: d.id })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
             <Avatar id={d.id} name={d.name} size="h-9 w-9 text-[12px]" />
             <span className="min-w-0">
               <span className="block truncate text-[14px] font-semibold text-text-main">{d.name}</span>
-              <span className="flex items-center gap-1.5 text-[11px] text-text-muted"><span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-semibold ${sevaPill.amber}`}><PhoneCall className="h-2.5 w-2.5" /> To call</span>{d.area ? <span className="truncate">{d.area}</span> : null}</span>
+              <span className="flex items-center gap-1.5 text-[11px] text-text-muted"><span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-semibold ${reg ? sevaPill.green : sevaPill.amber}`}>{reg ? <><CheckCircle2 className="h-2.5 w-2.5" /> Registered</> : <><PhoneCall className="h-2.5 w-2.5" /> To call</>}</span>{d.area ? <span className="truncate">{d.area}</span> : null}</span>
             </span>
           </button>
           <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 
