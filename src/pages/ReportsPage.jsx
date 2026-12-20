@@ -7,6 +7,7 @@ import { alertError } from '../utils/sweetAlert';
 import { deriveAge } from '../services/devoteeSchema';
 import { isBirthdayWithin } from '../utils/birthdays';
 import { downloadReportPdf } from '../utils/reportPdf';
+import { useUiDensity } from '../utils/uiVariant';
 
 // DOB (YYYY-MM-DD) → dd-MMM-yyyy for the PDF, e.g. 01-Dec-1995.
 const reportDob = (dob) => {
@@ -84,6 +85,7 @@ function StatList({ title, sub, data, icon, tone = 'orange', rowIcon, rowTone = 
 }
 
 export default function ReportsPage({ setActivePage }) {
+  const ui = useUiDensity();
   const devotees = dataService.getDevotees();
 
   // Which report is currently being generated (its label), for the busy overlay.
@@ -177,7 +179,7 @@ export default function ReportsPage({ setActivePage }) {
   };
 
   return (
-    <div className="w-full mx-auto max-w-[1500px] px-4 py-6 sm:px-6 animate-slide-up">
+    <div className={`w-full mx-auto ${ui.wrapWide} px-4 py-6 sm:px-6 animate-slide-up`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <PageTitle emoji="📊" title="Reports & Insights" sub={<>Analytics and data export for your mandal.</>} />
         <button
@@ -213,7 +215,7 @@ export default function ReportsPage({ setActivePage }) {
         <p className="text-[11.5px] text-text-muted">Tap any name below to download an attractive PDF report of that group.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className={`grid grid-cols-1 ${ui.variant === 'list' || ui.variant === 'dashboard' ? 'gap-3' : ui.variant === 'minimal' ? 'gap-6' : 'gap-5'} md:grid-cols-2 lg:grid-cols-3`}>
         <StatList title="By Karyakarta" sub="Devotees & families per karyakarta" data={stats.karyakartaStats} icon={ShieldCheck} tone="purple" rowIcon={UserRound} rowTone="purple" isComplex={true}
           onRowClick={(k) => setKkChoice(k)} />
         <StatList title="By Area" sub="Devotees per area" data={stats.areaStats} icon={MapPin} tone="amber" rowIcon={MapPin} rowTone="amber"
