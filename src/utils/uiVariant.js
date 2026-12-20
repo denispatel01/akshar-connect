@@ -2,7 +2,7 @@
 // arrangement and component style), not just a colour/font theme. Selected with
 // a `data-ui` attribute on <html> and persisted per device. This is the
 // scaffolding the whole app branches on; Home is the first screen implemented.
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 export const UI_VARIANTS = [
   { id: 'classic',   name: 'Classic',   tag: 'Cards & sections (original)' },
@@ -106,8 +106,16 @@ export const UI_DENSITY = {
   },
 };
 
-// A component-facing hook: the active variant plus its density tokens.
+// Lets a subtree pin a fixed variant regardless of the live selection — used to
+// keep money/Ghari pages rendering 'classic' even when the app is in another
+// variant (wrap such a page in <UiDensityOverride.Provider value="classic">).
+export const UiDensityOverride = createContext(null);
+
+// A component-facing hook: the active variant plus its density tokens. A parent
+// override (e.g. Ghari forcing 'classic') wins over the live selection.
 export function useUiDensity() {
-  const v = useUiVariant();
+  const forced = useContext(UiDensityOverride);
+  const live = useUiVariant();
+  const v = forced || live;
   return { variant: v, ...(UI_DENSITY[v] || UI_DENSITY.classic) };
 }

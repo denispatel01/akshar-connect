@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useUiDensity } from '../utils/uiVariant';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Kit — the app's shared "Groww-style" building blocks (Dec 2026).
@@ -47,13 +48,15 @@ export function SectionTitle({ icon, tone: t = 'orange', title, sub, right, clas
 }
 
 export function ListCard({ className = '', children }) {
-  return <div className={`divide-y divide-border-light overflow-hidden rounded-xl border border-border-light bg-surface ${className}`}>{children}</div>;
+  const ui = useUiDensity();
+  return <div className={`divide-y divide-border-light overflow-hidden ${ui.cardRadius} border border-border-light bg-surface ${className}`}>{children}</div>;
 }
 
 export function ListRow({ icon, tone: t = 'slate', title, sub, right, onClick, chevron = !!onClick, className = '' }) {
+  const ui = useUiDensity();
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag onClick={onClick} className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left ${onClick ? 'hover:bg-surface-hover' : ''} ${className}`}>
+    <Tag onClick={onClick} className={`flex w-full items-center gap-2.5 ${ui.cardPad} text-left ${onClick ? 'hover:bg-surface-hover' : ''} ${className}`}>
       {icon && <IconTile icon={icon} tone={t} size="sm" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[12.5px] font-medium text-text-main">{title}</span>
@@ -94,9 +97,10 @@ export function Label({ icon: Icon, children, className = '' }) {
 
 // Small bordered stat box (Groww's NIFTY/SENSEX boxes).
 export function StatBox({ icon, tone: t = 'orange', label, value, onClick, className = '' }) {
+  const ui = useUiDensity();
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag onClick={onClick} className={`min-w-0 rounded-xl border border-border-light bg-surface px-2.5 py-2 text-left ${className}`}>
+    <Tag onClick={onClick} className={`min-w-0 ${ui.cardRadius} border border-border-light bg-surface px-2.5 py-2 text-left ${className}`}>
       <span className="flex items-center gap-1 text-[10.5px] text-text-muted">{icon && React.createElement(icon, { className: `h-3 w-3 ${tone(t).tile.split(' ').find(c => c.startsWith('text-'))}` })}{label}</span>
       <span className="block text-[17px] font-semibold leading-tight text-text-main">{value}</span>
     </Tag>

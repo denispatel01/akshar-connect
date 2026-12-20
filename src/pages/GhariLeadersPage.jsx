@@ -9,6 +9,7 @@ import {
   Crown, User, Scale, SearchX, Equal, UserX, ShoppingBag, Flag, Loader2,
 } from 'lucide-react';
 import { IconTile, StatBox } from '../components/Kit';
+import { UiDensityOverride } from '../utils/uiVariant';
 import {
   getLeaders, getBuyers, loadCached, refresh, saveBuyer, transferBuyers, removeBuyer, getGrouped, getGrandTotals, importBuyers, splitBuyer, getTargets, saveTargets,
 } from '../services/ghariLeadersService';
@@ -358,13 +359,16 @@ export default function GhariLeadersPage({ user, refreshing }) {
 
   if (assignMode) {
     return (
+      <UiDensityOverride.Provider value="classic">
       <AssignScreen
         order={assignOrder} startIndex={assignStart} buyers={getBuyers()} leaders={leaders}
         onAssign={assignLeader} onExit={() => setAssignMode(false)} />
+      </UiDensityOverride.Provider>
     );
   }
 
   return (
+    <UiDensityOverride.Provider value="classic">
     <div className="w-full mx-auto max-w-[1600px] px-4 py-5 sm:px-6 space-y-5 pb-28">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
@@ -569,6 +573,7 @@ export default function GhariLeadersPage({ user, refreshing }) {
         document.body,
       )}
     </div>
+    </UiDensityOverride.Provider>
   );
 }
 
