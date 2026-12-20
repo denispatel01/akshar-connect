@@ -25,6 +25,7 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
     dashboard: 'bg-primary/10 text-primary border-l-2 border-primary rounded-l-sm',
     list:      'bg-primary/10 text-primary',
     minimal:   'bg-primary/5 text-primary',
+    seva:      'bg-primary/10 text-primary',
   };
   const sideActiveCls = SIDE_ACTIVE[uiVariant] || SIDE_ACTIVE.classic;
   const sideActiveIcon = (uiVariant === 'classic' || uiVariant === 'magazine') ? 'text-white' : 'text-primary';

@@ -127,6 +127,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
     list:      { label: true,  indicator: 'dot',  py: 'py-2',   stroke: 1.9, dense: true },
     minimal:   { label: false, indicator: 'fill', py: 'py-3',   stroke: 2 },
     magazine:  { label: true,  indicator: 'fill', py: 'py-3',   stroke: 2, raised: true },
+    seva:      { label: true,  indicator: 'pill', py: 'py-2.5', stroke: 1.9 },
   };
   const navCfg = NAV_CFG[uiVariant] || NAV_CFG.classic;
   const navItemCls = (on) => `flex flex-col items-center justify-center flex-1 ${navCfg.py} gap-1 transition-colors ${on ? 'text-primary' : 'text-text-muted'}`;

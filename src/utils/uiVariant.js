@@ -10,6 +10,7 @@ export const UI_VARIANTS = [
   { id: 'list',      name: 'List',       tag: 'Compact rows, fast' },
   { id: 'minimal',   name: 'Minimal',    tag: 'Essentials only, airy' },
   { id: 'magazine',  name: 'Magazine',   tag: 'Imagery & content forward' },
+  { id: 'seva',      name: 'Seva',        tag: 'Task board: who to call today' },
 ];
 
 export const DEFAULT_UI_VARIANT = 'classic';

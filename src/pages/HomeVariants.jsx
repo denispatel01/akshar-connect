@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Users, Home as HomeIcon, Sparkles, UserCheck, HandHeart, ChevronRight, Search,
   Phone, Calendar, TrendingUp, Award, BookOpen, Bus, Star, ArrowRight,
+  Plus, CheckCircle2, PhoneCall, Cake,
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
@@ -241,7 +242,76 @@ function MagazineLayout({ user, setActivePage }) {
   );
 }
 
+// ── Variant: SEVA — task board: who to call today (from attached preview) ──
+function SevaLayout({ user, setActivePage }) {
+  const { reach, priority, swayam, karyakarta } = useHomeData(user);
+  const { openCounted } = useHomeNav(user, setActivePage);
+  const scoped = isScopedUser(user);
+  const actions = [
+    { l: 'Follow-up', ic: Phone, id: 'followups' },
+    { l: 'Attendance', ic: CheckCircle2, id: 'attendance' },
+    { l: 'Calendar', ic: Calendar, id: 'calendar' },
+    { l: 'Add', ic: Plus, id: 'devotees' },
+  ];
+  return (
+    <div className="mx-auto w-full max-w-3xl px-3 py-4 sm:px-6">
+      {/* Hero — devotee count */}
+      <button onClick={() => openCounted('total')} className="block w-full rounded-2xl border border-border-light bg-surface p-4 text-left shadow-xs">
+        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-text-muted"><Users className="h-4 w-4 text-primary" /> {scoped ? 'My devotees' : 'Our devotees'}</span>
+        <div className="mt-1 flex items-center justify-between">
+          <span className="font-display text-3xl font-bold text-text-main">{reach.total}</span>
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[12px] font-semibold text-primary">{reach.families} families</span>
+        </div>
+      </button>
+
+      {/* Focus card — today's priority calls */}
+      <div className="mt-3 rounded-2xl border p-4 shadow-xs" style={{ borderColor: 'color-mix(in srgb, var(--primary) 28%, var(--border-light))', background: 'color-mix(in srgb, var(--primary) 8%, var(--surface))' }}>
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1.5 text-[14px] font-bold text-text-main"><PhoneCall className="h-4 w-4 text-primary" /> Priority follow-up</span>
+          <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white">{priority.length} to call</span>
+        </div>
+        <p className="mt-1.5 text-[12px] text-text-muted">Rakeshbhai / Ashishbhai asked you to reach these yuvaks first.</p>
+        <button onClick={() => setActivePage('followups')} className="mt-3 w-full rounded-xl bg-primary py-2.5 text-center text-[13px] font-bold text-white active:scale-[0.99]">
+          Start calling ({priority.length})
+        </button>
+      </div>
+
+      {/* Quick actions */}
+      <div className="mt-3 grid grid-cols-4 gap-2.5 text-center">
+        {actions.map(a => (
+          <button key={a.l} onClick={() => setActivePage(a.id)} className="flex flex-col items-center gap-1.5">
+            <span className="grid h-14 w-full place-items-center rounded-2xl border border-border-light bg-surface text-primary shadow-xs transition-transform active:scale-95"><a.ic className="h-5 w-5" /></span>
+            <span className="text-[11px] font-semibold text-text-muted">{a.l}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Call today — list */}
+      <div className="mt-4 rounded-2xl border border-border-light bg-surface p-3 shadow-xs">
+        <div className="mb-1 flex items-center justify-between px-1">
+          <span className="flex items-center gap-1.5 text-[14px] font-bold text-text-main">📋 Call today</span>
+          <button onClick={() => setActivePage('followups')} className="text-[12px] font-semibold text-primary">See all ›</button>
+        </div>
+        {priority.length === 0 && <p className="px-1 py-6 text-center text-[13px] text-text-muted">No priority calls today 🙏</p>}
+        {priority.slice(0, 6).map(d => (
+          <div key={d.id} className="flex items-center gap-2.5 border-t border-border-light px-1 py-2 first:border-t-0">
+            <button onClick={() => setActivePage('devotees', { openDevoteeId: d.id })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+              <Avatar id={d.id} name={d.name} size="h-9 w-9 text-[12px]" />
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-semibold text-text-main">{d.name}</span>
+                <span className="block truncate text-[11px] text-text-muted">Ref: {priorityBy(d)}{d.area ? ` · ${d.area}` : ''}</span>
+              </span>
+            </button>
+            <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HomeVariants({ variant, user, setActivePage }) {
+  if (variant === 'seva') return <SevaLayout user={user} setActivePage={setActivePage} />;
   if (variant === 'dashboard') return <DashboardLayout user={user} setActivePage={setActivePage} />;
   if (variant === 'list') return <ListLayout user={user} setActivePage={setActivePage} />;
   if (variant === 'minimal') return <MinimalLayout user={user} setActivePage={setActivePage} />;
