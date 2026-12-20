@@ -4,10 +4,12 @@ import PageTitle from '../components/PageTitle';
 import { CalendarCheck, Users, ChevronDown, Trophy, ShieldAlert, Loader2, Percent, CheckCircle2, XCircle, CloudOff } from 'lucide-react';
 import { StatBox, StatusDot, IconTile } from '../components/Kit';
 import { dataService } from '../services/dataService';
+import { useUiDensity } from '../utils/uiVariant';
 
 const fmtDate = (s) => { try { return new Date(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); } catch { return s; } };
 
 export default function AttendancePage({ user }) {
+  const ui = useUiDensity();
   const isStaff = user?.role === 'Admin' || user?.role === 'Sevak';
   // Show the last-seen attendance instantly from cache, then refresh in the
   // background — no full-screen spinner on every open.
@@ -39,7 +41,7 @@ export default function AttendancePage({ user }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 py-5 sm:px-6">
+    <div className={`mx-auto w-full ${ui.variant === 'classic' ? 'max-w-[1200px]' : ui.wrapWide} px-4 py-5 sm:px-6`}>
       <PageTitle emoji={<CalendarCheck className="h-[18px] w-[18px] text-[#C2620F] dark:text-orange-300" />} title="Attendance" sub="Sabha attendance — our group" />
 
       {loading && (
@@ -56,7 +58,7 @@ export default function AttendancePage({ user }) {
       {!loading && data && (
         <>
           {/* Summary */}
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className={`mt-4 grid ${ui.statGrid} gap-2`}>
             <StatBox icon={Users} tone="blue" label="Our devotees" value={data.devoteeCount} />
             <StatBox icon={CalendarCheck} tone="orange" label="Sabhas" value={data.sessionCount} />
             <StatBox icon={Percent} tone="green" label="Avg turnout" value={`${avg}%`} />
@@ -73,7 +75,7 @@ export default function AttendancePage({ user }) {
           </div>
 
           {tab === 'sessions' && (
-            <div className="mt-3 space-y-3">
+            <div className={`mt-3 ${ui.sectionGap}`}>
               {data.sessions.reduce((groups, s) => {
                 // Presentational grouping only: consecutive sessions on the same date share a heading.
                 const key = String(s.date || '').slice(0, 10);
@@ -88,8 +90,8 @@ export default function AttendancePage({ user }) {
                 const pct = s.total ? Math.round((s.present / s.total) * 100) : 0;
                 const open = openId === s.id;
                 return (
-                  <div key={s.id} className="overflow-hidden rounded-xl border border-border-light bg-surface">
-                    <button onClick={() => setOpenId(open ? null : s.id)} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left">
+                  <div key={s.id} className={`overflow-hidden ${ui.cardRadius} border border-border-light bg-surface`}>
+                    <button onClick={() => setOpenId(open ? null : s.id)} className={`flex w-full items-center gap-2.5 ${ui.cardPad} text-left`}>
                       <IconTile icon={CalendarCheck} tone={pct >= 50 ? 'green' : pct >= 25 ? 'amber' : 'red'} size="sm" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[12.5px] font-semibold text-text-main">{s.title || fmtDate(s.date)}</p>
@@ -138,9 +140,9 @@ export default function AttendancePage({ user }) {
           )}
 
           {tab === 'devotees' && (
-            <div className="mt-3 overflow-hidden rounded-xl border border-border-light bg-surface lg:grid lg:grid-cols-2">
+            <div className={`mt-3 overflow-hidden ${ui.cardRadius} border border-border-light bg-surface lg:grid lg:grid-cols-2`}>
               {data.byDevotee.map((d, i) => (
-                <div key={d.id} className="flex items-center gap-3 border-b border-border-light/60 px-3 py-2.5 last:border-0">
+                <div key={d.id} className={`flex items-center gap-3 border-b border-border-light/60 ${ui.cardPad} last:border-0`}>
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold ${i < 3 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-bg-base text-text-muted'}`}>
                     {i < 3 ? <Trophy className="h-3.5 w-3.5" /> : i + 1}
                   </span>
