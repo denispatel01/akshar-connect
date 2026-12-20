@@ -19,6 +19,7 @@ import { telHref, waHref } from '../utils/contact';
 import EmptyState from '../components/EmptyState';
 import Timeline from '../components/Timeline';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
+import { useUiDensity } from '../utils/uiVariant';
 import { ListSkeleton } from '../components/SkeletonLoader';
 import {
   hasAnyTag, deriveAge, QUALIFICATIONS, formatFamilyRecordType, gradeDisplay
@@ -458,6 +459,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   // A Sevak sees only the families they look after (see utils/myDevotees). Admins
   // see everyone; Devotees are limited to their own family further below.
   const devotees = useMemo(() => scopeDevotees(user, allDevotees), [user, allDevotees]);
+  const ui = useUiDensity();
   const scopedToMe = isScopedUser(user);
   const { sel: reachSel, passesReach } = useReachFilter();
   // Phones: the quick filters fold into a one-line summary until tapped open.
@@ -1485,7 +1487,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
         {/* ── Card view — always on mobile; on desktop only when 'cards' selected ── */}
         <div className={viewMode === 'grid' ? 'md:hidden' : ''}>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className={`grid ${ui.cardGrid}`}>
           {filteredDevotees.map((devotee, i) => {
             const expanded = expandedCard === devotee.id;
             const stop = (e) => e.stopPropagation();
@@ -1512,7 +1514,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                 openProfile(devotee);
               }
             }}
-              className={`relative cursor-pointer rounded-xl border px-3 py-2.5 transition-colors ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
+              className={`relative cursor-pointer ${ui.cardRadius} border ${ui.cardPad} transition-colors ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
               <div className="flex items-center gap-2.5">
                 {selectMode ? (
                   <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${selectedIds.has(devotee.id) ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface'}`}>
@@ -1520,7 +1522,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                   </div>
                 ) : <span className="w-5 shrink-0 text-center text-[10px] tabular-nums text-text-muted">{i + 1}</span>}
                 <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=FDF3E8&color=B75B12&bold=true&name='+encodeURIComponent(devotee.name||'?')}
-                  alt={devotee.name} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  alt={devotee.name} className={`${ui.avatar} shrink-0 rounded-full object-cover`} />
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-[13px] font-medium leading-snug text-text-main" title={devotee.name}>{shortName(devotee)}</p>
                   <p className="mt-px flex flex-wrap items-center gap-x-1.5 text-[11px] text-text-muted">

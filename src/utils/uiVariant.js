@@ -48,3 +48,66 @@ export function useUiVariant() {
   }, []);
   return variant;
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared density tokens so inner data pages (Devotees, Follow-up, Attendance,
+// Reports) restyle consistently with the chosen variant — not just Home. Every
+// value is a COMPLETE Tailwind class literal so the JIT keeps it, and every
+// responsive grid keeps a `grid-cols-1` mobile base so nothing overflows on a
+// phone. These knobs are presentation-only: layout density, container width,
+// card shape — never data, colour semantics, or money/Ghari code (those pages
+// stay 'classic' regardless of the active variant).
+// ─────────────────────────────────────────────────────────────────────────────
+export const UI_DENSITY = {
+  classic: {
+    wrap: 'max-w-5xl', wrapWide: 'max-w-[1500px]',
+    cardGrid: 'grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
+    cardPad: 'px-3 py-2.5', cardRadius: 'rounded-xl',
+    avatar: 'h-9 w-9', rowPy: 'py-1.5', sectionGap: 'space-y-3', listGap: 'space-y-2.5',
+    statGrid: 'grid-cols-3',
+  },
+  dashboard: {
+    wrap: 'max-w-6xl', wrapWide: 'max-w-[1600px]',
+    cardGrid: 'grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
+    cardPad: 'px-3 py-2', cardRadius: 'rounded-lg',
+    avatar: 'h-8 w-8', rowPy: 'py-1.5', sectionGap: 'space-y-2.5', listGap: 'space-y-2',
+    statGrid: 'grid-cols-3',
+  },
+  list: {
+    wrap: 'max-w-4xl', wrapWide: 'max-w-[1400px]',
+    cardGrid: 'grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
+    cardPad: 'px-3 py-1.5', cardRadius: 'rounded-md',
+    avatar: 'h-7 w-7', rowPy: 'py-1', sectionGap: 'space-y-2', listGap: 'space-y-1.5',
+    statGrid: 'grid-cols-3',
+  },
+  minimal: {
+    wrap: 'max-w-3xl', wrapWide: 'max-w-4xl',
+    cardGrid: 'grid-cols-1 gap-4 sm:grid-cols-1 lg:grid-cols-2',
+    cardPad: 'px-4 py-3.5', cardRadius: 'rounded-xl',
+    avatar: 'h-10 w-10', rowPy: 'py-3', sectionGap: 'space-y-5', listGap: 'space-y-3',
+    statGrid: 'grid-cols-1 sm:grid-cols-3',
+  },
+  magazine: {
+    wrap: 'max-w-5xl', wrapWide: 'max-w-6xl',
+    cardGrid: 'grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3',
+    cardPad: 'px-4 py-4', cardRadius: 'rounded-2xl',
+    avatar: 'h-12 w-12', rowPy: 'py-3', sectionGap: 'space-y-4', listGap: 'space-y-4',
+    statGrid: 'grid-cols-3',
+  },
+  // 'seva' is a compact, task-focused mode (added on main as a 6th variant by a
+  // sibling session). Mirror the list/dashboard density so inner pages restyle
+  // for it rather than falling back to classic once that branch merges.
+  seva: {
+    wrap: 'max-w-4xl', wrapWide: 'max-w-[1400px]',
+    cardGrid: 'grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4',
+    cardPad: 'px-3 py-2', cardRadius: 'rounded-lg',
+    avatar: 'h-8 w-8', rowPy: 'py-1.5', sectionGap: 'space-y-2.5', listGap: 'space-y-2',
+    statGrid: 'grid-cols-3',
+  },
+};
+
+// A component-facing hook: the active variant plus its density tokens.
+export function useUiDensity() {
+  const v = useUiVariant();
+  return { variant: v, ...(UI_DENSITY[v] || UI_DENSITY.classic) };
+}

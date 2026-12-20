@@ -7,6 +7,7 @@ import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
 import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
 // devotees). Each predicate matches the number shown on its hero stat tile.
@@ -38,16 +39,17 @@ const COORDINATOR = { name: 'Digeshbhai', mobile: '9924598434' };
 import { longPressActions, devoteeActions } from '../components/Gestures';
 
 function PersonRow({ d, onOpen, compact = false }) {
+  const ui = useUiDensity();
   const age = ageOf(d.dob);
   const bi = birthdayInfo(d.dob);
   const soon = bi && bi.daysUntil <= 7;
   const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, !compact && d.area ? d.area : null].filter(Boolean).join(' · ');
   // Full name always visible (wraps to a 2nd line if long); badges + details below it.
   return (
-    <div className="flex items-center gap-2.5 py-1.5" data-longpress
+    <div className={`flex items-center gap-2.5 ${ui.rowPy}`} data-longpress
       onContextMenu={longPressActions(() => devoteeActions({ d, mob: d.mobile || d.whatsapp, wa: d.whatsapp || d.mobile, onOpen, icons: { User, Phone, MessageCircle, Copy } }))}>
       <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
+        <Avatar id={d.id} name={d.name} size={`${ui.avatar} text-[11px]`} />
         <span className="min-w-0 flex-1">
           <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
           <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
@@ -65,6 +67,7 @@ function PersonRow({ d, onOpen, compact = false }) {
 }
 
 export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevotee, onSetUiMode }) {
+  const ui = useUiDensity();
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const on = () => setTick(t => t + 1);
@@ -175,7 +178,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const [yuvaOpen, setYuvaOpen] = useCollapsible(false);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 pt-3 sm:px-6 sm:pt-5">
+    <div className={`mx-auto w-full ${ui.wrap} px-3 pt-3 sm:px-6 sm:pt-5`}>
       {/* Global search — find any devotee (name, mobile, area, family), event or vato directly */}
       <button onClick={() => window.dispatchEvent(new Event('ac-open-search'))}
         className="mb-3 flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-4 py-3 text-left shadow-xs transition-colors hover:border-primary/40">
@@ -316,7 +319,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         {!totalShown ? (
           <Card className="p-10 text-center"><SearchX className="mx-auto h-8 w-8 text-text-muted" /><p className="mt-2 text-sm font-semibold text-text-muted">No one matches.</p></Card>
         ) : view === 'families' ? (
-          <div className="space-y-2.5">
+          <div className={ui.listGap}>
             {shown.map(f => {
               const isOpen = openFam.has(f.id);
               return (
