@@ -727,10 +727,10 @@ export default function AddDevoteeWizard({ user, devotees, familyHeads, karyakar
                   ['School / College', form.school, true],
                   ['Profession', form.profession],
                   ['Field', form.professionField],
-                  [Building2, 'Company', form.companyName],
+                  ['Company', form.companyName],
                   ['Family Role', form.familyId ? `${form.relation || 'Member'} of ${headName || 'family head'}` : 'Head of own family', true],
                   ['Follow-up Karyakarta', [form.followupKaryakarta, form.followupKaryakartaMobile].filter(Boolean).join('  ·  '), true],
-                  [Link2, 'Reference', form.reference, true],
+                  ['Reference', form.reference, true],
                   ['Date of Joining', form.dateOfJoining],
                   ['Notes', form.notes, true],
                 ].filter(([, v]) => v && String(v).trim());
