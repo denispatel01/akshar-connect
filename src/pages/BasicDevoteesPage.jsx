@@ -303,7 +303,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             ['all', 'All', rcount('all'), LayoutList],
             ['reach-active', 'Regular', rcount('reach-active'), BadgeCheck],
             ['sadbhav', 'Sadbhav', rcount('sadbhav'), Sun],
-            ...(reach === 'reach-unknown' ? [['reach-unknown', 'Darshan only', rcount('reach-unknown'), Eye]] : []),
+            ['reach-unknown', 'Darshan only', rcount('reach-unknown'), Eye],
             ...(reach === 'none' ? [['none', 'Not rated', rcount('none'), CircleHelp]] : []),
           ]} />
           {/* Sadbhav picked → split into 75% / 50% */}
