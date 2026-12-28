@@ -274,6 +274,7 @@ const STAT_TONE = {
   red:     'text-red-500 bg-red-50 dark:bg-red-950/40 dark:text-red-400',
   amber:   'text-amber-600 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-400',
   violet:  'text-violet-600 bg-violet-50 dark:bg-violet-950/40 dark:text-violet-400',
+  sky:     'text-sky-600 bg-sky-50 dark:bg-sky-950/40 dark:text-sky-400',
 };
 export function StatCard({ icon: Icon, tone = 'saffron', value, label, delta, onClick }) {
   const Tag = onClick ? 'button' : 'div';
@@ -287,34 +288,63 @@ export function StatCard({ icon: Icon, tone = 'saffron', value, label, delta, on
   );
 }
 
-function ReachBar({ label, devotees, families, pct, color, onClick }) {
+// ── Part 1: devotee-count tiles for the Home dashboard ──────────────────────
+// Six categories, each showing a DEVOTEE count. `onPick(kind)` opens that group.
+const HOME_TILES = [
+  { kind: 'regular',    label: 'Regular',      tone: 'green',   icon: BadgeCheck },
+  { kind: 'sadbhav',    label: 'Sadbhav',      tone: 'amber',   icon: Sun },
+  { kind: 'darshan',    label: 'Darshan only', tone: 'red',     icon: Eye },
+  { kind: 'karyakarta', label: 'Karyakarta',   tone: 'saffron', icon: UserCheck },
+  { kind: 'swayam',     label: 'Swayam Sevak', tone: 'violet',  icon: HandHeart },
+  { kind: 'ambrish',    label: 'Ambrish',      tone: 'sky',     icon: Sparkles },
+];
+export function HomeCountGrid({ counts, karyakarta = 0, swayam = 0, onPick, className = '' }) {
+  const val = {
+    regular: counts['reach-active'] || 0,
+    sadbhav: counts.sadbhav || 0,
+    darshan: counts['reach-unknown'] || 0,
+    karyakarta,
+    swayam,
+    ambrish: counts.ambrish || 0,
+  };
+  return (
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${className}`}>
+      {HOME_TILES.map((t) => (
+        <StatCard key={t.kind} icon={t.icon} tone={t.tone}
+          value={(val[t.kind]).toLocaleString('en-IN')} label={t.label}
+          onClick={onPick ? () => onPick(t.kind) : undefined} />
+      ))}
+    </div>
+  );
+}
+
+function ReachBar({ label, families, pct, color, onClick }) {
   return (
     <button onClick={onClick} className="block w-full text-left">
       <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-text-main">
         <span>{label}</span>
-        <span className="text-[11.5px] font-semibold text-text-muted"><b className="font-black text-text-main">{devotees}</b> devotees · <b className="font-black text-text-main">{families}</b> families</span>
+        <span className="text-[11.5px] font-semibold text-text-muted"><b className="font-black text-text-main">{families}</b> families</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} /></div>
     </button>
   );
 }
 
-// Donut reach ring + Regular / Sadbhav bars (Darshan-only is never shown here —
-// it is only visible when the user explicitly filters to it in the directory).
+// ── Part 2: donut ring + Regular / Sadbhav / Darshan-only FAMILY counts ──────
 export function ReachRing({ counts, onPick, className = '' }) {
   const regFam = counts.fam?.['reach-active'] || 0;
   const sadFam = counts.fam?.sadbhav || 0;
-  const regDev = counts['reach-active'] || 0;
-  const sadDev = counts.sadbhav || 0;
-  const totFam = regFam + sadFam || 1;
-  const sadbhavPct = Math.round((sadFam / totFam) * 100);
+  const darFam = counts.fam?.['reach-unknown'] || 0;
+  const connected = regFam + sadFam || 1;      // Regular + Sadbhav families
+  const sadbhavPct = Math.round((sadFam / connected) * 100);
+  const totFam = regFam + sadFam + darFam || 1; // for bar widths
   const C = 2 * Math.PI * 50;
   const off = C - (sadbhavPct / 100) * C;
   const bar = (n) => Math.round((n / totFam) * 100);
   return (
     <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-text-main"><BadgeCheck className="h-[18px] w-[18px] text-primary" />Reach &amp; Sadbhav</h3>
+        <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-text-main"><BadgeCheck className="h-[18px] w-[18px] text-primary" />Families by reach</h3>
       </div>
       <div className="flex items-center gap-5">
         <div className="relative h-28 w-28 shrink-0">
@@ -328,8 +358,9 @@ export function ReachRing({ counts, onPick, className = '' }) {
           </div>
         </div>
         <div className="flex-1 space-y-3">
-          <ReachBar label="Regular" devotees={regDev} families={regFam} pct={bar(regFam)} color="bg-emerald-500" onClick={() => onPick?.('reach-active')} />
-          <ReachBar label="Sadbhav" devotees={sadDev} families={sadFam} pct={bar(sadFam)} color="bg-amber-500" onClick={() => onPick?.('sadbhav')} />
+          <ReachBar label="Regular" families={regFam} pct={bar(regFam)} color="bg-emerald-500" onClick={() => onPick?.('reach-active')} />
+          <ReachBar label="Sadbhav" families={sadFam} pct={bar(sadFam)} color="bg-amber-500" onClick={() => onPick?.('sadbhav')} />
+          <ReachBar label="Darshan only" families={darFam} pct={bar(darFam)} color="bg-rose-400" onClick={() => onPick?.('reach-unknown')} />
         </div>
       </div>
     </div>

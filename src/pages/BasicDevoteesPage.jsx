@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, ReachRing, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeCountGrid, ReachRing, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -229,6 +229,18 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const openAllDevotees = () => { setTagFilter(null); setReach('all'); setView('people'); setArea(''); scrollToList(); };
   const openFamilies = () => { setTagFilter(null); setReach('all'); setView('families'); setArea(''); scrollToList(); };
   const openTag = (tf) => { setTagFilter(tf); setView('people'); setReach('all'); setArea(''); scrollToList(); };
+  // Home count tiles (Part 1) → open that category in the devotee (people) list.
+  const openHomeCount = (kind) => {
+    const byReach = (k) => { setTagFilter(null); setReach(k); setView('people'); setArea(''); scrollToList(); };
+    if (kind === 'regular') return byReach('reach-active');
+    if (kind === 'sadbhav') return byReach('sadbhav');
+    if (kind === 'darshan') return byReach('reach-unknown');
+    if (kind === 'karyakarta') return openTag('karyakarta');
+    if (kind === 'swayam') return openTag('swayam-sevak');
+    if (kind === 'ambrish') return openTag('ambrish');
+  };
+  const kkCount = mine.filter(d => (d.tags || []).includes('karyakarta')).length;
+  const ssCount = mine.filter(isSwayamSevak).length;
   const coordWa = `🙏 Jay Swaminarayan ${COORDINATOR.name}! I am ${user?.name || ''}. There are some devotees in my list whom I don't know personally yet. Please help me get in touch with them so I can meet them. 🙏`;
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
   // Yuva seva section starts collapsed and joins the shared expand/collapse-all.
@@ -249,12 +261,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your {counts.total} devotees · {counts.families} families</p>
       </div>
       {mine.length > 0 && (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard icon={UsersRound} tone="saffron" value={counts.total || 0} label="Your devotees" onClick={openAllDevotees} />
-          <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Sadbhav families" onClick={() => pickReachFamilies('sadbhav')} />
-          <StatCard icon={Star} tone="red" value={counts.priority || 0} label="Priority follow-up" />
-          <StatCard icon={Home} tone="amber" value={counts.families || 0} label="Families" onClick={openFamilies} />
-        </div>
+        /* Part 1 — devotee counts by category. */
+        <HomeCountGrid className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
       )}
 
       {!mine.length ? (
