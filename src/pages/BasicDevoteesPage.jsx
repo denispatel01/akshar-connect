@@ -255,6 +255,17 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   };
   const kkCount = mine.filter(d => (d.tags || []).includes('karyakarta')).length;
   const ssCount = mine.filter(isSwayamSevak).length;
+  // One compact summary tile (icon top-left, count top-right, label below).
+  const SummaryTile = ([label, n, Ic, onClick, tone = 'primary']) => (
+    <button key={label} onClick={onClick}
+      className="flex h-full flex-col gap-1.5 rounded-xl border border-border-light bg-surface px-2.5 py-2 text-left shadow-xs transition-colors hover:border-primary/40 active:scale-[.98]">
+      <span className="flex w-full items-center justify-between">
+        <span className={`grid h-7 w-7 place-items-center rounded-lg ${tone === 'green' ? 'bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400' : tone === 'amber' ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400' : tone === 'sky' ? 'bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-400' : tone === 'violet' ? 'bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-400' : 'bg-primary/10 text-primary'}`}><Ic className="h-3.5 w-3.5" /></span>
+        <span className="text-[17px] font-bold tabular-nums text-text-main">{n}</span>
+      </span>
+      <span className="text-[10.5px] font-semibold leading-tight text-text-muted">{label}</span>
+    </button>
+  );
   const coordWa = `🙏 Jay Swaminarayan ${COORDINATOR.name}! I am ${user?.name || ''}. There are some devotees in my list whom I don't know personally yet. Please help me get in touch with them so I can meet them. 🙏`;
   const isCoordinator = String(user?.mobile || '').replace(/\D/g, '').slice(-10) === COORDINATOR.mobile;
   // Yuva seva section starts collapsed and joins the shared expand/collapse-all.
@@ -278,23 +289,21 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
-        {/* Quick totals for this sevak's own group — tap any tile to filter the list. */}
-        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {/* Quick totals for this sevak's own group — tap any tile to filter the list.
+            Row 1: family bifurcation (Total · Regular · Sadbhav). Row 2: seva roles. */}
+        <div className="mb-2 grid grid-cols-3 gap-2">
           {[
-            ['Families', counts.families, Home, openFamilies],
-            ['Ambrish', counts.ambrish, Sparkles, () => openTag('ambrish')],
-            ['Karyakarta', kkCount, UserCheck, () => openTag('karyakarta')],
-            ['Swayam Sevak', ssCount, Handshake, () => openTag('swayam-sevak')],
-          ].map(([label, n, Ic, onClick]) => (
-            <button key={label} onClick={onClick}
-              className="flex items-center gap-2.5 rounded-xl border border-border-light bg-surface px-3 py-2.5 text-left shadow-xs transition-colors hover:border-primary/40 active:scale-[.98]">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Ic className="h-4 w-4" /></span>
-              <span className="min-w-0 leading-tight">
-                <span className="block text-[15px] font-bold tabular-nums text-text-main">{n}</span>
-                <span className="block truncate text-[11px] font-medium text-text-muted">{label}</span>
-              </span>
-            </button>
-          ))}
+            ['Families', counts.families, Home, openFamilies, 'primary'],
+            ['Regular', counts.fam?.['reach-active'] || 0, BadgeCheck, () => openFamB('reach-active'), 'green'],
+            ['Sadbhav', counts.fam?.sadbhav || 0, Sun, () => openFamB('sadbhav'), 'amber'],
+          ].map(SummaryTile)}
+        </div>
+        <div className="mb-3 grid grid-cols-3 gap-2">
+          {[
+            ['Ambrish', counts.ambrish, Sparkles, () => openTag('ambrish'), 'sky'],
+            ['Karyakarta', kkCount, UserCheck, () => openTag('karyakarta'), 'primary'],
+            ['Swayam Sevak', ssCount, Handshake, () => openTag('swayam-sevak'), 'violet'],
+          ].map(SummaryTile)}
         </div>
         {/* ── List ─────────────────────────────────────────────────────── */}
         <div id="basic-list" className="scroll-mt-2" />
