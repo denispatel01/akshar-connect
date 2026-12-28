@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
-import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus, Cake, BookOpen, Clock } from 'lucide-react';
+import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus, Cake, BookOpen, Clock, Bus, Baby } from 'lucide-react';
 import { birthdayInfo, isBirthdayToday } from '../utils/birthdays';
 import { dataService } from '../services/dataService';
+import { balSabhaService } from '../services/balSabhaService';
+import { busService } from '../services/busService';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Smart accordion: the Home sections (Priority follow-up, Swayam Sevak, Yuva
@@ -495,6 +497,84 @@ export function MyActivity({ user, onOpenSwadhyay, onOpenSeva, className = '' })
         </Tile>
       </div>
     </div>
+  );
+}
+
+// ── Who is going for Bal Sabha seva next Sunday (12:00–1:00 PM) — Home only. ──
+export function BalSabhaNextSunday({ onOpen, className = '' }) {
+  const [plan, setPlan] = useState(undefined); // undefined = loading, null = none
+  useEffect(() => {
+    let alive = true;
+    const read = () => {
+      try {
+        const plans = balSabhaService.getPlans({ futureOnly: true });
+        const sun = plans.find((p) => p.date && new Date(String(p.date).slice(0, 10) + 'T00:00:00').getDay() === 0 && p.status !== 'cancelled');
+        if (alive) setPlan(sun || null);
+      } catch { if (alive) setPlan(null); }
+    };
+    try { balSabhaService.init(); } catch { /* ignore */ }
+    read();
+    const h = () => read();
+    window.addEventListener('ac-bal-changed', h);
+    return () => { alive = false; window.removeEventListener('ac-bal-changed', h); };
+  }, []);
+  const kk = plan && Array.isArray(plan.karyakartas) ? plan.karyakartas : [];
+  return (
+    <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
+      <button onClick={onOpen} className="flex w-full items-start gap-3 text-left">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300"><Baby className="h-[18px] w-[18px]" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1 text-[15px] font-extrabold text-text-main">Bal Sabha Seva <ChevronRight className="h-4 w-4 text-text-muted" /></p>
+          <p className="text-[11.5px] font-semibold text-text-muted">Next Sunday{plan ? ` · ${fmtActDay(plan.date)}` : ''} · 12:00–1:00 PM</p>
+        </div>
+      </button>
+      <div className="mt-3">
+        {plan === undefined ? <p className="text-[12px] text-text-muted">Checking…</p>
+          : kk.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {kk.map((n) => <span key={n} className="inline-flex items-center gap-1 rounded-full bg-primary/[0.08] px-2 py-0.5 text-[11.5px] font-semibold text-primary"><UserCheck className="h-3 w-3" />{n}</span>)}
+            </div>
+          ) : plan ? <p className="text-[12px] font-semibold text-amber-600 dark:text-amber-400">No karyakarta assigned yet — tap to assign</p>
+          : <p className="text-[12px] font-semibold text-amber-600 dark:text-amber-400">Next Sunday isn't scheduled yet — tap to add</p>}
+        {plan && (plan.foodItem || plan.snacksSeva) && <p className="mt-2 text-[11px] text-text-muted">🍽️ {[plan.foodItem, plan.snacksSeva && `snacks: ${plan.snacksSeva}`].filter(Boolean).join(' · ')}</p>}
+      </div>
+    </div>
+  );
+}
+
+// ── Seats reserved for the Amrut Mahotsav bus — Home only (hidden until an event
+// whose title mentions Amrut / Mahotsav exists). ────────────────────────────
+export function AmrutSeats({ onOpen, className = '' }) {
+  const [seats, setSeats] = useState(undefined); // undefined=loading, null=no event
+  const [bookings, setBookings] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const read = () => {
+      try {
+        const ev = (busService.getEvents() || []).find((e) => /amrut|mahotsav/i.test(e.title));
+        if (!ev) { if (alive) setSeats(null); return; }
+        const st = busService.eventStats(ev.id);
+        if (alive) { setSeats(st.people); setBookings(st.bookings); }
+      } catch { if (alive) setSeats(null); }
+    };
+    try { busService.init?.(); } catch { /* ignore */ }
+    try { busService.syncDown?.(); } catch { /* ignore */ }
+    read();
+    const h = () => read();
+    window.addEventListener('ac-bus-synced', h);
+    window.addEventListener('ac-bus-changed', h);
+    return () => { alive = false; window.removeEventListener('ac-bus-synced', h); window.removeEventListener('ac-bus-changed', h); };
+  }, []);
+  if (seats === null) return null; // no Amrut Mahotsav bus event set up yet
+  return (
+    <button onClick={onOpen} className={`relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/[0.08] to-surface p-4 text-left shadow-xs transition active:scale-[0.99] ${className}`}>
+      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Bus className="h-6 w-6" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-2xl font-black leading-none text-text-main">{seats === undefined ? '—' : seats.toLocaleString('en-IN')}<span className="ml-1.5 text-[13px] font-bold text-text-muted">seats reserved</span></p>
+        <p className="mt-1 text-[12px] font-semibold text-text-muted">Amrut Mahotsav · Bus Seva{seats !== undefined && bookings ? ` · ${bookings} bookings` : ''}</p>
+      </div>
+      <ChevronRight className="h-5 w-5 shrink-0 text-primary/60" />
+    </button>
   );
 }
 

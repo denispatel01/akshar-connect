@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, BalSabhaNextSunday, AmrutSeats, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { useUiVariant } from '../utils/uiVariant';
 import HomeVariants from './HomeVariants';
@@ -407,10 +407,14 @@ export default function DashboardPage({ setActivePage, user }) {
           </div>
           {/* Samaiyo countdown — Home page only. */}
           <SamaiyoCountdown className="mb-4" />
+          {/* Seats reserved for Amrut Mahotsav (bus) — hidden until the event exists. */}
+          <AmrutSeats className="mb-4" onOpen={() => setActivePage('bus')} />
           {/* Part 1 — Total Devotees (Regular + Sadbhav) with families. */}
           <TotalDevoteesCard counts={reach} onDev={openDev} onFam={openFam} />
           {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
           <HomeRoles counts={reach} karyakarta={karyakartaCount} swayam={swayamCount} onPick={openHomeCount} />
+          {/* Who is going for Bal Sabha seva next Sunday. */}
+          <BalSabhaNextSunday onOpen={() => setActivePage('bal-sabha')} />
           {/* My own last Swadhyay + last Seva — Home page only. */}
           <MyActivity user={user} onOpenSwadhyay={() => setActivePage('swadhyay')} onOpenSeva={() => setActivePage('calendar')} />
           {/* Today's birthdays — Home page only. */}

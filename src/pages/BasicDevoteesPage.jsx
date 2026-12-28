@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, BalSabhaNextSunday, AmrutSeats, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -265,6 +265,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       </div>
       {/* Samaiyo countdown — Home page only. */}
       <SamaiyoCountdown className="mt-4" />
+      {/* Seats reserved for Amrut Mahotsav (bus) — hidden until the event exists. */}
+      <AmrutSeats className="mt-4" onOpen={() => onNavigate?.('bus')} />
       {mine.length > 0 && (
         /* Part 1 — Total Devotees (Regular + Sadbhav) with families. */
         <TotalDevoteesCard className="mt-4" counts={counts} onDev={openDevB} onFam={openFamB} />
@@ -280,6 +282,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
         <HomeRoles className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
+        {/* Who is going for Bal Sabha seva next Sunday. */}
+        <BalSabhaNextSunday className="mt-4" onOpen={() => onNavigate?.('bal-sabha')} />
         {/* My own last Swadhyay + last Seva — Home page only. */}
         <MyActivity className="mt-4" user={user} onOpenSwadhyay={() => onNavigate?.('swadhyay')} onOpenSeva={() => onNavigate?.('calendar')} />
         {/* Today's birthdays — Home page only. */}
