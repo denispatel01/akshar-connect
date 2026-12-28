@@ -1031,6 +1031,13 @@ function backupSpreadsheet_(keep){
 // the month-end cleanup below (cleanupPreviousMonthBackups_), so this just stops a
 // runaway if that trigger ever fails to run.
 function dailyBackup_(){ try{ backupSpreadsheet_(400); }catch(e){ Logger.log('backup failed: ' + e); } }
+// Run manually from the editor to make ONE backup right now (no trigger needed).
+// Appears in the Run menu because it has no trailing underscore.
+function testBackupNow(){
+  var r = backupSpreadsheet_(400);
+  Logger.log('✅ testBackupNow — created ' + r.name + ' | kept=' + r.kept + ' | pruned=' + r.pruned);
+  return r;
+}
 // RUN ONCE in the editor to schedule a backup once a day at ~12 AM (approve the
 // trigger). Re-running first removes any old backup trigger(s) — including the
 // previous 3×/day ones — so it never stacks duplicates. NOTE: Apps Script fires a
