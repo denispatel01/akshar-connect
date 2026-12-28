@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import GlobalInputClear from './components/GlobalInputClear';
-import Sidebar from './components/Sidebar';
 // Eager: the first screens a user sees on open (login + home) and the tiny
 // "coming soon" placeholder — loading these instantly keeps startup fast.
 import LoginPage from './pages/LoginPage';
@@ -374,22 +373,11 @@ export default function App() {
         onSetUiMode={uiModeApplies(effectiveUser) ? changeUiMode : undefined}
       />
 
-      {/* Desktop app shell: left sidebar + content column. On mobile the sidebar is
-          hidden (Navbar's bottom bar handles nav) and this is just the content. */}
+      {/* App shell (nav style #8): the horizontal underline nav lives in the header
+          (desktop) / the bottom bar (mobile), so the content column is full-width. */}
       <div className="flex flex-1 min-h-0">
-        <Sidebar
-          activePage={activePage}
-          setActivePage={navigate}
-          user={effectiveUser}
-          onLogout={handleLogout}
-          collapsed={sidebarCollapsed}
-          uiMode={isBasic ? 'basic' : 'advanced'}
-          onSetUiMode={uiModeApplies(effectiveUser) ? changeUiMode : undefined}
-        />
-
-        {/* Content column reserves the fixed sidebar's width on desktop (so the
-            sidebar stays put while the page scrolls). */}
-        <div ref={scrollRef} className={`flex-1 flex flex-col min-w-0 min-h-0 md:overflow-y-auto transition-[padding] duration-200 ${sidebarCollapsed ? 'md:pl-[72px]' : 'md:pl-60'}`}>
+        {/* Content column — full width; the top underline nav handles desktop nav. */}
+        <div ref={scrollRef} className="flex-1 flex flex-col min-w-0 min-h-0 md:overflow-y-auto">
       <main ref={mainSwipeRef} className="flex-1 pb-24 sm:pb-12 animate-fade-in transition-all duration-300" key={`${activePage}-${refreshKey}`}>
         <ErrorBoundary key={activePage} page={activePage}>
         <Suspense fallback={<PageLoading />}>

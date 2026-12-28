@@ -9,12 +9,10 @@ import {
   Menu,
   X,
   ChevronRight,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   Bell,
 } from 'lucide-react';
-import { getAllNavItems, getPrimaryMobile } from '../utils/navItems';
+import { getAllNavItems, getPrimaryMobile, getNavGroups } from '../utils/navItems';
 import { useNewFeed } from '../utils/useNewFeed';
 import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
@@ -113,8 +111,11 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // so adding modules never makes the bar taller/crowded. ──────────────────────
   const primaryMobile = getPrimaryMobile(user, uiMode);
 
-  // Akshar One: filled saffron pill behind the active tab (modern bottom nav).
-  const navCfg = { label: true, indicator: 'fill', py: 'py-2', stroke: 1.9 };
+  // Akshar One (nav style #8 — minimal underline): active tab marked by a saffron
+  // bar along the TOP of the tab + saffron icon/label. No filled pill.
+  const navCfg = { label: true, indicator: 'top', py: 'py-1.5', stroke: 1.9 };
+  // Desktop: flat horizontal underline nav (replaces the left sidebar).
+  const desktopNav = getNavGroups(user, uiMode).flatMap((g) => g.items);
   const navItemCls = (on) => `flex flex-col items-center justify-center flex-1 ${navCfg.py} gap-1 transition-colors ${on ? 'text-primary' : 'text-text-muted'}`;
   // Active tab: icon sits in a filled saffron rounded pill with a soft glow.
   const navIconWrap = (on) => {
@@ -143,11 +144,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
           chip so it stays readable. A saffron accent line runs along the bottom. */}
       <header className="sticky top-0 z-40 w-full bg-white text-[#0A2E52] shadow-sm border-b border-black/5 dark:bg-[#0B0C0E] dark:text-white dark:border-[#26292E]">
         <div className="relative flex items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5">
-          {/* Left: sidebar toggle (desktop) + back + "Akshar Connect" wordmark text */}
-          <button onClick={onToggleSidebar} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#0A2E52]/70 hover:bg-black/5 dark:text-white/80 dark:hover:bg-white/10">
-            {sidebarCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
-          </button>
+          {/* Left: back + "Akshar Connect" wordmark text */}
           <button onClick={onBack} disabled={!canBack} title="Back"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#0A2E52]/90 hover:bg-black/5 dark:text-white/90 dark:hover:bg-white/10 disabled:opacity-25 disabled:cursor-not-allowed">
             <ArrowLeft className="h-5 w-5" />
@@ -183,7 +180,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
                 the app is shown. Staff only. Desktop: a two-way pill here; on phones
                 the switch lives in the Menu sheet (the header has no room). */}
             {onSetUiMode && (<>
-              <div className="hidden lg:flex items-center rounded-full border border-black/10 bg-black/[0.04] p-0.5 text-[12px] font-bold dark:border-white/15 dark:bg-white/5" role="group" aria-label="Interface mode">
+              <div className="hidden md:flex items-center rounded-full border border-black/10 bg-black/[0.04] p-0.5 text-[12px] font-bold dark:border-white/15 dark:bg-white/5" role="group" aria-label="Interface mode">
                 {[['basic', '✨ Basic'], ['advanced', '⚙️ Advanced']].map(([m, label]) => (
                   <button key={m} onClick={() => onSetUiMode(m)} aria-pressed={uiMode === m}
                     title={m === 'basic' ? 'Simple view — only what you need' : 'Full app — every module'}
@@ -217,6 +214,25 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             </div>
           </div>
         </div>
+        {/* ── Desktop horizontal underline nav (nav style #8) — replaces the left
+            sidebar. Scrolls horizontally if the modules overflow. Mobile uses the
+            bottom bar instead. ─────────────────────────────────────────────── */}
+        <nav className="hidden md:block border-t border-black/5 dark:border-white/10">
+          <div className="flex items-stretch gap-0.5 overflow-x-auto px-3 sm:px-5 no-scrollbar">
+            {desktopNav.map(({ id, label, icon: Icon, adminOnly }) => {
+              const on = activePage === id;
+              return (
+                <button key={id} onClick={() => navigate(id)}
+                  className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] font-bold transition-colors ${on ? 'border-primary text-text-main' : 'border-transparent text-text-muted hover:text-text-main'}`}>
+                  <Icon className={`h-[17px] w-[17px] ${on ? 'text-primary' : ''}`} strokeWidth={on ? 2.4 : 2} />
+                  {label}
+                  {id === 'feed' && hasNewFeed && !on && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                  {adminOnly && <span className="h-1.5 w-1.5 rounded-full bg-red-500" />}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
         {/* Saffron accent line along the bottom */}
         <div className="h-[2px] w-full bg-[#F6C9A0] dark:bg-orange-900" />
       </header>
@@ -235,16 +251,16 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
       {createPortal(
       <>
       {/* ── Mobile Bottom Tab Bar ────────────────────────────────────────────── */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-surface border-t border-border-light shadow-[0_-8px_30px_rgba(80,50,20,0.12)]"
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border-light shadow-[0_-2px_12px_rgba(80,50,20,0.06)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="flex items-stretch px-1 pt-1">
+        <div className="flex items-stretch px-1">
 
           {/* Primary tabs */}
           {primaryMobile.map(({ id, label, icon: Icon }) => {
             const active = activePage === id && !moreOpen;
             return (
               <button key={id} onClick={() => { setMoreOpen(false); setActivePage(id); }} className={`relative ${navItemCls(active)}`}>
-                {navCfg.indicator === 'top' && <span className={`absolute top-0 h-0.5 w-8 rounded-full transition-colors ${active ? 'bg-primary' : 'bg-transparent'}`} />}
+                {navCfg.indicator === 'top' && <span className={`absolute top-0 left-2.5 right-2.5 h-[2px] rounded-full transition-colors ${active ? 'bg-primary' : 'bg-transparent'}`} />}
                 <div className={navIconWrap(active)}>
                   <Icon className={navCfg.dense ? 'h-[18px] w-[18px]' : 'h-5 w-5'} strokeWidth={active ? navCfg.stroke + 0.6 : navCfg.stroke} />
                 </div>
@@ -255,7 +271,7 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
 
           {/* More button — always shown */}
           <button onClick={() => setMoreOpen((o) => !o)} className={`relative ${navItemCls(moreOpen || moreActive)}`}>
-            {navCfg.indicator === 'top' && <span className={`absolute top-0 h-0.5 w-8 rounded-full transition-colors ${(moreOpen || moreActive) ? 'bg-primary' : 'bg-transparent'}`} />}
+            {navCfg.indicator === 'top' && <span className={`absolute top-0 left-2.5 right-2.5 h-[2px] rounded-full transition-colors ${(moreOpen || moreActive) ? 'bg-primary' : 'bg-transparent'}`} />}
             <div className={navIconWrap(moreOpen || moreActive)}>
               {moreOpen ? <X className="h-5 w-5" strokeWidth={navCfg.stroke + 0.6} /> : <Menu className={navCfg.dense ? 'h-[18px] w-[18px]' : 'h-5 w-5'} strokeWidth={navCfg.stroke} />}
             </div>
