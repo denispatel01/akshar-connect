@@ -19,6 +19,10 @@ const fmtWhen = (iso) => {
 
 const contactedF = (f) => !!(f && (f.call || f.inPerson || f.message || f.outcome));
 
+// Push notifications are kept to TODAY only — the list is wiped at midnight, so
+// the bell shows just today's notifications.
+const isToday_ = (iso) => { try { return new Date(iso).toDateString() === new Date().toDateString(); } catch { return false; } };
+
 // Announcements are free text (no stored route), so infer where a tap should land
 // from the title + body. Returns { page, options } or null (no obvious target).
 function routeForAnnouncement(a) {
@@ -64,8 +68,9 @@ export default function NotificationsPopup({ user, onNavigate }) {
     window.addEventListener('ac-push-received', onPush);
     return () => { alive = false; window.removeEventListener('ac-push-received', onPush); };
   }, []);
-  // Only show push notifications the user hasn't marked as read.
-  const unreadAnnouncements = useMemo(() => (announcements || []).filter(a => !readIds.has(String(a.id))), [announcements, readIds]);
+  // Only show push notifications from TODAY that the user hasn't marked as read
+  // (so the list clears at midnight — only today's notifications remain).
+  const unreadAnnouncements = useMemo(() => (announcements || []).filter(a => isToday_(a.createdOn) && !readIds.has(String(a.id))), [announcements, readIds]);
   // Read devotees now (from cache) and again when the background bootstrap lands
   // (`ac-data-refreshed`) — a cold start with an empty cache would otherwise have
   // nothing to show at the moment we decide whether to auto-open.

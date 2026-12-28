@@ -93,9 +93,13 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // Lightweight "something to see" dot on the bell — announcements or a birthday today.
   const [hasNotifs, setHasNotifs] = useState(false);
   useEffect(() => {
+    const isToday = (iso) => { try { return new Date(iso).toDateString() === new Date().toDateString(); } catch { return false; } };
     const check = () => {
       try {
-        const anns = (dataService.getCachedAnnouncements?.() || []);
+        const read = dataService.getReadNotifIds?.() || new Set();
+        // Only today's unread push notifications light the bell — the list is
+        // wiped at midnight, so yesterday's never carry over.
+        const anns = (dataService.getCachedAnnouncements?.() || []).filter((a) => isToday(a.createdOn) && !read.has(String(a.id)));
         const bday = (dataService.getDevotees?.() || []).some((d) => isBirthdayToday(d.dob));
         setHasNotifs(anns.length > 0 || bday);
       } catch { /* ignore */ }
