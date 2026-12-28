@@ -1038,6 +1038,51 @@ function testBackupNow(){
   Logger.log('✅ testBackupNow — created ' + r.name + ' | kept=' + r.kept + ' | pruned=' + r.pruned);
   return r;
 }
+
+// ── Tab audit / cleanup ────────────────────────────────────────────────────────
+// A tab is "required" iff its exact name is a key in HEADERS (the app's own schema).
+// Everything else — e.g. *_bak_YYYYMMDD_* and *_conflict* tabs left behind by past
+// manual operations — is safe to delete.
+//
+// auditTabs(): NON-DESTRUCTIVE. Lists every tab with its row count, split into
+// REQUIRED vs EXTRA (deletable). Run this FIRST and read the execution log.
+function auditTabs(){
+  var req = {}; Object.keys(HEADERS).forEach(function(k){ req[k] = true; });
+  var sheets = ss_().getSheets();
+  var keep = [], extra = [];
+  sheets.forEach(function(sh){
+    var line = sh.getName() + '  (' + Math.max(sh.getLastRow() - 1, 0) + ' data rows)';
+    (req[sh.getName()] ? keep : extra).push(line);
+  });
+  Logger.log('TOTAL tabs: ' + sheets.length);
+  Logger.log('\n=== REQUIRED (' + keep.length + ') — keep these ===\n' + keep.join('\n'));
+  Logger.log('\n=== EXTRA (' + extra.length + ') — deletable ===\n' + (extra.join('\n') || '(none)'));
+  return { total: sheets.length, required: keep.length, extra: extra.length };
+}
+
+// deleteExtraTabs(confirm): trashes every tab NOT in HEADERS.
+//   • deleteExtraTabs()      → DRY RUN: just lists what WOULD be deleted. Safe.
+//   • deleteExtraTabs(true)  → makes a full .xlsx backup FIRST (so deleted tabs are
+//                              preserved in akshar-connect/backups), then deletes.
+function deleteExtraTabs(confirm){
+  var req = {}; Object.keys(HEADERS).forEach(function(k){ req[k] = true; });
+  var ss = ss_();
+  var targets = ss.getSheets().filter(function(sh){ return !req[sh.getName()]; });
+  if(!confirm){
+    Logger.log('DRY RUN — would delete ' + targets.length + ' tab(s):\n' +
+      (targets.map(function(s){ return ' • ' + s.getName(); }).join('\n') || '(none)') +
+      '\n\n→ Run deleteExtraTabs(true) to actually delete (a backup is made first).');
+    return { wouldDelete: targets.map(function(s){ return s.getName(); }) };
+  }
+  var bak = backupSpreadsheet_(400); // safety backup before any deletion
+  var deleted = [];
+  targets.forEach(function(sh){
+    try{ ss.deleteSheet(sh); deleted.push(sh.getName()); }
+    catch(e){ Logger.log('skip ' + sh.getName() + ': ' + e); }
+  });
+  Logger.log('✅ Backed up to ' + bak.name + '\nDeleted ' + deleted.length + ' tab(s):\n' + deleted.join('\n'));
+  return { backup: bak.name, deleted: deleted };
+}
 // RUN ONCE in the editor to schedule a backup once a day at ~12 AM (approve the
 // trigger). Re-running first removes any old backup trigger(s) — including the
 // previous 3×/day ones — so it never stacks duplicates. NOTE: Apps Script fires a
