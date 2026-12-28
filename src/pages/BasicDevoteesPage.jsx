@@ -257,21 +257,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <Search className="h-5 w-5 shrink-0 text-text-muted" />
         <span className="truncate text-[13px] text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
-      <div>
-        <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
-          Jai Swaminarayan, <span className="text-primary">{firstName(user?.name) || 'Sevak'}</span> 🙏
-        </h1>
-        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your <button onClick={() => openDevB('all')} className="font-black text-primary underline decoration-primary/40 decoration-2 underline-offset-2 active:opacity-70">{counts.total}</button> devotees · <button onClick={() => openFamB('all')} className="font-black text-primary underline decoration-primary/40 decoration-2 underline-offset-2 active:opacity-70">{counts.families}</button> families</p>
-      </div>
-      {/* Samaiyo countdown — Home page only. */}
-      <SamaiyoCountdown className="mt-4" />
-      {/* Seats reserved for Amrut Mahotsav (bus) — hidden until the event exists. */}
-      <AmrutSeats className="mt-4" onOpen={() => onNavigate?.('bus')} />
-      {mine.length > 0 && (
-        /* Part 1 — Total Devotees (Regular + Sadbhav) with families. */
-        <TotalDevoteesCard className="mt-4" counts={counts} onDev={openDevB} onFam={openFamB} />
-      )}
-
+      {/* Basic view is ONLY the devotees list — all dashboard cards live in the
+          Advanced (staff) Home. */}
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
           <p className="text-4xl">🙏</p>
@@ -280,77 +267,6 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
-        {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
-        <HomeRoles className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
-        {/* Who is going for Bal Sabha seva next Sunday. */}
-        <BalSabhaNextSunday className="mt-4" onOpen={() => onNavigate?.('bal-sabha')} />
-        {/* My own last Swadhyay + last Seva — Home page only. */}
-        <MyActivity className="mt-4" user={user} onOpenSwadhyay={() => onNavigate?.('swadhyay')} onOpenSeva={() => onNavigate?.('calendar')} />
-        {/* Today's birthdays — Home page only. */}
-        <TodaysBirthdays className="mt-4" list={mine} onOpen={open} />
-        {/* Recently added devotees (last 5). */}
-        <RecentlyAdded className="mt-4" list={mine} onOpen={open} />
-
-        {/* Smart accordion control for the collapsible sections below. */}
-        <ExpandCollapseAll className="mt-4" />
-
-        {/* ── Priority follow-up (Rakeshbhai / Ashishbhai references) ───── */}
-        <PriorityCard className="mt-4" list={priorityList} onOpen={open} />
-
-        {/* ── Swayam Sevaks: devotees who can help this karyakarta in seva ── */}
-        <div id="swayam-card" className="scroll-mt-20" />
-        <SwayamSevakCard className="mt-4" list={mine.filter(isSwayamSevak).sort((a, b) => String(a.name).localeCompare(String(b.name)))} onOpen={open} />
-
-        {/* ── Yuva seva message ──────────────────────────────────────────
-            No Sadbhav families → no "give a personal touch / follow up" ask.
-            Only the get-introduced line remains (hidden for the coordinator). */}
-        {((counts.fam?.sadbhav || 0) > 0 || !isCoordinator) && (
-        <Card className="mt-4 overflow-hidden">
-          <button type="button" onClick={() => setYuvaOpen((o) => !o)} aria-expanded={yuvaOpen}
-            className="flex w-full items-center gap-4 p-5 text-left">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-primary dark:bg-orange-500/15"><Target className="h-4.5 w-4.5" /></div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">Your yuva seva</p>
-              <h2 className="text-[14px] font-semibold leading-snug text-text-main">
-                {(counts.fam?.sadbhav || 0) > 0
-                  ? <>{counts.fam.sadbhav} Sadbhav {counts.fam.sadbhav === 1 ? 'family needs' : 'families need'} your personal touch 🙏</>
-                  : <>Keep your families close 🙏</>}
-              </h2>
-            </div>
-            <ChevronDown className={`h-4 w-4 shrink-0 text-text-muted transition-transform ${yuvaOpen ? 'rotate-180' : ''}`} />
-          </button>
-          {yuvaOpen && (
-          <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-center">
-            <div className="hidden h-9 w-9 shrink-0 sm:block" aria-hidden="true" />
-            <div className="min-w-0 flex-1">
-              <ul className="mt-0 space-y-1.5 text-[12.5px] text-text-main">
-                {(counts.fam?.sadbhav || 0) > 0 && <li><span>Contact your <b>Sadbhav</b> families ({counts.fam?.['reach-moderate'] || 0} at 75%, {counts.fam?.['reach-50'] || 0} at 50%) more often. Call them, meet them, and give them a personal touch.</span></li>}
-                {!isCoordinator && <li><span>Don't know a devotee yet? Contact <b>{COORDINATOR.name}</b>, get introduced, and <b>meet them personally</b>.</span></li>}
-                <li className="font-semibold text-primary">Every devotee you bring closer is your yuva seva.</li>
-              </ul>
-            </div>
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-52">
-              {(counts.fam?.sadbhav || 0) > 0 && <button onClick={() => pickReachFamilies('sadbhav')}
-                className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-4 py-2.5 text-[12.5px] font-semibold text-white hover:bg-primary-hover">
-                <Target className="h-3.5 w-3.5" /> Show them <ChevronRight className="h-3.5 w-3.5" />
-              </button>}
-              {!isCoordinator && (
-                <div className="flex gap-2">
-                  <a href={`tel:${COORDINATOR.mobile}`} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-light bg-surface px-3 py-2.5 text-xs font-semibold text-sky-600 hover:border-sky-300">
-                    <PhoneCall className="h-4 w-4" /> Call {COORDINATOR.name}
-                  </a>
-                  <a href={`https://wa.me/91${COORDINATOR.mobile}?text=${encodeURIComponent(coordWa)}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${COORDINATOR.name}`}
-                    className="grid w-11 place-items-center rounded-lg border border-border-light bg-surface text-emerald-600 hover:border-emerald-300">
-                    <MessageCircle className="h-4 w-4" />
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-          )}
-        </Card>
-        )}
-
         {/* ── List ─────────────────────────────────────────────────────── */}
         <div id="basic-list" className="scroll-mt-2" />
         {tagFilter && (
