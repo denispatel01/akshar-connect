@@ -303,9 +303,23 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             ['all', 'All', rcount('all'), LayoutList],
             ['reach-active', 'Regular', rcount('reach-active'), BadgeCheck],
             ['sadbhav', 'Sadbhav', rcount('sadbhav'), Sun],
-            ['reach-unknown', 'Darshan only', rcount('reach-unknown'), Eye],
             ...(reach === 'none' ? [['none', 'Not rated', rcount('none'), CircleHelp]] : []),
           ]} />
+          {/* Darshan-only is kept SEPARATE and clearly flagged as NOT part of "All"
+              (All = Regular + Sadbhav). Tap it to reveal those devotees/families. */}
+          {rcount('reach-unknown') > 0 && (() => {
+            const on = reach === 'reach-unknown';
+            return (
+              <div className="flex items-center gap-2 pl-0.5">
+                <span className="shrink-0 text-[10.5px] font-semibold text-text-muted">Not in “All”:</span>
+                <button onClick={() => { setTagFilter(null); setReach(on ? 'all' : 'reach-unknown'); }} aria-pressed={on}
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-dashed px-2.5 py-1 text-[11.5px] font-medium transition-colors ${on ? 'border-slate-500 bg-slate-100 font-bold text-slate-700 dark:bg-slate-500/20 dark:text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-500 dark:border-slate-600 dark:bg-slate-800/40 dark:text-slate-300'}`}>
+                  <Eye className="h-3 w-3" />Darshan only<b className="ml-0.5">{rcount('reach-unknown')}</b>
+                </button>
+                {on && <button onClick={() => { setTagFilter(null); setReach('all'); }} className="text-[11px] font-semibold text-text-muted underline">Back to All</button>}
+              </div>
+            );
+          })()}
           {/* Sadbhav picked → split into 75% / 50% */}
           {(reach === 'sadbhav' || SADBHAV_KEYS.includes(reach)) && (
             <div className="flex items-center gap-1.5 pl-1">
@@ -331,8 +345,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           )}
         </div>
 
-        <p className="mb-2 px-1 text-xs font-semibold text-text-muted">
-          {REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].name} — ${REACH_BY[reach].sub}` : reach === 'sadbhav' ? '🧡 Sadbhav (75% + 50%) — call and meet them' : reach === 'none' ? 'Not rated yet' : q.trim() ? 'Search results' : 'Regular + Sadbhav'}
+        <p className={`mb-2 px-1 text-xs font-semibold ${reach === 'reach-unknown' ? 'text-slate-500 dark:text-slate-300' : 'text-text-muted'}`}>
+          {reach === 'reach-unknown' ? '👁️ Darshan only — NOT counted in “All” (All = Regular + Sadbhav)' : REACH_BY[reach] ? `${REACH_BY[reach].emoji} ${REACH_BY[reach].name} — ${REACH_BY[reach].sub}` : reach === 'sadbhav' ? '🧡 Sadbhav (75% + 50%) — call and meet them' : reach === 'none' ? 'Not rated yet' : q.trim() ? 'Search results' : 'Regular + Sadbhav'}
           {' · '}{totalShown} {view === 'families' ? 'families' : 'people'}
         </p>
 
