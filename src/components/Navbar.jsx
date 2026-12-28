@@ -113,12 +113,12 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // so adding modules never makes the bar taller/crowded. ──────────────────────
   const primaryMobile = getPrimaryMobile(user, uiMode);
 
-  // Akshar One: one unified bottom-nav style (full-width, fixed).
-  const navCfg = { label: true, indicator: 'pill', py: 'py-2.5', stroke: 1.8 };
+  // Akshar One: filled saffron pill behind the active tab (modern bottom nav).
+  const navCfg = { label: true, indicator: 'fill', py: 'py-2', stroke: 1.9 };
   const navItemCls = (on) => `flex flex-col items-center justify-center flex-1 ${navCfg.py} gap-1 transition-colors ${on ? 'text-primary' : 'text-text-muted'}`;
-  // Icon wrapper reflects the active-indicator style of the chosen variant.
+  // Active tab: icon sits in a filled saffron rounded pill with a soft glow.
   const navIconWrap = (on) => {
-    if (navCfg.indicator === 'fill') return `flex items-center justify-center ${navCfg.label ? 'h-7 w-12 rounded-xl' : 'h-10 w-10 rounded-full'} transition-all duration-200 ${on ? 'bg-primary text-white' : ''}`;
+    if (navCfg.indicator === 'fill') return `flex items-center justify-center h-8 w-14 rounded-2xl transition-all duration-200 ${on ? 'bg-primary text-white shadow-md shadow-primary/30' : ''}`;
     if (navCfg.indicator === 'dot') return 'flex items-center justify-center h-6 w-10';
     if (navCfg.indicator === 'top') return 'flex items-center justify-center h-7 w-12';
     return `flex items-center justify-center h-7 w-12 rounded-xl transition-all duration-200 ${on ? 'bg-primary/10' : ''}`; // pill
@@ -235,9 +235,9 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
       {createPortal(
       <>
       {/* ── Mobile Bottom Tab Bar ────────────────────────────────────────────── */}
-      <div className={`md:hidden fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border-light ${navCfg.raised ? 'shadow-[0_-6px_24px_rgba(0,0,0,0.14)]' : 'shadow-[0_-2px_16px_rgba(0,0,0,0.08)]'}`}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl bg-surface border-t border-border-light shadow-[0_-8px_30px_rgba(80,50,20,0.12)]"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="flex items-stretch">
+        <div className="flex items-stretch px-1 pt-1">
 
           {/* Primary tabs */}
           {primaryMobile.map(({ id, label, icon: Icon }) => {
