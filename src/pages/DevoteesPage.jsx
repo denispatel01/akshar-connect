@@ -743,6 +743,12 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   }, [user, devotees]);
 
   const query = searchQuery.trim();
+  // Directory total excludes Darshan-only — they are never counted or listed in
+  // the default view, only when the "Darshan only" reach pill is explicitly on.
+  const visibleTotal = useMemo(
+    () => devotees.filter(d => reachKeyOf(d) !== 'reach-unknown').length,
+    [devotees],
+  );
   const filteredDevotees = useMemo(() => {
     // Devotees only see their own family — no search/filter applies
     if (isDevotee) return devoteeFamily || [];
@@ -1067,9 +1073,9 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageTitle emoji="👥" title={scopedToMe ? 'My Devotees' : 'Devotee Directory'}
           sub={<>
-            {filteredDevotees.length === devotees.length
-              ? `${devotees.length} members`
-              : `${filteredDevotees.length} of ${devotees.length} members`}
+            {filteredDevotees.length === visibleTotal
+              ? `${visibleTotal} members`
+              : `${filteredDevotees.length} of ${visibleTotal} members`}
             {scopedToMe ? ' · only the families you look after' : ' · view profiles, edit details, QR passes'}
           </>} />
         {canEdit && (
