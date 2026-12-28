@@ -1083,6 +1083,13 @@ function deleteExtraTabs(confirm){
   Logger.log('✅ Backed up to ' + bak.name + '\nDeleted ' + deleted.length + ' tab(s):\n' + deleted.join('\n'));
   return { backup: bak.name, deleted: deleted };
 }
+
+// Pick THIS in the Run menu to actually delete the extra tabs (the dropdown can't
+// pass arguments, so this is the no-argument way to run deleteExtraTabs(true)).
+// It backs up all tabs to .xlsx first, then deletes every non-HEADERS tab.
+function deleteExtraTabsConfirmed(){
+  return deleteExtraTabs(true);
+}
 // RUN ONCE in the editor to schedule a backup once a day at ~12 AM (approve the
 // trigger). Re-running first removes any old backup trigger(s) — including the
 // previous 3×/day ones — so it never stacks duplicates. NOTE: Apps Script fires a
