@@ -173,23 +173,24 @@ export function ReachHero({ title, stats = [], counts, action, className = '' })
     borderColor: 'color-mix(in srgb, var(--accent) 18%, var(--border-light))',
   };
   return (
-    <div style={heroStyle} className={`relative overflow-hidden rounded-xl border p-4 sm:p-5 ${className}`}>
+    <div style={heroStyle} className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 ${className}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-text-muted">{greetingPart()} · Jay Swaminarayan 🙏</p>
-          <h1 className="font-display text-base font-semibold text-text-main sm:text-lg">{title}</h1>
+          <p className="text-[11.5px] font-semibold text-text-muted">{greetingPart()} · Jay Swaminarayan 🙏</p>
+          <h1 className="font-display text-lg font-bold tracking-tight text-text-main sm:text-xl">{title}</h1>
         </div>
         {action}
       </div>
       {stats.length > 0 && (
-        <div className={`relative mt-3 grid gap-2 ${stats.length === 4 ? 'grid-cols-4' : stats.length > 4 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3'} sm:max-w-2xl`}>
+        <div className={`relative mt-4 grid gap-2.5 ${stats.length === 4 ? 'grid-cols-4' : stats.length > 4 ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-3'} sm:max-w-3xl`}>
           {stats.map(([v, l, onClick]) => {
             const Tag = onClick ? 'button' : 'div';
             const Ic = statIcon(l);
             return (
-              <Tag key={l} onClick={onClick} style={tileStyle} className={`min-w-0 rounded-lg border px-2.5 py-2 text-left ${onClick ? 'transition-transform active:scale-95' : ''}`}>
-                <p className="flex items-start gap-1 text-[10.5px] capitalize leading-tight text-primary"><Ic className="mt-px h-3 w-3 shrink-0" /><span className="min-w-0 break-words">{l}</span></p>
-                <p className="mt-0.5 text-lg font-semibold leading-tight text-text-main">{v}</p>
+              <Tag key={l} onClick={onClick} style={tileStyle} className={`group min-w-0 rounded-xl border px-3 py-2.5 text-left ${onClick ? 'transition-all hover:-translate-y-0.5 active:scale-95' : ''}`}>
+                <span className="mb-2 grid h-7 w-7 place-items-center rounded-lg bg-white/70 text-primary dark:bg-white/10"><Ic className="h-[15px] w-[15px]" /></span>
+                <p className="text-lg font-extrabold leading-none tracking-tight text-text-main sm:text-2xl">{v}</p>
+                <p className="mt-1 text-[10.5px] font-semibold capitalize leading-tight text-text-muted">{l}</p>
               </Tag>
             );
           })}
@@ -217,18 +218,18 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
   const share = (n) => (counts.families ? Math.min(100, Math.round((n / counts.families) * 100)) : 0);
   const reg = REACH_BY['reach-active'];
   const sadOn = active === 'sadbhav' || SADBHAV_KEYS.includes(active);
-  const card = (on, tint) => `rounded-xl border p-3 text-left transition-colors hover:border-primary sm:p-4 ${tint} ${on ? 'border-primary ring-2 ring-primary/30' : ''}`;
+  const card = (on, tint) => `rounded-2xl border p-3.5 text-left transition-all hover:border-primary hover:-translate-y-0.5 sm:p-4 ${tint} ${on ? 'border-primary ring-2 ring-primary/30' : ''}`;
   return (
     <div className={className}>
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => onPick?.('reach-active')} aria-pressed={active === 'reach-active'} className={card(active === 'reach-active', 'border-[#D3ECDD] bg-[#EEF8F2] dark:border-emerald-900 dark:bg-emerald-950/30')}>
-          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#16794C] dark:text-emerald-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-emerald-500/15"><BadgeCheck className="h-3.5 w-3.5" /></span>Regular</span>
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#16794C] dark:text-emerald-300"><span className="grid h-7 w-7 place-items-center rounded-lg bg-white/80 dark:bg-emerald-500/15"><BadgeCheck className="h-4 w-4" /></span>Regular</span>
           <GroupNums f={counts.fam?.['reach-active']} cls="text-emerald-600 dark:text-emerald-400" />
-          <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[#D3ECDD] dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
-          <p className="mt-1 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
+          <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#D3ECDD] dark:bg-emerald-900"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${share(counts.fam?.['reach-active'] || 0)}%` }} /></div>
+          <p className="mt-1.5 text-[10px] font-semibold text-text-muted">{share(counts.fam?.['reach-active'] || 0)}% of {ofLabel.replace(/^of /, '').replace('devotees', 'families')}</p>
         </button>
         <div role="button" tabIndex={0} onClick={() => onPick?.('sadbhav')} onKeyDown={(e) => e.key === 'Enter' && onPick?.('sadbhav')} aria-pressed={sadOn} className={`cursor-pointer ${card(sadOn, 'border-[#F8E0C8] bg-[#FFF5EB] dark:border-orange-900 dark:bg-orange-950/30')}`}>
-          <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#B75B12] dark:text-orange-300"><span className="grid h-6 w-6 place-items-center rounded-md bg-white/80 dark:bg-orange-500/15"><Sun className="h-3.5 w-3.5" /></span>Sadbhav</span>
+          <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#B75B12] dark:text-orange-300"><span className="grid h-7 w-7 place-items-center rounded-lg bg-white/80 dark:bg-orange-500/15"><Sun className="h-4 w-4" /></span>Sadbhav</span>
           <GroupNums f={counts.fam?.sadbhav} cls="text-amber-600 dark:text-amber-400" />
         </div>
       </div>
