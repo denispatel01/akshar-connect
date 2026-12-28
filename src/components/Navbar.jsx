@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   LogOut,
@@ -11,6 +11,8 @@ import {
   ChevronRight,
   Search,
   Bell,
+  User,
+  Users,
 } from 'lucide-react';
 import { getAllNavItems, getPrimaryMobile, getNavGroups } from '../utils/navItems';
 import { useNewFeed } from '../utils/useNewFeed';
@@ -110,6 +112,18 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // ── Mobile: 3 core tabs + a Menu (hamburger). Everything else goes in the Menu,
   // so adding modules never makes the bar taller/crowded. ──────────────────────
   const primaryMobile = getPrimaryMobile(user, uiMode);
+
+  // The logged-in user's own profile photo (from their devotee record), for the
+  // Menu profile card. Empty string → a default avatar is shown instead.
+  const myPhoto = useMemo(() => {
+    try {
+      const list = dataService.getDevotees?.() || [];
+      const last10 = (m) => String(m || '').replace(/\D/g, '').slice(-10);
+      const me = (user?.devoteeId && list.find((d) => d.id === user.devoteeId))
+        || (user?.mobile && list.find((d) => last10(d.mobile) === last10(user.mobile)));
+      return me?.photo || me?.avatar || user?.photo || '';
+    } catch { return ''; }
+  }, [user]);
 
   // Akshar One (nav style #8 — minimal underline): active tab marked by a saffron
   // bar along the TOP of the tab + saffron icon/label. No filled pill.
@@ -302,10 +316,11 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
             <p className="py-1 text-center text-[10px] text-text-muted">Swipe down or tap here to close</p>
           </div>
 
+          {moreItems.length > 0 ? (<>
           {/* Header: My Account + close */}
           <div className="mx-3 mb-1 flex shrink-0 items-center gap-3 rounded-xl border border-border-light bg-surface px-3 py-2.5">
             <button onClick={() => { setMoreOpen(false); navigate('account'); }} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">{user?.name?.[0] || 'U'}</div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-white">{myPhoto ? <img src={myPhoto} alt="" className="h-full w-full object-cover" /> : (user?.name?.[0] || 'U')}</div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-semibold leading-tight text-text-main">{user?.name || 'User'}</p>
                 <span className={`mt-0.5 inline-block rounded px-1.5 py-px text-[10px] font-medium ${isAdmin ? 'bg-red-50 text-red-600' : isSevak ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-600'}`}>{user?.role || 'Devotee'}</span>
@@ -335,6 +350,33 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
               );
             })}
           </div>
+          </>) : (
+          /* No extra modules (Basic view) → a rich profile card instead of a blank grid. */
+          <div className="relative mx-3 my-2 flex flex-1 flex-col items-center justify-center overflow-y-auto rounded-3xl border border-border-light bg-gradient-to-b from-primary/[0.07] via-surface to-surface p-6 text-center">
+            <button onClick={() => setMoreOpen(false)} aria-label="Close menu" className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border-light bg-surface/70 text-text-muted hover:bg-bg-base">
+              <X className="h-5 w-5" />
+            </button>
+            {/* Avatar: real photo if we have one, else a friendly default on a saffron gradient. */}
+            <div className="relative mb-4">
+              <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-primary to-amber-400 opacity-80 blur-[3px]" />
+              <div className="relative h-28 w-28 overflow-hidden rounded-full shadow-xl shadow-primary/20 ring-4 ring-surface">
+                {myPhoto
+                  ? <img src={myPhoto} alt={user?.name || ''} className="h-full w-full object-cover" />
+                  : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary to-amber-400">
+                      <svg viewBox="0 0 64 64" className="h-16 w-16 text-white/95" fill="currentColor"><circle cx="32" cy="23" r="11" /><path d="M12 55c0-11.5 9-19.5 20-19.5s20 8 20 19.5z" /></svg>
+                    </div>}
+              </div>
+              <span className="absolute -bottom-0.5 -right-0.5 grid h-9 w-9 place-items-center rounded-full bg-surface text-lg shadow-md ring-1 ring-border-light">🙏</span>
+            </div>
+            <h2 className="font-display text-xl font-black tracking-tight text-text-main">{user?.name || 'User'}</h2>
+            <span className={`mt-1.5 inline-block rounded-full px-3 py-0.5 text-[11px] font-bold ${isAdmin ? 'bg-red-50 text-red-600' : isSevak ? 'bg-orange-50 text-orange-700' : 'bg-indigo-50 text-indigo-600'}`}>{user?.role || 'Devotee'}</span>
+            <p className="mt-2 text-[12px] font-semibold text-text-muted">Jai Swaminarayan 🙏</p>
+            <div className="mt-6 flex w-full max-w-[290px] flex-col gap-2.5">
+              <button onClick={() => navigate('account')} className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[13.5px] font-bold text-white shadow-md shadow-primary/30 transition-transform active:scale-[0.98]"><User className="h-4 w-4" /> My Profile</button>
+              <button onClick={() => navigate('dashboard')} className="flex items-center justify-center gap-2 rounded-xl border border-border-light bg-surface px-4 py-3 text-[13.5px] font-bold text-text-main transition-transform active:scale-[0.98]"><Users className="h-4 w-4 text-primary" /> My Devotees</button>
+            </div>
+          </div>
+          )}
 
           {/* Footer: theme, refresh, sign out. Refresh = tap to refresh, hold 1.5s
               to clear cache & hard-reload (this is where the header ⟳ moved to). */}
