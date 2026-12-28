@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
-import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus } from 'lucide-react';
+import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus, Cake } from 'lucide-react';
+import { birthdayInfo, isBirthdayToday } from '../utils/birthdays';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Smart accordion: the Home sections (Priority follow-up, Swayam Sevak, Yuva
@@ -341,6 +342,42 @@ export function RecentlyAdded({ list, onOpen, limit = 5, newWithinDays = 5, clas
   );
 }
 
+// Devotees whose birthday is TODAY — shown on the Home page only. A quick tap
+// opens the profile; the WhatsApp button pre-fills a birthday wish.
+export function TodaysBirthdays({ list, onOpen, className = '' }) {
+  const today = (list || []).filter((d) => isBirthdayToday(d.dob));
+  if (today.length === 0) return null;
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-pink-100 bg-gradient-to-b from-pink-50/70 to-surface p-4 shadow-xs dark:border-pink-900/40 dark:from-pink-950/20 sm:p-5 ${className}`}>
+      <h3 className="mb-2 flex items-center gap-2 text-[15px] font-extrabold text-text-main">
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-pink-100 text-pink-600 dark:bg-pink-500/15 dark:text-pink-300"><Cake className="h-4 w-4" /></span>
+        Today's Birthdays
+        <span className="rounded-full bg-pink-100 px-1.5 py-0.5 text-[11px] font-bold text-pink-700 dark:bg-pink-500/15 dark:text-pink-300">{today.length}</span>
+      </h3>
+      <div className="divide-y divide-border-light">
+        {today.map((d) => {
+          const turning = birthdayInfo(d.dob)?.turning;
+          return (
+            <div key={d.id} className="flex items-center gap-3 py-2.5">
+              <button onClick={() => onOpen?.(d)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <div className="relative shrink-0">
+                  <Avatar id={d.id} name={d.name} size="h-9 w-9 text-[12px]" />
+                  <span className="absolute -bottom-1 -right-1 text-xs">🎂</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-bold text-text-main">{shortName(d)}</p>
+                  <p className="truncate text-[11.5px] font-semibold text-pink-600 dark:text-pink-300">{turning ? `Turns ${turning} today 🎉` : 'Birthday today 🎉'}</p>
+                </div>
+              </button>
+              <ContactButtons d={d} small waText={`🎂 Happy Birthday ${firstName(d.name)}! Jai Swaminarayan 🙏`} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // A clickable "N devotees · M families" line (each number opens its own view).
 function DevFamLine({ dev, fam, onDev, onFam, className = '' }) {
   return (
@@ -363,13 +400,14 @@ export function TotalDevoteesCard({ counts, onDev, onFam, className = '' }) {
   const totFam = regFam + sadFam;
   const base = totFam || 1;
   const sadbhavPct = Math.round((sadFam / base) * 100);
+  const regularPct = Math.round((regFam / base) * 100);
   const C = 2 * Math.PI * 50;
   const off = C - (sadbhavPct / 100) * C;
   const barw = (n) => Math.round((n / base) * 100);
-  const Row = ({ label, dev, fam, color, rk }) => (
+  const Row = ({ label, dev, fam, color, rk, pct, pctClass }) => (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-text-main">
-        <span>{label}</span>
+        <span className="flex items-center gap-1.5">{label}<span className={`rounded-full px-1.5 py-px text-[10px] font-bold ${pctClass}`}>{pct}%</span></span>
         <DevFamLine dev={dev} fam={fam} onDev={() => onDev?.(rk)} onFam={() => onFam?.(rk)} />
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${color}`} style={{ width: `${barw(fam)}%` }} /></div>
@@ -393,8 +431,8 @@ export function TotalDevoteesCard({ counts, onDev, onFam, className = '' }) {
           </div>
         </div>
         <div className="flex-1 space-y-3">
-          <Row label="Regular" dev={regDev} fam={regFam} color="bg-emerald-500" rk="reach-active" />
-          <Row label="Sadbhav" dev={sadDev} fam={sadFam} color="bg-amber-500" rk="sadbhav" />
+          <Row label="Regular" dev={regDev} fam={regFam} color="bg-emerald-500" rk="reach-active" pct={regularPct} pctClass="bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" />
+          <Row label="Sadbhav" dev={sadDev} fam={sadFam} color="bg-amber-500" rk="sadbhav" pct={sadbhavPct} pctClass="bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" />
         </div>
       </div>
     </div>

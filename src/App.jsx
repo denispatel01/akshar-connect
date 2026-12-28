@@ -279,17 +279,20 @@ export default function App() {
     }
   };
 
-  // Pull to refresh tracking
-  const [touchStart, setTouchStart] = useState(0);
+  // Pull to refresh tracking. Kept in a ref (not state) so a touch anywhere in the
+  // app does NOT re-render the whole tree — that re-render was swallowing the first
+  // taps, so a button needed several presses before one registered.
+  const touchStartRef = useRef(0);
 
-  const handleTouchStart = (e) => setTouchStart(e.touches[0].clientY);
+  const handleTouchStart = (e) => { touchStartRef.current = e.touches[0].clientY; };
   const handleTouchEnd = (e) => {
-    if (touchStart === 0) return;
+    const ts = touchStartRef.current;
+    if (ts === 0) return;
     const touchEnd = e.changedTouches[0].clientY;
-    if (touchEnd - touchStart > 100 && window.scrollY === 0 && !refreshing) {
+    if (touchEnd - ts > 100 && window.scrollY === 0 && !refreshing) {
       refresh();
     }
-    setTouchStart(0);
+    touchStartRef.current = 0;
   };
 
   const handleLoginSuccess = (userObj) => {
