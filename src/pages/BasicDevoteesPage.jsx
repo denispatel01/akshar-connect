@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -274,6 +274,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
         <HomeRoles className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
+        {/* Recently added devotees (last 5). */}
+        <RecentlyAdded className="mt-4" list={mine} onOpen={open} />
 
         {/* Smart accordion control for the collapsible sections below. */}
         <ExpandCollapseAll className="mt-4" />

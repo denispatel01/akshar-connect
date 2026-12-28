@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
-import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3 } from 'lucide-react';
+import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Smart accordion: the Home sections (Priority follow-up, Swayam Sevak, Yuva
@@ -304,6 +304,39 @@ export function HomeRoles({ counts, karyakarta = 0, swayam = 0, onPick, classNam
           value={(val[t.kind]).toLocaleString('en-IN')} label={t.label}
           onClick={onPick ? () => onPick(t.kind) : undefined} />
       ))}
+    </div>
+  );
+}
+
+// Recently added devotees — the newest `limit` by createdOn, newest first.
+// Those added within `newWithinDays` get a "New" pill.
+export function RecentlyAdded({ list, onOpen, limit = 5, newWithinDays = 5, className = '' }) {
+  const items = [...list]
+    .map((d) => ({ d, t: Date.parse(d.createdOn || '') }))
+    .filter((x) => !isNaN(x.t))
+    .sort((a, b) => b.t - a.t)
+    .slice(0, limit);
+  if (items.length === 0) return null;
+  const now = Date.now();
+  const rel = (t) => { const days = Math.floor((now - t) / 864e5); return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`; };
+  return (
+    <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
+      <h3 className="mb-2 flex items-center gap-2 text-[15px] font-extrabold text-text-main"><UserPlus className="h-[18px] w-[18px] text-primary" />Recently added</h3>
+      <div className="divide-y divide-border-light">
+        {items.map(({ d, t }) => (
+          <button key={d.id} onClick={() => onOpen?.(d)} className="flex w-full items-center gap-3 py-2.5 text-left">
+            <Avatar id={d.id} name={d.name} size="h-9 w-9 text-[12px]" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-bold text-text-main">{d.name}</p>
+              <p className="truncate text-[11.5px] text-text-muted">{[d.relation, d.area].filter(Boolean).join(' · ') || '—'}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {(now - t) <= newWithinDays * 864e5 && <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9.5px] font-bold text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">New</span>}
+              <span className="text-[11px] font-semibold text-text-muted">{rel(t)}</span>
+            </div>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { StatCard, HomeRoles, TotalDevoteesCard, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { useUiVariant } from '../utils/uiVariant';
 import HomeVariants from './HomeVariants';
@@ -409,6 +409,8 @@ export default function DashboardPage({ setActivePage, user }) {
           <TotalDevoteesCard counts={reach} onDev={openDev} onFam={openFam} />
           {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
           <HomeRoles counts={reach} karyakarta={karyakartaCount} swayam={swayamCount} onPick={openHomeCount} />
+          {/* Recently added devotees (last 5). */}
+          <RecentlyAdded list={devotees} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
           {/* Smart accordion: the cards below start collapsed; expand/collapse them all at once. */}
           {(devotees.filter(isPriority).length > 0 || devotees.filter(isSwayamSevak).length > 0) && <ExpandCollapseAll />}
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}
