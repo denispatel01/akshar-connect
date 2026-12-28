@@ -321,7 +321,7 @@ export function ReachRing({ counts, onPick, className = '' }) {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <b className="text-2xl font-black leading-none text-text-main">{reachedPct}%</b>
-            <span className="mt-0.5 text-[10px] font-bold text-text-muted">reached</span>
+            <span className="mt-0.5 text-[10px] font-bold text-text-muted">Sadbhav</span>
           </div>
         </div>
         <div className="flex-1 space-y-3">

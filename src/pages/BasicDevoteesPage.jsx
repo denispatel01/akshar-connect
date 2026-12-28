@@ -200,7 +200,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       {mine.length > 0 && (
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <StatCard icon={UsersRound} tone="saffron" value={counts.total || 0} label="Your devotees" onClick={openAllDevotees} />
-          <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Reached (Sadbhav)" onClick={() => pickReachFamilies('sadbhav')} />
+          <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Sadbhav families" onClick={() => pickReachFamilies('sadbhav')} />
           <StatCard icon={Star} tone="red" value={counts.priority || 0} label="Priority follow-up" />
           <StatCard icon={Home} tone="amber" value={counts.families || 0} label="Families" onClick={openFamilies} />
         </div>

@@ -401,7 +401,7 @@ export default function DashboardPage({ setActivePage, user }) {
           {/* KPI cards — real reach data (icon chip + big number). */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard icon={Users} tone="saffron" value={(reach.all || 0).toLocaleString('en-IN')} label="Total devotees" onClick={() => openCounted('total')} />
-            <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Reached (Sadbhav)" onClick={() => openReach('sadbhav')} />
+            <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Sadbhav families" onClick={() => openReach('sadbhav')} />
             <StatCard icon={Star} tone="red" value={reach.priority || 0} label="Priority follow-up" onClick={() => setActivePage('followups')} />
             <StatCard icon={Home} tone="amber" value={reach.families || 0} label="Families" onClick={() => openCounted('families')} />
           </div>

@@ -154,7 +154,7 @@ function ChipGroup({ label, icon: Icon, options, selected, onChange }) {
           const on = selected.includes(o.value);
           return (
             <button key={o.value} type="button" onClick={() => toggle(o.value)}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${on ? 'border-text-main bg-text-main text-surface font-semibold' : 'border-border-light bg-surface text-text-main hover:border-text-muted'}`}>
+              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${on ? 'border-primary/40 bg-primary/10 text-primary font-bold' : 'border-border-light bg-surface text-text-muted hover:border-primary/40 hover:text-text-main'}`}>
               {o.label}
             </button>
           );
@@ -433,8 +433,8 @@ function DevoteeHistorySection({ devotee, user, open, onToggle, onReverted }) {
 }
 
 // ── Filter-bar building blocks (shared look for every pill group) ─────────────
-const PILL_ON = 'border-text-main bg-text-main text-surface font-semibold';
-const PILL_OFF = 'border-border-light bg-surface text-text-main hover:border-text-muted';
+const PILL_ON = 'border-primary/40 bg-primary/10 text-primary font-bold';
+const PILL_OFF = 'border-border-light bg-surface text-text-muted hover:border-primary/40 hover:text-text-main';
 function Pill({ on, onClick, children, className = '' }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={!!on}
