@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { shortName } from '../utils/names';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Avatar, ContactButtons, firstName } from './BasicUi';
-import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus, Cake } from 'lucide-react';
+import { Users, Home, Sparkles, UserCheck, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, Star, HandHeart, MapPin, ChevronDown, ChevronUp, ChevronRight, Info, Handshake, Sprout, BarChart3, UserPlus, Cake, BookOpen, Clock } from 'lucide-react';
 import { birthdayInfo, isBirthdayToday } from '../utils/birthdays';
+import { dataService } from '../services/dataService';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Smart accordion: the Home sections (Priority follow-up, Swayam Sevak, Yuva
@@ -415,6 +416,83 @@ export function SamaiyoCountdown({ className = '' }) {
             <Unit v={s} l="Sec" />
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ── My activity: the user's own last Swadhyay and last Seva — Home only. ──────
+const fmtActDay = (d) => { try { return new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return d; } };
+export function MyActivity({ user, onOpenSwadhyay, onOpenSeva, className = '' }) {
+  const [sw, setSw] = useState(undefined);   // undefined = loading, null = none
+  const [seva, setSeva] = useState(undefined);
+  // Resolve the logged-in user's own devotee id.
+  const devoteeId = React.useMemo(() => {
+    try {
+      const list = dataService.getDevotees?.() || [];
+      const last10 = (m) => String(m || '').replace(/\D/g, '').slice(-10);
+      const me = (user?.devoteeId && list.find((d) => d.id === user.devoteeId))
+        || (user?.mobile && list.find((d) => last10(d.mobile) === last10(user.mobile)));
+      return me?.id || user?.devoteeId || user?.mobile || '';
+    } catch { return user?.devoteeId || ''; }
+  }, [user]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!devoteeId) { setSw(null); setSeva(null); return () => { alive = false; }; }
+    Promise.resolve(dataService.getMySwadhyay(devoteeId)).then((rows) => {
+      if (!alive) return;
+      const done = (rows || []).filter((r) => (+r.bhajanMin || 0) + (+r.listenMin || 0) + (+r.readMin || 0) > 0);
+      done.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      setSw(done[0] || null);
+    }).catch(() => alive && setSw(null));
+    Promise.resolve(dataService.getSevaForDevotee(devoteeId)).then((r) => {
+      if (!alive) return;
+      const done = ((r && r.done) || []).filter((s) => String(s.planned) !== '1');
+      done.sort((a, b) => String(b.date + (b.fromTime || '')).localeCompare(String(a.date + (a.fromTime || ''))));
+      setSeva(done[0] || null);
+    }).catch(() => alive && setSeva(null));
+    return () => { alive = false; };
+  }, [devoteeId]);
+
+  const swParts = sw ? [
+    (+sw.bhajanMin || 0) > 0 && `Bhajan ${sw.bhajanMin}m`,
+    (+sw.listenMin || 0) > 0 && `Shravan ${sw.listenMin}m`,
+    (+sw.readMin || 0) > 0 && `Vanchan ${sw.readMin}m`,
+  ].filter(Boolean).join(' · ') : '';
+
+  const Tile = ({ icon: Icon, tint, label, onClick, done, children }) => (
+    <button onClick={onClick} className="flex w-full items-start gap-3 rounded-xl border border-border-light bg-surface p-3 text-left transition active:scale-[0.99] hover:border-primary/40">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tint}`}><Icon className="h-[18px] w-[18px]" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-text-main">{label}{done === false && <span className="rounded-full bg-amber-100 px-1.5 py-px text-[9.5px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">Not done</span>}</p>
+        {children}
+      </div>
+      <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
+    </button>
+  );
+
+  return (
+    <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
+      <h3 className="mb-3 flex items-center gap-2 text-[15px] font-extrabold text-text-main"><Clock className="h-[18px] w-[18px] text-primary" />My activity</h3>
+      <div className="space-y-2.5">
+        <Tile icon={BookOpen} tint="bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" label="Last Swadhyay" onClick={onOpenSwadhyay} done={sw === undefined ? undefined : !!sw}>
+          {sw === undefined
+            ? <p className="mt-0.5 text-[11.5px] text-text-muted">Checking…</p>
+            : sw
+              ? <p className="mt-0.5 text-[11.5px] text-text-muted"><b className="font-bold text-text-main">{fmtActDay(sw.date)}</b>{sw.bhajanTime ? ` · ${sw.bhajanTime}` : ''}{swParts ? ` — ${swParts}` : ''}</p>
+              : <p className="mt-0.5 text-[11.5px] font-semibold text-amber-600 dark:text-amber-400">Not done yet — tap to log your bhajan / shravan 🙏</p>}
+        </Tile>
+        <Tile icon={Handshake} tint="bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300" label="Last Seva" onClick={onOpenSeva} done={seva === undefined ? undefined : !!seva}>
+          {seva === undefined
+            ? <p className="mt-0.5 text-[11.5px] text-text-muted">Checking…</p>
+            : seva
+              ? <>
+                  <p className="mt-0.5 truncate text-[11.5px] text-text-muted"><b className="font-bold text-text-main">{seva.category || seva.work || 'Seva'}</b>{seva.visitedName ? ` · ${seva.visitedName}` : ''}</p>
+                  <p className="truncate text-[11px] text-text-muted">{fmtActDay(seva.date)}{seva.fromTime ? ` · ${seva.fromTime}` : ''}{seva.karyakartaName ? ` · by ${seva.karyakartaName}` : ''}</p>
+                </>
+              : <p className="mt-0.5 text-[11.5px] font-semibold text-amber-600 dark:text-amber-400">No seva logged yet — tap to add one</p>}
+        </Tile>
       </div>
     </div>
   );

@@ -386,7 +386,7 @@ export default function App() {
         <Suspense fallback={<PageLoading />}>
         {/* Basic mode is ONE screen: the sevak's devotees + reach dashboard. */}
         {(activePage === 'dashboard' || activePage === 'devotees') && isBasic && (
-          <BasicDevoteesPage user={effectiveUser} openDevoteeId={openDevoteeId} onClearOpenDevotee={() => setOpenDevoteeId(null)} onSetUiMode={changeUiMode} />
+          <BasicDevoteesPage user={effectiveUser} openDevoteeId={openDevoteeId} onClearOpenDevotee={() => setOpenDevoteeId(null)} onSetUiMode={changeUiMode} onNavigate={navigate} />
         )}
         {activePage === 'dashboard' && !isBasic && <DashboardPage setActivePage={navigate} user={effectiveUser} refreshing={refreshing} />}
         {((activePage === 'devotees' && !isBasic) || activePage === 'family') && (

@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -121,7 +121,7 @@ function PersonTable({ list, onOpen }) {
   );
 }
 
-export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevotee, onSetUiMode }) {
+export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevotee, onSetUiMode, onNavigate }) {
   const ui = useUiDensity();
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -280,6 +280,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
         <HomeRoles className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
+        {/* My own last Swadhyay + last Seva — Home page only. */}
+        <MyActivity className="mt-4" user={user} onOpenSwadhyay={() => onNavigate?.('swadhyay')} onOpenSeva={() => onNavigate?.('calendar')} />
         {/* Today's birthdays — Home page only. */}
         <TodaysBirthdays className="mt-4" list={mine} onOpen={open} />
         {/* Recently added devotees (last 5). */}

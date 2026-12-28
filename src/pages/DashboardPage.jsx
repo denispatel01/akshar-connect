@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, MyActivity, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { useUiVariant } from '../utils/uiVariant';
 import HomeVariants from './HomeVariants';
@@ -411,6 +411,8 @@ export default function DashboardPage({ setActivePage, user }) {
           <TotalDevoteesCard counts={reach} onDev={openDev} onFam={openFam} />
           {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
           <HomeRoles counts={reach} karyakarta={karyakartaCount} swayam={swayamCount} onPick={openHomeCount} />
+          {/* My own last Swadhyay + last Seva — Home page only. */}
+          <MyActivity user={user} onOpenSwadhyay={() => setActivePage('swadhyay')} onOpenSeva={() => setActivePage('calendar')} />
           {/* Today's birthdays — Home page only. */}
           <TodaysBirthdays list={devotees} onOpen={(d) => setActivePage('devotees', { openDevoteeId: d.id })} />
           {/* Recently added devotees (last 5). */}
