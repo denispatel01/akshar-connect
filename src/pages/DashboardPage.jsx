@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { StatCard, HomeCountGrid, ReachRing, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { StatCard, HomeRoles, TotalDevoteesCard, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { useUiVariant } from '../utils/uiVariant';
 import HomeVariants from './HomeVariants';
@@ -359,11 +359,12 @@ export default function DashboardPage({ setActivePage, user }) {
   };
   // Totals count Regular + Sadbhav only; open the directory with that reach set.
   const openCounted = (preset) => { setReachSel(TOTAL_KEYS); openDevotees(preset); };
-  // Home count tiles → open the directory filtered to that category.
+  // Total Devotees card → devotees (people list) / families view by reach tier.
+  const reachKeys = (k) => (k === 'all' ? TOTAL_KEYS : k === 'sadbhav' ? SADBHAV_KEYS : [k]);
+  const openDev = (k) => { setReachSel(reachKeys(k)); openDevotees('total'); };
+  const openFam = (k) => { setReachSel(reachKeys(k)); openDevotees('families'); };
+  // Seva-role tiles → open that tag.
   const openHomeCount = (kind) => {
-    if (kind === 'regular') return openReach('reach-active');
-    if (kind === 'sadbhav') return openReach('sadbhav');
-    if (kind === 'darshan') return openReach('reach-unknown');
     if (kind === 'karyakarta') return openByTag('karyakarta');
     if (kind === 'swayam') return openByTag('swayam-sevak');
     if (kind === 'ambrish') return openByTag('ambrish');
@@ -404,10 +405,10 @@ export default function DashboardPage({ setActivePage, user }) {
             </h1>
             <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · {reach.total} {isScopedUser(user) ? 'your' : ''} devotees · {reach.families} families</p>
           </div>
-          {/* Part 1 — devotee counts by category. */}
-          <HomeCountGrid counts={reach} karyakarta={karyakartaCount} swayam={swayamCount} onPick={openHomeCount} />
-          {/* Part 2 — family counts by reach (Regular / Sadbhav / Darshan only). */}
-          <ReachRing counts={reach} onPick={openReach} />
+          {/* Part 1 — Total Devotees (Regular + Sadbhav) with families. */}
+          <TotalDevoteesCard counts={reach} onDev={openDev} onFam={openFam} />
+          {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
+          <HomeRoles counts={reach} karyakarta={karyakartaCount} swayam={swayamCount} onPick={openHomeCount} />
           {/* Smart accordion: the cards below start collapsed; expand/collapse them all at once. */}
           {(devotees.filter(isPriority).length > 0 || devotees.filter(isSwayamSevak).length > 0) && <ExpandCollapseAll />}
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}

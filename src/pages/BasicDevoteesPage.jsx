@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeCountGrid, ReachRing, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -229,12 +229,11 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   const openAllDevotees = () => { setTagFilter(null); setReach('all'); setView('people'); setArea(''); scrollToList(); };
   const openFamilies = () => { setTagFilter(null); setReach('all'); setView('families'); setArea(''); scrollToList(); };
   const openTag = (tf) => { setTagFilter(tf); setView('people'); setReach('all'); setArea(''); scrollToList(); };
-  // Home count tiles (Part 1) → open that category in the devotee (people) list.
+  // Total Devotees card → that reach tier as a devotee list / families view.
+  const openDevB = (k) => { setTagFilter(null); setReach(k === 'all' ? 'all' : k); setView('people'); setArea(''); scrollToList(); };
+  const openFamB = (k) => { setTagFilter(null); setReach(k === 'all' ? 'all' : k); setView('families'); setArea(''); scrollToList(); };
+  // Seva-role tiles → that tag's list.
   const openHomeCount = (kind) => {
-    const byReach = (k) => { setTagFilter(null); setReach(k); setView('people'); setArea(''); scrollToList(); };
-    if (kind === 'regular') return byReach('reach-active');
-    if (kind === 'sadbhav') return byReach('sadbhav');
-    if (kind === 'darshan') return byReach('reach-unknown');
     if (kind === 'karyakarta') return openTag('karyakarta');
     if (kind === 'swayam') return openTag('swayam-sevak');
     if (kind === 'ambrish') return openTag('ambrish');
@@ -261,8 +260,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your {counts.total} devotees · {counts.families} families</p>
       </div>
       {mine.length > 0 && (
-        /* Part 1 — devotee counts by category. */
-        <HomeCountGrid className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
+        /* Part 1 — Total Devotees (Regular + Sadbhav) with families. */
+        <TotalDevoteesCard className="mt-4" counts={counts} onDev={openDevB} onFam={openFamB} />
       )}
 
       {!mine.length ? (
@@ -273,7 +272,8 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
-        <ReachRing className="mt-4" counts={counts} onPick={pickReachFamilies} />
+        {/* Part 2 — Ambrish / Karyakarta / Swayam Sevak. */}
+        <HomeRoles className="mt-4" counts={counts} karyakarta={kkCount} swayam={ssCount} onPick={openHomeCount} />
 
         {/* Smart accordion control for the collapsible sections below. */}
         <ExpandCollapseAll className="mt-4" />
