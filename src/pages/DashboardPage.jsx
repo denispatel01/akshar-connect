@@ -33,7 +33,7 @@ import { ghariService } from '../services/ghariService';
 import DarshanSlider from '../components/DarshanSlider';
 import { IconTile } from '../components/Kit';
 import { getAllNavItems } from '../utils/navItems';
-import { ReachHero, ReachTiles, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
+import { StatCard, ReachRing, PriorityCard, SwayamSevakCard, ExpandCollapseAll, reachCounts, isPriority, isSwayamSevak, TOTAL_KEYS, SADBHAV_KEYS } from '../components/ReachDashboard';
 import { useReachFilter } from '../context/ReachabilityFilter';
 import { useUiVariant } from '../utils/uiVariant';
 import HomeVariants from './HomeVariants';
@@ -359,6 +359,14 @@ export default function DashboardPage({ setActivePage, user }) {
   };
   // Totals count Regular + Sadbhav only; open the directory with that reach set.
   const openCounted = (preset) => { setReachSel(TOTAL_KEYS); openDevotees(preset); };
+  // Reached % (families basis) for the KPI tile — share of families that are
+  // Regular or Sadbhav out of every rated/unrated family.
+  const reachedPct = (() => {
+    const reg = reach.fam?.['reach-active'] || 0, sad = reach.fam?.sadbhav || 0;
+    const dar = reach.fam?.['reach-unknown'] || 0, none = reach.fam?.none || 0;
+    const t = reg + sad + dar + none; return t ? Math.round(((reg + sad) / t) * 100) : 0;
+  })();
+  const homeDateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // A non-"classic" UI variant renders a structurally different Home layout
   // (devotees only — Devotee-role users keep the classic welcome below).
@@ -381,28 +389,24 @@ export default function DashboardPage({ setActivePage, user }) {
         <span className="truncate text-sm text-text-muted">Search devotees, vato, events &amp; more…</span>
       </button>
 
-      {/* Welcome — staff get the reach hero + tiles (same look as Basic mode). */}
+      {/* Welcome — staff get the Akshar One greeting + KPI cards + reach ring. */}
       {!isDevotee ? (
-        <div className="space-y-3 lg:col-span-3 lg:order-1">
-          <ReachHero
-            title={`${String(user?.name || '').split(' ')[0] || 'Welcome'}, ${isScopedUser(user) ? 'your devotees' : 'our mandal'}`}
-            counts={reach}
-            stats={[
-              [reach.total, 'devotees', () => openCounted('total')],
-              [reach.families, 'families', () => openCounted('families')],
-              [reach.ambrish, 'ambrish', () => openCounted('ambrish')],
-              // Karyakarta / Swayam Sevak boxes appear only when there are any.
-              ...(() => { const n = devotees.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta', () => openByTag('karyakarta')]] : []; })(),
-              ...(() => { const n = devotees.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => openByTag('swayam-sevak')]] : []; })(),
-            ]}
-            action={(
-              <button onClick={() => setActivePage('devotees')}
-                className="hidden sm:flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#E56F18] shadow-md transition-all hover:bg-white/90 active:scale-95">
-                <Users className="h-4 w-4" /> Devotees
-              </button>
-            )}
-          />
-          <ReachTiles counts={reach} onPick={openReach} ofLabel={isScopedUser(user) ? 'of your devotees' : 'of all devotees'} />
+        <div className="space-y-4 lg:col-span-3 lg:order-1">
+          <div>
+            <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
+              Jai Swaminarayan, <span className="text-primary">{String(user?.name || '').split(' ')[0] || 'Sevak'}</span> 🙏
+            </h1>
+            <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · {reach.all} {isScopedUser(user) ? 'your' : ''} devotees · {reach.families} families</p>
+          </div>
+          {/* KPI cards — real reach data (icon chip + big number). */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <StatCard icon={Users} tone="saffron" value={(reach.all || 0).toLocaleString('en-IN')} label="Total devotees" onClick={() => openCounted('total')} />
+            <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Reached (Sadbhav)" onClick={() => openReach('sadbhav')} />
+            <StatCard icon={Star} tone="red" value={reach.priority || 0} label="Priority follow-up" onClick={() => setActivePage('followups')} />
+            <StatCard icon={Home} tone="amber" value={reach.families || 0} label="Families" onClick={() => openCounted('families')} />
+          </div>
+          {/* Reach & Sadbhav — donut ring + Regular / Sadbhav / Darshan-only bars. */}
+          <ReachRing counts={reach} onPick={openReach} />
           {/* Smart accordion: the cards below start collapsed; expand/collapse them all at once. */}
           {(devotees.filter(isPriority).length > 0 || devotees.filter(isSwayamSevak).length > 0) && <ExpandCollapseAll />}
           {/* Devotees introduced by Rakeshbhai / Ashishbhai — follow up first. */}

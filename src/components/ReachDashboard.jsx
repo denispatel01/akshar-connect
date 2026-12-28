@@ -265,6 +265,75 @@ export function ReachTiles({ counts, active, onPick, ofLabel = 'of your devotees
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Akshar One Home — KPI stat cards + a donut reach ring, matching the mockup.
+// ─────────────────────────────────────────────────────────────────────────────
+const STAT_TONE = {
+  saffron: 'bg-primary/10 text-primary',
+  green:   'text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400',
+  red:     'text-red-500 bg-red-50 dark:bg-red-950/40 dark:text-red-400',
+  amber:   'text-amber-600 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-400',
+  violet:  'text-violet-600 bg-violet-50 dark:bg-violet-950/40 dark:text-violet-400',
+};
+export function StatCard({ icon: Icon, tone = 'saffron', value, label, delta, onClick }) {
+  const Tag = onClick ? 'button' : 'div';
+  return (
+    <Tag onClick={onClick} className={`min-w-0 rounded-2xl border border-border-light bg-surface p-4 text-left shadow-xs ${onClick ? 'transition-all hover:-translate-y-0.5 hover:border-primary/40 active:scale-[0.98]' : ''}`}>
+      <span className={`mb-3 grid h-10 w-10 place-items-center rounded-xl ${STAT_TONE[tone] || STAT_TONE.saffron}`}><Icon className="h-5 w-5" strokeWidth={2.2} /></span>
+      <p className="text-2xl font-black leading-none tracking-tight text-text-main">{value}</p>
+      <p className="mt-1.5 text-[12px] font-semibold text-text-muted">{label}</p>
+      {delta && <p className="mt-2 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">{delta}</p>}
+    </Tag>
+  );
+}
+
+function ReachBar({ label, n, pct, color, onClick }) {
+  return (
+    <button onClick={onClick} className="block w-full text-left">
+      <div className="mb-1 flex items-center justify-between text-[12.5px] font-semibold text-text-main"><span>{label}</span><b className="font-black">{n}</b></div>
+      <div className="h-2 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} /></div>
+    </button>
+  );
+}
+
+// Donut reach ring + Regular / Sadbhav / Darshan-only bars (families basis).
+export function ReachRing({ counts, onPick, className = '' }) {
+  const reg = counts.fam?.['reach-active'] || 0;
+  const sad = counts.fam?.sadbhav || 0;
+  const dar = counts.fam?.['reach-unknown'] || 0;
+  const none = counts.fam?.none || 0;
+  const totFam = reg + sad + dar + none;
+  const reachedPct = totFam ? Math.round(((reg + sad) / totFam) * 100) : 0;
+  const C = 2 * Math.PI * 50;
+  const off = C - (reachedPct / 100) * C;
+  const shown = reg + sad + dar || 1;
+  const bar = (n) => Math.round((n / shown) * 100);
+  return (
+    <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-text-main"><BadgeCheck className="h-[18px] w-[18px] text-primary" />Reach &amp; Sadbhav</h3>
+      </div>
+      <div className="flex items-center gap-5">
+        <div className="relative h-28 w-28 shrink-0">
+          <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-light)" strokeWidth="12" />
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={off} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <b className="text-2xl font-black leading-none text-text-main">{reachedPct}%</b>
+            <span className="mt-0.5 text-[10px] font-bold text-text-muted">reached</span>
+          </div>
+        </div>
+        <div className="flex-1 space-y-3">
+          <ReachBar label="Regular" n={reg} pct={bar(reg)} color="bg-emerald-500" onClick={() => onPick?.('reach-active')} />
+          <ReachBar label="Sadbhav" n={sad} pct={bar(sad)} color="bg-amber-500" onClick={() => onPick?.('sadbhav')} />
+          <ReachBar label="Darshan only" n={dar} pct={bar(dar)} color="bg-rose-400" onClick={() => onPick?.('reach-unknown')} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Priority follow-up card: devotees introduced by Rakeshbhai / Ashishbhai.
 export function PriorityCard({ list, onOpen, max = 6, onShowAll, className = '' }) {
   const [all, setAll] = useState(false);
