@@ -53,7 +53,7 @@ export function Chips({ items, value, onChange }) {
       {items.map(([id, label, count, Icon]) => (
         <button key={id} onClick={() => onChange(id)} aria-pressed={value === id}
           className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors
-            ${value === id ? 'border-text-main bg-text-main text-surface font-semibold' : 'border-border-light bg-surface text-text-main hover:border-text-muted'}`}>
+            ${value === id ? 'border-primary/40 bg-primary/10 text-primary font-bold' : 'border-border-light bg-surface text-text-muted hover:border-primary/40 hover:text-text-main'}`}>
           {Icon && <Icon className="h-3 w-3" />}{label}{count != null && <span className={`ml-1 ${value === id ? 'opacity-70' : 'text-text-muted'}`}>{count}</span>}
         </button>
       ))}

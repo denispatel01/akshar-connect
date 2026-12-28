@@ -66,6 +66,57 @@ function PersonRow({ d, onOpen, compact = false }) {
   );
 }
 
+// Desktop-only table view of the people list (cards stay on mobile).
+function PersonTable({ list, onOpen }) {
+  const Th = ({ children, className = '' }) => <th className={`px-3 py-2.5 ${className}`}>{children}</th>;
+  return (
+    <div className="hidden overflow-hidden rounded-2xl border border-border-light bg-surface shadow-xs md:block">
+      <table className="w-full table-fixed text-left">
+        <thead>
+          <tr className="border-b border-border-light bg-bg-base/60 text-[10.5px] font-bold uppercase tracking-wide text-text-muted">
+            <Th className="w-12 text-center">#</Th>
+            <Th className="w-[34%]">Devotee</Th>
+            <Th className="w-[16%]">Status</Th>
+            <Th className="w-[9%]">Age</Th>
+            <Th className="w-[13%]">Relation</Th>
+            <Th className="w-[18%]">Area</Th>
+            <Th className="w-[100px] text-right">Contact</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((d, i) => {
+            const age = ageOf(d.dob);
+            const bi = birthdayInfo(d.dob);
+            const soon = bi && bi.daysUntil <= 7;
+            return (
+              <tr key={d.id} className="group border-b border-border-light/70 transition-colors last:border-0 hover:bg-surface-hover"
+                data-longpress onContextMenu={longPressActions(() => devoteeActions({ d, mob: d.mobile || d.whatsapp, wa: d.whatsapp || d.mobile, onOpen, icons: { User, Phone, MessageCircle, Copy } }))}>
+                <td className="px-3 py-2 text-center text-[12px] font-medium text-text-muted">{i + 1}</td>
+                <td className="px-3 py-2">
+                  <button onClick={() => onOpen(d)} className="flex w-full items-center gap-2.5 text-left">
+                    <Avatar id={d.id} name={d.name} size="h-8 w-8 text-[11px]" />
+                    <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <span className="truncate text-[13px] font-semibold text-text-main group-hover:text-primary">{shortName(d)}</span>
+                      {isPriority(d) && <PriorityBadge />}
+                      {isSwayamSevak(d) && <SwayamSevakBadge />}
+                      {soon && <b className="text-[11px] font-semibold text-violet-600">🎂</b>}
+                    </span>
+                  </button>
+                </td>
+                <td className="px-3 py-2"><ReachBadge k={reachKeyOf(d)} /></td>
+                <td className="px-3 py-2 text-[12.5px] text-text-muted">{age != null ? `${age} yrs` : '—'}</td>
+                <td className="truncate px-3 py-2 text-[12.5px] text-text-muted">{d.relation && d.relation !== 'Self' ? d.relation : '—'}</td>
+                <td className="truncate px-3 py-2 text-[12.5px] text-text-muted">{d.area || '—'}</td>
+                <td className="px-3 py-2"><div className="flex justify-end"><ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} /></div></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevotee, onSetUiMode }) {
   const ui = useUiDensity();
   const [tick, setTick] = useState(0);
@@ -321,7 +372,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
               <MapPin className="h-3.5 w-3.5 shrink-0 text-text-muted" />
               {[['', `All areas ${allAreasCount}`], ...areas.map(([a, n]) => [a, `${a} ${n}`])].map(([id, label]) => (
                 <button key={id || 'all'} onClick={() => setArea(id)}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${area === id ? 'bg-text-main text-bg-base' : 'text-text-muted hover:text-text-main'}`}>
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${area === id ? 'bg-primary/10 text-primary font-bold' : 'text-text-muted hover:text-text-main'}`}>
                   {label}
                 </button>
               ))}
@@ -361,7 +412,10 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             })}
           </div>
         ) : (
-          <Card className="divide-y divide-border-light px-4">{shown.map(d => <PersonRow key={d.id} d={d} onOpen={open} />)}</Card>
+          <>
+            <PersonTable list={shown} onOpen={open} />
+            <Card className="divide-y divide-border-light px-4 md:hidden">{shown.map(d => <PersonRow key={d.id} d={d} onOpen={open} />)}</Card>
+          </>
         )}
 
         {totalShown > limit && (
