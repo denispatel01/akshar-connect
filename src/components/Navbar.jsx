@@ -15,8 +15,6 @@ import {
   Bell,
 } from 'lucide-react';
 import { getAllNavItems, getPrimaryMobile } from '../utils/navItems';
-import { THEMES, getTheme, setTheme } from '../utils/theme';
-import { UI_VARIANTS, getUiVariant, setUiVariant, useUiVariant } from '../utils/uiVariant';
 import { useNewFeed } from '../utils/useNewFeed';
 import GlobalSearch from './GlobalSearch';
 import { dataService } from '../services/dataService';
@@ -37,9 +35,6 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   const isSevak = user?.role === 'Sevak';
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [theme, setThemeState] = useState(getTheme());
-  const pickTheme = (id) => { setThemeState(setTheme(id)); };
-  const pickVariant = (id) => { setUiVariant(id); };
 
   // The Home page's search bar (and any other entry point) opens global search by
   // firing this event, so we don't have to thread a callback through the app.
@@ -118,18 +113,8 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
   // so adding modules never makes the bar taller/crowded. ──────────────────────
   const primaryMobile = getPrimaryMobile(user, uiMode);
 
-  // Per-variant bottom-nav personality. The bar stays full-width and `fixed`
-  // (never detached/scrollable) and routing is identical — only the look changes.
-  const uiVariant = useUiVariant();
-  const NAV_CFG = {
-    classic:   { label: true,  indicator: 'pill', py: 'py-2.5', stroke: 1.8 },
-    dashboard: { label: true,  indicator: 'top',  py: 'py-2.5', stroke: 2 },
-    list:      { label: true,  indicator: 'dot',  py: 'py-2',   stroke: 1.9, dense: true },
-    minimal:   { label: false, indicator: 'fill', py: 'py-3',   stroke: 2 },
-    magazine:  { label: true,  indicator: 'fill', py: 'py-3',   stroke: 2, raised: true },
-    seva:      { label: true,  indicator: 'pill', py: 'py-2.5', stroke: 1.9 },
-  };
-  const navCfg = NAV_CFG[uiVariant] || NAV_CFG.classic;
+  // Akshar One: one unified bottom-nav style (full-width, fixed).
+  const navCfg = { label: true, indicator: 'pill', py: 'py-2.5', stroke: 1.8 };
   const navItemCls = (on) => `flex flex-col items-center justify-center flex-1 ${navCfg.py} gap-1 transition-colors ${on ? 'text-primary' : 'text-text-muted'}`;
   // Icon wrapper reflects the active-indicator style of the chosen variant.
   const navIconWrap = (on) => {
@@ -333,42 +318,6 @@ export default function Navbar({ activePage, setActivePage, user, onLogout, onBa
                 </button>
               );
             })}
-          </div>
-
-          {/* Layout picker — each variant is a structurally different interface
-              (section arrangement + component style), not just a recolour. */}
-          <div className="shrink-0 border-t border-border-light bg-surface px-3 pt-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Layout</p>
-            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-              {UI_VARIANTS.map((v) => {
-                const on = uiVariant === v.id;
-                return (
-                  <button key={v.id} onClick={() => pickVariant(v.id)} title={v.tag} aria-pressed={on}
-                    className={`shrink-0 rounded-xl border px-3 py-2 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'border-border-light bg-bg-base hover:bg-border-light'}`}>
-                    <span className={`block text-[12px] font-bold ${on ? 'text-primary' : 'text-text-main'}`}>{v.name}</span>
-                    <span className="block text-[10px] text-text-muted">{v.tag}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Theme picker — each theme restyles the whole app (colour, font,
-              shape, density). Light/dark stays a separate toggle below. */}
-          <div className="shrink-0 border-t border-border-light bg-surface px-3 pt-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-muted">Theme</p>
-            <div className="grid grid-cols-5 gap-2">
-              {THEMES.map((t) => {
-                const on = theme === t.id;
-                return (
-                  <button key={t.id} onClick={() => pickTheme(t.id)} title={`${t.name} — ${t.tag}`} aria-pressed={on}
-                    className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 transition-colors ${on ? 'border-primary bg-primary/10' : 'border-border-light bg-bg-base hover:bg-border-light'}`}>
-                    <span className="h-6 w-6 rounded-full border border-black/10 shadow-inner" style={{ background: t.swatch }} />
-                    <span className={`text-[10px] leading-tight ${on ? 'font-semibold text-primary' : 'text-text-main'}`}>{t.name}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {/* Footer: theme, refresh, sign out. Refresh = tap to refresh, hold 1.5s

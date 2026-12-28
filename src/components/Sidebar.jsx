@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { getNavGroups } from '../utils/navItems';
-import { THEMES, getTheme, setTheme } from '../utils/theme';
-import { UI_VARIANTS, getUiVariant, setUiVariant } from '../utils/uiVariant';
 import { useNewFeed } from '../utils/useNewFeed';
 
 /**
@@ -14,21 +12,9 @@ import { useNewFeed } from '../utils/useNewFeed';
  * hamburger, so the main content can reserve the matching left space.
  */
 export default function Sidebar({ activePage, setActivePage, user, onLogout, collapsed, uiMode = 'advanced', onSetUiMode }) {
-  const [theme, setThemeState] = useState(getTheme());
-  const pickTheme = (id) => setThemeState(setTheme(id));
-  const [uiVariant, setUiVariantState] = useState(getUiVariant());
-  const pickVariant = (id) => setUiVariantState(setUiVariant(id));
-  // Per-variant active nav-item style (theme-tokenised, no hardcoded orange).
-  const SIDE_ACTIVE = {
-    classic:   'bg-primary text-white shadow-md shadow-primary/30',
-    magazine:  'bg-primary text-white shadow-md shadow-primary/30',
-    dashboard: 'bg-primary/10 text-primary border-l-2 border-primary rounded-l-sm',
-    list:      'bg-primary/10 text-primary',
-    minimal:   'bg-primary/5 text-primary',
-    seva:      'bg-primary/10 text-primary',
-  };
-  const sideActiveCls = SIDE_ACTIVE[uiVariant] || SIDE_ACTIVE.classic;
-  const sideActiveIcon = (uiVariant === 'classic' || uiVariant === 'magazine') ? 'text-white' : 'text-primary';
+  // Akshar One: single unified look — one active-item style, no per-variant switch.
+  const sideActiveCls = 'bg-primary text-white shadow-md shadow-primary/30';
+  const sideActiveIcon = 'text-white';
   const groups = getNavGroups(user, uiMode);
   const [hasNewFeed, clearNewFeed] = useNewFeed();
 
@@ -106,42 +92,6 @@ export default function Sidebar({ activePage, setActivePage, user, onLogout, col
             {!collapsed && <span className="flex-1 text-left">{uiMode === 'basic' ? 'Basic view' : 'Advanced view'}<span className="block text-[10px] font-semibold text-text-muted">Tap to switch</span></span>}
           </button>
         )}
-        {/* Layout picker — each variant is a structurally different interface. */}
-        {!collapsed && (
-          <div className="mb-2">
-            <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">Layout</p>
-            <div className="grid grid-cols-1 gap-1">
-              {UI_VARIANTS.map((v) => {
-                const on = uiVariant === v.id;
-                return (
-                  <button key={v.id} onClick={() => pickVariant(v.id)} title={v.tag} aria-pressed={on}
-                    className={`rounded-lg border px-2.5 py-1.5 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'border-border-light bg-bg-base hover:bg-border-light'}`}>
-                    <span className={`block text-[11.5px] font-bold ${on ? 'text-primary' : 'text-text-main'}`}>{v.name}</span>
-                    <span className="block text-[9.5px] leading-tight text-text-muted">{v.tag}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Theme picker — each theme restyles the whole app (colour, font, shape). */}
-        <div className="mb-2">
-          {!collapsed && <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-text-muted">Theme</p>}
-          <div className={collapsed ? 'flex flex-col items-center gap-1.5' : 'flex items-center justify-between gap-1'}>
-            {THEMES.map((t) => {
-              const on = theme === t.id;
-              return (
-                <button key={t.id} onClick={() => pickTheme(t.id)} title={`${t.name} — ${t.tag}`} aria-pressed={on}
-                  className={`grid place-items-center rounded-full transition-transform hover:scale-110 ${collapsed ? 'h-6 w-6' : 'h-7 w-7'} ${on ? 'ring-2 ring-primary ring-offset-1 ring-offset-surface' : 'ring-1 ring-black/10'}`}
-                  style={{ background: t.swatch }}>
-                  {on && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         <button
           onClick={() => setActivePage('account')}
           title={collapsed ? (user?.name || 'My Account') : undefined}

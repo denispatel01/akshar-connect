@@ -17,11 +17,11 @@ export const DEFAULT_UI_VARIANT = 'classic';
 const KEY = 'ac-ui-variant';
 const EVT = 'ac-uivariant-changed';
 
+// Akshar One: the app now ships a single unified layout. The old per-device
+// variant selection is retired — always return the one canonical variant so every
+// `useUiVariant()` / density branch resolves to it. (KEY/EVT kept only so any
+// stored value is harmlessly ignored; the picker UIs have been removed.)
 export function getUiVariant() {
-  try {
-    const v = localStorage.getItem(KEY);
-    if (v && UI_VARIANTS.some(x => x.id === v)) return v;
-  } catch (e) { /* storage blocked */ }
   return DEFAULT_UI_VARIANT;
 }
 

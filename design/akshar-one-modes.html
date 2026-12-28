@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akshar One — Basic & Advanced</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --saffron:#E8711A; --saffron-600:#D1620F; --saffron-700:#B4530C;
+    --saffron-50:#FEF4EB; --saffron-100:#FDE7D2; --saffron-200:#FBD0A8;
+    --ink:#1C1A17; --ink-2:#4A453E; --ink-3:#8A8178; --line:#ECE7E0;
+    --bg:#F6F3EE; --surface:#FFFFFF; --surface-2:#FBF8F3;
+    --green:#1D9E75; --green-bg:#E6F6F0; --blue:#2F7BD6; --blue-bg:#E9F1FB;
+    --red:#DD4B4B; --red-bg:#FCECEC; --violet:#7A5BD6; --violet-bg:#EFEAFB;
+    --amber:#E0960F; --amber-bg:#FCF1DA;
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#EDE8E1;color:var(--ink);padding:40px 40px 60px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1560px;margin:0 auto}
+  .modehd{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+  .modehd .pill{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--saffron);padding:7px 15px;border-radius:30px}
+  .modehd .pill.alt{background:#2A2622}
+  .modehd h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .modehd p{font-size:13px;color:var(--ink-3);font-weight:600}
+  .modehd:not(:first-child){margin-top:60px}
+  .divider{height:1px;background:#D9D2C8;margin:0 0 26px}
+  .lab{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px 4px}
+  .frames{display:flex;gap:34px;align-items:flex-start}
+
+  /* ---- shared chrome ---- */
+  .logo{width:38px;height:38px;border-radius:12px;background:var(--saffron);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+  .logo svg{width:22px;height:22px}
+  .av{border-radius:50%;background:var(--saffron-100);color:var(--saffron-700);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+  .modetoggle{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:30px;padding:3px}
+  .modetoggle span{font-size:12px;font-weight:700;padding:6px 13px;border-radius:30px;color:var(--ink-3)}
+  .modetoggle span.on{background:#fff;color:var(--saffron-700);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+  /* chips */
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:700;padding:7px 13px;border-radius:30px;border:1px solid var(--line);background:#fff;color:var(--ink-2);white-space:nowrap}
+  .chip.on{background:var(--saffron);border-color:var(--saffron);color:#fff}
+  .chip.muted{background:transparent;border-style:dashed;color:var(--ink-3)}
+  .chip .c{opacity:.75;font-weight:700;margin-left:3px}
+
+  /* devotee row */
+  .drow{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line)}
+  .drow:first-of-type{border-top:none}
+  .drow .meta{flex:1;min-width:0}
+  .drow .nm{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .drow .mb{font-size:11.5px;color:var(--ink-3);font-weight:600;margin-top:2px;display:flex;align-items:center;gap:6px}
+  .drow .mb svg{width:12px;height:12px}
+  .tag{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px}
+  .t-reg{background:var(--green-bg);color:#15795A}
+  .t-sad{background:var(--amber-bg);color:#9A6A08}
+  .t-dar{background:#F0EDE8;color:#857B70}
+  .acts{display:flex;gap:7px}
+  .ab{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:#fff}
+  .ab svg{width:16px;height:16px}
+  .ab.call{color:var(--saffron)} .ab.wa{color:var(--green)}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .ch h3{font-size:15px;font-weight:800;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+  .ch h3 svg{width:18px;height:18px;color:var(--saffron)}
+
+  /* hero (basic) */
+  .hero{background:var(--saffron);border-radius:16px;padding:20px 22px;color:#fff;display:flex;align-items:center;gap:26px}
+  .hero .big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .hero .cap{font-size:12.5px;font-weight:600;opacity:.9;margin-top:4px}
+  .hero .seg{flex:1}
+  .segbar{height:12px;border-radius:20px;overflow:hidden;display:flex;background:rgba(255,255,255,.25)}
+  .segbar i{display:block;height:100%}
+  .leg{display:flex;gap:16px;margin-top:11px;flex-wrap:wrap}
+  .leg b{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+  .leg b s{width:9px;height:9px;border-radius:3px;display:inline-block;text-decoration:none}
+
+  /* DESKTOP SHELL */
+  .desktop{flex:1;background:var(--bg);border-radius:18px;overflow:hidden;border:1px solid #E2DBD1;box-shadow:0 22px 50px -22px rgba(60,45,25,.26)}
+  .winbar{height:38px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 15px;gap:8px}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .app{display:flex;height:720px}
+  .side{width:224px;background:#fff;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 16px}
+  .brand b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .brand span{display:block;font-size:10.5px;color:var(--ink-3);font-weight:600;margin-top:-2px}
+  .navgrp{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding:12px 10px 5px}
+  .nav{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .nav svg{width:18px;height:18px;flex-shrink:0;stroke-width:2}
+  .nav.on{background:var(--saffron-50);color:var(--saffron-700)}
+  .nav.on svg{color:var(--saffron)}
+  .nav .cnt{margin-left:auto;font-size:10.5px;font-weight:700;background:var(--saffron);color:#fff;border-radius:20px;padding:1px 7px}
+  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .top{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;flex-shrink:0}
+  .search{flex:1;max-width:400px;height:40px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-3);font-size:13px;font-weight:500}
+  .search svg{width:17px;height:17px}
+  .cta{height:40px;padding:0 16px;border-radius:11px;background:var(--saffron);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px;border:none}
+  .cta svg{width:16px;height:16px}
+  .scroll{flex:1;overflow:auto;padding:24px}
+  .hi{font-size:21px;font-weight:800;letter-spacing:-.02em}
+  .hi .em{color:var(--saffron)}
+  .sub{color:var(--ink-3);font-size:13px;font-weight:600;margin-top:3px}
+
+  /* MOBILE SHELL */
+  .mob{width:352px;flex-shrink:0;background:#111;border-radius:46px;padding:12px;box-shadow:0 22px 50px -22px rgba(60,45,25,.3)}
+  .mscreen{background:var(--bg);border-radius:36px;overflow:hidden;height:748px;display:flex;flex-direction:column;position:relative}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:128px;height:26px;background:#111;border-radius:0 0 18px 18px;z-index:5}
+  .mstat{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:13px;font-weight:700}
+  .mstat .r{display:flex;gap:6px;align-items:center}.mstat svg{width:15px;height:15px}
+  .mtop{background:#fff;padding:4px 16px 14px;border-bottom:1px solid var(--line)}
+  .mtop .r1{display:flex;align-items:center;gap:10px}
+  .mtop .r1 .t b{font-size:14px;font-weight:800;display:block;letter-spacing:-.01em}
+  .mtop .r1 .t span{font-size:10.5px;color:var(--ink-3);font-weight:600}
+  .mscroll{flex:1;overflow:auto;padding:15px}
+  .tabbar{height:66px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding-top:9px}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--ink-3);flex:1}
+  .tab svg{width:20px;height:20px;stroke-width:2}.tab.on{color:var(--saffron)}
+  .fab{width:48px;height:48px;border-radius:16px;background:var(--saffron);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-16px;box-shadow:0 8px 16px -4px rgba(232,113,26,.55)}
+  .fab svg{width:23px;height:23px}
+  .onetab{justify-content:center;gap:9px}
+  .onetab .tab{flex:0 0 auto}
+  .tab.mt{color:var(--saffron)}
+  .mibadge{position:absolute;top:-4px;right:-6px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid #fff}
+  .sheet-scrim{position:absolute;inset:0;background:rgba(20,15,8,.38);z-index:8}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:9;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px 18px;box-shadow:0 -10px 30px -10px rgba(0,0,0,.25)}
+  .sheet-grip{width:38px;height:4px;border-radius:20px;background:#D9D2C8;margin:4px auto 10px}
+  .sheet-h{font-size:15px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+  .menugrp{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 8px}
+  .menugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .mi{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 6px;border:1px solid var(--line);border-radius:13px;font-size:11.5px;font-weight:700;color:var(--ink-2);background:var(--surface-2)}
+  .mic{width:38px;height:38px;border-radius:11px;background:var(--saffron-50);color:var(--saffron);display:flex;align-items:center;justify-content:center}
+  .mic svg{width:19px;height:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ BASIC ============ -->
+  <div class="modehd">
+    <span class="pill">Basic</span>
+    <div><h2>One screen — your devotees only</h2><p>Signed in as Ravi Papoliwala (Sevak) · sees only his karyakarta devotees · Regular &amp; Sadbhav first, Darshan-only hidden</p></div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="frames">
+    <!-- basic desktop -->
+    <div style="flex:1">
+      <p class="lab">Desktop</p>
+      <div class="desktop">
+        <div class="winbar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span></div>
+        <div class="app">
+          <aside class="side">
+            <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div><b>Akshar Connect</b><span>Vadodara Mandal</span></div></div>
+            <div class="navgrp">Main</div>
+            <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg>My Devotees<span class="cnt">86</span></div>
+            <div style="margin-top:14px;padding:13px;border-radius:12px;background:var(--saffron-50);border:1px dashed var(--saffron-200);font-size:11.5px;color:var(--saffron-700);font-weight:600;line-height:1.5">Basic mode keeps you focused on your own devotees. Switch to Advanced in the top bar for all tools.</div>
+            <div class="me"><div class="av" style="width:34px;height:34px;font-size:13px">RP</div><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">Ravi Papoliwala</div><div style="font-size:10px;color:var(--ink-3);font-weight:600">Sevak · Basic</div></div></div>
+          </aside>
+          <div class="main">
+            <div class="top">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search my devotees…</div>
+              <div style="flex:1"></div>
+              <div class="modetoggle"><span class="on">Basic</span><span>Advanced</span></div>
+              <button class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+            </div>
+            <div class="scroll">
+              <div class="hi">Jai Swaminarayan, <span class="em">Ravi</span> 🙏</div>
+              <div class="sub">You look after 86 devotees across 24 families</div>
+
+              <div class="hero" style="margin:18px 0 18px">
+                <div><div class="big">86</div><div class="cap">My devotees</div></div>
+                <div class="seg">
+                  <div class="segbar"><i style="width:45%;background:#fff"></i><i style="width:55%;background:rgba(255,255,255,.6)"></i></div>
+                  <div class="leg"><b><s style="background:#fff"></s>Regular · 39</b><b><s style="background:rgba(255,255,255,.6)"></s>Sadbhav · 47</b></div>
+                </div>
+              </div>
+
+              <div class="chips" style="margin-bottom:16px">
+                <div class="chip on">All active <span class="c">86</span></div>
+                <div class="chip">Regular <span class="c">39</span></div>
+                <div class="chip">Sadbhav <span class="c">47</span></div>
+                <div class="chip muted">+ Darshan only <span class="c">31</span></div>
+              </div>
+
+              <div class="card">
+                <div class="ch"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg>My devotees</h3><span style="font-size:12px;color:var(--ink-3);font-weight:700">Sorted by follow-up due</span></div>
+                <div class="drow"><div class="av" style="width:40px;height:40px;font-size:14px">JT</div><div class="meta"><div class="nm">Jigar Thakkar <span class="tag t-reg">Regular</span></div><div class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-7-5.2-7-11a7 7 0 1114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Gotri · last spoke 18 Nov</div></div><div class="acts"><div class="ab call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div class="ab wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.4 8.4 0 01-9 8.4L3 21l1.1-3a8.4 8.4 0 1116.9-6.5z"/></svg></div></div></div>
+                <div class="drow"><div class="av" style="width:40px;height:40px;font-size:14px">MP</div><div class="meta"><div class="nm">Mitesh Panchal <span class="tag t-sad">Sadbhav</span></div><div class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-7-5.2-7-11a7 7 0 1114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Manjalpur · last spoke 2 Dec</div></div><div class="acts"><div class="ab call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div class="ab wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.4 8.4 0 01-9 8.4L3 21l1.1-3a8.4 8.4 0 1116.9-6.5z"/></svg></div></div></div>
+                <div class="drow"><div class="av" style="width:40px;height:40px;font-size:14px">KS</div><div class="meta"><div class="nm">Kiran Suthar <span class="tag t-sad">Sadbhav</span></div><div class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-7-5.2-7-11a7 7 0 1114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Vasna · last spoke 9 Nov</div></div><div class="acts"><div class="ab call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div class="ab wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.4 8.4 0 01-9 8.4L3 21l1.1-3a8.4 8.4 0 1116.9-6.5z"/></svg></div></div></div>
+                <div class="drow"><div class="av" style="width:40px;height:40px;font-size:14px">AD</div><div class="meta"><div class="nm">Ashok Desai <span class="tag t-reg">Regular</span></div><div class="mb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-7-5.2-7-11a7 7 0 1114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Akota · last spoke 20 Dec</div></div><div class="acts"><div class="ab call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div class="ab wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.4 8.4 0 01-9 8.4L3 21l1.1-3a8.4 8.4 0 1116.9-6.5z"/></svg></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- basic mobile -->
+    <div>
+      <p class="lab">Mobile</p>
+      <div class="mob"><div class="mscreen">
+        <div class="notch"></div>
+        <div class="mstat"><span>9:41</span><span class="r"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-6H2zM7 20h3V9H7zM12 20h3V4h-3zM17 20h3v-9h-3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13a10 10 0 0114 0M8.5 16.5a5 5 0 017 0M12 20h.01"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/></svg></span></div>
+        <div class="mtop">
+          <div class="r1"><div class="logo" style="width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="t"><b>My Devotees</b><span>Ravi Papoliwala · Sevak</span></div><div class="modetoggle" style="margin-left:auto;padding:2px"><span class="on" style="padding:5px 10px;font-size:11px">Basic</span><span style="padding:5px 10px;font-size:11px">Adv</span></div></div>
+          <div class="search" style="margin-top:12px;max-width:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search my devotees…</div>
+        </div>
+        <div class="mscroll">
+          <div class="hero" style="padding:16px 18px;gap:0;flex-direction:column;align-items:stretch">
+            <div style="display:flex;align-items:flex-end;gap:12px"><div class="big" style="font-size:34px">86</div><div class="cap" style="margin:0 0 5px">my devotees · 24 families</div></div>
+            <div class="segbar" style="margin-top:12px"><i style="width:45%;background:#fff"></i><i style="width:55%;background:rgba(255,255,255,.6)"></i></div>
+            <div class="leg"><b><s style="background:#fff"></s>Regular · 39</b><b><s style="background:rgba(255,255,255,.6)"></s>Sadbhav · 47</b></div>
+          </div>
+          <div class="chips" style="margin:14px 0 14px">
+            <div class="chip on">All <span class="c">86</span></div>
+            <div class="chip">Regular <span class="c">39</span></div>
+            <div class="chip">Sadbhav <span class="c">47</span></div>
+            <div class="chip muted">+ Darshan 31</div>
+          </div>
+          <div class="card" style="padding:4px 14px">
+            <div class="drow"><div class="av" style="width:38px;height:38px;font-size:13px">JT</div><div class="meta"><div class="nm" style="font-size:13px">Jigar Thakkar <span class="tag t-reg">Reg</span></div><div class="mb">Gotri · 18 Nov</div></div><div class="ab call" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:15px;height:15px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div></div>
+            <div class="drow"><div class="av" style="width:38px;height:38px;font-size:13px">MP</div><div class="meta"><div class="nm" style="font-size:13px">Mitesh Panchal <span class="tag t-sad">Sadbhav</span></div><div class="mb">Manjalpur · 2 Dec</div></div><div class="ab call" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:15px;height:15px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div></div>
+            <div class="drow"><div class="av" style="width:38px;height:38px;font-size:13px">KS</div><div class="meta"><div class="nm" style="font-size:13px">Kiran Suthar <span class="tag t-sad">Sadbhav</span></div><div class="mb">Vasna · 9 Nov</div></div><div class="ab call" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:15px;height:15px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div></div>
+            <div class="drow"><div class="av" style="width:38px;height:38px;font-size:13px">AD</div><div class="meta"><div class="nm" style="font-size:13px">Ashok Desai <span class="tag t-reg">Reg</span></div><div class="mb">Akota · 20 Dec</div></div><div class="ab call" style="width:32px;height:32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:15px;height:15px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div></div>
+          </div>
+        </div>
+        <div class="tabbar onetab">
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg>Devotees</div>
+          <div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>Me</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ============ ADVANCED ============ -->
+  <div class="modehd">
+    <span class="pill alt">Advanced</span>
+    <div><h2>Full app — every tab &amp; tool</h2><p>Signed in as Denis Patel (Admin) · all modules, metrics, follow-ups, Ghari Seva, feed — unchanged</p></div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="frames">
+    <!-- adv desktop -->
+    <div style="flex:1">
+      <p class="lab">Desktop</p>
+      <div class="desktop">
+        <div class="winbar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span></div>
+        <div class="app">
+          <aside class="side">
+            <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div><b>Akshar Connect</b><span>Vadodara Mandal</span></div></div>
+            <div class="navgrp">Main</div>
+            <div class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Home</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h12"/></svg>Vato</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l1.8 4.6L18 9l-3.5 3 1 5-3.5-2.6L8.5 17l1-5L6 9l4.2-1.4z" stroke-width="1.6" stroke-linejoin="round"/></svg>Feed</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3-7 3z" stroke-linejoin="round"/></svg>Swadhyay</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Calendar</div>
+            <div class="navgrp">People</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg>Divine Devotees</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg>Follow-up<span class="cnt">18</span></div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8.5 14l2 2 4-4"/></svg>Attendance</div>
+            <div class="navgrp">Tools</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Reports</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="14" r="1"/></svg>Ghari Seva</div>
+            <div class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 12h18M7 18v2M17 18v2"/></svg>Bus Seva</div>
+            <div class="me"><div class="av" style="width:34px;height:34px;font-size:13px">DP</div><div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:700">Denis Patel</div><div style="font-size:10px;color:var(--ink-3);font-weight:600">Admin · Advanced</div></div></div>
+          </aside>
+          <div class="main">
+            <div class="top">
+              <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search devotees, families, tags…</div>
+              <div style="flex:1"></div>
+              <div class="modetoggle"><span>Basic</span><span class="on">Advanced</span></div>
+              <button class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Add devotee</button>
+            </div>
+            <div class="scroll">
+              <div class="hi">Jai Swaminarayan, <span class="em">Denis</span> 🙏</div>
+              <div class="sub">Saturday, 28 December · 18 follow-ups due today · 6 sabha this week</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0">
+                <div class="card" style="padding:15px 17px"><div style="width:38px;height:38px;border-radius:11px;background:var(--saffron-50);color:var(--saffron);display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:19px;height:19px"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg></div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">1,284</div><div style="font-size:12px;color:var(--ink-3);font-weight:600;margin-top:5px">Total devotees</div></div>
+                <div class="card" style="padding:15px 17px"><div style="width:38px;height:38px;border-radius:11px;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:19px;height:19px"><path d="M4 12l5 5L20 6"/></svg></div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">79%</div><div style="font-size:12px;color:var(--ink-3);font-weight:600;margin-top:5px">Reached (Sadbhav)</div></div>
+                <div class="card" style="padding:15px 17px"><div style="width:38px;height:38px;border-radius:11px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:19px;height:19px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">18</div><div style="font-size:12px;color:var(--ink-3);font-weight:600;margin-top:5px">Follow-ups due</div></div>
+                <div class="card" style="padding:15px 17px"><div style="width:38px;height:38px;border-radius:11px;background:var(--amber-bg);color:var(--amber);display:flex;align-items:center;justify-content:center;margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:19px;height:19px"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="14" r="1"/></svg></div><div style="font-size:26px;font-weight:800;letter-spacing:-.02em">₹2.4L</div><div style="font-size:12px;color:var(--ink-3);font-weight:600;margin-top:5px">Ghari Seva collected</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+                <div class="card">
+                  <div class="ch"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12l5 5L20 6"/></svg>Reach &amp; Sadbhav</h3><span style="font-size:12px;color:var(--saffron);font-weight:700">Open dashboard →</span></div>
+                  <div style="display:flex;gap:20px;align-items:center">
+                    <div style="position:relative;width:108px;height:108px;flex-shrink:0"><svg viewBox="0 0 120 120" style="width:108px;height:108px;transform:rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#F0EAE1" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#E8711A" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="66"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:24px;font-weight:800">79%</b><span style="font-size:10.5px;color:var(--ink-3);font-weight:700">reached</span></div></div>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:11px">
+                      <div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px"><span>Regular</span><b style="font-weight:800">642</b></div><div style="height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:72%;background:var(--green);border-radius:20px"></i></div></div>
+                      <div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px"><span>Sadbhav</span><b style="font-weight:800">389</b></div><div style="height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:48%;background:var(--amber);border-radius:20px"></i></div></div>
+                      <div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:5px"><span>Darshan only</span><b style="font-weight:800">253</b></div><div style="height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:27%;background:var(--red)"></i></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="ch"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l1.8 4.6L18 9l-3.5 3 1 5-3.5-2.6L8.5 17l1-5L6 9l4.2-1.4z" stroke-width="1.6" stroke-linejoin="round"/></svg>Feed</h3><span style="font-size:12px;color:var(--saffron);font-weight:700">Open →</span></div>
+                  <div style="display:flex;gap:10px"><div class="av" style="width:34px;height:34px;font-size:12px">AM</div><div style="flex:1"><div style="font-size:12px"><b style="font-weight:800">Akota Mandal</b> <span style="color:var(--ink-3);font-weight:600;font-size:11px">· 2h</span></div><div style="font-size:12px;color:var(--ink-2);font-weight:500;margin-top:3px;line-height:1.45">Annakut darshan Sunday 5 PM — seva volunteers needed 🙏</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- adv mobile -->
+    <div>
+      <p class="lab">Mobile</p>
+      <div class="mob"><div class="mscreen">
+        <div class="notch"></div>
+        <div class="mstat"><span>9:41</span><span class="r"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-6H2zM7 20h3V9H7zM12 20h3V4h-3zM17 20h3v-9h-3z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13a10 10 0 0114 0M8.5 16.5a5 5 0 017 0M12 20h.01"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor" stroke="none"/></svg></span></div>
+        <div class="mtop">
+          <div class="r1"><div class="logo" style="width:36px;height:36px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l2.5 6.5L21 9l-5 4 1.5 7L12 16l-5.5 4L8 13 3 9l6.5-.5z" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="t"><b>Akshar Connect</b><span>Denis · Admin</span></div><div class="modetoggle" style="margin-left:auto;padding:2px"><span style="padding:5px 10px;font-size:11px">Basic</span><span class="on" style="padding:5px 10px;font-size:11px">Adv</span></div></div>
+          <div class="search" style="margin-top:12px;max-width:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search…</div>
+        </div>
+        <div class="mscroll">
+          <div class="hi" style="font-size:19px">Jai Swaminarayan, <span class="em">Denis</span></div>
+          <div class="sub">18 follow-ups due · 6 sabha this week</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0">
+            <div class="card" style="padding:12px 13px"><div style="width:32px;height:32px;border-radius:10px;background:var(--saffron-50);color:var(--saffron);display:flex;align-items:center;justify-content:center;margin-bottom:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px;height:17px"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg></div><div style="font-size:22px;font-weight:800">1,284</div><div style="font-size:11px;color:var(--ink-3);font-weight:600;margin-top:3px">Devotees</div></div>
+            <div class="card" style="padding:12px 13px"><div style="width:32px;height:32px;border-radius:10px;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px;height:17px"><path d="M4 12l5 5L20 6"/></svg></div><div style="font-size:22px;font-weight:800">79%</div><div style="font-size:11px;color:var(--ink-3);font-weight:600;margin-top:3px">Reached</div></div>
+            <div class="card" style="padding:12px 13px"><div style="width:32px;height:32px;border-radius:10px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;margin-bottom:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px;height:17px"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg></div><div style="font-size:22px;font-weight:800">18</div><div style="font-size:11px;color:var(--ink-3);font-weight:600;margin-top:3px">Follow-ups</div></div>
+            <div class="card" style="padding:12px 13px"><div style="width:32px;height:32px;border-radius:10px;background:var(--amber-bg);color:var(--amber);display:flex;align-items:center;justify-content:center;margin-bottom:9px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:17px;height:17px"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="14" r="1"/></svg></div><div style="font-size:22px;font-weight:800">₹2.4L</div><div style="font-size:11px;color:var(--ink-3);font-weight:600;margin-top:3px">Ghari Seva</div></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="ch"><h3 style="font-size:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12l5 5L20 6"/></svg>Reach &amp; Sadbhav</h3></div>
+            <div style="display:flex;gap:14px;align-items:center">
+              <div style="position:relative;width:84px;height:84px;flex-shrink:0"><svg viewBox="0 0 120 120" style="width:84px;height:84px;transform:rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#F0EAE1" stroke-width="13"/><circle cx="60" cy="60" r="50" fill="none" stroke="#E8711A" stroke-width="13" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="66"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:19px;font-weight:800">79%</b><span style="font-size:9px;color:var(--ink-3);font-weight:700">reached</span></div></div>
+              <div style="flex:1">
+                <div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:4px"><span>Regular</span><b style="font-weight:800">642</b></div><div style="height:7px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:72%;background:var(--green);border-radius:20px"></i></div></div>
+                <div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:4px"><span>Sadbhav</span><b style="font-weight:800">389</b></div><div style="height:7px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:48%;background:var(--amber);border-radius:20px"></i></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin-bottom:4px"><span>Darshan only</span><b style="font-weight:800">253</b></div><div style="height:7px;background:var(--surface-2);border:1px solid var(--line);border-radius:20px;overflow:hidden"><i style="display:block;height:100%;width:27%;background:var(--red)"></i></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-scrim"></div>
+        <div class="sheet">
+          <div class="sheet-grip"></div>
+          <div class="sheet-h">All menus</div>
+          <div class="menugrp">Main</div>
+          <div class="menugrid">
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h12"/></svg></span>Vato</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l1.8 4.6L18 9l-3.5 3 1 5-3.5-2.6L8.5 17l1-5L6 9l4.2-1.4z" stroke-width="1.6" stroke-linejoin="round"/></svg></span>Feed</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>Calendar</div>
+          </div>
+          <div class="menugrp">People</div>
+          <div class="menugrid">
+            <div class="mi"><span class="mic" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h2l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v2a2 2 0 01-2 2A16 16 0 014 5z" stroke-linejoin="round"/></svg><b class="mibadge">18</b></span>Follow-up</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8.5 14l2 2 4-4"/></svg></span>Attendance</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg></span>Devotees</div>
+          </div>
+          <div class="menugrp">Tools</div>
+          <div class="menugrid">
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Reports</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 12h18M7 18v2M17 18v2"/></svg></span>Bus Seva</div>
+            <div class="mi"><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3-7 3z" stroke-linejoin="round"/></svg></span>Swadhyay</div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Home</div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0111 0M16 6.2a3 3 0 010 5.6M18 20a5.5 5.5 0 00-3-4.9"/></svg>Devotees</div>
+          <div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="14" r="1"/></svg>Ghari</div>
+          <div class="tab mt"><span style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><b class="mibadge" style="top:-5px;right:-7px">18</b></span>More</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

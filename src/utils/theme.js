@@ -14,11 +14,11 @@ export const THEMES = [
 export const DEFAULT_THEME = 'saffron';
 const KEY = 'ac-theme';
 
+// Akshar One: the app now ships a single unified theme (Saffron). The old
+// multi-theme selection is retired — always return the canonical theme so the
+// whole app is consistent. (KEY kept only so any stored value is harmlessly
+// ignored; the theme-picker UIs have been removed.)
 export function getTheme() {
-  try {
-    const t = localStorage.getItem(KEY);
-    if (t && THEMES.some(x => x.id === t)) return t;
-  } catch (e) { /* storage blocked */ }
   return DEFAULT_THEME;
 }
 
