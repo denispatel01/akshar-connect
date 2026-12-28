@@ -278,6 +278,24 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
+        {/* Quick totals for this sevak's own group — tap any tile to filter the list. */}
+        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            ['Families', counts.families, Home, openFamilies],
+            ['Ambrish', counts.ambrish, Sparkles, () => openTag('ambrish')],
+            ['Karyakarta', kkCount, UserCheck, () => openTag('karyakarta')],
+            ['Swayam Sevak', ssCount, Handshake, () => openTag('swayam-sevak')],
+          ].map(([label, n, Ic, onClick]) => (
+            <button key={label} onClick={onClick}
+              className="flex items-center gap-2.5 rounded-xl border border-border-light bg-surface px-3 py-2.5 text-left shadow-xs transition-colors hover:border-primary/40 active:scale-[.98]">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Ic className="h-4 w-4" /></span>
+              <span className="min-w-0 leading-tight">
+                <span className="block text-[15px] font-bold tabular-nums text-text-main">{n}</span>
+                <span className="block truncate text-[11px] font-medium text-text-muted">{label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
         {/* ── List ─────────────────────────────────────────────────────── */}
         <div id="basic-list" className="scroll-mt-2" />
         {tagFilter && (
