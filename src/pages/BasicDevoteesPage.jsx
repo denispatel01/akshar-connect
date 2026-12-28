@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { shortName } from '../utils/names';
-import { Copy, ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search, Target, Phone, Handshake, Sparkles, User, Home, LayoutList, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, SearchX, Cake, Settings2, UsersRound } from 'lucide-react';
+import { Copy, ChevronDown, ChevronRight, MapPin, PhoneCall, MessageCircle, Search, Target, Phone, Handshake, Sparkles, User, Home, LayoutList, BadgeCheck, Sun, CloudSun, Eye, CircleHelp, SearchX, Cake, Settings2, UsersRound, UserCheck, Star } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, ReachHero, ReachTiles, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, ReachRing, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -95,6 +95,12 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   // Reach counts — the heart of the dashboard.
   // total / families / ambrish count Regular + Sadbhav only (not darshan-only).
   const counts = useMemo(() => reachCounts(mine), [mine]);
+  const reachedPct = useMemo(() => {
+    const reg = counts.fam?.['reach-active'] || 0, sad = counts.fam?.sadbhav || 0;
+    const dar = counts.fam?.['reach-unknown'] || 0, none = counts.fam?.none || 0;
+    const t = reg + sad + dar + none; return t ? Math.round(((reg + sad) / t) * 100) : 0;
+  }, [counts]);
+  const homeDateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   // Each family's group (its highest reach) — used by the 🏠 Families view so a
   // family appears under exactly one card, matching the card counts.
   const famKey = useMemo(() => familyReachMap(mine), [mine]);
@@ -185,8 +191,20 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <Search className="h-5 w-5 shrink-0 text-text-muted" />
         <span className="truncate text-[13px] text-text-muted">Search devotees, mobile, area, events…</span>
       </button>
-      <ReachHero title={`${firstName(user?.name) || 'Welcome'}, your devotees`} counts={counts}
-        stats={[[counts.total, 'devotees', openAllDevotees], [counts.families, 'families', openFamilies], [counts.ambrish, 'ambrish', () => openTag('ambrish')], ...(() => { const n = mine.filter(d => (d.tags || []).includes('karyakarta')).length; return n ? [[n, 'karyakarta', () => openTag('karyakarta')]] : []; })(), ...(() => { const n = mine.filter(isSwayamSevak).length; return n ? [[n, 'swayam sevak', () => openTag('swayam-sevak')]] : []; })()]} />
+      <div>
+        <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
+          Jai Swaminarayan, <span className="text-primary">{firstName(user?.name) || 'Sevak'}</span> 🙏
+        </h1>
+        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your {counts.total} devotees · {counts.families} families</p>
+      </div>
+      {mine.length > 0 && (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard icon={UsersRound} tone="saffron" value={counts.total || 0} label="Your devotees" onClick={openAllDevotees} />
+          <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Reached (Sadbhav)" onClick={() => pickReachFamilies('sadbhav')} />
+          <StatCard icon={Star} tone="red" value={counts.priority || 0} label="Priority follow-up" />
+          <StatCard icon={Home} tone="amber" value={counts.families || 0} label="Families" onClick={openFamilies} />
+        </div>
+      )}
 
       {!mine.length ? (
         <Card className="mt-4 p-8 text-center">
@@ -196,7 +214,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           {onSetUiMode && <button onClick={() => onSetUiMode('advanced')} className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-primary-hover"><Settings2 className="h-3.5 w-3.5" /> Open Advanced view</button>}
         </Card>
       ) : (<>
-        <ReachTiles className="mt-4" counts={counts} active={view === 'families' ? reach : null} onPick={pickReachFamilies} />
+        <ReachRing className="mt-4" counts={counts} onPick={pickReachFamilies} />
 
         {/* Smart accordion control for the collapsible sections below. */}
         <ExpandCollapseAll className="mt-4" />
