@@ -38,29 +38,33 @@ const COORDINATOR = { name: 'Digeshbhai', mobile: '9924598434' };
 
 import { longPressActions, devoteeActions } from '../components/Gestures';
 
+// Reach-tier dot colour + initials of the follow-up karyakarta (e.g. "RP").
+const REACH_DOT = { 'reach-active': '#16A34A', 'reach-moderate': '#F59E0B', 'reach-50': '#EF4444', 'reach-unknown': '#94A3B8' };
+const kkInitials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
+// Compact-dense devotee row (nav mockup design #8): a reach-colour dot, the name
+// with a tight meta line, the karyakarta's initials, and call + WhatsApp.
 function PersonRow({ d, onOpen, compact = false }) {
-  const ui = useUiDensity();
   const age = ageOf(d.dob);
   const bi = birthdayInfo(d.dob);
   const soon = bi && bi.daysUntil <= 7;
-  const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, !compact && d.area ? d.area : null].filter(Boolean).join(' · ');
-  // Full name always visible (wraps to a 2nd line if long); badges + details below it.
+  const rk = reachKeyOf(d);
+  const kk = kkInitials(d.followupKaryakarta);
+  const sub = [age != null ? `${age} yrs` : null, d.relation && d.relation !== 'Self' ? d.relation : null, d.area || null].filter(Boolean).join(' · ');
   return (
-    <div className={`flex items-center gap-2.5 ${ui.rowPy}`} data-longpress
+    <div className="flex items-center gap-2 py-2" data-longpress
       onContextMenu={longPressActions(() => devoteeActions({ d, mob: d.mobile || d.whatsapp, wa: d.whatsapp || d.mobile, onOpen, icons: { User, Phone, MessageCircle, Copy } }))}>
-      <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
-        <Avatar id={d.id} name={d.name} size={`${ui.avatar} text-[11px]`} />
-        <span className="min-w-0 flex-1">
-          <span className="block break-words text-sm font-semibold leading-snug text-text-main">{shortName(d)}</span>
-          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-tight text-text-muted">
-            {isPriority(d) && <PriorityBadge />}
-            {isSwayamSevak(d) && <SwayamSevakBadge />}
-            <ReachBadge k={reachKeyOf(d)} />
-            {soon && <b className="font-semibold text-violet-600">🎂 {birthdayLabel(bi)}</b>}
-            {sub && <span>{sub}</span>}
-          </span>
+      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: REACH_DOT[rk] || '#CBD5E1' }} title={rk ? REACH_BY[rk]?.name : 'Not rated'} />
+      <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 flex-col items-start text-left">
+        <span className="flex w-full items-center gap-1.5">
+          <span className="truncate text-[13px] font-semibold leading-snug text-text-main">{shortName(d)}</span>
+          {isPriority(d) && <PriorityBadge />}
+          {isSwayamSevak(d) && <SwayamSevakBadge />}
+          {soon && <b className="shrink-0 text-[11px] font-semibold text-violet-600">🎂</b>}
         </span>
+        {sub && <span className="max-w-full truncate text-[10.5px] leading-tight text-text-muted">{sub}</span>}
       </button>
+      {kk && <span title={`Karyakarta: ${d.followupKaryakarta}`} className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-primary">{kk}</span>}
       <ContactButtons d={d} small waText={`🙏 Jay Swaminarayan ${firstName(d.name)}`} />
     </div>
   );
@@ -257,7 +261,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
           Jai Swaminarayan, <span className="text-primary">{firstName(user?.name) || 'Sevak'}</span> 🙏
         </h1>
-        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your {counts.total} devotees · {counts.families} families</p>
+        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your <button onClick={() => openDevB('all')} className="font-black text-text-main transition-colors hover:text-primary">{counts.total}</button> devotees · <button onClick={() => openFamB('all')} className="font-black text-text-main transition-colors hover:text-primary">{counts.families}</button> families</p>
       </div>
       {mine.length > 0 && (
         /* Part 1 — Total Devotees (Regular + Sadbhav) with families. */

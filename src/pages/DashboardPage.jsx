@@ -403,7 +403,7 @@ export default function DashboardPage({ setActivePage, user }) {
             <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
               Jai Swaminarayan, <span className="text-primary">{String(user?.name || '').split(' ')[0] || 'Sevak'}</span> 🙏
             </h1>
-            <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · {reach.total} {isScopedUser(user) ? 'your' : ''} devotees · {reach.families} families</p>
+            <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · <button onClick={() => openDev('all')} className="font-black text-text-main transition-colors hover:text-primary">{reach.total}</button> {isScopedUser(user) ? 'your' : ''} devotees · <button onClick={() => openFam('all')} className="font-black text-text-main transition-colors hover:text-primary">{reach.families}</button> families</p>
           </div>
           {/* Part 1 — Total Devotees (Regular + Sadbhav) with families. */}
           <TotalDevoteesCard counts={reach} onDev={openDev} onFam={openFam} />
