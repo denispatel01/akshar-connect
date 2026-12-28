@@ -44,7 +44,7 @@ const kkInitials = (name) => String(name || '').trim().split(/\s+/).filter(Boole
 
 // Compact-dense devotee row (nav mockup design #8): a reach-colour dot, the name
 // with a tight meta line, the karyakarta's initials, and call + WhatsApp.
-function PersonRow({ d, onOpen, compact = false }) {
+function PersonRow({ d, onOpen, compact = false, index }) {
   const age = ageOf(d.dob);
   const bi = birthdayInfo(d.dob);
   const soon = bi && bi.daysUntil <= 7;
@@ -54,7 +54,9 @@ function PersonRow({ d, onOpen, compact = false }) {
   return (
     <div className="flex items-center gap-2 py-2" data-longpress
       onContextMenu={longPressActions(() => devoteeActions({ d, mob: d.mobile || d.whatsapp, wa: d.whatsapp || d.mobile, onOpen, icons: { User, Phone, MessageCircle, Copy } }))}>
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: REACH_DOT[rk] || '#CBD5E1' }} title={rk ? REACH_BY[rk]?.name : 'Not rated'} />
+      {index != null
+        ? <span className="w-6 shrink-0 text-right text-[12px] font-bold tabular-nums text-text-muted" title={rk ? REACH_BY[rk]?.name : 'Not rated'}>{index}</span>
+        : <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: REACH_DOT[rk] || '#CBD5E1' }} title={rk ? REACH_BY[rk]?.name : 'Not rated'} />}
       <button onClick={() => onOpen(d)} className="flex min-w-0 flex-1 flex-col items-start text-left">
         <span className="flex w-full items-center gap-1.5">
           <span className="truncate text-[13px] font-semibold leading-snug text-text-main">{shortName(d)}</span>
@@ -354,7 +356,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         ) : (
           <>
             <PersonTable list={shown} onOpen={open} />
-            <Card className="divide-y divide-border-light px-4 md:hidden">{shown.map(d => <PersonRow key={d.id} d={d} onOpen={open} />)}</Card>
+            <Card className="divide-y divide-border-light px-4 md:hidden">{shown.map((d, i) => <PersonRow key={d.id} d={d} index={i + 1} onOpen={open} />)}</Card>
           </>
         )}
 
