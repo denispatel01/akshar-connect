@@ -61,7 +61,7 @@ function PersonRow({ d, onOpen, compact = false, index }) {
         <span className="flex w-full items-center gap-1.5">
           <span className="truncate text-[13px] font-semibold leading-snug text-text-main">{shortName(d)}</span>
           {isPriority(d) && <PriorityBadge />}
-          {isSwayamSevak(d) && <SwayamSevakBadge />}
+          {isSwayamSevak(d) && <span title="Swayam Sevak" className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-md bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-300"><Handshake className="h-3 w-3" /></span>}
           {soon && <b className="shrink-0 text-[11px] font-semibold text-violet-600">🎂</b>}
         </span>
         {sub && <span className="max-w-full truncate text-[10.5px] leading-tight text-text-muted">{sub}</span>}
