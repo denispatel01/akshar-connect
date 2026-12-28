@@ -6,7 +6,7 @@ import { scopeDevotees, isScopedUser } from '../utils/myDevotees';
 import { birthdayInfo, birthdayLabel } from '../utils/birthdays';
 import { reachKeyOf } from '../context/ReachabilityFilter';
 import { Card, Avatar, ContactButtons, Chips, SearchBox, ageOf, firstName } from '../components/BasicUi';
-import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
+import { REACH_BY, SADBHAV_KEYS, ReachBadge, PriorityBadge, PriorityCard, StatCard, HomeRoles, TotalDevoteesCard, RecentlyAdded, TodaysBirthdays, SamaiyoCountdown, reachCounts, isPriority, passesGroup, passesKey, familyReachMap, isSwayamSevak, SwayamSevakBadge, SwayamSevakCard, ExpandCollapseAll, useCollapsible, isCounted, isAmbrish } from '../components/ReachDashboard';
 import { useUiDensity } from '../utils/uiVariant';
 
 // Tiles that filter the on-page list to a tag/group (within this sevak's own
@@ -261,8 +261,10 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
           Jai Swaminarayan, <span className="text-primary">{firstName(user?.name) || 'Sevak'}</span> 🙏
         </h1>
-        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your <button onClick={() => openDevB('all')} className="font-black text-text-main transition-colors hover:text-primary">{counts.total}</button> devotees · <button onClick={() => openFamB('all')} className="font-black text-text-main transition-colors hover:text-primary">{counts.families}</button> families</p>
+        <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · your <button onClick={() => openDevB('all')} className="font-black text-primary underline decoration-primary/40 decoration-2 underline-offset-2 active:opacity-70">{counts.total}</button> devotees · <button onClick={() => openFamB('all')} className="font-black text-primary underline decoration-primary/40 decoration-2 underline-offset-2 active:opacity-70">{counts.families}</button> families</p>
       </div>
+      {/* Samaiyo countdown — Home page only. */}
+      <SamaiyoCountdown className="mt-4" />
       {mine.length > 0 && (
         /* Part 1 — Total Devotees (Regular + Sadbhav) with families. */
         <TotalDevoteesCard className="mt-4" counts={counts} onDev={openDevB} onFam={openFamB} />

@@ -280,7 +280,8 @@ const STAT_TONE = {
 export function StatCard({ icon: Icon, tone = 'saffron', value, label, delta, onClick }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag onClick={onClick} className={`min-w-0 rounded-2xl border border-border-light bg-surface p-4 text-left shadow-xs ${onClick ? 'transition-all hover:-translate-y-0.5 hover:border-primary/40 active:scale-[0.98]' : ''}`}>
+    <Tag onClick={onClick} className={`relative min-w-0 rounded-2xl border bg-surface p-4 text-left shadow-xs ${onClick ? 'border-primary/30 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm active:scale-[0.97]' : 'border-border-light'}`}>
+      {onClick && <ChevronRight className="absolute right-2.5 top-2.5 h-4 w-4 text-primary/60" />}
       <span className={`mb-3 grid h-10 w-10 place-items-center rounded-xl ${STAT_TONE[tone] || STAT_TONE.saffron}`}><Icon className="h-5 w-5" strokeWidth={2.2} /></span>
       <p className="text-2xl font-black leading-none tracking-tight text-text-main">{value}</p>
       <p className="mt-1.5 text-[12px] font-semibold text-text-muted">{label}</p>
@@ -378,13 +379,59 @@ export function TodaysBirthdays({ list, onOpen, className = '' }) {
   );
 }
 
-// A clickable "N devotees · M families" line (each number opens its own view).
-function DevFamLine({ dev, fam, onDev, onFam, className = '' }) {
+// Live countdown to the next Samaiyo — Home page only. Target is in IST.
+const SAMAIYO = { name: 'Amrut Mahotsav 2027 — Bhavnagar', when: '2027-01-10T00:00:00+05:30', dateLabel: '10 January 2027' };
+export function SamaiyoCountdown({ className = '' }) {
+  const target = new Date(SAMAIYO.when).getTime();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const diff = target - now;
+  if (diff < -86400000) return null; // a day after the event, drop the card
+  const past = diff <= 0;
+  const d = Math.max(0, Math.floor(diff / 86400000));
+  const h = Math.max(0, Math.floor((diff % 86400000) / 3600000));
+  const m = Math.max(0, Math.floor((diff % 3600000) / 60000));
+  const s = Math.max(0, Math.floor((diff % 60000) / 1000));
+  const Unit = ({ v, l }) => (
+    <div className="flex flex-1 flex-col items-center rounded-xl bg-white/15 py-2 backdrop-blur-sm">
+      <b className="font-display text-2xl font-black leading-none tabular-nums sm:text-3xl">{String(v).padStart(2, '0')}</b>
+      <span className="mt-1 text-[9.5px] font-bold uppercase tracking-wider text-white/80">{l}</span>
+    </div>
+  );
   return (
-    <span className={`text-[11.5px] font-semibold text-text-muted ${className}`}>
-      <button onClick={onDev} className="transition-colors hover:text-primary"><b className="font-black text-text-main">{(dev).toLocaleString('en-IN')}</b> devotees</button>
-      {' · '}
-      <button onClick={onFam} className="transition-colors hover:text-primary"><b className="font-black text-text-main">{(fam).toLocaleString('en-IN')}</b> families</button>
+    <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-amber-500 p-5 text-white shadow-lg shadow-primary/25 ${className}`}>
+      <div className="pointer-events-none absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32 rounded-full bg-white/10" />
+      <div className="relative">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white/85">🚩 Samaiyo · {SAMAIYO.dateLabel}</p>
+        <h3 className="mt-1 font-display text-lg font-black leading-tight sm:text-xl">{SAMAIYO.name}</h3>
+        {past ? (
+          <p className="mt-3 text-[15px] font-bold">The day is here — Jai Swaminarayan! 🎉</p>
+        ) : (
+          <div className="mt-4 flex items-stretch gap-2">
+            <Unit v={d} l="Days" />
+            <Unit v={h} l="Hours" />
+            <Unit v={m} l="Min" />
+            <Unit v={s} l="Sec" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// A clickable "N devotees · M families" line — each number is a tappable pill so
+// it clearly reads as interactive (not a static figure).
+function DevFamLine({ dev, fam, onDev, onFam, className = '' }) {
+  const Chip = ({ onClick, n, word }) => (
+    <button onClick={onClick} className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/[0.06] px-2 py-0.5 text-primary transition active:scale-95">
+      <b className="font-black">{(n).toLocaleString('en-IN')}</b><span className="font-semibold">{word}</span>
+    </button>
+  );
+  return (
+    <span className={`inline-flex items-center gap-1.5 text-[11.5px] ${className}`}>
+      <Chip onClick={onDev} n={dev} word="devotees" />
+      <Chip onClick={onFam} n={fam} word="families" />
     </span>
   );
 }
