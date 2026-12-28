@@ -587,7 +587,7 @@ function DevFamLine({ dev, fam, onDev, onFam, className = '' }) {
     </button>
   );
   return (
-    <span className={`inline-flex items-center gap-1.5 text-[11.5px] ${className}`}>
+    <span className={`flex flex-wrap items-center gap-1.5 text-[11.5px] ${className}`}>
       <Chip onClick={onDev} n={dev} word="devotees" />
       <Chip onClick={onFam} n={fam} word="families" />
     </span>
@@ -611,10 +611,10 @@ export function TotalDevoteesCard({ counts, onDev, onFam, className = '' }) {
   const barw = (n) => Math.round((n / base) * 100);
   const Row = ({ label, dev, fam, color, rk, pct, pctClass }) => (
     <div>
-      <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-text-main">
-        <span className="flex items-center gap-1.5">{label}<span className={`rounded-full px-1.5 py-px text-[10px] font-bold ${pctClass}`}>{pct}%</span></span>
-        <DevFamLine dev={dev} fam={fam} onDev={() => onDev?.(rk)} onFam={() => onFam?.(rk)} />
+      <div className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-text-main">
+        {label}<span className={`rounded-full px-1.5 py-px text-[10px] font-bold ${pctClass}`}>{pct}%</span>
       </div>
+      <DevFamLine className="mb-1.5" dev={dev} fam={fam} onDev={() => onDev?.(rk)} onFam={() => onFam?.(rk)} />
       <div className="h-2 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${color}`} style={{ width: `${barw(fam)}%` }} /></div>
     </div>
   );
@@ -624,9 +624,9 @@ export function TotalDevoteesCard({ counts, onDev, onFam, className = '' }) {
         <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-text-main"><BadgeCheck className="h-[18px] w-[18px] text-primary" />Total Devotees</h3>
         <DevFamLine className="text-[12px]" dev={totDev} fam={totFam} onDev={() => onDev?.('all')} onFam={() => onFam?.('all')} />
       </div>
-      <div className="flex items-center gap-5">
-        <div className="relative h-28 w-28 shrink-0">
-          <svg viewBox="0 0 120 120" className="h-28 w-28 -rotate-90">
+      <div className="flex items-center gap-4">
+        <div className="relative h-24 w-24 shrink-0">
+          <svg viewBox="0 0 120 120" className="h-24 w-24 -rotate-90">
             <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-light)" strokeWidth="12" />
             <circle cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={off} />
           </svg>
