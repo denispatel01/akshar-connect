@@ -170,8 +170,17 @@ export default function App() {
     return () => window.removeEventListener('ac-update-ready', on);
   }, []);
   const applyUpdate = () => {
-    try { if (typeof window.__acApplyUpdate === 'function') { window.__acApplyUpdate(); return; } } catch (e) {}
-    try { window.location.reload(); } catch (e) {}
+    // Make "Refresh now" ALWAYS work. We ask the waiting service worker to activate
+    // (so the reload serves the new build) AND guarantee a reload ourselves:
+    //  • reload the moment the new worker takes control (controllerchange), and
+    //  • a timeout fallback reloads anyway if that event is missed or suppressed —
+    //    e.g. the 15s loop-guard in main.jsx after a recent reload, which otherwise
+    //    left the button doing nothing on a second press.
+    let done = false;
+    const go = () => { if (done) return; done = true; try { window.location.reload(); } catch (e) {} };
+    try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', go, { once: true }); } catch (e) {}
+    try { if (typeof window.__acApplyUpdate === 'function') window.__acApplyUpdate(); } catch (e) {}
+    setTimeout(go, 1500);
   };
 
   // Passive flag only — the service worker auto-updates and reloads itself from
