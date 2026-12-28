@@ -291,13 +291,26 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
       ) : (<>
         {/* Quick totals for this sevak's own group — tap any tile to filter the list.
             Row 1: family bifurcation (Total · Regular · Sadbhav). Row 2: seva roles. */}
-        <div className="mb-2 grid grid-cols-3 gap-2">
-          {[
-            ['Families', counts.families, Home, openFamilies, 'primary'],
-            ['Regular', counts.fam?.['reach-active'] || 0, BadgeCheck, () => openFamB('reach-active'), 'green'],
-            ['Sadbhav', counts.fam?.sadbhav || 0, Sun, () => openFamB('sadbhav'), 'amber'],
-          ].map(SummaryTile)}
-        </div>
+        <button onClick={openFamilies}
+          className="mb-2 flex w-full items-center gap-3 rounded-xl border border-border-light bg-surface px-3.5 py-3 text-left shadow-xs transition-colors hover:border-primary/40 active:scale-[.99]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Home className="h-5 w-5" /></span>
+          <span className="min-w-0">
+            <span className="block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Total Families</span>
+            <span className="text-[22px] font-extrabold leading-none tabular-nums text-text-main">{counts.families}</span>
+          </span>
+          <span className="ml-auto flex items-center gap-3.5 pr-0.5 text-right">
+            <span>
+              <span className="flex items-center justify-end gap-1 text-[11px] font-semibold text-green-600 dark:text-green-400"><BadgeCheck className="h-3 w-3" />Regular</span>
+              <span className="text-[16px] font-bold tabular-nums text-text-main">{counts.fam?.['reach-active'] || 0}</span>
+            </span>
+            <span className="h-8 w-px bg-border-light" />
+            <span>
+              <span className="flex items-center justify-end gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400"><Sun className="h-3 w-3" />Sadbhav</span>
+              <span className="text-[16px] font-bold tabular-nums text-text-main">{counts.fam?.sadbhav || 0}</span>
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" />
+        </button>
         <div className="mb-3 grid grid-cols-3 gap-2">
           {[
             ['Ambrish', counts.ambrish, Sparkles, () => openTag('ambrish'), 'sky'],
@@ -380,7 +393,7 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
         {!totalShown ? (
           <Card className="p-10 text-center"><SearchX className="mx-auto h-8 w-8 text-text-muted" /><p className="mt-2 text-sm font-semibold text-text-muted">No one matches.</p></Card>
         ) : view === 'families' ? (
-          <div className={ui.listGap}>
+          <div className={`${ui.listGap} lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0`}>
             {shown.map(f => {
               const isOpen = openFam.has(f.id);
               return (
