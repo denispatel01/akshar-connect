@@ -1067,21 +1067,28 @@ function auditTabs(){
 function deleteExtraTabs(confirm){
   var req = {}; Object.keys(HEADERS).forEach(function(k){ req[k] = true; });
   var ss = ss_();
-  var targets = ss.getSheets().filter(function(sh){ return !req[sh.getName()]; });
+  // Work with NAMES (strings), not Sheet objects — object refs can go stale while
+  // deleting in a loop, which then throws even inside a catch.
+  var names = ss.getSheets()
+    .map(function(sh){ return sh.getName(); })
+    .filter(function(n){ return !req[n]; });
   if(!confirm){
-    Logger.log('DRY RUN — would delete ' + targets.length + ' tab(s):\n' +
-      (targets.map(function(s){ return ' • ' + s.getName(); }).join('\n') || '(none)') +
+    Logger.log('DRY RUN — would delete ' + names.length + ' tab(s):\n' +
+      (names.map(function(n){ return ' • ' + n; }).join('\n') || '(none)') +
       '\n\n→ Run deleteExtraTabs(true) to actually delete (a backup is made first).');
-    return { wouldDelete: targets.map(function(s){ return s.getName(); }) };
+    return { wouldDelete: names };
   }
   var bak = backupSpreadsheet_(400); // safety backup before any deletion
-  var deleted = [];
-  targets.forEach(function(sh){
-    try{ ss.deleteSheet(sh); deleted.push(sh.getName()); }
-    catch(e){ Logger.log('skip ' + sh.getName() + ': ' + e); }
+  var deleted = [], failed = [];
+  names.forEach(function(n){
+    try{
+      var sh = ss.getSheetByName(n); // re-fetch fresh right before deleting
+      if(sh){ ss.deleteSheet(sh); deleted.push(n); }
+    }catch(e){ failed.push(n); Logger.log('skip ' + n + ': ' + e); }
   });
-  Logger.log('✅ Backed up to ' + bak.name + '\nDeleted ' + deleted.length + ' tab(s):\n' + deleted.join('\n'));
-  return { backup: bak.name, deleted: deleted };
+  Logger.log('✅ Backed up to ' + bak.name + '\nDeleted ' + deleted.length + ' tab(s).' +
+    (failed.length ? '\n⚠️ Failed ' + failed.length + ': ' + failed.join(', ') : ''));
+  return { backup: bak.name, deleted: deleted, failed: failed };
 }
 
 // Pick THIS in the Run menu to actually delete the extra tabs (the dropdown can't
