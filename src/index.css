@@ -20,9 +20,9 @@
   --color-text-muted: var(--text-muted);
   --color-border-light: var(--border-light);
 
-  /* Professional theme — Inter, small type, calm weights (Dec 2026). */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Akshar One — Plus Jakarta Sans, the unified design font (Dec 2026). */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Smaller type scale across the whole app (labels 11px, body 12.5–14px). */
   --text-xs: 0.6875rem;   --text-xs--line-height: 1rem;
@@ -35,9 +35,9 @@
   --text-4xl: 1.875rem;   --text-4xl--line-height: 2.2rem;
   --text-5xl: 2.25rem;    --text-5xl--line-height: 1;
 
-  /* Calmer weights — no heavy 800/900 type anywhere. */
-  --font-weight-black: 700;
-  --font-weight-extrabold: 650;
+  /* Akshar One — punchier display weights for hero numbers & titles. */
+  --font-weight-black: 800;
+  --font-weight-extrabold: 700;
   --font-weight-bold: 600;
 }
 
@@ -48,11 +48,11 @@
     --primary-hover: #D2610F;
     --accent: #E8711A;
     --surface: #FFFFFF;
-    --surface-hover: #FFF6EE;
-    --bg-base: #F7F8FA;          /* light neutral grey page */
-    --text-main: #1F2328;
-    --text-muted: #7B818B;
-    --border-light: #ECEEF1;     /* hairline */
+    --surface-hover: #FBF7F1;
+    --bg-base: #F6F3EE;          /* warm cream page (Akshar One) */
+    --text-main: #1C1A17;
+    --text-muted: #8A8178;
+    --border-light: #ECE6DE;     /* warm hairline */
   }
 
   /* Dark theme — Groww-style near-black, cards one shade lighter, soft white text.
@@ -216,8 +216,13 @@
 /* Lucide icons honour the theme's stroke weight (presentation attr < CSS). */
 svg.lucide { stroke-width: var(--icon-stroke, 2); }
 
-/* 1 · SAFFRON (default) — warm, friendly, rounded. Inter. */
-:root[data-theme="saffron"] { --font-sans: 'Inter', system-ui, sans-serif; --font-display: 'Inter', system-ui, sans-serif; --icon-stroke: 2; }
+/* 1 · SAFFRON (Akshar One) — warm cream, rounded 16px cards, soft shadows, Plus Jakarta Sans. */
+:root[data-theme="saffron"] {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif; --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --icon-stroke: 2;
+  --radius-md: .5rem; --radius-lg: .75rem; --radius-xl: 1rem; --radius-2xl: 1.25rem; --radius-3xl: 1.75rem;
+  --shadow-xs: 0 1px 2px 0 rgb(80 50 20 / .05); --shadow-sm: 0 4px 14px -4px rgb(80 50 20 / .10); --shadow-md: 0 12px 30px -10px rgb(80 50 20 / .16);
+}
 
 /* 2 · INDIGO — modern SaaS. Plus Jakarta Sans, rounder cards, medium shadow. */
 :root[data-theme="indigo"] {

@@ -12,9 +12,9 @@ import { useNewFeed } from '../utils/useNewFeed';
  * hamburger, so the main content can reserve the matching left space.
  */
 export default function Sidebar({ activePage, setActivePage, user, onLogout, collapsed, uiMode = 'advanced', onSetUiMode }) {
-  // Akshar One: single unified look — one active-item style, no per-variant switch.
-  const sideActiveCls = 'bg-primary text-white shadow-md shadow-primary/30';
-  const sideActiveIcon = 'text-white';
+  // Akshar One: soft saffron pill for the active item (matches the mockup).
+  const sideActiveCls = 'bg-primary/10 text-primary';
+  const sideActiveIcon = 'text-primary';
   const groups = getNavGroups(user, uiMode);
   const [hasNewFeed, clearNewFeed] = useNewFeed();
 
