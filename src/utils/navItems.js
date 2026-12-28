@@ -176,14 +176,11 @@ export function getPrimaryMobile(user, mode = 'advanced') {
       { id: 'devotees', label: 'My Profile', icon: User },
     ];
   }
-  // Staff bar. During Ghari Seva, Ghari is the busiest screen — surface it as a
-  // primary tab (one tap from app-open) for anyone with Ghari access, instead of
-  // burying it in the Menu.
-  const canGhari = isAdminRole(user) || isSevakRole(user) || hasModule(user, 'ghari');
+  // Staff bar. Calendar is a primary tab; Ghari Seva lives in the Menu (More).
   return [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'devotees', label: 'Devotees', icon: Users },
-    ...(canGhari ? [{ id: 'ghari', label: 'Ghari', icon: Cookie }] : []),
+    { id: 'calendar', label: 'Calendar', icon: CalendarDays },
     { id: 'swadhyay', label: 'Swadhyay', icon: BookOpen },
   ];
 }

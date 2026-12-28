@@ -287,27 +287,30 @@ export function StatCard({ icon: Icon, tone = 'saffron', value, label, delta, on
   );
 }
 
-function ReachBar({ label, n, pct, color, onClick }) {
+function ReachBar({ label, devotees, families, pct, color, onClick }) {
   return (
     <button onClick={onClick} className="block w-full text-left">
-      <div className="mb-1 flex items-center justify-between text-[12.5px] font-semibold text-text-main"><span>{label}</span><b className="font-black">{n}</b></div>
+      <div className="mb-1 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-text-main">
+        <span>{label}</span>
+        <span className="text-[11.5px] font-semibold text-text-muted"><b className="font-black text-text-main">{devotees}</b> devotees · <b className="font-black text-text-main">{families}</b> families</span>
+      </div>
       <div className="h-2 overflow-hidden rounded-full bg-bg-base"><div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} /></div>
     </button>
   );
 }
 
-// Donut reach ring + Regular / Sadbhav / Darshan-only bars (families basis).
+// Donut reach ring + Regular / Sadbhav bars (Darshan-only is never shown here —
+// it is only visible when the user explicitly filters to it in the directory).
 export function ReachRing({ counts, onPick, className = '' }) {
-  const reg = counts.fam?.['reach-active'] || 0;
-  const sad = counts.fam?.sadbhav || 0;
-  const dar = counts.fam?.['reach-unknown'] || 0;
-  const none = counts.fam?.none || 0;
-  const totFam = reg + sad + dar + none;
-  const reachedPct = totFam ? Math.round(((reg + sad) / totFam) * 100) : 0;
+  const regFam = counts.fam?.['reach-active'] || 0;
+  const sadFam = counts.fam?.sadbhav || 0;
+  const regDev = counts['reach-active'] || 0;
+  const sadDev = counts.sadbhav || 0;
+  const totFam = regFam + sadFam || 1;
+  const sadbhavPct = Math.round((sadFam / totFam) * 100);
   const C = 2 * Math.PI * 50;
-  const off = C - (reachedPct / 100) * C;
-  const shown = reg + sad + dar || 1;
-  const bar = (n) => Math.round((n / shown) * 100);
+  const off = C - (sadbhavPct / 100) * C;
+  const bar = (n) => Math.round((n / totFam) * 100);
   return (
     <div className={`rounded-2xl border border-border-light bg-surface p-4 shadow-xs sm:p-5 ${className}`}>
       <div className="mb-4 flex items-center justify-between">
@@ -320,14 +323,13 @@ export function ReachRing({ counts, onPick, className = '' }) {
             <circle cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={off} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <b className="text-2xl font-black leading-none text-text-main">{reachedPct}%</b>
+            <b className="text-2xl font-black leading-none text-text-main">{sadbhavPct}%</b>
             <span className="mt-0.5 text-[10px] font-bold text-text-muted">Sadbhav</span>
           </div>
         </div>
         <div className="flex-1 space-y-3">
-          <ReachBar label="Regular" n={reg} pct={bar(reg)} color="bg-emerald-500" onClick={() => onPick?.('reach-active')} />
-          <ReachBar label="Sadbhav" n={sad} pct={bar(sad)} color="bg-amber-500" onClick={() => onPick?.('sadbhav')} />
-          <ReachBar label="Darshan only" n={dar} pct={bar(dar)} color="bg-rose-400" onClick={() => onPick?.('reach-unknown')} />
+          <ReachBar label="Regular" devotees={regDev} families={regFam} pct={bar(regFam)} color="bg-emerald-500" onClick={() => onPick?.('reach-active')} />
+          <ReachBar label="Sadbhav" devotees={sadDev} families={sadFam} pct={bar(sadFam)} color="bg-amber-500" onClick={() => onPick?.('sadbhav')} />
         </div>
       </div>
     </div>

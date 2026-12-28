@@ -359,13 +359,10 @@ export default function DashboardPage({ setActivePage, user }) {
   };
   // Totals count Regular + Sadbhav only; open the directory with that reach set.
   const openCounted = (preset) => { setReachSel(TOTAL_KEYS); openDevotees(preset); };
-  // Reached % (families basis) for the KPI tile — share of families that are
-  // Regular or Sadbhav out of every rated/unrated family.
-  const reachedPct = (() => {
-    const reg = reach.fam?.['reach-active'] || 0, sad = reach.fam?.sadbhav || 0;
-    const dar = reach.fam?.['reach-unknown'] || 0, none = reach.fam?.none || 0;
-    const t = reg + sad + dar + none; return t ? Math.round(((reg + sad) / t) * 100) : 0;
-  })();
+  // Karyakarta / Swayam Sevak totals for the Home KPIs (Darshan-only is never
+  // part of any Home total — it only appears when explicitly filtered to).
+  const karyakartaCount = devotees.filter(d => (d.tags || []).includes('karyakarta')).length;
+  const swayamCount = devotees.filter(isSwayamSevak).length;
   const homeDateLine = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   // A non-"classic" UI variant renders a structurally different Home layout
@@ -396,16 +393,17 @@ export default function DashboardPage({ setActivePage, user }) {
             <h1 className="font-display text-xl font-black tracking-tight text-text-main sm:text-2xl">
               Jai Swaminarayan, <span className="text-primary">{String(user?.name || '').split(' ')[0] || 'Sevak'}</span> 🙏
             </h1>
-            <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · {reach.all} {isScopedUser(user) ? 'your' : ''} devotees · {reach.families} families</p>
+            <p className="mt-1 text-[13px] font-semibold text-text-muted">{homeDateLine} · {reach.total} {isScopedUser(user) ? 'your' : ''} devotees · {reach.families} families</p>
           </div>
-          {/* KPI cards — real reach data (icon chip + big number). */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard icon={Users} tone="saffron" value={(reach.all || 0).toLocaleString('en-IN')} label="Total devotees" onClick={() => openCounted('total')} />
-            <StatCard icon={UserCheck} tone="green" value={`${reachedPct}%`} label="Sadbhav families" onClick={() => openReach('sadbhav')} />
-            <StatCard icon={Star} tone="red" value={reach.priority || 0} label="Priority follow-up" onClick={() => setActivePage('followups')} />
+          {/* KPI cards — Regular + Sadbhav totals only (Darshan-only excluded). */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <StatCard icon={Users} tone="saffron" value={(reach.total || 0).toLocaleString('en-IN')} label="Total devotees" onClick={() => openCounted('total')} />
             <StatCard icon={Home} tone="amber" value={reach.families || 0} label="Families" onClick={() => openCounted('families')} />
+            <StatCard icon={UserCheck} tone="green" value={karyakartaCount} label="Karyakarta" onClick={() => openByTag('karyakarta')} />
+            <StatCard icon={Sparkles} tone="violet" value={reach.ambrish || 0} label="Ambrish" onClick={() => openCounted('ambrish')} />
+            <StatCard icon={Award} tone="red" value={swayamCount} label="Swayam Sevak" onClick={() => openByTag('swayam-sevak')} />
           </div>
-          {/* Reach & Sadbhav — donut ring + Regular / Sadbhav / Darshan-only bars. */}
+          {/* Reach & Sadbhav — donut ring + Regular / Sadbhav (Darshan-only excluded). */}
           <ReachRing counts={reach} onPick={openReach} />
           {/* Smart accordion: the cards below start collapsed; expand/collapse them all at once. */}
           {(devotees.filter(isPriority).length > 0 || devotees.filter(isSwayamSevak).length > 0) && <ExpandCollapseAll />}
