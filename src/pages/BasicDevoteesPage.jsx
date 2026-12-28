@@ -152,6 +152,15 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
   // Reach counts — the heart of the dashboard.
   // total / families / ambrish count Regular + Sadbhav only (not darshan-only).
   const counts = useMemo(() => reachCounts(mine), [mine]);
+  // Reach-chip counts follow the active tab: FAMILY counts on Families, devotee
+  // counts on People — so "All" shows families, not devotees, in the Families tab.
+  const rcount = (k) => {
+    if (view === 'families') {
+      const f = counts.fam || {};
+      return k === 'all' ? counts.families : k === 'sadbhav' ? (f.sadbhav || 0) : (f[k] || 0);
+    }
+    return k === 'all' ? counts.total : k === 'sadbhav' ? counts.sadbhav : (counts[k] || 0);
+  };
   const reachedPct = useMemo(() => {
     const reg = counts.fam?.['reach-active'] || 0, sad = counts.fam?.sadbhav || 0;
     const dar = counts.fam?.['reach-unknown'] || 0, none = counts.fam?.none || 0;
@@ -281,9 +290,9 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
           <div className="flex gap-2">
             <div className="min-w-0 flex-1"><SearchBox value={q} onChange={setQ} placeholder="Search name, mobile or area" /></div>
           </div>
-          {/* Groww-style underline tabs: People | Families */}
+          {/* Groww-style underline tabs: Devotees | Families */}
           <div className="flex gap-5 border-b border-border-light">
-            {[['people', 'People', User], ['families', 'Families', Home]].map(([id, label, Ic]) => (
+            {[['people', 'Devotees', User], ['families', 'Families', Home]].map(([id, label, Ic]) => (
               <button key={id} onClick={() => { setTagFilter(null); setView(id); }} aria-pressed={view === id}
                 className={`-mb-px inline-flex items-center gap-1.5 border-b-2 py-2 text-[12.5px] ${view === id ? 'border-primary font-semibold text-text-main' : 'border-transparent text-text-muted hover:text-text-main'}`}>
                 <Ic className="h-3.5 w-3.5" />{label}
@@ -291,17 +300,17 @@ export default function BasicDevoteesPage({ user, openDevoteeId, onClearOpenDevo
             ))}
           </div>
           <Chips value={reach === 'sadbhav' || SADBHAV_KEYS.includes(reach) ? 'sadbhav' : reach} onChange={(k) => { setTagFilter(null); setReach(k); }} items={[
-            ['all', 'All', counts.total, LayoutList],
-            ['reach-active', 'Regular', counts['reach-active'], BadgeCheck],
-            ['sadbhav', 'Sadbhav', counts.sadbhav, Sun],
-            ...(reach === 'reach-unknown' ? [['reach-unknown', 'Darshan only', counts['reach-unknown'], Eye]] : []),
-            ...(reach === 'none' ? [['none', 'Not rated', counts.none, CircleHelp]] : []),
+            ['all', 'All', rcount('all'), LayoutList],
+            ['reach-active', 'Regular', rcount('reach-active'), BadgeCheck],
+            ['sadbhav', 'Sadbhav', rcount('sadbhav'), Sun],
+            ...(reach === 'reach-unknown' ? [['reach-unknown', 'Darshan only', rcount('reach-unknown'), Eye]] : []),
+            ...(reach === 'none' ? [['none', 'Not rated', rcount('none'), CircleHelp]] : []),
           ]} />
           {/* Sadbhav picked → split into 75% / 50% */}
           {(reach === 'sadbhav' || SADBHAV_KEYS.includes(reach)) && (
             <div className="flex items-center gap-1.5 pl-1">
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted"><Sun className="h-3 w-3" />Sadbhav:</span>
-              {[['sadbhav', 'Both', counts.sadbhav, Sun], ['reach-moderate', '75% · more', counts['reach-moderate'], Sun], ['reach-50', '50% · less', counts['reach-50'], CloudSun]].map(([id, label, n, Ic]) => (
+              {[['sadbhav', 'Both', rcount('sadbhav'), Sun], ['reach-moderate', '75% · more', rcount('reach-moderate'), Sun], ['reach-50', '50% · less', rcount('reach-50'), CloudSun]].map(([id, label, n, Ic]) => (
                 <button key={id} onClick={() => { setTagFilter(null); setReach(id); }} aria-pressed={reach === id}
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium ${reach === id ? 'border-primary bg-orange-50 text-primary dark:bg-orange-500/15' : 'border-border-light bg-surface text-text-muted'}`}>
                   <Ic className="h-3 w-3" />{label} <span className="opacity-70">{n}</span>
