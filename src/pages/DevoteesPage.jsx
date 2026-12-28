@@ -1745,13 +1745,16 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               return (
                 <div className="mx-auto w-full max-w-4xl px-3 pt-3 pb-6 sm:px-6 sm:pt-4" data-enter-nav onKeyDown={focusNextOnEnter}>
                   {/* ── Profile card ── */}
-                  <div className="rounded-xl border border-[#F8DCC1] bg-gradient-to-b from-[#FFF1E4] to-surface p-3 pr-11 dark:border-orange-950 dark:from-orange-950/40 sm:p-4">
-                    <div className="flex items-center gap-3">
-                      <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=E8711A&color=ffffff&bold=true&size=200&name=' + encodeURIComponent(sd.name || '?')}
-                        alt={sd.name} className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white sm:h-14 sm:w-14" />
+                  <div className="relative overflow-hidden rounded-2xl p-3 pr-11 shadow-sm sm:p-4 sm:pr-12">
+                    {/* Option 10 — soft gradient blobs behind a frosted glass card, big photo */}
+                    <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 12% 8%, #F8C58C, transparent 42%), radial-gradient(circle at 92% 14%, #F19A52, transparent 44%), radial-gradient(circle at 50% 100%, #F6B37A, transparent 46%)', opacity: 0.95 }} />
+                    <div className="relative rounded-2xl border border-white/60 bg-white/55 p-4 shadow-[0_14px_34px_-18px_rgba(120,70,20,.5)] backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
+                    <div className="flex items-center gap-4">
+                      <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=E8711A&color=ffffff&bold=true&size=256&name=' + encodeURIComponent(sd.name || '?')}
+                        alt={sd.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-lg ring-4 ring-white/80 dark:ring-white/15 sm:h-24 sm:w-24" />
                       <div className="min-w-0">
-                        <h2 className="text-[15px] font-semibold leading-snug text-text-main break-words sm:text-base">{sd.name}</h2>
-                        {facts.length > 0 && <p className="mt-0.5 text-[11px] text-text-muted">{facts.join(' · ')}</p>}
+                        <h2 className="text-[17px] font-bold leading-snug text-text-main break-words sm:text-lg">{sd.name}</h2>
+                        {facts.length > 0 && <p className="mt-0.5 text-[11.5px] text-text-muted">{facts.join(' · ')}</p>}
                         <div className="mt-1.5 flex flex-wrap gap-1">
                           {reach && <span className={`${pill} ${reach.chip}`}>{reach.name}</span>}
                           {prio && <span className={`${pill} inline-flex items-center gap-0.5 bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300`}><Star className="h-2.5 w-2.5" />Priority</span>}
@@ -1795,6 +1798,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
                           <p className={`truncate text-[12px] font-semibold ${TONE[t].title}`}>{v}</p>
                         </div>
                       ))}
+                    </div>
                     </div>
                   </div>
 
