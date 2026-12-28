@@ -983,9 +983,17 @@ function installBirthdayReminder(){
 }
 
 // ── Daily backup / archive of the whole spreadsheet to Drive ───────────────────
-// Copies the entire Google Sheet (all tabs) into akshar-connect/backups with a
-// timestamped name, then prunes to the most recent `keep` copies. Restorable by
-// simply opening a copy. Uses the already-granted Drive scope.
+// Exports the entire Google Sheet (all tabs) as an .xlsx FILE into
+// akshar-connect/backups with a timestamped name, then prunes to the most recent
+// `keep` copies. Restorable by opening the .xlsx (File ▸ Import, or open in Sheets).
+//
+// Why .xlsx and not makeCopy(): this Apps Script project is BOUND to the live
+// spreadsheet (ss_() = SpreadsheetApp.getActive()). Copying the Sheet with
+// makeCopy() also clones the bound script, so every backup used to spawn a
+// duplicate "Akshar Connect - App Script" project in script.google.com/home. An
+// .xlsx export is a plain file with NO bound script, so no duplicate projects are
+// created — and the files are much smaller. Uses the already-granted Drive scope
+// plus UrlFetch (add https://www.googleapis.com/auth/drive if first run prompts).
 function backupFolder_(){
   var root = subFolder_(DriveApp.getRootFolder(), 'akshar-connect');
   return subFolder_(root, 'backups');
@@ -995,9 +1003,23 @@ function backupSpreadsheet_(keep){
   var folder = backupFolder_();
   var tz = Session.getScriptTimeZone() || 'Asia/Kolkata';
   var stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd_HHmm');
-  var name = 'AksharConnect_backup_' + stamp;
-  var copy = DriveApp.getFileById(ss_().getId()).makeCopy(name, folder);
-  // Gather existing backups, newest first, and trash any beyond `keep`.
+  var name = 'AksharConnect_backup_' + stamp + '.xlsx';
+  // Export the live spreadsheet as .xlsx via the Drive export endpoint. No
+  // makeCopy() → no cloned bound script → no duplicate Apps Script projects.
+  var url = 'https://www.googleapis.com/drive/v3/files/' + ss_().getId() +
+            '/export?mimeType=' +
+            encodeURIComponent('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  var resp = UrlFetchApp.fetch(url, {
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  if(resp.getResponseCode() !== 200){
+    throw new Error('export failed (' + resp.getResponseCode() + '): ' + resp.getContentText().slice(0, 300));
+  }
+  var copy = folder.createFile(resp.getBlob().setName(name));
+  // Gather existing backups, newest first, and trash any beyond `keep`. The regex
+  // matches both the new .xlsx files and any leftover native-Sheet copies, so old
+  // copies (and their cloned scripts) get pruned automatically over time.
   var files = [], it = folder.getFiles();
   while(it.hasNext()){ var f = it.next(); if(/^AksharConnect_backup_/.test(f.getName())) files.push(f); }
   files.sort(function(a,b){ return b.getDateCreated() - a.getDateCreated(); });
@@ -1005,16 +1027,60 @@ function backupSpreadsheet_(keep){
   for(var i = keep; i < files.length; i++){ try{ files[i].setTrashed(true); pruned++; }catch(e){} }
   return { name: name, id: copy.getId(), kept: Math.min(files.length, keep), pruned: pruned };
 }
-// Keep 90 backups: at 3 per day that is ~30 days of history retained.
-function dailyBackup_(){ try{ backupSpreadsheet_(90); }catch(e){ Logger.log('backup failed: ' + e); } }
-// RUN ONCE in the editor to schedule backups 3× a day — 12 AM, 12 PM and 6 PM
-// (approve the trigger). Re-running first removes any old backup trigger(s) so it
-// never stacks duplicates. NOTE: Apps Script fires a time trigger within a ~15-min
-// window of the requested hour, so e.g. the noon backup may land 11:45 AM–12:15 PM.
+// Safety ceiling only (~13 months of daily backups). Real retention is handled by
+// the month-end cleanup below (cleanupPreviousMonthBackups_), so this just stops a
+// runaway if that trigger ever fails to run.
+function dailyBackup_(){ try{ backupSpreadsheet_(400); }catch(e){ Logger.log('backup failed: ' + e); } }
+// RUN ONCE in the editor to schedule a backup once a day at ~12 AM (approve the
+// trigger). Re-running first removes any old backup trigger(s) — including the
+// previous 3×/day ones — so it never stacks duplicates. NOTE: Apps Script fires a
+// time trigger within a ~15-min window of the requested hour, so the midnight
+// backup may land 11:45 PM–12:15 AM.
 function installDailyBackup(){
   ScriptApp.getProjectTriggers().forEach(function(t){ if(t.getHandlerFunction()==='dailyBackup_') ScriptApp.deleteTrigger(t); });
-  [0, 12, 18].forEach(function(h){ ScriptApp.newTrigger('dailyBackup_').timeBased().atHour(h).everyDays(1).create(); });
-  Logger.log('Backups scheduled 3×/day at 12 AM, 12 PM & 6 PM (' + (Session.getScriptTimeZone()||'Asia/Kolkata') + ').');
+  ScriptApp.newTrigger('dailyBackup_').timeBased().atHour(0).everyDays(1).create();
+  Logger.log('Backup scheduled once a day at ~12 AM (' + (Session.getScriptTimeZone()||'Asia/Kolkata') + ').');
+}
+
+// ── Month-end auto-cleanup ─────────────────────────────────────────────────────
+// Deletes the PREVIOUS calendar month's backups. Runs on the 1st of each month
+// (i.e. right after the month ends), reading the date straight from each file name
+// (AksharConnect_backup_YYYY-MM-DD_HHMM[.xlsx]). Matches both the new .xlsx files
+// and any leftover native-Sheet copies. Files go to Drive Trash (recoverable for
+// ~30 days), not hard-deleted.
+function cleanupPreviousMonthBackups_(){
+  var folder = backupFolder_();
+  var tz  = Session.getScriptTimeZone() || 'Asia/Kolkata';
+  var now = new Date();
+  // First day of the previous month → its "yyyy-MM" tag, e.g. "2026-11".
+  var prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  var tag  = Utilities.formatDate(prev, tz, 'yyyy-MM');
+  var it = folder.getFiles(), deleted = 0;
+  while(it.hasNext()){
+    var f = it.next();
+    var m = f.getName().match(/^AksharConnect_backup_(\d{4}-\d{2})-\d{2}/);
+    if(m && m[1] === tag){ try{ f.setTrashed(true); deleted++; }catch(e){} }
+  }
+  Logger.log('Month-end cleanup: trashed ' + deleted + ' backup(s) from ' + tag + '.');
+  // Email a one-line confirmation (respects the global mail ON/OFF switch).
+  try {
+    if (mailEnabled_()) {
+      sendMail_('🗑️ Backup cleanup — ' + deleted + ' file(s) from ' + tag,
+                'Month-end backup cleanup ran.\n\n' +
+                'Month cleared: ' + tag + '\n' +
+                'Backups trashed: ' + deleted + '\n\n' +
+                '(Files are in Drive Trash, recoverable for ~30 days.)\n' +
+                '— Akshar Connect backup system');
+    }
+  } catch (e) { Logger.log('cleanup email failed: ' + e); }
+  return { month: tag, deleted: deleted };
+}
+// RUN ONCE in the editor to schedule the cleanup for the 1st of every month at
+// ~2 AM. Re-running first removes any old cleanup trigger so it never stacks.
+function installMonthlyCleanup(){
+  ScriptApp.getProjectTriggers().forEach(function(t){ if(t.getHandlerFunction()==='cleanupPreviousMonthBackups_') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('cleanupPreviousMonthBackups_').timeBased().onMonthDay(1).atHour(2).create();
+  Logger.log('Month-end cleanup scheduled for the 1st of each month at ~2 AM (' + (Session.getScriptTimeZone()||'Asia/Kolkata') + ').');
 }
 
 function doGetAnnouncements_(){
