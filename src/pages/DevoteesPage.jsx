@@ -454,6 +454,10 @@ function FilterGroup({ label, icon: Icon, children, className = '' }) {
 // Vertical hairline between filter groups (desktop only).
 function GroupSep() { return <span aria-hidden className="hidden xl:block h-5 w-px bg-border-light shrink-0" />; }
 
+// Compact-dense row bits (match the Basic list): reach-tier dot + karyakarta initials.
+const REACH_DOT = { 'reach-active': '#16A34A', 'reach-moderate': '#F59E0B', 'reach-50': '#EF4444', 'reach-unknown': '#94A3B8' };
+const kkInitials = (name) => String(name || '').trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+
 export default function DevoteesPage({ user, devoteesPreset, filterPreset, onClearDevoteesPreset, openDevoteeId, onClearOpenDevotee, refreshing, familyView = false, profileOnly = false, onProfileClosed }) {
   const [allDevotees, setDevotees] = useState(() => dataService.getDevotees());
   // A Sevak sees only the families they look after (see utils/myDevotees). Admins
@@ -1521,22 +1525,19 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               }
             }}
               className={`relative cursor-pointer ${ui.cardRadius} border ${ui.cardPad} transition-colors ${selectedIds.has(devotee.id) ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border-light bg-surface hover:border-primary/40'}`}>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 {selectMode ? (
                   <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${selectedIds.has(devotee.id) ? 'border-primary bg-primary text-white' : 'border-border-light bg-surface'}`}>
                     {selectedIds.has(devotee.id) && <CheckSquare className="h-3.5 w-3.5" />}
                   </div>
-                ) : <span className="w-5 shrink-0 text-center text-[10px] tabular-nums text-text-muted">{i + 1}</span>}
-                <img src={devotee.photo || devotee.avatar || 'https://ui-avatars.com/api/?background=FDF3E8&color=B75B12&bold=true&name='+encodeURIComponent(devotee.name||'?')}
-                  alt={devotee.name} className={`${ui.avatar} shrink-0 rounded-full object-cover`} />
+                ) : <span className="w-4 shrink-0 text-center text-[10px] tabular-nums text-text-muted">{i + 1}</span>}
+                {/* Compact-dense: reach-tier dot instead of the photo avatar. */}
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: REACH_DOT[reachKeyOf(devotee)] || '#CBD5E1' }} title={rk ? rk.name : 'Not rated'} />
                 <div className="min-w-0 flex-1">
-                  <p className="break-words text-[13px] font-medium leading-snug text-text-main" title={devotee.name}>{shortName(devotee)}</p>
-                  <p className="mt-px flex flex-wrap items-center gap-x-1.5 text-[11px] text-text-muted">
-                    {rk && <span className={rk.text}>{rk.name}</span>}
-                    {devotee.area && <span>{rk ? '· ' : ''}{devotee.area}</span>}
-                    {mobileOf(devotee) && <span>· {mobileOf(devotee)}</span>}
-                  </p>
+                  <p className="truncate text-[13px] font-semibold leading-snug text-text-main" title={devotee.name}>{shortName(devotee)}</p>
+                  <p className="truncate text-[10.5px] leading-tight text-text-muted">{[rk && rk.name, devotee.area, mobileOf(devotee)].filter(Boolean).join(' · ') || '—'}</p>
                 </div>
+                {kkInitials(devotee.followupKaryakarta) && <span title={`Karyakarta: ${devotee.followupKaryakarta}`} className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-primary">{kkInitials(devotee.followupKaryakarta)}</span>}
                 <div className="flex shrink-0 items-center gap-1">
                   {tel && <a href={tel} onClick={stop} title="Call" aria-label={`Call ${devotee.name}`}
                     className="grid h-7 w-7 place-items-center rounded-lg border border-border-light bg-surface text-text-muted hover:text-sky-600"><Phone className="h-3.5 w-3.5" /></a>}
@@ -1550,7 +1551,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               </div>
 
               {expanded && (
-                <div className="mt-2 space-y-1.5 border-t border-border-light pt-2 pl-[3.25rem]" onClick={stop}>
+                <div className="mt-2 space-y-1.5 border-t border-border-light pt-2 pl-6" onClick={stop}>
                   {devotee.address && <Row icon={Home} color="bg-[#FDF3E8] text-[#B75B12]" text={devotee.address} />}
                   {devotee.dob && <Row icon={Cake} color="bg-[#FDEEF3] text-[#B8325A]" text={dobShort(devotee.dob)} title={`DOB: ${dobShort(devotee.dob)}`} />}
                   {devotee.followupKaryakarta && <Row icon={User} color="bg-[#EEF4FD] text-[#2A63B0]" text={`Karyakarta: ${firstLastName(devotee.followupKaryakarta)}`} />}
