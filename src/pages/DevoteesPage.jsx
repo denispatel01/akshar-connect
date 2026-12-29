@@ -1745,14 +1745,14 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
               return (
                 <div className="mx-auto w-full max-w-4xl px-3 pt-3 pb-6 sm:px-6 sm:pt-4" data-enter-nav onKeyDown={focusNextOnEnter}>
                   {/* ── Profile card ── */}
-                  <div className="relative overflow-hidden rounded-2xl p-3 pr-11 shadow-sm sm:p-4 sm:pr-12">
+                  <div className="relative overflow-hidden rounded-2xl p-3 shadow-sm sm:p-4">
                     {/* Option 10 — soft gradient blobs behind a frosted glass card, big photo */}
                     <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 12% 8%, #F8C58C, transparent 42%), radial-gradient(circle at 92% 14%, #F19A52, transparent 44%), radial-gradient(circle at 50% 100%, #F6B37A, transparent 46%)', opacity: 0.95 }} />
                     <div className="relative rounded-2xl border border-white/60 bg-white/55 p-4 shadow-[0_14px_34px_-18px_rgba(120,70,20,.5)] backdrop-blur-md dark:border-white/10 dark:bg-slate-900/55">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 pr-9 sm:pr-10">
                       <img src={sd.photo || sd.avatar || 'https://ui-avatars.com/api/?background=E8711A&color=ffffff&bold=true&size=256&name=' + encodeURIComponent(sd.name || '?')}
                         alt={sd.name} className="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-lg ring-4 ring-white/80 dark:ring-white/15 sm:h-24 sm:w-24" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <h2 className="text-[17px] font-bold leading-snug text-text-main break-words sm:text-lg">{sd.name}</h2>
                         {facts.length > 0 && <p className="mt-0.5 text-[11.5px] text-text-muted">{facts.join(' · ')}</p>}
                         <div className="mt-1.5 flex flex-wrap gap-1">
