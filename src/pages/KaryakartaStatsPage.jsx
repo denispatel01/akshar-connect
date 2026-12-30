@@ -3,17 +3,28 @@ import PageTitle from '../components/PageTitle';
 import { BarChart3, Users, Home, Download, Search, ArrowUpDown, Loader2, UserCheck } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { computeKaryakartaStats, downloadKaryakartaStatsImage } from '../utils/karyakartaStatsImage';
+import KaryakartaProfileCard from '../components/KaryakartaProfileCard';
+import { shortName } from '../utils/names';
 import { alertError, alertSuccess } from '../utils/sweetAlert';
+
+const kkKeyOf = (name) => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+// Reach-key sets for the Devotees filter when a count is tapped.
+export const R_REG = ['reach-active'];
+export const R_SAD = ['reach-moderate', 'reach-50'];
+export const R_DAR = ['reach-unknown'];
+export const R_EXD = ['reach-active', 'reach-moderate', 'reach-50'];
+export const R_ALL = ['reach-active', 'reach-moderate', 'reach-50', 'reach-unknown'];
 
 // Per-karyakarta devotee & family counts for staff (Advanced view), split into
 // Yuvako and Balako sections. Male Regular + Sadbhav only (Darshan-only &
 // Female excluded). A one-tap button turns it into a 4K poster for WhatsApp.
-export default function KaryakartaStatsPage({ user }) {
+export default function KaryakartaStatsPage({ user, setActivePage }) {
   const isStaff = user?.role === 'Admin' || user?.role === 'Sevak';
   const [devotees, setDevotees] = useState(() => dataService.getDevotees());
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('total'); // total | regular | sadbhav | families | name
   const [busy, setBusy] = useState(false);
+  const [openKk, setOpenKk] = useState(null); // karyakarta key for the profile card
 
   useEffect(() => { dataService.init?.(); }, []);
   useEffect(() => {
@@ -24,6 +35,34 @@ export default function KaryakartaStatsPage({ user }) {
 
   const stats = useMemo(() => computeKaryakartaStats(devotees), [devotees]);
   const { totals } = stats;
+
+  // Map karyakarta short-name key → the exact stored followupKaryakarta strings,
+  // so tapping a count filters Devotees by the real names behind it.
+  const fullNames = useMemo(() => {
+    const m = new Map();
+    (devotees || []).forEach((d) => {
+      const raw = String(d.followupKaryakarta || '').trim();
+      if (!raw) return;
+      const k = kkKeyOf(shortName(raw));
+      if (!m.has(k)) m.set(k, new Set());
+      m.get(k).add(raw);
+    });
+    return m;
+  }, [devotees]);
+
+  const openDevotees = ({ keys, reach, tags, area } = {}) => {
+    if (!setActivePage) return;
+    const names = [];
+    (keys || []).forEach((k) => (fullNames.get(k) || new Set()).forEach((n) => names.push(n)));
+    setActivePage('devotees', {
+      filterPreset: {
+        karyakartas: names.length ? names : null,
+        gender: ['Male'], reach: reach || R_ALL, tags: tags || [], area: area || '',
+        showBal: true, showYuva: true,
+      },
+    });
+  };
+  const allKeys = () => stats.sections.flatMap((s) => s.rows.filter((r) => !r.unassigned).map((r) => kkKeyOf(r.name)));
 
   const cmp = {
     total: (a, b) => b.total - a.total,
@@ -79,6 +118,12 @@ export default function KaryakartaStatsPage({ user }) {
     </button>
   );
 
+  // A numeric cell that filters Devotees when tapped (plain text when onClick is null).
+  const Num = ({ v, cls, onClick }) => (
+    <button type="button" disabled={!onClick} onClick={onClick || undefined}
+      className={`w-full text-right font-bold tabular-nums ${cls} ${onClick ? 'hover:underline underline-offset-2 active:opacity-70' : ''}`}>{v}</button>
+  );
+
   const GRID = 'grid grid-cols-[1.6rem_1fr_repeat(4,3rem)] items-center gap-1 sm:grid-cols-[2rem_1fr_repeat(4,4rem)]';
   const accentOf = (key) => key === 'balako'
     ? { bar: 'bg-blue-500', chip: 'text-blue-600 dark:text-blue-300', soft: 'bg-blue-50/70 dark:bg-blue-950/20' }
@@ -115,6 +160,7 @@ export default function KaryakartaStatsPage({ user }) {
       {/* Sections */}
       {sections.map((sec) => {
         const a = accentOf(sec.key);
+        const secKeys = sec.rows.filter((r) => !r.unassigned).map((r) => kkKeyOf(r.name));
         return (
           <div key={sec.key} className="mt-4 overflow-hidden rounded-xl border border-border-light bg-surface">
             {/* Section header */}
@@ -138,24 +184,29 @@ export default function KaryakartaStatsPage({ user }) {
             </div>
             {sec.filtered.length === 0 ? (
               <p className="px-3 py-6 text-center text-[12px] text-text-muted">No karyakartas match.</p>
-            ) : sec.filtered.map((r, i) => (
-              <div key={r.name + i} className={`${GRID} border-b border-border-light px-3 py-2 text-[12.5px] last:border-0 odd:bg-bg-base/40`}>
-                <span className="text-[11px] font-semibold text-text-muted">{r.unassigned ? '—' : i + 1}</span>
-                <span className={`min-w-0 truncate font-semibold ${r.unassigned ? 'italic text-text-muted' : 'text-text-main'}`}>{r.name}</span>
-                <span className="text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{r.regular}</span>
-                <span className="text-right font-bold tabular-nums text-amber-600 dark:text-amber-400">{r.sadbhav}</span>
-                <span className="text-right font-extrabold tabular-nums text-primary">{r.total}</span>
-                <span className="text-right font-bold tabular-nums text-violet-600 dark:text-violet-400">{r.families}</span>
-              </div>
-            ))}
+            ) : sec.filtered.map((r, i) => {
+              const k = kkKeyOf(r.name);
+              const dis = r.unassigned;
+              return (
+                <div key={r.name + i} className={`${GRID} border-b border-border-light px-3 py-2 text-[12.5px] last:border-0 odd:bg-bg-base/40`}>
+                  <span className="text-[11px] font-semibold text-text-muted">{dis ? '—' : i + 1}</span>
+                  <button type="button" disabled={dis} onClick={() => setOpenKk(k)}
+                    className={`min-w-0 truncate text-left font-semibold ${dis ? 'italic text-text-muted' : 'text-text-main hover:text-primary hover:underline underline-offset-2'}`}>{r.name}</button>
+                  <Num v={r.regular} cls="text-emerald-600 dark:text-emerald-400" onClick={dis ? null : () => openDevotees({ keys: [k], reach: R_REG })} />
+                  <Num v={r.sadbhav} cls="text-amber-600 dark:text-amber-400" onClick={dis ? null : () => openDevotees({ keys: [k], reach: R_SAD })} />
+                  <Num v={r.total} cls="font-extrabold text-primary" onClick={dis ? null : () => openDevotees({ keys: [k], reach: R_EXD })} />
+                  <Num v={r.families} cls="text-violet-600 dark:text-violet-400" onClick={dis ? null : () => openDevotees({ keys: [k], reach: R_EXD })} />
+                </div>
+              );
+            })}
             {/* Section subtotal */}
             <div className={`${GRID} border-t-2 border-border-light px-3 py-2.5 text-[13px] ${a.soft}`}>
               <span />
               <span className={`font-extrabold ${a.chip}`}>{sec.label} total</span>
-              <span className="text-right font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{sec.subtotal.regular}</span>
-              <span className="text-right font-extrabold tabular-nums text-amber-600 dark:text-amber-400">{sec.subtotal.sadbhav}</span>
-              <span className="text-right font-extrabold tabular-nums text-primary">{sec.subtotal.total}</span>
-              <span className="text-right font-extrabold tabular-nums text-violet-600 dark:text-violet-400">{sec.subtotal.families}</span>
+              <Num v={sec.subtotal.regular} cls="font-extrabold text-emerald-600 dark:text-emerald-400" onClick={() => openDevotees({ keys: secKeys, reach: R_REG })} />
+              <Num v={sec.subtotal.sadbhav} cls="font-extrabold text-amber-600 dark:text-amber-400" onClick={() => openDevotees({ keys: secKeys, reach: R_SAD })} />
+              <Num v={sec.subtotal.total} cls="font-extrabold text-primary" onClick={() => openDevotees({ keys: secKeys, reach: R_EXD })} />
+              <Num v={sec.subtotal.families} cls="font-extrabold text-violet-600 dark:text-violet-400" onClick={() => openDevotees({ keys: secKeys, reach: R_EXD })} />
             </div>
           </div>
         );
@@ -165,16 +216,20 @@ export default function KaryakartaStatsPage({ user }) {
       <div className={`${GRID} mt-3 rounded-xl border border-border-light bg-bg-base px-3 py-3 text-[13.5px]`}>
         <span />
         <span className="font-extrabold text-text-main">GRAND TOTAL</span>
-        <span className="text-right font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{totals.regular}</span>
-        <span className="text-right font-extrabold tabular-nums text-amber-600 dark:text-amber-400">{totals.sadbhav}</span>
-        <span className="text-right font-extrabold tabular-nums text-primary">{totals.total}</span>
-        <span className="text-right font-extrabold tabular-nums text-violet-600 dark:text-violet-400">{totals.families}</span>
+        <Num v={totals.regular} cls="font-extrabold text-emerald-600 dark:text-emerald-400" onClick={() => openDevotees({ keys: allKeys(), reach: R_REG })} />
+        <Num v={totals.sadbhav} cls="font-extrabold text-amber-600 dark:text-amber-400" onClick={() => openDevotees({ keys: allKeys(), reach: R_SAD })} />
+        <Num v={totals.total} cls="font-extrabold text-primary" onClick={() => openDevotees({ keys: allKeys(), reach: R_EXD })} />
+        <Num v={totals.families} cls="font-extrabold text-violet-600 dark:text-violet-400" onClick={() => openDevotees({ keys: allKeys(), reach: R_EXD })} />
       </div>
 
       <p className="mt-2 px-1 text-[11px] text-text-muted">
         Counts <b>male</b> Regular &amp; Sadbhav devotees only (Darshan-only excluded), grouped by follow-up karyakarta.
         <b> Balako</b> = Tarak Makwana &amp; Ankit Modi's Bal devotees; <b>Yuvako</b> = everyone else. Families = distinct households.
+        Tap a karyakarta to open their full profile.
       </p>
+
+      {openKk && <KaryakartaProfileCard kkKey={openKk} devotees={devotees} onClose={() => setOpenKk(null)}
+        onFilter={setActivePage ? ((f) => { const k = openKk; setOpenKk(null); openDevotees({ keys: [k], ...f }); }) : null} />}
     </div>
   );
 }

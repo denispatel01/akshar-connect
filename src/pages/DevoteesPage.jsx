@@ -465,7 +465,7 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
   const devotees = useMemo(() => scopeDevotees(user, allDevotees), [user, allDevotees]);
   const ui = useUiDensity();
   const scopedToMe = isScopedUser(user);
-  const { sel: reachSel, passesReach } = useReachFilter();
+  const { sel: reachSel, setSel: setReachSel, passesReach } = useReachFilter();
   // Phones: the quick filters fold into a one-line summary until tapped open.
   const [quickOpen, setQuickOpen] = useState(false);
   // Bal / Yuva Sabha segment pills. The directory is split by the 'bal-sabha'
@@ -650,9 +650,16 @@ export default function DevoteesPage({ user, devoteesPreset, filterPreset, onCle
 
   useEffect(() => {
     if (filterPreset) {
-      setFilterKaryakartas(filterPreset.karyakarta ? [filterPreset.karyakarta] : null);
+      setFilterKaryakartas(filterPreset.karyakartas ? filterPreset.karyakartas
+        : (filterPreset.karyakarta ? [filterPreset.karyakarta] : null));
       setFilterAreas(filterPreset.area ? [filterPreset.area] : []);
       setSelectedTags(Array.isArray(filterPreset.tags) ? filterPreset.tags : []);
+      if (filterPreset.gender !== undefined) {
+        setFilterGenders(filterPreset.gender ? (Array.isArray(filterPreset.gender) ? filterPreset.gender : [filterPreset.gender]) : []);
+      }
+      if (Array.isArray(filterPreset.reach)) setReachSel(filterPreset.reach);
+      if (filterPreset.showBal !== undefined) setShowBalSabha(!!filterPreset.showBal);
+      if (filterPreset.showYuva !== undefined) setShowYuvaSabha(!!filterPreset.showYuva);
       setSearchQuery('');
       setShowTagFilter(true);
     }

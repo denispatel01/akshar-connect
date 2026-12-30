@@ -426,7 +426,7 @@ export default function App() {
         {activePage === 'feed' && <FeedPage user={effectiveUser} />}
         {activePage === 'vato' && <VatoPage user={effectiveUser} />}
         {activePage === 'attendance' && <AttendancePage user={effectiveUser} />}
-        {activePage === 'kk-stats' && <KaryakartaStatsPage user={effectiveUser} />}
+        {activePage === 'kk-stats' && <KaryakartaStatsPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'data' && <DataQualityPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'account' && <AccountPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'activity' && <ActivityPage user={effectiveUser} />}
