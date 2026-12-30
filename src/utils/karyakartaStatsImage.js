@@ -98,70 +98,82 @@ const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, 
 const nf = (n) => Number(n || 0).toLocaleString('en-IN');
 
 const T = {
-  page: '#FFF8EE', card: '#FFFFFF', line: '#F0E2CC', ink: '#2B1E0D', mut: '#9C7E52',
-  accent: '#C2510A', hA: '#FBBF24', hB: '#EA580C', soft: '#FDEFD8',
-  reg: '#059669', sad: '#D97706', fam: '#7C3AED', even: '#FFFBF4',
-  // section accents
-  yuvako: '#C2510A', balako: '#2563EB', yuvakoSoft: '#FDEFD8', balakoSoft: '#E8F0FE',
+  page: '#F4F5F7', card: '#FFFFFF', line: '#E6E8EC', zebra: '#FAFBFC',
+  ink: '#101828', sub: '#475467', mut: '#98A2B3',
+  reg: '#059669', regSoft: '#E7F6EE',
+  sad: '#D97706', sadSoft: '#FDF1DF',
+  tot: '#EA580C', totSoft: '#FEEAD9',
+  fam: '#7C3AED', famSoft: '#F1EAFD',
+  hA: '#F8A01C', hB: '#E2470B',
+  yuvako: '#EA580C', yuvakoSoft: '#FEEAD9',
+  balako: '#2563EB', balakoSoft: '#E7EEFE',
 };
 
-const W = 1200, PAD = 44;
-const numLeft = 636;
-const colW = (W - PAD - numLeft) / 4;
-const cR = (i) => numLeft + colW * (i + 1) - 14;   // right edge of a value column
-const cC = (i) => numLeft + colW * i + colW / 2;    // centre of a column (for headers)
+const FONT = `'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif`;
+const W = 1200, PAD = 48;
+const RIGHT = W - PAD, COLW = 128;
+const numLeft = RIGHT - COLW * 4;
+const cR = (i) => numLeft + COLW * (i + 1) - 18;   // right edge of a value column
+const cC = (i) => numLeft + COLW * i + COLW / 2;    // centre of a column (for headers)
+const COLS = [['Regular', T.reg], ['Sadbhav', T.sad], ['Total', T.tot], ['Families', T.fam]];
 
-function headerRow(x, w, y, h) {
-  const thY = y + h * 0.62;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${T.soft}"/>`;
-  s += `<text x="${x + 40}" y="${thY}" font-size="27" font-weight="800" fill="${T.ink}">Karyakarta</text>`;
-  [['Regular', T.reg], ['Sadbhav', T.sad], ['Total', T.ink], ['Families', T.fam]].forEach(([l, c], i) => {
-    s += `<text x="${cC(i)}" y="${thY}" font-size="25" font-weight="800" fill="${c}" text-anchor="middle">${l}</text>`;
+function colHeader(x, w, y, h) {
+  let s = `<text x="${x + 60}" y="${y + h * 0.66}" font-size="21" font-weight="700" letter-spacing="1.5" fill="${T.mut}">KARYAKARTA</text>`;
+  COLS.forEach(([l, c], i) => {
+    s += `<text x="${cC(i)}" y="${y + h * 0.66}" font-size="20" font-weight="700" letter-spacing="1" fill="${c}" text-anchor="middle">${l.toUpperCase()}</text>`;
   });
+  s += `<line x1="${x + 36}" y1="${y + h}" x2="${x + w - 36}" y2="${y + h}" stroke="${T.line}" stroke-width="1.5"/>`;
   return s;
 }
 
 function valueCells(cy, fs, vals) {
-  return vals.map(([v, c, w], ci) => `<text x="${cR(ci)}" y="${cy + fs * 0.34}" font-size="${fs + (ci === 2 ? 3 : 0)}" font-weight="${w}" fill="${c}" text-anchor="end">${nf(v)}</text>`).join('');
+  return vals.map(([v, c, w], ci) => `<text x="${cR(ci)}" y="${cy + fs * 0.34}" font-size="${fs + (ci === 2 ? 2 : 0)}" font-weight="${w}" fill="${c}" text-anchor="end">${nf(v)}</text>`).join('');
 }
 
 function drawSection(y, sec, rowH) {
-  const left = PAD, right = W - PAD, w = W - 2 * PAD;
-  const SECH = 76, THEAD = 60, SGRAND = 80;
+  const left = PAD, w = W - 2 * PAD;
+  const SECH = 96, THEAD = 52, SUB = 80;
   const nRows = sec.rows.length;
-  const cardH = SECH + THEAD + nRows * rowH + SGRAND;
+  const cardH = SECH + THEAD + nRows * rowH + SUB;
   const acc = sec.key === 'balako' ? T.balako : T.yuvako;
   const accSoft = sec.key === 'balako' ? T.balakoSoft : T.yuvakoSoft;
 
-  let s = `<rect x="${left}" y="${y}" width="${w}" height="${cardH}" rx="30" fill="${T.card}"/>`;
-  s += `<rect x="${left}" y="${y}" width="${w}" height="${cardH}" rx="30" fill="none" stroke="${T.line}" stroke-width="2"/>`;
-  // Section header band
-  s += `<clipPath id="sc_${sec.key}"><rect x="${left}" y="${y}" width="${w}" height="${SECH}" rx="30"/></clipPath>`;
-  s += `<g clip-path="url(#sc_${sec.key})"><rect x="${left}" y="${y}" width="${w}" height="${SECH}" fill="${accSoft}"/><rect x="${left}" y="${y}" width="10" height="${SECH}" fill="${acc}"/></g>`;
-  s += `<text x="${left + 40}" y="${y + SECH * 0.46}" font-size="38" font-weight="800" fill="${acc}">${esc(sec.label)}</text>`;
-  s += `<text x="${left + 40}" y="${y + SECH * 0.82}" font-size="24" font-weight="600" fill="${T.mut}">${nf(sec.rows.filter((r) => !r.unassigned).length)} karyakarta · ${nf(sec.subtotal.total)} devotees · ${nf(sec.subtotal.families)} families</text>`;
+  // Card + rounded clip (so the subtotal fill keeps the rounded bottom)
+  let s = `<clipPath id="card_${sec.key}"><rect x="${left}" y="${y}" width="${w}" height="${cardH}" rx="28"/></clipPath>`;
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${cardH}" rx="28" fill="${T.card}"/>`;
+
+  // Section header — accent bar + label + meta
+  s += `<rect x="${left + 36}" y="${y + 30}" width="8" height="${SECH - 48}" rx="4" fill="${acc}"/>`;
+  s += `<text x="${left + 62}" y="${y + 55}" font-size="40" font-weight="800" fill="${T.ink}">${esc(sec.label)}</text>`;
+  s += `<text x="${left + 64}" y="${y + 85}" font-size="23" font-weight="500" fill="${T.mut}">${nf(sec.rows.filter((r) => !r.unassigned).length)} karyakarta · ${nf(sec.subtotal.total)} devotees · ${nf(sec.subtotal.families)} families</text>`;
+
   // Column header
   const thY = y + SECH;
-  s += headerRow(left, w, thY, THEAD);
+  s += colHeader(left, w, thY, THEAD);
+
   // Rows
   let ry = thY + THEAD;
-  const fs = rowH >= 74 ? 34 : rowH >= 60 ? 31 : 27;
-  const maxCh = Math.max(12, Math.floor((numLeft - (left + 84) - 16) / (fs * 0.56)));
+  const fs = rowH >= 72 ? 32 : rowH >= 58 ? 29 : 26;
+  const maxCh = Math.max(12, Math.floor((numLeft - (left + 100) - 16) / (fs * 0.54)));
   sec.rows.forEach((r, i) => {
     const cy = ry + rowH / 2;
-    if (i % 2 === 1) s += `<rect x="${left + 2}" y="${ry}" width="${w - 4}" height="${rowH}" fill="${T.even}"/>`;
-    if (i > 0) s += `<line x1="${left + 24}" y1="${ry}" x2="${right - 24}" y2="${ry}" stroke="${T.line}" stroke-width="1.4"/>`;
-    s += `<circle cx="${left + 44}" cy="${cy}" r="${Math.min(21, rowH * 0.3)}" fill="${r.unassigned ? '#ECECEC' : accSoft}"/>`;
-    s += `<text x="${left + 44}" y="${cy + fs * 0.32}" font-size="${fs * 0.72}" font-weight="800" fill="${r.unassigned ? T.mut : acc}" text-anchor="middle">${r.unassigned ? '—' : i + 1}</text>`;
-    s += `<text x="${left + 84}" y="${cy + fs * 0.34}" font-size="${fs}" font-weight="700" fill="${T.ink}">${esc(trunc(r.name, maxCh))}</text>`;
-    s += valueCells(cy, fs, [[r.regular, T.reg, 700], [r.sadbhav, T.sad, 700], [r.total, T.accent, 800], [r.families, T.fam, 700]]);
+    if (i % 2 === 1) s += `<g clip-path="url(#card_${sec.key})"><rect x="${left}" y="${ry}" width="${w}" height="${rowH}" fill="${T.zebra}"/></g>`;
+    const chip = Math.min(42, rowH * 0.58), chx = left + 36, chy = cy - chip / 2;
+    s += `<rect x="${chx}" y="${chy}" width="${chip}" height="${chip}" rx="11" fill="${r.unassigned ? '#EEF0F3' : accSoft}"/>`;
+    s += `<text x="${chx + chip / 2}" y="${cy + fs * 0.30}" font-size="${fs * 0.64}" font-weight="800" fill="${r.unassigned ? T.mut : acc}" text-anchor="middle">${r.unassigned ? '—' : i + 1}</text>`;
+    s += `<text x="${chx + chip + 18}" y="${cy + fs * 0.34}" font-size="${fs}" font-weight="700" fill="${r.unassigned ? T.sub : T.ink}">${esc(trunc(r.name, maxCh))}</text>`;
+    s += valueCells(cy, fs, [[r.regular, T.reg, 700], [r.sadbhav, T.sad, 700], [r.total, T.tot, 800], [r.families, T.fam, 700]]);
     ry += rowH;
   });
-  // Section total
-  s += `<rect x="${left}" y="${ry}" width="${w}" height="${SGRAND}" fill="${accSoft}"/>`;
-  const gy = ry + SGRAND * 0.62;
-  s += `<text x="${left + 84}" y="${gy}" font-size="31" font-weight="800" fill="${acc}">${esc(sec.label)} total</text>`;
-  s += valueCells(ry + SGRAND / 2, 34, [[sec.subtotal.regular, T.reg, 800], [sec.subtotal.sadbhav, T.sad, 800], [sec.subtotal.total, T.accent, 800], [sec.subtotal.families, T.fam, 800]]).replace(/font-size="34"/g, 'font-size="33"');
+
+  // Subtotal row (accent tint, clipped to rounded bottom)
+  s += `<g clip-path="url(#card_${sec.key})"><rect x="${left}" y="${ry}" width="${w}" height="${SUB}" fill="${accSoft}"/></g>`;
+  const gy = ry + SUB / 2;
+  s += `<text x="${left + 54}" y="${gy + 11}" font-size="29" font-weight="800" fill="${acc}">${esc(sec.label)} total</text>`;
+  s += valueCells(gy, 31, [[sec.subtotal.regular, T.reg, 800], [sec.subtotal.sadbhav, T.sad, 800], [sec.subtotal.total, T.tot, 800], [sec.subtotal.families, T.fam, 800]]);
+
+  // Hairline border on top of everything
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${cardH}" rx="28" fill="none" stroke="${T.line}" stroke-width="1.5"/>`;
   return { svg: s, bottom: y + cardH };
 }
 
@@ -169,45 +181,55 @@ function buildSVG(stats, meta) {
   const { sections, totals } = stats;
   const totalRows = sections.reduce((n, s) => n + s.rows.length, 0) || 1;
   const nSec = sections.length;
-  const HEAD = 360, FOOT = 70, SECTION_CHROME = 76 + 60 + 80, SGAP = 28;
-  const chrome = PAD + HEAD + 24 + nSec * (SECTION_CHROME + SGAP) + FOOT + PAD;
-  let rowH = 82;
+  const HEAD = 300, KPI = 168, FOOT = 92, SGAP = 28, GAP = 28;
+  const SECTION_CHROME = 96 + 52 + 80; // SECH + THEAD + SUB
+  const chrome = PAD + HEAD + GAP + KPI + GAP + nSec * (SECTION_CHROME + SGAP) + FOOT + PAD;
+  let rowH = 78;
   if (totalRows * rowH > 4096 - chrome) rowH = Math.max(44, Math.floor((4096 - chrome) / totalRows));
   const bodyH = totalRows * rowH;
   const H = chrome + bodyH;
 
   const bx = PAD, bw = W - 2 * PAD, by = PAD, bh = HEAD;
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">`;
-  s += `<defs><linearGradient id="band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.hA}"/><stop offset="1" stop-color="${T.hB}"/></linearGradient>`;
-  s += `<radialGradient id="blob" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">`;
+  s += `<defs><linearGradient id="band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.hA}"/><stop offset="0.55" stop-color="${T.hB}"/><stop offset="1" stop-color="#C73D06"/></linearGradient>`;
+  s += `<radialGradient id="glow" cx="0.78" cy="0.12" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.26"/><stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`;
+  s += `<clipPath id="bandclip"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="36"/></clipPath></defs>`;
   s += `<rect width="${W}" height="${H}" fill="${T.page}"/>`;
 
   // Header band
-  s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="40" fill="url(#band)"/>`;
-  s += `<circle cx="${bx + bw - 180}" cy="${by + 70}" r="360" fill="url(#blob)"/>`;
-  s += `<text x="${bx + 48}" y="${by + 78}" font-size="30" font-weight="700" fill="#fff" opacity="0.9" letter-spacing="3">AKSHAR CONNECT · KARYAKARTA REPORT</text>`;
-  s += `<text x="${bx + 48}" y="${by + 158}" font-size="68" font-weight="800" fill="#fff">Devotees &amp; Families</text>`;
-  s += `<text x="${bx + 48}" y="${by + 206}" font-size="30" font-weight="600" fill="#fff" opacity="0.92">Male · Regular + Sadbhav · Yuvako &amp; Balako${meta && meta.date ? ' · ' + esc(meta.date) : ''}</text>`;
-  const pills = [
-    ['Karyakartas', nf(totals.karyakartas)], ['Devotees', nf(totals.total)], ['Families', nf(totals.families)],
-    ['Regular', nf(totals.regular)], ['Sadbhav', nf(totals.sadbhav)],
+  s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="36" fill="url(#band)"/>`;
+  s += `<g clip-path="url(#bandclip)"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="url(#glow)"/>`;
+  s += `<circle cx="${bx + bw - 120}" cy="${by + bh - 30}" r="230" fill="#ffffff" opacity="0.07"/>`;
+  s += `<circle cx="${bx + 120}" cy="${by + bh + 40}" r="190" fill="#000000" opacity="0.05"/></g>`;
+  s += `<text x="${bx + 52}" y="${by + 84}" font-size="25" font-weight="700" fill="#fff" opacity="0.92" letter-spacing="4">AKSHAR CONNECT · KARYAKARTA REPORT</text>`;
+  s += `<text x="${bx + 50}" y="${by + 174}" font-size="72" font-weight="800" fill="#fff">Devotees &amp; Families</text>`;
+  s += `<text x="${bx + 52}" y="${by + 228}" font-size="27" font-weight="500" fill="#fff" opacity="0.92">Male · Regular + Sadbhav · Yuvako &amp; Balako${meta && meta.date ? '  ·  ' + esc(meta.date) : ''}</text>`;
+
+  // KPI strip
+  const ky = by + bh + GAP;
+  const stat = [
+    ['Karyakartas', nf(totals.karyakartas), T.ink],
+    ['Devotees', nf(totals.total), T.tot],
+    ['Families', nf(totals.families), T.fam],
+    ['Regular', nf(totals.regular), T.reg],
+    ['Sadbhav', nf(totals.sadbhav), T.sad],
   ];
-  const pillRight = bx + bw - 40;
-  let px = bx + 48, py = by + 236;
-  pills.forEach(([l, v]) => {
-    const pw = 56 + (l.length + v.length) * 18;
-    if (px + pw > pillRight) { px = bx + 48; py += 60; }
-    s += `<rect x="${px}" y="${py}" width="${pw}" height="50" rx="25" fill="#ffffff" opacity="0.18"/>`;
-    s += `<text x="${px + 24}" y="${py + 33}" font-size="27" font-weight="700" fill="#fff"><tspan opacity="0.85">${esc(l)} </tspan><tspan font-weight="800">${esc(v)}</tspan></text>`;
-    px += pw + 18;
+  s += `<rect x="${bx}" y="${ky}" width="${bw}" height="${KPI}" rx="28" fill="${T.card}"/>`;
+  s += `<rect x="${bx}" y="${ky}" width="${bw}" height="${KPI}" rx="28" fill="none" stroke="${T.line}" stroke-width="1.5"/>`;
+  const cellW = bw / stat.length;
+  stat.forEach(([l, v, c], i) => {
+    const cx = bx + cellW * i + cellW / 2;
+    if (i > 0) s += `<line x1="${bx + cellW * i}" y1="${ky + 32}" x2="${bx + cellW * i}" y2="${ky + KPI - 32}" stroke="${T.line}" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="${ky + 96}" font-size="58" font-weight="800" fill="${c}" text-anchor="middle">${v}</text>`;
+    s += `<text x="${cx}" y="${ky + 134}" font-size="22" font-weight="600" letter-spacing="0.5" fill="${T.mut}" text-anchor="middle">${esc(l.toUpperCase())}</text>`;
   });
 
   // Sections
-  let y = by + bh + 24;
+  let y = ky + KPI + GAP;
   sections.forEach((sec) => { const r = drawSection(y, sec, rowH); s += r.svg; y = r.bottom + SGAP; });
 
   // Footer
-  s += `<text x="${W / 2}" y="${y + 36}" font-size="26" font-weight="600" fill="${T.mut}" text-anchor="middle">Akshar Connect · Jai Swaminarayan</text>`;
+  s += `<text x="${W / 2}" y="${y + 40}" font-size="24" font-weight="600" fill="${T.mut}" text-anchor="middle">Akshar Connect · Jai Swaminarayan</text>`;
   s += `</svg>`;
   return { svg: s, W, H };
 }

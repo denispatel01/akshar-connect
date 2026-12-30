@@ -92,35 +92,42 @@ const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, 
 const nf = (n) => Number(n || 0).toLocaleString('en-IN');
 
 const C = {
-  page: '#FFF8EE', card: '#FFFFFF', line: '#EEE3CF', ink: '#2B1E0D', mut: '#9C7E52',
-  accent: '#C2510A', hA: '#FBBF24', hB: '#EA580C',
-  reg: '#059669', regSoft: '#E7F6EE', sad: '#D97706', sadSoft: '#FDF1DF',
-  dar: '#64748B', darSoft: '#EEF1F5', blue: '#2563EB', blueSoft: '#E8F0FE',
-  vio: '#7C3AED', vioSoft: '#F1EAFD', pink: '#DB2777', pinkSoft: '#FCE8F1',
+  page: '#F4F5F7', card: '#FFFFFF', line: '#E6E8EC', zebra: '#FAFBFC',
+  ink: '#101828', sub: '#475467', mut: '#98A2B3',
+  accent: '#EA580C', hA: '#F8A01C', hB: '#E2470B',
+  reg: '#059669', sad: '#D97706', dar: '#64748B',
+  blue: '#2563EB', vio: '#7C3AED', pink: '#DB2777',
 };
-const W = 1200, PAD = 44;
+const FONT = `'Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif`;
+const W = 1200, PAD = 48;
 
-function tile(x, y, w, h, { label, value, sub, color, soft, big }) {
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="${soft || C.card}"/>`;
-  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="none" stroke="${C.line}" stroke-width="2"/>`;
-  s += `<text x="${x + 28}" y="${y + 48}" font-size="26" font-weight="700" fill="${C.mut}">${esc(label)}</text>`;
-  s += `<text x="${x + 28}" y="${y + (big ? 150 : 108)}" font-size="${big ? 128 : 72}" font-weight="800" fill="${color || C.ink}">${esc(value)}</text>`;
-  if (sub) s += `<text x="${x + 28}" y="${y + h - 30}" font-size="26" font-weight="700" fill="${C.mut}">${esc(sub)}</text>`;
+// Flat-premium stat tile: hairline card, accent bar, muted label, big number.
+function tile(x, y, w, h, { label, value, sub, color, big }) {
+  const c = color || C.ink;
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${C.card}"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
+  s += `<rect x="${x + 26}" y="${y + 24}" width="30" height="6" rx="3" fill="${c}"/>`;
+  s += `<text x="${x + 26}" y="${y + (big ? 76 : 62)}" font-size="${big ? 25 : 22}" font-weight="600" fill="${C.mut}">${esc(label)}</text>`;
+  s += `<text x="${x + 25}" y="${y + (big ? 176 : 128)}" font-size="${big ? 118 : 64}" font-weight="800" fill="${c}">${esc(value)}</text>`;
+  if (sub) s += `<text x="${x + 26}" y="${y + h - 28}" font-size="23" font-weight="600" fill="${C.mut}">${esc(sub)}</text>`;
   return s;
 }
 
+const MT_ROW = 52, MT_HEAD = 74, MT_PAD = 16;
+const tableHeight = (rows) => MT_HEAD + Math.max(1, rows.length) * MT_ROW + MT_PAD;
+
 function miniTable(x, y, w, title, rows, color) {
-  const rowH = 54, head = 58;
-  const h = head + Math.max(1, rows.length) * rowH + 20;
-  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="${C.card}"/>`;
-  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="24" fill="none" stroke="${C.line}" stroke-width="2"/>`;
-  s += `<text x="${x + 28}" y="${y + 42}" font-size="28" font-weight="800" fill="${color}">${esc(title)}</text>`;
-  let ry = y + head;
+  const h = tableHeight(rows);
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${C.card}"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
+  s += `<rect x="${x + 28}" y="${y + 28}" width="6" height="26" rx="3" fill="${color}"/>`;
+  s += `<text x="${x + 44}" y="${y + 50}" font-size="26" font-weight="800" fill="${C.ink}">${esc(title)}</text>`;
+  let ry = y + MT_HEAD;
   (rows.length ? rows : [{ name: '—', n: 0 }]).forEach((r, i) => {
-    if (i > 0) s += `<line x1="${x + 24}" y1="${ry}" x2="${x + w - 24}" y2="${ry}" stroke="${C.line}" stroke-width="1.3"/>`;
-    s += `<text x="${x + 28}" y="${ry + 37}" font-size="27" font-weight="600" fill="${C.ink}">${esc(trunc(r.name || r.band, 22))}</text>`;
-    s += `<text x="${x + w - 28}" y="${ry + 37}" font-size="28" font-weight="800" fill="${color}" text-anchor="end">${nf(r.n)}</text>`;
-    ry += rowH;
+    if (i > 0) s += `<line x1="${x + 26}" y1="${ry}" x2="${x + w - 26}" y2="${ry}" stroke="${C.line}" stroke-width="1.3"/>`;
+    s += `<text x="${x + 28}" y="${ry + 35}" font-size="26" font-weight="600" fill="${C.sub}">${esc(trunc(r.name || r.band, 22))}</text>`;
+    s += `<text x="${x + w - 28}" y="${ry + 35}" font-size="27" font-weight="800" fill="${color}" text-anchor="end">${nf(r.n)}</text>`;
+    ry += MT_ROW;
   });
   return { svg: s, h };
 }
@@ -137,43 +144,45 @@ function buildProfileSVG(p, meta) {
   // Measure variable blocks first
   const areaRows = p.areas.slice(0, 8);
   const ageRows = p.ages.filter((a) => a.n > 0);
-  const colW = (w - 28) / 2;
-  const tableH = (rows) => 58 + Math.max(1, rows.length) * 54 + 20;
-  const tablesH = Math.max(tableH(areaRows), tableH(ageRows));
+  const colW = (w - 24) / 2;
+  const tablesH = Math.max(tableHeight(areaRows), tableHeight(ageRows));
 
-  const HEAD = 300, HERO = 250, G = 24, TILE = 180, ROLE = 150, EXTRA = 150, ACT = 300, FOOT = 64;
+  const HEAD = 300, HERO = 240, G = 24, TILE = 182, ROLE = 150, EXTRA = 150, ACT = 300, FOOT = 70;
   const H = PAD + HEAD + G + HERO + G + (TILE * 2 + G) + G + ROLE + G + EXTRA + G + tablesH + G + ACT + FOOT + PAD;
 
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">`;
-  s += `<defs><linearGradient id="band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.hA}"/><stop offset="1" stop-color="${C.hB}"/></linearGradient>`;
-  s += `<radialGradient id="blob" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
-  s += `<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs>`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">`;
+  s += `<defs><linearGradient id="band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.hA}"/><stop offset="0.55" stop-color="${C.hB}"/><stop offset="1" stop-color="#C73D06"/></linearGradient>`;
+  s += `<radialGradient id="glow" cx="0.78" cy="0.12" r="0.9"><stop offset="0" stop-color="#fff" stop-opacity="0.26"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+  s += `<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient>`;
+  s += `<clipPath id="bandclip"><rect x="${left}" y="${PAD}" width="${w}" height="${HEAD}" rx="36"/></clipPath></defs>`;
   s += `<rect width="${W}" height="${H}" fill="${C.page}"/>`;
 
   // Header band
   let y = PAD;
-  s += `<rect x="${left}" y="${y}" width="${w}" height="${HEAD}" rx="40" fill="url(#band)"/>`;
-  s += `<circle cx="${left + w - 170}" cy="${y + 70}" r="340" fill="url(#blob)"/>`;
-  s += `<text x="${left + 48}" y="${y + 74}" font-size="28" font-weight="700" fill="#fff" opacity="0.9" letter-spacing="3">AKSHAR CONNECT · KARYAKARTA PROFILE</text>`;
-  s += `<text x="${left + 48}" y="${y + 162}" font-size="76" font-weight="800" fill="#fff">${esc(trunc(p.name, 22))}</text>`;
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${HEAD}" rx="36" fill="url(#band)"/>`;
+  s += `<g clip-path="url(#bandclip)"><rect x="${left}" y="${y}" width="${w}" height="${HEAD}" fill="url(#glow)"/>`;
+  s += `<circle cx="${left + w - 120}" cy="${y + HEAD - 30}" r="230" fill="#ffffff" opacity="0.07"/>`;
+  s += `<circle cx="${left + 120}" cy="${y + HEAD + 40}" r="190" fill="#000000" opacity="0.05"/></g>`;
+  s += `<text x="${left + 52}" y="${y + 80}" font-size="25" font-weight="700" fill="#fff" opacity="0.92" letter-spacing="4">AKSHAR CONNECT · KARYAKARTA PROFILE</text>`;
+  s += `<text x="${left + 50}" y="${y + 166}" font-size="74" font-weight="800" fill="#fff">${esc(trunc(p.name, 22))}</text>`;
   const chips = [p.area && ('Area: ' + p.area), 'Male · Regular + Sadbhav', meta && meta.date].filter(Boolean);
-  s += `<text x="${left + 48}" y="${y + 216}" font-size="29" font-weight="600" fill="#fff" opacity="0.92">${esc(chips.join('  ·  '))}</text>`;
-  s += `<text x="${left + 48}" y="${y + 262}" font-size="27" font-weight="700" fill="#fff" opacity="0.95">${nf(p.exDarshan.n)} devotees · ${nf(p.families)} families · ${p.reachPct}% Regular</text>`;
+  s += `<text x="${left + 52}" y="${y + 216}" font-size="27" font-weight="500" fill="#fff" opacity="0.92">${esc(chips.join('  ·  '))}</text>`;
+  s += `<text x="${left + 52}" y="${y + 260}" font-size="26" font-weight="700" fill="#fff" opacity="0.95">${nf(p.exDarshan.n)} devotees · ${nf(p.families)} families · ${p.reachPct}% Regular</text>`;
   y += HEAD + G;
 
   // HERO — Regular male + families
-  s += `<rect x="${left}" y="${y}" width="${w}" height="${HERO}" rx="32" fill="url(#hero)"/>`;
-  s += `<text x="${left + 44}" y="${y + 66}" font-size="32" font-weight="800" fill="#fff" opacity="0.92" letter-spacing="1">REGULAR MALE DEVOTEES</text>`;
-  s += `<text x="${left + 40}" y="${y + 190}" font-size="150" font-weight="800" fill="#fff">${nf(p.regular.n)}</text>`;
-  s += `<text x="${left + w - 44}" y="${y + 150}" font-size="80" font-weight="800" fill="#fff" text-anchor="end">${nf(p.regular.f)}</text>`;
-  s += `<text x="${left + w - 44}" y="${y + 198}" font-size="30" font-weight="700" fill="#fff" opacity="0.9" text-anchor="end">families</text>`;
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${HERO}" rx="28" fill="url(#hero)"/>`;
+  s += `<text x="${left + 46}" y="${y + 64}" font-size="27" font-weight="700" letter-spacing="2" fill="#fff" opacity="0.9">REGULAR MALE DEVOTEES</text>`;
+  s += `<text x="${left + 42}" y="${y + 190}" font-size="140" font-weight="800" fill="#fff">${nf(p.regular.n)}</text>`;
+  s += `<text x="${left + w - 46}" y="${y + 150}" font-size="78" font-weight="800" fill="#fff" text-anchor="end">${nf(p.regular.f)}</text>`;
+  s += `<text x="${left + w - 46}" y="${y + 192}" font-size="27" font-weight="600" fill="#fff" opacity="0.9" text-anchor="end">families</text>`;
   y += HERO + G;
 
   // Reach tiles 2x2 (+ totals)
   const tw = (w - G) / 2;
   const reachTiles = [
-    { label: 'Sadbhav male', value: nf(p.sadbhav.n), sub: nf(p.sadbhav.f) + ' families', color: C.sad, soft: C.sadSoft },
-    { label: 'Darshan only male', value: nf(p.darshan.n), sub: nf(p.darshan.f) + ' families', color: C.dar, soft: C.darSoft },
+    { label: 'Sadbhav male', value: nf(p.sadbhav.n), sub: nf(p.sadbhav.f) + ' families', color: C.sad },
+    { label: 'Darshan only male', value: nf(p.darshan.n), sub: nf(p.darshan.f) + ' families', color: C.dar },
     { label: 'Total male', value: nf(p.all.n), sub: nf(p.all.f) + ' families', color: C.ink },
     { label: 'Total excl. Darshan', value: nf(p.exDarshan.n), sub: nf(p.exDarshan.f) + ' families', color: C.accent },
   ];
@@ -182,42 +191,43 @@ function buildProfileSVG(p, meta) {
 
   // Roles row
   const r3 = (w - 2 * G) / 3;
-  [['Ambrish', p.roles.ambrish, C.vio, C.vioSoft], ['Karyakarta', p.roles.karyakarta, C.accent], ['Swayam Sevak', p.roles.swayam, C.blue, C.blueSoft]]
-    .forEach(([l, v, c, soft], i) => { s += tile(left + i * (r3 + G), y, r3, ROLE, { label: l, value: nf(v), color: c, soft }); });
+  [['Ambrish', p.roles.ambrish, C.vio], ['Karyakarta', p.roles.karyakarta, C.accent], ['Swayam Sevak', p.roles.swayam, C.blue]]
+    .forEach(([l, v, c], i) => { s += tile(left + i * (r3 + G), y, r3, ROLE, { label: l, value: nf(v), color: c }); });
   y += ROLE + G;
 
-  // Extras row (Reach% / Priority / Birthdays / New30 / gaps packed into 4)
+  // Extras row
   const e4 = (w - 3 * G) / 4;
-  [['Reach % (Reg)', p.reachPct + '%', C.reg, C.regSoft], ['Priority pending', p.priority, C.pink, C.pinkSoft],
-   ['Birthdays (mo)', p.bdayMonth, C.accent], ['New (30d)', p.new30, C.blue, C.blueSoft]]
-    .forEach(([l, v, c, soft], i) => { s += tile(left + i * (e4 + G), y, e4, EXTRA, { label: l, value: typeof v === 'number' ? nf(v) : v, color: c, soft }); });
+  [['Reach % (Reg)', p.reachPct + '%', C.reg], ['Priority pending', p.priority, C.pink],
+   ['Birthdays (mo)', p.bdayMonth, C.accent], ['New (30d)', p.new30, C.blue]]
+    .forEach(([l, v, c], i) => { s += tile(left + i * (e4 + G), y, e4, EXTRA, { label: l, value: typeof v === 'number' ? nf(v) : v, color: c }); });
   y += EXTRA + G;
 
   // Area + Age tables
   s += miniTable(left, y, colW, 'Area-wise', areaRows, C.blue).svg;
-  s += miniTable(left + colW + 28, y, colW, 'Age-wise', ageRows, C.vio).svg;
+  s += miniTable(left + colW + 24, y, colW, 'Age-wise', ageRows, C.vio).svg;
   y += tablesH + G;
 
   // Activity
-  s += `<rect x="${left}" y="${y}" width="${w}" height="${ACT}" rx="24" fill="${C.card}"/>`;
-  s += `<rect x="${left}" y="${y}" width="${w}" height="${ACT}" rx="24" fill="none" stroke="${C.line}" stroke-width="2"/>`;
-  s += `<text x="${left + 28}" y="${y + 48}" font-size="28" font-weight="800" fill="${C.accent}">${esc(p.ownName)}'s activity</text>`;
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${ACT}" rx="22" fill="${C.card}"/>`;
+  s += `<rect x="${left}" y="${y}" width="${w}" height="${ACT}" rx="22" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
+  s += `<rect x="${left + 28}" y="${y + 28}" width="6" height="26" rx="3" fill="${C.accent}"/>`;
+  s += `<text x="${left + 44}" y="${y + 50}" font-size="26" font-weight="800" fill="${C.ink}">${esc(p.ownName)}'s activity</text>`;
   const acts = [
     ['Last Bhajan', act.bhajan ? fmtDate(act.bhajan) : '—'],
     ['Last Shravan', act.shravan ? fmtDate(act.shravan) : '—'],
     ['Last Reading', act.reading ? fmtDate(act.reading) : '—'],
     ['Last Seva', act.seva ? (fmtDate(act.seva.date) + (act.seva.where ? ' · ' + act.seva.where : '')) : '—'],
   ];
-  let ay = y + 92;
+  let ay = y + 104;
   acts.forEach(([l, v], i) => {
-    if (i > 0) s += `<line x1="${left + 24}" y1="${ay - 34}" x2="${left + w - 24}" y2="${ay - 34}" stroke="${C.line}" stroke-width="1.3"/>`;
-    s += `<text x="${left + 28}" y="${ay}" font-size="27" font-weight="600" fill="${C.mut}">${esc(l)}</text>`;
-    s += `<text x="${left + w - 28}" y="${ay}" font-size="27" font-weight="800" fill="${C.ink}" text-anchor="end">${esc(trunc(v, 34))}</text>`;
-    ay += 52;
+    if (i > 0) s += `<line x1="${left + 26}" y1="${ay - 34}" x2="${left + w - 26}" y2="${ay - 34}" stroke="${C.line}" stroke-width="1.3"/>`;
+    s += `<text x="${left + 28}" y="${ay}" font-size="26" font-weight="600" fill="${C.sub}">${esc(l)}</text>`;
+    s += `<text x="${left + w - 28}" y="${ay}" font-size="26" font-weight="800" fill="${C.ink}" text-anchor="end">${esc(trunc(v, 34))}</text>`;
+    ay += 50;
   });
   y += ACT;
 
-  s += `<text x="${W / 2}" y="${y + 42}" font-size="25" font-weight="600" fill="${C.mut}" text-anchor="middle">Akshar Connect · Jai Swaminarayan</text>`;
+  s += `<text x="${W / 2}" y="${y + 44}" font-size="24" font-weight="600" fill="${C.mut}" text-anchor="middle">Akshar Connect · Jai Swaminarayan</text>`;
   s += `</svg>`;
   return { svg: s, W, H };
 }
