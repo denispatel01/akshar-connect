@@ -17,11 +17,25 @@ const SADBHAV_KEYS = new Set(['reach-moderate', 'reach-50']);
 
 const normKey = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
+const isBal = (d) =>
+  (d?.tags || []).includes('bal-sabha') || String(d?.yuvakType || '').trim().toLowerCase() === 'bal';
+
+// Some karyakartas run more than one group and want their line reported split.
+// Keyed by the karyakarta's short "First Last" name (lower-cased). Buckets are
+// tried in order; the first whose match() passes wins, so the last bucket should
+// be the catch-all. Bal vs Yuvako uses BOTH the tag (bal-sabha) and yuvakType.
+const KK_SPLITS = {
+  'ankit modi': [
+    { key: 'bal', label: 'Bal Sabha', match: isBal },
+    { key: 'yuvako', label: 'Yuvako', match: () => true },
+  ],
+};
+
 // Group every Regular/Sadbhav devotee by their follow-up karyakarta and tally
 // Regular, Sadbhav, total devotees and distinct families (household = familyId,
 // falling back to the devotee id for a family-less primary record).
 export function computeKaryakartaStats(devotees) {
-  const map = new Map(); // key -> { name, regular, sadbhav, fams:Set }
+  const map = new Map(); // key -> { name, base, unassigned, regular, sadbhav, fams:Set }
   const grand = { regular: 0, sadbhav: 0, fams: new Set() };
 
   for (const d of devotees || []) {
@@ -32,10 +46,23 @@ export function computeKaryakartaStats(devotees) {
     if (!isRegular && !isSadbhav) continue; // skip Darshan-only & untagged
 
     const raw = String(d.followupKaryakarta || '').trim();
-    const gk = raw ? normKey(raw) : '__unassigned__';
-    if (!map.has(gk)) {
-      map.set(gk, { name: raw ? shortName(raw) : 'Unassigned', unassigned: !raw, regular: 0, sadbhav: 0, fams: new Set() });
+    let gk, display, base, unassigned = false;
+    if (!raw) {
+      gk = '__unassigned__'; display = 'Unassigned'; base = '__unassigned__'; unassigned = true;
+    } else {
+      const sk = normKey(shortName(raw));
+      const split = KK_SPLITS[sk];
+      if (split) {
+        const b = split.find((x) => x.match(d)) || split[split.length - 1];
+        gk = sk + '::' + b.key;
+        display = shortName(raw) + ' · ' + b.label;
+        base = sk;
+      } else {
+        gk = normKey(raw); display = shortName(raw); base = gk;
+      }
     }
+
+    if (!map.has(gk)) map.set(gk, { name: display, base, unassigned, regular: 0, sadbhav: 0, fams: new Set() });
     const e = map.get(gk);
     const famKey = d.familyId || d.id;
     if (isRegular) { e.regular++; grand.regular++; }
@@ -46,6 +73,7 @@ export function computeKaryakartaStats(devotees) {
 
   const rows = [...map.values()].map((e) => ({
     name: e.name,
+    base: e.base,
     unassigned: e.unassigned,
     regular: e.regular,
     sadbhav: e.sadbhav,
@@ -63,7 +91,8 @@ export function computeKaryakartaStats(devotees) {
   return {
     rows,
     totals: {
-      karyakartas: rows.filter((r) => !r.unassigned).length,
+      // A split karyakarta is still one person for the headline count.
+      karyakartas: new Set(rows.filter((r) => !r.unassigned).map((r) => r.base)).size,
       regular: grand.regular,
       sadbhav: grand.sadbhav,
       total: grand.regular + grand.sadbhav,
