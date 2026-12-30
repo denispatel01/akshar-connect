@@ -179,11 +179,12 @@ export function getPrimaryMobile(user, mode = 'advanced') {
       { id: 'devotees', label: 'My Profile', icon: User },
     ];
   }
-  // Staff bar. Calendar is a primary tab; Ghari Seva lives in the Menu (More).
+  // Staff bar. Karyakarta Stats takes the Calendar slot (Calendar stays in the
+  // Menu); Ghari Seva lives in the Menu (More).
   return [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'devotees', label: 'Devotees', icon: Users },
-    { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+    { id: 'kk-stats', label: 'Karyakarta', icon: BarChart3 },
     { id: 'swadhyay', label: 'Swadhyay', icon: BookOpen },
   ];
 }
