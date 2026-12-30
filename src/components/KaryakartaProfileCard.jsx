@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Download, Loader2, Users, Home, Star, Cake, UserPlus, MapPin, CalendarClock, BookOpen, HandHeart } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { computeKaryakartaProfile, downloadKaryakartaProfileImage } from '../utils/karyakartaProfile';
@@ -71,12 +72,11 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
   );
 
   const p = profile;
-  return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 backdrop-blur-sm sm:p-6" onClick={onClose}>
-      <div className="relative w-full max-w-2xl rounded-2xl bg-bg-base shadow-2xl" onClick={(e) => e.stopPropagation()}
-        style={{ marginTop: 'calc(env(safe-area-inset-top,0px) + 0.5rem)', marginBottom: '2rem' }}>
-        {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-2 rounded-t-2xl bg-gradient-to-br from-amber-400 to-orange-600 px-4 py-3.5 text-white">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm sm:p-6" onClick={onClose}>
+      <div className="relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-bg-base shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        {/* Header — fixed; only the body below scrolls */}
+        <div className="flex shrink-0 items-start justify-between gap-2 bg-gradient-to-br from-amber-400 to-orange-600 px-4 py-3.5 text-white">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">Karyakarta Profile</p>
             <h2 className="truncate text-xl font-extrabold">{p.name}</h2>
@@ -93,7 +93,7 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
           </div>
         </div>
 
-        <div className="space-y-3 p-4">
+        <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
           {/* HERO — Regular male + families */}
           <button type="button" disabled={!onFilter} onClick={() => flt({ reach: R_REG })}
             className={`flex w-full items-end justify-between rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 px-5 py-4 text-left text-white shadow-md ${onFilter ? 'transition active:scale-[0.99]' : ''}`}>
@@ -180,6 +180,7 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
