@@ -25,6 +25,7 @@ export function computeKaryakartaStats(devotees) {
   const grand = { regular: 0, sadbhav: 0, fams: new Set() };
 
   for (const d of devotees || []) {
+    if (String(d.gender || '').trim().toLowerCase() !== 'male') continue; // male only
     const key = reachKeyOf(d);
     const isRegular = key === REGULAR_KEY;
     const isSadbhav = SADBHAV_KEYS.has(key);
@@ -118,7 +119,7 @@ function buildSVG(stats, meta) {
   s += `<circle cx="${bx + bw - 180}" cy="${by + 70}" r="360" fill="url(#blob)"/>`;
   s += `<text x="${bx + 48}" y="${by + 78}" font-size="30" font-weight="700" fill="#fff" opacity="0.9" letter-spacing="3">AKSHAR CONNECT · KARYAKARTA REPORT</text>`;
   s += `<text x="${bx + 48}" y="${by + 158}" font-size="68" font-weight="800" fill="#fff">Devotees &amp; Families</text>`;
-  s += `<text x="${bx + 48}" y="${by + 206}" font-size="30" font-weight="600" fill="#fff" opacity="0.92">Regular + Sadbhav · by karyakarta${meta && meta.date ? ' · ' + esc(meta.date) : ''}</text>`;
+  s += `<text x="${bx + 48}" y="${by + 206}" font-size="30" font-weight="600" fill="#fff" opacity="0.92">Male · Regular + Sadbhav · by karyakarta${meta && meta.date ? ' · ' + esc(meta.date) : ''}</text>`;
   // Summary pills
   const pills = [
     ['Karyakartas', nf(totals.karyakartas)],

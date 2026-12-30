@@ -80,7 +80,7 @@ export default function KaryakartaStatsPage({ user }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-3 py-3 sm:px-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle icon={BarChart3} title="Karyakarta Stats" sub="Devotees & families per karyakarta · Regular + Sadbhav" />
+        <PageTitle icon={BarChart3} title="Karyakarta Stats" sub="Male devotees & families per karyakarta · Regular + Sadbhav" />
         <button type="button" onClick={share} disabled={busy || !stats.rows.length}
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-[13.5px] font-bold text-white shadow-md shadow-primary/30 transition-transform active:scale-[0.98] disabled:opacity-50">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -152,7 +152,7 @@ export default function KaryakartaStatsPage({ user }) {
       </div>
 
       <p className="mt-2 px-1 text-[11px] text-text-muted">
-        Counts Regular &amp; Sadbhav devotees only (Darshan-only excluded), grouped by each devotee's follow-up karyakarta. Families = distinct households.
+        Counts <b>male</b> Regular &amp; Sadbhav devotees only (Darshan-only excluded), grouped by each devotee's follow-up karyakarta. Families = distinct households.
       </p>
     </div>
   );
