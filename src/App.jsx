@@ -33,6 +33,7 @@ const FeedPage = lazy(() => import('./pages/FeedPage'));
 const EmailPage = lazy(() => import('./pages/EmailPage'));
 const VatoPage = lazy(() => import('./pages/VatoPage'));
 const AttendancePage = lazy(() => import('./pages/AttendancePage'));
+const KaryakartaStatsPage = lazy(() => import('./pages/KaryakartaStatsPage'));
 import Footer from './components/Footer';
 import ScrollHelper from './components/ScrollHelper';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -425,6 +426,7 @@ export default function App() {
         {activePage === 'feed' && <FeedPage user={effectiveUser} />}
         {activePage === 'vato' && <VatoPage user={effectiveUser} />}
         {activePage === 'attendance' && <AttendancePage user={effectiveUser} />}
+        {activePage === 'kk-stats' && <KaryakartaStatsPage user={effectiveUser} />}
         {activePage === 'data' && <DataQualityPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'account' && <AccountPage user={effectiveUser} setActivePage={navigate} />}
         {activePage === 'activity' && <ActivityPage user={effectiveUser} />}

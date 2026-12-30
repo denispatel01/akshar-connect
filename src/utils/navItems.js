@@ -25,6 +25,7 @@ import {
   Route,
   Baby,
   Stethoscope,
+  BarChart3,
   Activity as ActivityIcon,
 } from 'lucide-react';
 
@@ -138,6 +139,8 @@ export function getNavGroups(user, mode = 'advanced') {
         ...(isAdmin || isSevak ? [{ id: 'bal-sabha', label: 'Bal Sabha', icon: Baby }] : []),
         // Doctor directory — visible to everyone, including staff here.
         { id: 'doctors', label: 'Doctors', icon: Stethoscope },
+        // New modules go at the END of the menu, never inserted between existing items.
+        ...(isAdmin || isSevak ? [{ id: 'kk-stats', label: 'Karyakarta Stats', icon: BarChart3 }] : []),
       ],
     },
     {
