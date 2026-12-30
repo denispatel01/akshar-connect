@@ -35,6 +35,7 @@ export function computeKaryakartaProfile(devotees, kkKey) {
     const fk = d.familyId || d.id;
     const k = reachKeyOf(d);
     const add = (b) => { bn[b]++; buckets[b].add(fk); };
+    const counted = k === 'reach-active' || k === 'reach-moderate' || k === 'reach-50'; // Regular + Sadbhav
     if (k === 'reach-active') add('regular');
     else if (k === 'reach-moderate' || k === 'reach-50') add('sadbhav');
     else if (k === 'reach-unknown') add('darshan');
@@ -47,13 +48,16 @@ export function computeKaryakartaProfile(devotees, kkKey) {
     if (isSwayamSevak(d)) swayam++;
     if (isPriority(d)) priority++;
 
-    const area = String(d.area || '').trim() || '—';
-    areas.set(area, (areas.get(area) || 0) + 1);
+    // Area-wise & Age-wise count Regular + Sadbhav only (Darshan-only excluded).
+    if (counted) {
+      const area = String(d.area || '').trim() || '—';
+      areas.set(area, (areas.get(area) || 0) + 1);
 
-    const age = deriveAge(d.dob);
-    if (age !== '' && age != null) {
-      const band = AGE_BANDS.find(([lo, hi]) => age >= lo && age <= hi);
-      if (band) ages.set(band[2], ages.get(band[2]) + 1);
+      const age = deriveAge(d.dob);
+      if (age !== '' && age != null) {
+        const band = AGE_BANDS.find(([lo, hi]) => age >= lo && age <= hi);
+        if (band) ages.set(band[2], ages.get(band[2]) + 1);
+      }
     }
     if (d.dob) { const mo = new Date(d.dob).getMonth(); if (!isNaN(mo) && mo === thisMonth) bdayMonth++; }
     const t = Date.parse(d.createdOn || ''); if (!isNaN(t) && now - t <= 30 * 864e5) new30++;
@@ -147,8 +151,8 @@ function buildProfileSVG(p, meta) {
   const colW = (w - 24) / 2;
   const tablesH = Math.max(tableHeight(areaRows), tableHeight(ageRows));
 
-  const HEAD = 300, HERO = 240, G = 24, TILE = 182, ROLE = 150, EXTRA = 150, ACT = 300, FOOT = 70;
-  const H = PAD + HEAD + G + HERO + G + (TILE * 2 + G) + G + ROLE + G + EXTRA + G + tablesH + G + ACT + FOOT + PAD;
+  const HEAD = 300, HERO = 240, G = 24, TILE = 182, ROLE = 150, ACT = 300, FOOT = 70;
+  const H = PAD + HEAD + G + HERO + G + (TILE * 2 + G) + G + ROLE + G + tablesH + G + ACT + FOOT + PAD;
 
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">`;
   s += `<defs><linearGradient id="band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.hA}"/><stop offset="0.55" stop-color="${C.hB}"/><stop offset="1" stop-color="#C73D06"/></linearGradient>`;
@@ -167,7 +171,7 @@ function buildProfileSVG(p, meta) {
   s += `<text x="${left + 50}" y="${y + 166}" font-size="74" font-weight="800" fill="#fff">${esc(trunc(p.name, 22))}</text>`;
   const chips = [p.area && ('Area: ' + p.area), 'Male · Regular + Sadbhav', meta && meta.date].filter(Boolean);
   s += `<text x="${left + 52}" y="${y + 216}" font-size="27" font-weight="500" fill="#fff" opacity="0.92">${esc(chips.join('  ·  '))}</text>`;
-  s += `<text x="${left + 52}" y="${y + 260}" font-size="26" font-weight="700" fill="#fff" opacity="0.95">${nf(p.exDarshan.n)} devotees · ${nf(p.families)} families · ${p.reachPct}% Regular</text>`;
+  s += `<text x="${left + 52}" y="${y + 260}" font-size="26" font-weight="700" fill="#fff" opacity="0.95">${nf(p.exDarshan.n)} devotees · ${nf(p.families)} families</text>`;
   y += HEAD + G;
 
   // HERO — Regular male + families
@@ -194,13 +198,6 @@ function buildProfileSVG(p, meta) {
   [['Ambrish', p.roles.ambrish, C.vio], ['Karyakarta', p.roles.karyakarta, C.accent], ['Swayam Sevak', p.roles.swayam, C.blue]]
     .forEach(([l, v, c], i) => { s += tile(left + i * (r3 + G), y, r3, ROLE, { label: l, value: nf(v), color: c }); });
   y += ROLE + G;
-
-  // Extras row
-  const e4 = (w - 3 * G) / 4;
-  [['Reach % (Reg)', p.reachPct + '%', C.reg], ['Priority pending', p.priority, C.pink],
-   ['Birthdays (mo)', p.bdayMonth, C.accent], ['New (30d)', p.new30, C.blue]]
-    .forEach(([l, v, c], i) => { s += tile(left + i * (e4 + G), y, e4, EXTRA, { label: l, value: typeof v === 'number' ? nf(v) : v, color: c }); });
-  y += EXTRA + G;
 
   // Area + Age tables
   s += miniTable(left, y, colW, 'Area-wise', areaRows, C.blue).svg;

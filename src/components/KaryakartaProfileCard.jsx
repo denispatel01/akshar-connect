@@ -81,7 +81,7 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
             <p className="text-[11px] font-bold uppercase tracking-wider text-white/80">Karyakarta Profile</p>
             <h2 className="truncate text-xl font-extrabold">{p.name}</h2>
             <p className="mt-0.5 text-[12px] font-semibold text-white/90">
-              {p.area ? `${p.area} · ` : ''}{p.exDarshan.n} devotees · {p.families} families · {p.reachPct}% Regular
+              {p.area ? `${p.area} · ` : ''}{p.exDarshan.n} devotees · {p.families} families
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -122,13 +122,6 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
             <Tile label="Swayam Sevak" value={p.roles.swayam} cls="text-blue-600 dark:text-blue-400" soft="bg-blue-50/60 dark:bg-blue-950/20" onClick={() => flt({ reach: R_ALL, tags: ['swayam-sevak'] })} />
           </div>
 
-          {/* Extras */}
-          <div className="grid grid-cols-4 gap-2">
-            <Tile label="Reach %" value={`${p.reachPct}%`} cls="text-emerald-600 dark:text-emerald-400" soft="bg-emerald-50/60 dark:bg-emerald-950/20" />
-            <Tile label="Priority" value={p.priority} cls="text-pink-600 dark:text-pink-400" soft="bg-pink-50/60 dark:bg-pink-950/20" />
-            <Tile label="Birthdays (mo)" value={p.bdayMonth} cls="text-primary" />
-            <Tile label="New (30d)" value={p.new30} cls="text-blue-600 dark:text-blue-400" soft="bg-blue-50/60 dark:bg-blue-950/20" />
-          </div>
           {(p.gaps.missingMobile > 0 || p.gaps.untagged > 0) && (
             <p className="rounded-xl bg-rose-50/70 px-3 py-2 text-[11.5px] font-medium text-rose-700 dark:bg-rose-950/20 dark:text-rose-300">
               Data gaps: {p.gaps.missingMobile} missing mobile · {p.gaps.untagged} not-yet-rated
@@ -138,7 +131,7 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
           {/* Area + Age */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="rounded-xl border border-border-light bg-surface p-3">
-              <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-extrabold text-blue-600 dark:text-blue-400"><MapPin className="h-4 w-4" />Area-wise</p>
+              <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-extrabold text-blue-600 dark:text-blue-400"><MapPin className="h-4 w-4" />Area-wise <span className="font-medium text-text-muted">· Reg + Sadbhav</span></p>
               {p.areas.length ? p.areas.slice(0, 10).map((a) => (
                 <button key={a.name} type="button" disabled={!onFilter || a.name === '—'} onClick={() => flt({ reach: R_EXD, area: a.name })}
                   className={`flex w-full items-center justify-between border-b border-border-light py-1 text-[12.5px] last:border-0 ${onFilter && a.name !== '—' ? 'hover:text-primary' : ''}`}>
@@ -148,7 +141,7 @@ export default function KaryakartaProfileCard({ kkKey, devotees, onClose, onFilt
               )) : <p className="py-1 text-[12px] text-text-muted">—</p>}
             </div>
             <div className="rounded-xl border border-border-light bg-surface p-3">
-              <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-extrabold text-violet-600 dark:text-violet-400"><Users className="h-4 w-4" />Age-wise</p>
+              <p className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-extrabold text-violet-600 dark:text-violet-400"><Users className="h-4 w-4" />Age-wise <span className="font-medium text-text-muted">· Reg + Sadbhav</span></p>
               {p.ages.filter((a) => a.n > 0).length ? p.ages.filter((a) => a.n > 0).map((a) => (
                 <div key={a.band} className="flex items-center justify-between border-b border-border-light py-1 text-[12.5px] last:border-0">
                   <span className="text-text-main">{a.band}</span>
