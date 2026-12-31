@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Colourful profile sections</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",-apple-system,Roboto,sans-serif;background:#eceef1;color:#1f2328;-webkit-font-smoothing:antialiased;font-size:12px}
+.wrap{display:flex;gap:26px;padding:20px 26px;align-items:flex-start}
+.cap{font-size:12px;font-weight:700;color:#1f2328;margin-bottom:2px}.sub{font-size:11px;color:#8a8f98;margin-bottom:8px;width:340px}
+.phone{width:340px;height:900px;background:#fff;border-radius:30px;border:9px solid #16181c;overflow:hidden;position:relative}
+.lbl{font-size:11px;color:#8a8f98}.val{font-size:12px;font-weight:500;color:#1f2328}
+.pill{white-space:nowrap;font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px}
+.ico{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{height:30px;border-radius:7px;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex-shrink:0}
+</style></head><body>
+<script>
+const I={phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',back:'<path d="m15 18-6-6 6-6"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',cake:'<path d="M20 21V11H4v10M2 21h20M12 11V7M12 4v.01"/>',home:'<path d="m3 10 9-7 9 7v10H3z"/>',
+mob:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',pin:'<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'};
+const ic=(n,s='')=>`<svg class="ico" style="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const C={contact:['#2a63b0','#eef4fd','#dbe7fa'],satsang:['#16794c','#ecf7f1','#d2ecdc'],personal:['#b8325a','#fdeef3','#f8d9e3'],family:['#7a3fb0','#f4eefc','#e6dbf7']};
+const S={
+ contact:['Contact','mob',[['mob','Mobile','98250 12345'],['user','Karyakarta','Ravi Papoliwala'],['link','Reference','Rakeshbhai'],['pin','Address','B-12, Shubham Heights']]],
+ satsang:['Satsang','book',[['star','Yuvak type','Yuvak'],['cal','Sabhas','Friday, Yuva Sabha'],['heart','Attendance','7 of last 10'],['clock','Last seen','11-Dec-2026']]],
+ personal:['Personal','cake',[['cake','Birthday','14-Feb-1992 · 58 days'],['drop','Blood group','B+'],['heart','Marital','Married'],['brief','Profession','Software Engineer']]],
+};
+const FAM=[['Rajeshbhai Patel','Self · 34'],['Hetalben Patel','Wife · 31'],['Mukeshbhai Patel','Father · 63'],['Aarav Patel','Son · 6']];
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const head=(bg,txt='#1f2328',sub='#8a8f98',avBg='#e8711a',avC='#fff')=>`
+<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:${txt}">${ic('back','width:16px;height:16px')}<span style="font-size:13px;font-weight:600">Devotee</span></div>
+<div style="padding:0 16px 12px;display:flex;gap:12px;align-items:center;color:${txt}">
+ <div class="av" style="width:44px;height:44px;font-size:13px;background:${avBg};color:${avC}">RP</div>
+ <div style="min-width:0"><div style="font-size:15px;font-weight:600">Rajeshbhai Mukeshbhai Patel</div>
+ <div style="font-size:11px;color:${sub};margin-top:2px">HPP-208 · Yuvak · 34 yrs · Shubham</div>
+ <div style="display:flex;gap:5px;margin-top:6px"><span class="pill" style="background:#fdf0e3;color:#b75b12">Sadbhav 75%</span><span class="pill" style="background:#f1f3f5;color:#5b616b">Head of family</span><span class="pill" style="background:#eaf1fc;color:#2a63b0">Swayam Sevak</span></div></div></div>`;
+const btns=(dark)=>`<div style="display:flex;gap:8px;padding:0 16px 12px"><div class="btn" style="background:${dark?'#fff':'#e8711a'};color:${dark?'#e8711a':'#fff'}">${ic('phone')}Call</div><div class="btn" style="background:${dark?'rgba(255,255,255,.18)':'#e9f7ef'};color:${dark?'#fff':'#16794c'}">${ic('msg')}WhatsApp</div><div class="btn" style="background:${dark?'rgba(255,255,255,.18)':'#eef4fd'};color:${dark?'#fff':'#2a63b0'}">${ic('edit')}Edit</div></div>`;
+const strip=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px 12px">${[['Birthday','58 days','#fdeef3','#b8325a'],['Sabhas','7 / 10','#ecf7f1','#16794c'],['Last seen','11 Dec','#eef4fd','#2a63b0'],['Family','4','#f4eefc','#7a3fb0']].map(([k,v,b,c])=>`<div style="background:${b};border-radius:9px;padding:7px 8px"><div style="font-size:10px;color:${c};opacity:.85">${k}</div><div style="font-size:12.5px;font-weight:600;color:${c}">${v}</div></div>`).join('')}</div>`;
+
+/* A — tinted cards, coloured header with icon */
+const cardA=(k)=>{const [t,i,rows]=S[k],[c,bg,bd]=C[k];return `<div style="background:${bg};border:1px solid ${bd};border-radius:12px;overflow:hidden">
+ <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid ${bd}"><span class="av" style="width:22px;height:22px;border-radius:7px;background:${c};color:#fff">${ic(i,'width:12px;height:12px')}</span><span style="font-size:12.5px;font-weight:600;color:${c}">${t}</span></div>
+ <div style="padding:2px 12px">${rows.map(([,l,v],n)=>`<div style="display:flex;justify-content:space-between;padding:7px 0;${n<rows.length-1?`border-bottom:1px solid ${bd}`:''}"><span class="lbl">${l}</span><span class="val">${v}</span></div>`).join('')}</div></div>`;};
+const famA=()=>{const [c,bg,bd]=C.family;return `<div style="background:${bg};border:1px solid ${bd};border-radius:12px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid ${bd}"><span class="av" style="width:22px;height:22px;border-radius:7px;background:${c};color:#fff">${ic('home','width:12px;height:12px')}</span><span style="font-size:12.5px;font-weight:600;color:${c}">Family · 4</span></div><div style="padding:2px 12px">${FAM.map(([n,r],i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;${i<3?`border-bottom:1px solid ${bd}`:''}"><span style="display:flex;gap:8px;align-items:center"><span class="av" style="width:22px;height:22px;font-size:9px;background:#fff;color:${c}">${ini(n)}</span><span class="val">${n}</span></span><span class="lbl">${r}</span></div>`).join('')}</div></div>`;};
+const A=`<div style="background:linear-gradient(180deg,#fff1e4,#fff 70%)">${head()}${btns()}${strip}</div><div style="padding:0 12px;display:flex;flex-direction:column;gap:10px">${cardA('contact')}${cardA('satsang')}${cardA('personal')}${famA()}</div>`;
+
+/* B — solid colour header bands */
+const cardB=(k)=>{const [t,i,rows]=S[k],[c,bg,bd]=C[k];return `<div style="border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);background:#fff">
+ <div style="display:flex;align-items:center;gap:7px;padding:8px 12px;background:${c};color:#fff">${ic(i,'width:13px;height:13px')}<span style="font-size:12.5px;font-weight:600">${t}</span></div>
+ <div style="padding:2px 12px">${rows.map(([,l,v],n)=>`<div style="display:flex;justify-content:space-between;padding:7px 0;${n<rows.length-1?'border-bottom:1px solid #f1f2f4':''}"><span class="lbl">${l}</span><span class="val">${v}</span></div>`).join('')}</div></div>`;};
+const famB=()=>{const [c]=C.family;return `<div style="border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);background:#fff"><div style="display:flex;align-items:center;gap:7px;padding:8px 12px;background:${c};color:#fff">${ic('home','width:13px;height:13px')}<span style="font-size:12.5px;font-weight:600">Family · 4</span></div><div style="padding:2px 12px">${FAM.map(([n,r],i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;${i<3?'border-bottom:1px solid #f1f2f4':''}"><span style="display:flex;gap:8px;align-items:center"><span class="av" style="width:22px;height:22px;font-size:9px;background:#f4eefc;color:${c}">${ini(n)}</span><span class="val">${n}</span></span><span class="lbl">${r}</span></div>`).join('')}</div></div>`;};
+const B=`<div style="background:linear-gradient(135deg,#f08a3c,#e8711a);border-radius:0 0 20px 20px;margin-bottom:12px">${head('', '#fff','rgba(255,255,255,.8)','#fff','#e8711a').replace(/background:#fdf0e3;color:#b75b12/,'background:rgba(255,255,255,.22);color:#fff').replace(/background:#f1f3f5;color:#5b616b/,'background:rgba(255,255,255,.22);color:#fff').replace(/background:#eaf1fc;color:#2a63b0/,'background:rgba(255,255,255,.22);color:#fff')}${btns(true)}</div>${strip}<div style="padding:0 12px;display:flex;flex-direction:column;gap:10px;background:#f6f7f9;padding-top:10px;height:100%">${cardB('contact')}${cardB('satsang')}${cardB('personal')}${famB()}</div>`;
+
+/* C — coloured icon on every row */
+const cardC=(k)=>{const [t,i,rows]=S[k],[c,bg,bd]=C[k];return `<div style="background:#fff;border:1px solid #eef0f2;border-left:4px solid ${c};border-radius:12px;padding:8px 12px">
+ <div style="font-size:12.5px;font-weight:600;color:${c};margin-bottom:2px">${t}</div>
+ ${rows.map(([ii,l,v])=>`<div style="display:flex;align-items:center;gap:9px;padding:5px 0"><span class="av" style="width:24px;height:24px;border-radius:7px;background:${bg};color:${c}">${ic(ii,'width:12px;height:12px')}</span><span class="lbl" style="flex:1">${l}</span><span class="val">${v}</span></div>`).join('')}</div>`;};
+const famC=()=>{const [c,bg]=C.family;const P=['#fdeef3:#b8325a','#ecf7f1:#16794c','#eef4fd:#2a63b0','#fdf0e3:#b75b12'];return `<div style="background:#fff;border:1px solid #eef0f2;border-left:4px solid ${c};border-radius:12px;padding:8px 12px"><div style="font-size:12.5px;font-weight:600;color:${c};margin-bottom:2px">Family · 4</div>${FAM.map(([n,r],i)=>{const [b,cc]=P[i].split(':');return `<div style="display:flex;align-items:center;gap:9px;padding:5px 0"><span class="av" style="width:24px;height:24px;font-size:9px;background:${b};color:${cc}">${ini(n)}</span><span class="val" style="flex:1">${n}</span><span class="lbl">${r}</span></div>`;}).join('')}</div>`;};
+const Cv=`<div style="background:linear-gradient(180deg,#fff4ea,#fef9f4)">${head()}${btns()}${strip}</div><div style="padding:4px 12px;display:flex;flex-direction:column;gap:10px;background:#fbf8f5;height:100%">${cardC('contact')}${cardC('satsang')}${cardC('personal')}${famC()}</div>`;
+
+document.body.innerHTML=`<div class="wrap">
+<div><div class="cap">A · Pastel cards</div><div class="sub">Each section a soft-coloured card with a coloured icon</div><div class="phone">${A}</div></div>
+<div><div class="cap">B · Colour headers</div><div class="sub">Orange top, each section with a solid colour title bar</div><div class="phone">${B}</div></div>
+<div><div class="cap">C · Colour icons</div><div class="sub">White cards, colour edge and a coloured icon on every row</div><div class="phone">${Cv}</div></div></div>`;
+</script></body></html>

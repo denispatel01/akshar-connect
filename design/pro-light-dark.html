@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Light + Dark preview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",-apple-system,Roboto,sans-serif;background:#d9dce1;-webkit-font-smoothing:antialiased;font-size:12px}
+.wrap{padding:18px 24px}
+.rowcap{font-size:14px;font-weight:700;color:#1f2328;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(6,310px);gap:18px;margin-bottom:22px}
+.cap{font-size:11.5px;font-weight:600;color:#3b4048;margin-bottom:6px}
+.ph{width:310px;height:660px;border-radius:26px;border:7px solid #111;overflow:hidden;position:relative;background:var(--bg);color:var(--tx)}
+.light{--bg:#F7F8FA;--card:#FFFFFF;--bd:#ECEEF1;--tx:#1F2328;--mu:#7B818B;--line:#F1F2F4;--or:#E8711A;--orT:#FDF3E8;--orTx:#B75B12;--gT:#ECF7F1;--g:#16794C;--rT:#FDEEF3;--r:#C0392B;--bT:#EEF4FD;--b:#2A63B0;--pT:#F5EEFC;--p:#7A3FB0;--kT:#FDEEF3;--k:#B8325A;--hdr:#FFFFFF}
+.dark{--bg:#0B0C0E;--card:#16181B;--bd:#26292E;--tx:#E8EAED;--mu:#8B9098;--line:#202327;--or:#F08A3C;--orT:rgba(240,138,60,.14);--orTx:#F4A566;--gT:rgba(46,204,113,.12);--g:#3DD68C;--rT:rgba(255,99,71,.14);--r:#FF7A5C;--bT:rgba(96,150,240,.14);--b:#7FAAF2;--pT:rgba(170,120,240,.14);--p:#B794F0;--kT:rgba(240,110,150,.14);--k:#F08BAA;--hdr:#0B0C0E}
+.top{display:flex;align-items:center;gap:9px;padding:11px 14px;background:var(--hdr);border-bottom:1px solid var(--bd)}
+.top .t{font-size:14px;font-weight:600;flex:1}
+.brand{font-size:13px;font-weight:600;flex:1}.brand b{color:var(--or);font-weight:600}
+.body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.pad{padding:10px 12px}
+.lbl{font-size:11px;color:var(--mu)}.val{font-size:12px;font-weight:500}
+.num{font-size:17px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.ico{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:600;flex-shrink:0}
+.chip{white-space:nowrap;font-size:11px;padding:4px 11px;border:1px solid var(--bd);border-radius:999px;color:var(--tx)}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+.tabs{display:flex;gap:18px;padding:0 14px;border-bottom:1px solid var(--bd);background:var(--hdr)}
+.tabs span{font-size:12px;padding:9px 0;color:var(--mu)}.tabs span.on{color:var(--tx);font-weight:600;border-bottom:2px solid var(--or)}
+.sec{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:2px 2px -2px}
+.secic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center}
+.act{font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:7px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.datebox{width:40px;height:42px;border:1px solid var(--bd);border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.datebox b{font-size:14px;font-weight:600;line-height:1}.datebox span{font-size:9.5px;color:var(--mu)}
+.nav{position:absolute;bottom:0;left:0;right:0;height:48px;border-top:1px solid var(--bd);background:var(--hdr);display:flex;justify-content:space-around;align-items:center;font-size:9.5px;color:var(--mu);text-align:center}
+.nav .on{color:var(--or);font-weight:600}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;width:70px}.bar i{display:block;height:100%;border-radius:2px}
+.bottomact{position:absolute;bottom:0;left:0;right:0;padding:9px 12px;border-top:1px solid var(--bd);background:var(--hdr);display:flex;gap:8px}
+.btn{height:34px;border-radius:9px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+</style></head><body>
+<script>
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',back:'<path d="m15 18-6-6 6-6"/>',chev:'<path d="m9 18 6-6-6-6"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+home:'<path d="m3 10 9-7 9 7v10H3z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',flag:'<path d="M4 22V4h12l-2 4 2 4H4"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+mob:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',pin:'<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',cake:'<path d="M20 21V11H4v10M2 21h20M12 11V7M12 4v.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>'};
+const ic=(n,s='')=>`<svg class="ico" style="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const T=['or','g','b','p','k'];
+const avc=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%T.length;const t=T[h];return `background:var(--${t}T);color:var(--${t==='or'?'orTx':t})`;};
+const nav=on=>`<div class="nav">${[['home','Home'],['users','Devotees'],['cal','Calendar'],['menu','Menu']].map(([i,t])=>`<div class="${t===on?'on':''}">${ic(i,'width:17px;height:17px')}<div>${t}</div></div>`).join('')}</div>`;
+
+/* 1 Home — stat boxes, quick tools, 2-col tiles with badge, priority list */
+const home=`<div class="top"><div class="brand">Akshar <b>Connect</b></div><span style="color:var(--mu);display:flex;gap:12px">${ic('search','width:16px;height:16px')}${ic('bell','width:16px;height:16px')}</span></div>
+<div class="body">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${[['Devotees','45'],['Families','23'],['Ambrish','7']].map(([l,n])=>`<div class="card pad" style="padding:8px 10px"><div class="lbl">${l}</div><div class="num">${n}</div></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:2px 0">${[['check','Attendance','g'],['flag','Follow-up','k'],['cal','Calendar','b'],['book','Swadhyay','p']].map(([i,t,c])=>`<div><div style="width:40px;height:40px;border-radius:12px;margin:0 auto;display:grid;place-items:center;background:var(--${c}T);color:var(--${c})">${ic(i,'width:18px;height:18px')}</div><div style="font-size:10.5px;margin-top:4px">${t}</div></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+ <div class="card pad"><span class="act" style="background:var(--gT);color:var(--g)">Regular</span><div class="num" style="margin-top:8px">10 <span class="lbl">families</span></div><div class="bar" style="width:100%;margin-top:6px"><i style="width:43%;background:var(--g)"></i></div></div>
+ <div class="card pad"><span class="act" style="background:var(--orT);color:var(--orTx)">Sadbhav</span><div class="num" style="margin-top:8px">13 <span class="lbl">families</span></div><div class="lbl" style="margin-top:4px">3 at 75% · 10 at 50%</div></div>
+</div>
+<div class="sec"><span class="secic" style="background:var(--pT);color:var(--p)">${ic('star')}</span>Priority follow-up <span class="lbl" style="margin-left:auto;font-weight:400">See all ›</span></div>
+<div class="card">${[['Mukeshbhai Desai','Kingswood · Ref Rakeshbhai'],['Nileshbhai Rana','Rama · Ref Ashishbhai']].map(([n,s])=>`<div class="row"><div class="av" style="${avc(n)}">${ini(n)}</div><div style="flex:1"><div class="val">${n}</div><div class="lbl">${s}</div></div><span class="act" style="background:var(--orT);color:var(--orTx)">Call</span></div>`).join('')}</div>
+</div>${nav('Home')}`;
+
+/* 2 Devotees — underline tabs + outline chips + list with right value */
+const ppl=[['Rajeshbhai Patel','Shubham','Sadbhav 75%','orTx'],['Hetalben Shah','Rama','Regular','g'],['Mukeshbhai Desai','Kingswood','Sadbhav 50%','orTx'],['Kiranbhai Joshi','Shubham','Regular','g'],['Nileshbhai Rana','Rama','Sadbhav 50%','orTx'],['Amitbhai Mehta','Suman Vaani','Regular','g'],['Bhaveshbhai Modi','Ugat','Regular','g']];
+const devs=`<div class="top">${ic('back','width:16px;height:16px')}<span class="t">Devotees</span>${ic('search','width:16px;height:16px;color:var(--mu)')}</div>
+<div class="tabs"><span class="on">People</span><span>Families</span><span>Birthdays</span></div>
+<div class="body"><div style="display:flex;gap:6px;align-items:center"><span class="chip" style="padding:4px 7px">${ic('filter','width:12px;height:12px')}</span><span class="chip on">All 45</span><span class="chip">Regular</span><span class="chip">Sadbhav</span></div>
+<div class="card">${ppl.map(([n,a,r,c])=>`<div class="row"><div class="av" style="${avc(n)}">${ini(n)}</div><div style="flex:1;min-width:0"><div class="val">${n}</div><div class="lbl">${a}</div></div><div style="text-align:right"><div style="font-size:11px;color:var(--${c});font-weight:500">${r}</div><div class="lbl" style="font-size:10px">${ic('chev','width:11px;height:11px')}</div></div></div>`).join('')}</div></div>${nav('Devotees')}`;
+
+/* 3 Profile — rows with icon + action pill, fixed bottom bar */
+const prow=(i,l,v,a,c)=>`<div class="row"><span style="color:var(--mu)">${ic(i,'width:16px;height:16px')}</span><div style="flex:1;min-width:0"><div class="val">${v}</div><div class="lbl">${l}</div></div>${a?`<span class="act" style="background:var(--${c}T);color:var(--${c==='or'?'orTx':c})">${a}</span>`:''}</div>`;
+const prof=`<div class="top">${ic('back','width:16px;height:16px')}<span class="t">Devotee</span>${ic('edit','width:15px;height:15px;color:var(--mu)')}</div>
+<div class="body" style="padding-bottom:60px">
+<div style="display:flex;gap:12px;align-items:center;padding:4px 2px"><div class="av" style="width:50px;height:50px;font-size:15px;background:var(--or);color:#fff">RP</div><div><div style="font-size:16px;font-weight:600">Rajeshbhai Patel</div><div class="lbl">HPP-208 · Yuvak · 34 yrs</div><div style="margin-top:5px;display:flex;gap:5px"><span class="act" style="background:var(--orT);color:var(--orTx);padding:2px 7px">Sadbhav 75%</span><span class="act" style="background:var(--bT);color:var(--b);padding:2px 7px">Swayam Sevak</span></div></div></div>
+<div class="tabs" style="margin:0 -12px;background:transparent"><span class="on">Overview</span><span>Satsang</span><span>Family</span><span>History</span></div>
+<div class="card">${prow('mob','Mobile','98250 12345','Call','g')}${prow('cake','Birthday · in 58 days','14-Feb-1992','Wish','k')}${prow('pin','Address','B-12, Shubham Heights','Map','b')}${prow('user','Karyakarta','Ravi Papoliwala')}${prow('star','Reference','Rakeshbhai')}</div>
+<div class="card pad" style="display:flex;justify-content:space-between"><div><div class="lbl">Sabhas (last 10)</div><div class="val" style="font-weight:600">7 attended</div></div><div class="bar" style="align-self:center;width:110px"><i style="width:70%;background:var(--g)"></i></div></div>
+</div>
+<div class="bottomact"><div class="btn" style="border:1px solid var(--bd)">${ic('edit','width:13px;height:13px')}Edit</div><div class="btn" style="background:var(--gT);color:var(--g)">${ic('msg','width:13px;height:13px')}WhatsApp</div><div class="btn" style="background:var(--or);color:#fff">${ic('phone','width:13px;height:13px')}Call</div></div>`;
+
+/* 4 Attendance history — grouped by date, status dot */
+const grp=(d,items)=>`<div style="font-size:13px;font-weight:600;margin:4px 2px 0">${d}</div><div class="card">${items.map(([n,s,v,st])=>`<div class="row"><div style="flex:1;min-width:0"><div class="val">${n}</div><div class="lbl">${s}</div></div><div style="text-align:right"><div class="val" style="font-weight:600">${v}</div><div class="lbl"><span class="dot" style="background:var(--${st==='Present'?'g':'r'})"></span>${st}</div></div></div>`).join('')}</div>`;
+const att=`<div class="top">${ic('back','width:16px;height:16px')}<span class="t">Attendance</span></div>
+<div class="tabs"><span class="on">By Sabha</span><span>By Devotee</span></div>
+<div class="body"><div style="display:flex;gap:6px"><span class="chip on">All</span><span class="chip">Present</span><span class="chip">Absent</span></div>
+${grp('18 Dec 2026',[['Friday Sabha','Hari Mandir · 8:30 PM','32 / 45','Present']])}
+${grp('11 Dec 2026',[['Friday Sabha','L. P. Savani School','28 / 45','Present'],['Yuva Sabha','Hari Mandir','11 / 20','Present']])}
+${grp('4 Dec 2026',[['Friday Sabha','Hari Mandir','0 / 45','Absent']])}
+</div>${nav('')}`;
+
+/* 5 Calendar — date boxes */
+const ev=[['20','Dec','Yuva Shibir','BAPS Mandir · 7:00 AM','Shibir','p'],['22','Dec','Annakut prep seva','Shubham Heights · 6 PM','Seva','g'],['25','Dec','Friday Sabha','Hari Mandir · 8:30 PM','Sabha','orTx'],['01','Jan','Navu Varsh darshan','Mandir · 6:00 AM','Utsav','b'],['14','Feb','Rajeshbhai Patel','Birthday · turns 35','🎂','k']];
+const cal=`<div class="top">${ic('back','width:16px;height:16px')}<span class="t">Calendar</span>${ic('filter','width:15px;height:15px;color:var(--mu)')}</div>
+<div class="tabs"><span class="on">Upcoming</span><span>Month</span><span>Birthdays</span></div>
+<div class="body"><div class="lbl" style="font-weight:600">2026</div>
+<div class="card">${ev.map(([d,m,t,s,b,c])=>`<div class="row"><div class="datebox"><b>${d}</b><span>${m}</span></div><div style="flex:1;min-width:0"><div class="val">${t}</div><div class="lbl">${s}</div></div><span class="act" style="background:var(--${c==='orTx'?'or':c}T);color:var(--${c})">${b}</span></div>`).join('')}</div>
+<div style="color:var(--or);font-size:11.5px;font-weight:500;padding-left:2px">View more ›</div></div>${nav('Calendar')}`;
+
+/* 6 Menu / Help — sections with icon + bordered list, contact cards */
+const lst=items=>`<div class="card">${items.map(t=>`<div class="row"><span class="val" style="flex:1;font-weight:400">${t}</span><span style="color:var(--mu)">${ic('chev','width:13px;height:13px')}</span></div>`).join('')}</div>`;
+const menu=`<div class="top">${ic('back','width:16px;height:16px')}<span class="t">Reports &amp; help</span>${ic('help','width:16px;height:16px;color:var(--mu)')}</div>
+<div class="body">
+<div class="sec"><span class="secic" style="background:var(--gT);color:var(--g)">${ic('chart')}</span>Reports</div>${lst(['Attendance report','Reach by area','Karyakarta families PDF'])}
+<div class="sec"><span class="secic" style="background:var(--bT);color:var(--b)">${ic('file')}</span>Lists</div>${lst(['Birthdays this month','Ambrish devotees'])}
+<div class="sec"><span class="secic" style="background:var(--orT);color:var(--orTx)">${ic('help')}</span>Need help?</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${[['phone','Call coordinator','Digeshbhai','g'],['msg','WhatsApp us','Quick reply','g']].map(([i,t,s,c])=>`<div class="card pad"><span style="color:var(--${c})">${ic(i,'width:17px;height:17px')}</span><div class="val" style="margin-top:6px">${t}</div><div class="lbl">${s}</div></div>`).join('')}</div>
+</div>${nav('Menu')}`;
+
+const S=[['Home',home],['Devotees',devs],['Profile',prof],['Attendance history',att],['Calendar',cal],['Reports & help',menu]];
+const row=(cls,title)=>`<div class="rowcap">${title}</div><div class="grid">${S.map(([t,h])=>`<div><div class="cap">${t}</div><div class="ph ${cls}">${h}</div></div>`).join('')}</div>`;
+document.body.innerHTML=`<div class="wrap">${row('light','☀️ Light theme')}${row('dark','🌙 Dark theme')}</div>`;
+</script></body></html>

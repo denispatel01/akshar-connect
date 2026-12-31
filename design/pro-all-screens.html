@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Akshar Connect — professional UI, all screens</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",-apple-system,Roboto,sans-serif;background:#e9ebef;color:#1f2328;-webkit-font-smoothing:antialiased;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(5,330px);gap:22px;padding:22px 26px}
+.cap{font-size:12px;font-weight:700;margin-bottom:7px}
+.ph{width:330px;height:700px;background:#f7f8fa;border-radius:28px;border:8px solid #16181c;overflow:hidden;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#fff;border-bottom:2px solid #f6c9a0}
+.brand{font-size:13px;font-weight:600}.brand b{color:#e8711a;font-weight:600}
+.title{font-size:14px;font-weight:600}
+.body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.card{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:10px 12px}
+.h{font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.h a{font-size:11px;font-weight:500;color:#e8711a}
+.lbl{font-size:11px;color:#8a8f98}.val{font-size:12px;font-weight:500}
+.num{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f2f3f5}.row:last-child{border-bottom:0}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:600;flex-shrink:0;width:28px;height:28px;font-size:10px}
+.pill{white-space:nowrap;font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px}
+.ico{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;border:1px solid #eceef1;background:#fff}
+.search{height:34px;border:1px solid #e6e8eb;border-radius:9px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:#9aa0a8;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}.chip{white-space:nowrap;font-size:11px;padding:4px 10px;border:1px solid #e3e6ea;border-radius:999px;color:#5b616b;background:#fff}.chip.on{background:#e8711a;border-color:#e8711a;color:#fff;font-weight:600}
+.btn{height:32px;border-radius:8px;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.nav{position:absolute;bottom:0;left:0;right:0;height:50px;border-top:1px solid #eceef1;background:#fff;display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#8a8f98;text-align:center}
+.nav .on{color:#e8711a;font-weight:600}
+.bar{height:5px;border-radius:3px;background:#f0f1f3;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+</style></head><body>
+<script>
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',back:'<path d="m15 18-6-6 6-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pin:'<path d="M12 22s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',rupee:'<path d="M6 3h12M6 8h12M6 13h3c6 0 6-10 0-10M9 13l7 8"/>',flag:'<path d="M4 22V4h12l-2 4 2 4H4"/>',book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',bus:'<rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16M8 21v-3M16 21v-3"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',feed:'<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/>'};
+const ic=(n,s='')=>`<svg class="ico" style="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const PAL=[['#fdeee2','#b75b12'],['#e7f5ee','#16794c'],['#ecf1fd','#2a63b0'],['#f5edfb','#7a3fb0'],['#fdecef','#b8325a'],['#e8f6f7','#167680']];
+const avc=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%PAL.length;const [b,c]=PAL[h];return `background:${b};color:${c}`;};
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const G='#16794c',O='#b75b12',B='#2a63b0',P='#7a3fb0',K='#b8325a',OR='#e8711a';
+const tint={g:['#ecf7f1',G],o:['#fdf3e8',O],b:['#eef4fd',B],p:['#f5eefc',P],k:['#fdeef3',K],s:['#f1f3f5','#5b616b']};
+const pill=(t,k)=>`<span class="pill" style="background:${tint[k][0]};color:${tint[k][1]}">${t}</span>`;
+const topBar=(t,back)=>back?`<div class="top" style="justify-content:flex-start;gap:9px">${ic('back','width:16px;height:16px')}<span class="title">${t}</span></div>`:`<div class="top"><div class="brand">Akshar <b>Connect</b></div><div style="display:flex;gap:12px;color:#5b616b">${ic('search','width:16px;height:16px')}${ic('bell','width:16px;height:16px')}</div></div>`;
+const nav=(on)=>`<div class="nav">${[['home','Home'],['users','Devotees'],['cal','Calendar'],['menu','Menu']].map(([i,t])=>`<div class="${t===on?'on':''}">${ic(i,'width:17px;height:17px')}<div>${t}</div></div>`).join('')}</div>`;
+const person=(n,sub,reach,rk)=>`<div class="row"><div style="display:flex;gap:9px;align-items:center;min-width:0"><div class="av" style="${avc(n)}">${ini(n)}</div><div style="min-width:0"><div class="val">${n}</div><div class="lbl" style="margin-top:1px">${sub}${reach?` · <span style="color:${tint[rk][1]}">${reach}</span>`:''}</div></div></div><div style="display:flex;gap:5px"><span class="ib" style="color:#5b616b">${ic('phone','width:12px;height:12px')}</span><span class="ib" style="color:${G}">${ic('msg','width:12px;height:12px')}</span></div></div>`;
+const kv=(k,v)=>`<div class="row"><span class="lbl">${k}</span><span class="val">${v}</span></div>`;
+const secH=(t,i,c,bg)=>`<div class="h" style="color:${c}"><span style="display:flex;align-items:center;gap:7px"><span style="width:20px;height:20px;border-radius:6px;background:${c};color:#fff;display:grid;place-items:center">${ic(i,'width:11px;height:11px')}</span>${t}</span></div>`;
+const tcard=(k,inner,extra='')=>`<div class="card" style="background:${tint[k][0]};border-color:transparent;${extra}">${inner}</div>`;
+
+/* 1 Login */
+const login=`<div style="height:100%;background:linear-gradient(180deg,#fff1e3 0%,#fff 45%);padding:60px 24px 0;text-align:center">
+<div style="width:58px;height:58px;border-radius:16px;background:${OR};color:#fff;display:grid;place-items:center;margin:0 auto;font-size:20px;font-weight:700">AC</div>
+<div style="font-size:18px;font-weight:600;margin-top:12px">Akshar <span style="color:${OR}">Connect</span></div><div class="lbl" style="margin-top:3px">Adajan Satsang Mandal</div>
+<div style="text-align:left;margin-top:34px"><div style="font-size:15px;font-weight:600">Welcome back</div><div class="lbl" style="margin-top:2px">Jay Swaminarayan 🙏 Sign in to continue</div>
+<div class="lbl" style="margin-top:18px;margin-bottom:5px">Mobile number</div><div class="search" style="height:38px;color:#1f2328"><span class="lbl">+91</span><span style="width:1px;height:16px;background:#e6e8eb"></span><span style="color:#9aa0a8">10-digit mobile number</span></div>
+<div class="lbl" style="margin-top:14px;margin-bottom:5px">6-digit PIN</div><div style="display:flex;gap:7px">${[1,2,3,4,5,6].map(()=>`<div style="flex:1;height:40px;border:1px solid #e6e8eb;border-radius:9px;background:#fff"></div>`).join('')}</div>
+<div class="btn" style="background:${OR};color:#fff;height:40px;margin-top:20px;font-weight:600">Sign in</div>
+<div style="text-align:center;margin-top:12px;font-size:11.5px;color:${OR}">Forgot PIN?</div></div></div>`;
+
+/* 2 Home */
+const home=`${topBar()}<div class="body">
+<div class="search">${ic('search')} Search devotees, mobile, area</div>
+<div class="card" style="background:linear-gradient(135deg,#fff3e8,#fde6d0);border-color:#f8dcc1"><div class="lbl" style="color:#a2612a">Good morning, Ravi 🙏</div><div style="display:flex;gap:26px;margin-top:5px;color:#7c3d0c">${[['45','Devotees'],['23','Families'],['7','Ambrish']].map(([n,l])=>`<div><div class="num">${n}</div><div class="lbl" style="color:#a2612a">${l}</div></div>`).join('')}</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tcard('g',`<div class="lbl" style="color:${G}">● Regular</div><div><span class="num" style="font-size:16px;color:${G}">10</span> <span class="lbl">families</span></div><div class="bar" style="margin-top:7px;background:#d3ecdd"><i style="width:43%;background:${G}"></i></div>`)}${tcard('o',`<div class="lbl" style="color:${O}">● Sadbhav</div><div><span class="num" style="font-size:16px;color:${O}">13</span> <span class="lbl">families</span></div><div class="lbl" style="margin-top:5px">3 at 75% · 10 at 50%</div>`)}</div>
+${tcard('p',`<div class="h" style="color:${P}"><span>⭐ Priority follow-up · 2</span><a style="color:${P}">View all</a></div>${person('Mukeshbhai Desai','Kingswood','Sadbhav 50%','o')}${person('Nileshbhai Rana','Rama','Sadbhav 50%','o')}`)}
+${tcard('b',`<div class="h" style="color:${B}"><span>🤝 Swayam Sevak · 3</span></div><div class="lbl">Karanbhai, Kumarkantbhai and Milanbhai can help you in seva</div>`)}
+</div>${nav('Home')}`;
+
+/* 3 Devotees */
+const ppl=[['Rajeshbhai Patel','Shubham','Sadbhav 75%','o'],['Hetalben Shah','Rama','Regular','g'],['Mukeshbhai Desai','Kingswood','Sadbhav 50%','o'],['Kiranbhai Joshi','Shubham','Regular','g'],['Nileshbhai Rana','Rama','Sadbhav 50%','o'],['Amitbhai Mehta','Suman Vaani','Regular','g'],['Bhaveshbhai Modi','Ugat','Regular','g'],['Sureshbhai Rathod','Rama','Sadbhav 75%','o']];
+const devs=`${topBar('Devotees',true)}<div class="body"><div class="search">${ic('search')} Search name, mobile, area</div>
+<div class="chips"><span class="chip on">All 45</span><span class="chip">Regular 24</span><span class="chip">Sadbhav 21</span><span class="chip">Ambrish 7</span></div>
+<div class="chips"><span class="chip" style="border-color:${OR};color:${OR}">All areas</span><span class="chip">Rama 12</span><span class="chip">Shubham 8</span><span class="chip">Kingswood 5</span></div>
+<div class="card" style="padding:2px 12px"><div class="lbl" style="padding:7px 0 2px">45 devotees</div>${ppl.map(p=>person(p[0],p[1],p[2],p[3])).join('')}</div></div>${nav('Devotees')}`;
+
+/* 4 Profile */
+const profile=`<div style="background:linear-gradient(180deg,#fff1e4,#f7f8fa 75%)">${topBar('Devotee',true).replace('background:#fff','background:transparent')}
+<div style="padding:4px 14px 10px;display:flex;gap:11px;align-items:center"><div class="av" style="width:44px;height:44px;font-size:13px;background:${OR};color:#fff">RP</div><div><div style="font-size:15px;font-weight:600">Rajeshbhai Mukeshbhai Patel</div><div class="lbl" style="margin-top:2px">HPP-208 · Yuvak · 34 yrs · Shubham</div><div style="display:flex;gap:4px;margin-top:5px">${pill('Sadbhav 75%','o')}${pill('Head of family','s')}${pill('Swayam Sevak','b')}</div></div></div>
+<div style="display:flex;gap:7px;padding:0 12px 10px"><div class="btn" style="background:${OR};color:#fff">${ic('phone')}Call</div><div class="btn" style="background:#e7f5ee;color:${G}">${ic('msg')}WhatsApp</div><div class="btn" style="background:#eef4fd;color:${B}">${ic('edit')}Edit</div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 4px">${[['Birthday','58 days','k'],['Sabhas','7 / 10','g'],['Last seen','11 Dec','b'],['Family','4','p']].map(([k,v,t])=>`<div style="background:${tint[t][0]};border-radius:9px;padding:6px 8px"><div style="font-size:10px;color:${tint[t][1]}">${k}</div><div style="font-size:12.5px;font-weight:600;color:${tint[t][1]}">${v}</div></div>`).join('')}</div></div>
+<div class="body">${tcard('b',secH('Contact','phone',B)+kv('Mobile','98250 12345')+kv('Karyakarta','Ravi Papoliwala')+kv('Reference','Rakeshbhai'))}${tcard('g',secH('Satsang','book',G)+kv('Sabhas','Friday, Yuva Sabha')+kv('Attendance','7 of last 10'))}${tcard('k',secH('Personal','star',K)+kv('Birthday','14-Feb-1992')+kv('Profession','Software Engineer'))}</div>`;
+
+/* 5 Attendance */
+const att=`${topBar('Attendance',true)}<div class="body">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><div class="val" style="font-weight:600">Friday Sabha</div><div class="lbl">Fri, 18-Dec-2026 · 8:30 PM</div></div>${pill('Live','g')}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">${[['32','Present','g'],['13','Absent','k'],['71%','Rate','b']].map(([n,l,k])=>tcard(k,`<div class="num" style="color:${tint[k][1]}">${n}</div><div class="lbl">${l}</div>`,'padding:9px 10px')).join('')}</div>
+<div class="search">${ic('search')} Mark by name or mobile</div>
+<div class="card" style="padding:2px 12px">${ppl.slice(0,7).map((p,i)=>`<div class="row"><div style="display:flex;gap:9px;align-items:center"><div class="av" style="${avc(p[0])}">${ini(p[0])}</div><div><div class="val">${p[0]}</div><div class="lbl">${p[1]}</div></div></div>${i%3===1?`<span class="pill" style="background:#fdeef3;color:${K};padding:4px 9px">Absent</span>`:`<span class="pill" style="background:#e7f5ee;color:${G};padding:4px 9px">✓ Present</span>`}</div>`).join('')}</div>
+</div>${nav('')}`;
+
+/* 6 Calendar */
+const days=Array.from({length:35},(_,i)=>i-1);
+const cal=`${topBar('Calendar',true)}<div class="body"><div class="card"><div class="h"><span>December 2026</span><span style="display:flex;gap:10px;color:#8a8f98">‹ ›</span></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px">${['S','M','T','W','T','F','S'].map(d=>`<div class="lbl" style="font-size:10px">${d}</div>`).join('')}${days.map(d=>{const v=d>0&&d<=31?d:'';const ev=[4,11,18,25].includes(d),sp=d===20,today=d===18;return `<div style="height:30px;display:grid;place-items:center;border-radius:8px;font-size:11.5px;${today?`background:${OR};color:#fff;font-weight:600`:sp?'background:#f5eefc;color:'+P+';font-weight:600':ev?'background:#fdf3e8;color:'+O+';font-weight:600':''}">${v}</div>`;}).join('')}</div></div>
+<div class="lbl" style="font-weight:600;color:#5b616b">Upcoming</div>
+${[['Friday Sabha','Fri 18 Dec · 8:30 PM','Hari Mandir, Adajan','o'],['Yuva Shibir','Sun 20 Dec · 7:00 AM','BAPS Mandir','p'],['Seva — Annakut prep','Tue 22 Dec · 6:00 PM','Shubham Heights','g']].map(([t,d,pl,k])=>`<div class="card" style="display:flex;gap:10px;border-left:4px solid ${tint[k][1]}"><div style="flex:1"><div class="val" style="font-weight:600">${t}</div><div class="lbl" style="margin-top:2px">${d}</div><div class="lbl">${pl}</div></div>${pill(k==='p'?'Shibir':k==='g'?'Seva':'Sabha',k)}</div>`).join('')}
+</div>${nav('Calendar')}`;
+
+/* 7 Follow-ups */
+const fu=`${topBar('Follow-ups',true)}<div class="body">
+<div class="chips"><span class="chip on">Due today 5</span><span class="chip">This week 12</span><span class="chip">Done 18</span></div>
+${[['Mukeshbhai Desai','Not attending for 3 weeks','Today','k','Overdue'],['Nileshbhai Rana','Invite for Yuva Shibir','Today','o','Due'],['Sureshbhai Rathod','Birthday wish + visit','Tomorrow','b','Upcoming'],['Kiranbhai Joshi','Called — will come Sunday','11 Dec','g','Done']].map(([n,t,d,k,s])=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:9px;align-items:center"><div class="av" style="${avc(n)}">${ini(n)}</div><div><div class="val">${n}</div><div class="lbl">${t}</div></div></div>${pill(s,k)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid #f2f3f5"><span class="lbl">${ic('clock','width:11px;height:11px;vertical-align:-2px')} ${d}</span><span style="display:flex;gap:5px"><span class="ib">${ic('phone','width:12px;height:12px')}</span><span class="ib" style="color:${G}">${ic('msg','width:12px;height:12px')}</span><span class="ib" style="color:${G}">${ic('check','width:12px;height:12px')}</span></span></div></div>`).join('')}
+</div>${nav('')}`;
+
+/* 8 Ghari Seva */
+const ghari=`${topBar('Ghari Seva',true)}<div class="body">
+<div class="card" style="background:linear-gradient(135deg,#ecf7f1,#d9f0e3);border-color:#cde9d8"><div class="lbl" style="color:${G}">Collected this season</div><div class="num" style="font-size:22px;color:#0f5c39">₹ 1,84,500</div><div class="bar" style="margin-top:8px;background:#c4e4d1"><i style="width:74%;background:${G}"></i></div><div class="lbl" style="margin-top:5px">74% of ₹ 2,50,000 target · 126 orders</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tcard('o',`<div class="lbl">Pending</div><div class="num" style="color:${O}">₹ 22,400</div><div class="lbl">14 orders</div>`)}${tcard('b',`<div class="lbl">Delivered</div><div class="num" style="color:${B}">98</div><div class="lbl">of 126 orders</div>`)}</div>
+<div class="card" style="padding:2px 12px"><div class="h" style="padding-top:8px"><span>Recent orders</span><a>View all</a></div>${[['Rajeshbhai Patel','2 × Ghari · Cash','₹ 1,200','g','Paid'],['Hetalben Shah','1 × Ghari · UPI','₹ 600','g','Paid'],['Amitbhai Mehta','3 × Ghari','₹ 1,800','o','Pending'],['Kiranbhai Joshi','1 × Ghari · Cash','₹ 600','g','Paid']].map(([n,s,a,k,st])=>`<div class="row"><div style="display:flex;gap:9px;align-items:center"><div class="av" style="${avc(n)}">${ini(n)}</div><div><div class="val">${n}</div><div class="lbl">${s}</div></div></div><div style="text-align:right"><div class="val" style="font-weight:600">${a}</div>${pill(st,k)}</div></div>`).join('')}</div>
+</div>${nav('')}`;
+
+/* 9 Reports */
+const bars=[62,70,58,75,68,80,71,77];
+const rep=`${topBar('Reports',true)}<div class="body">
+<div class="chips"><span class="chip on">Attendance</span><span class="chip">Reach</span><span class="chip">Follow-ups</span><span class="chip">Ghari</span></div>
+<div class="card"><div class="h"><span>Friday Sabha attendance</span><span class="lbl">Last 8 weeks</span></div><div style="display:flex;align-items:flex-end;gap:9px;height:110px;padding-top:6px">${bars.map((b,i)=>`<div style="flex:1;text-align:center"><div style="height:${b}px;border-radius:5px 5px 2px 2px;background:${i===7?OR:'#f6caa2'}"></div><div class="lbl" style="font-size:9.5px;margin-top:3px">W${i+1}</div></div>`).join('')}</div><div class="lbl" style="margin-top:6px">Average <b style="color:#1f2328">70%</b> · up 6% from last month</div></div>
+<div class="card"><div class="h"><span>Reach of families</span></div>${[['Regular',43,G],['Sadbhav 75%',13,O],['Sadbhav 50%',44,'#e0a066']].map(([l,p,c])=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span class="lbl">${l}</span><span class="val">${p}%</span></div><div class="bar" style="margin-top:3px"><i style="width:${p}%;background:${c}"></i></div></div>`).join('')}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${tcard('b',`<div class="lbl">Follow-ups done</div><div class="num" style="color:${B}">18</div><div class="lbl">this month</div>`)}${tcard('p',`<div class="lbl">New devotees</div><div class="num" style="color:${P}">+4</div><div class="lbl">this month</div>`)}</div>
+</div>${nav('')}`;
+
+/* 10 Menu */
+const mi=[['users','Devotees','b'],['cal','Calendar','o'],['check','Attendance','g'],['flag','Follow-ups','k'],['rupee','Ghari Seva','g'],['chart','Reports','p'],['book','Swadhyay','b'],['bus','Bus','o'],['route','Seva Route','p'],['feed','Feed','k'],['star','Leaderboard','o'],['gear','Settings','s']];
+const menu=`${topBar()}<div class="body">
+<div class="card" style="display:flex;gap:11px;align-items:center"><div class="av" style="width:40px;height:40px;font-size:12px;background:${OR};color:#fff">RP</div><div style="flex:1"><div class="val" style="font-weight:600">Ravi Papoliwala</div><div class="lbl">Sevak · Karyakarta</div></div><span class="lbl">›</span></div>
+<div class="card"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;padding:4px 0">${mi.map(([i,t,k])=>`<div style="text-align:center"><div style="width:40px;height:40px;border-radius:12px;background:${tint[k][0]};color:${tint[k][1]};display:grid;place-items:center;margin:0 auto">${ic(i,'width:17px;height:17px')}</div><div style="font-size:10.5px;margin-top:4px;color:#3b4048">${t}</div></div>`).join('')}</div></div>
+<div class="card" style="padding:2px 12px">${[['lock','Change PIN'],['bell','Notifications'],['out','Sign out']].map(([i,t])=>`<div class="row"><span style="display:flex;gap:9px;align-items:center;${t==='Sign out'?'color:'+K:''}">${ic(i,'width:14px;height:14px')}<span class="val" style="${t==='Sign out'?'color:'+K:''}">${t}</span></span><span class="lbl">›</span></div>`).join('')}</div>
+</div>${nav('Menu')}`;
+
+const S=[['1 · Login',login],['2 · Home',home],['3 · Devotees list',devs],['4 · Devotee profile',profile],['5 · Attendance',att],['6 · Calendar',cal],['7 · Follow-ups',fu],['8 · Ghari Seva',ghari],['9 · Reports',rep],['10 · Menu',menu]];
+document.body.innerHTML=`<div class="grid">${S.map(([t,h])=>`<div><div class="cap">${t}</div><div class="ph">${h}</div></div>`).join('')}</div>`;
+</script></body></html>

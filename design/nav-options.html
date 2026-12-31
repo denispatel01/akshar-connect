@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Akshar One — 10 Navigation Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+<style>
+  :root{
+    --saffron:#E8711A; --saffron-d:#D2610F; --cream:#F6F3EE; --surface:#fff;
+    --ink:#1C1A17; --muted:#8A8178; --line:#ECE6DE; --tint:#FBEFE4;
+    --green:#16A34A; --red:#EF4444; --amber:#F59E0B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);padding:28px}
+  h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px;font-weight:600;margin-top:4px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 20px -10px rgba(80,50,20,.14)}
+  .cap{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .num{width:26px;height:26px;border-radius:9px;background:var(--saffron);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .cap b{font-size:14.5px;font-weight:800}
+  .cap span{font-size:11.5px;color:var(--muted);font-weight:600}
+  .row{display:flex;gap:12px;align-items:stretch}
+  /* desktop frame */
+  .dt{flex:1.6;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cream);min-height:150px;display:flex;flex-direction:column}
+  .dt .bar{height:9px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 6px}
+  .dot{width:5px;height:5px;border-radius:50%;background:#d9d2c8}
+  .dt .body{flex:1;display:flex;min-height:0}
+  /* phone frame */
+  .ph{width:112px;flex:none;border:2px solid #d9d2c8;border-radius:18px;overflow:hidden;background:var(--cream);display:flex;flex-direction:column;min-height:150px}
+  .ph .top{height:22px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px}
+  .ph .scr{flex:1;min-height:0;position:relative}
+  .lbl{font-size:8.5px;color:var(--muted);font-weight:700;text-align:center;padding:3px 0 5px}
+  /* generic bits */
+  .logo{font-weight:800;font-size:9px;color:var(--saffron)}
+  .icn{width:14px;height:14px;border-radius:5px;background:var(--tint)}
+  .pill{font-size:8px;font-weight:700;padding:2px 6px;border-radius:999px}
+  .on{background:var(--saffron);color:#fff}
+  .ontint{background:var(--tint);color:var(--saffron)}
+  .off{color:var(--muted)}
+  /* sidebar */
+  .side{width:62px;background:#fff;border-right:1px solid var(--line);padding:8px 6px;display:flex;flex-direction:column;gap:5px}
+  .sitem{display:flex;align-items:center;gap:5px;font-size:7.5px;font-weight:700;color:var(--muted);padding:4px 5px;border-radius:7px}
+  .sitem .d{width:10px;height:10px;border-radius:4px;background:#efe7dd}
+  .sitem.act{background:var(--tint);color:var(--saffron)}
+  .sitem.act .d{background:var(--saffron)}
+  .sitem.actfill{background:var(--saffron);color:#fff}
+  .sitem.actfill .d{background:#fff}
+  .content{flex:1;padding:8px}
+  .ph-card{height:9px;background:#fff;border:1px solid var(--line);border-radius:5px;margin-bottom:5px}
+  /* bottom bar */
+  .bb{position:absolute;left:0;right:0;bottom:0;height:30px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 4px}
+  .bi{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:6px;font-weight:700;color:var(--muted)}
+  .bi .d{width:13px;height:13px;border-radius:5px;background:#efe7dd}
+  .bi.act{color:var(--saffron)}
+  .bi.act .d{background:var(--saffron)}
+  .bi .pillbox{width:26px;height:15px;border-radius:8px;background:var(--saffron);display:grid;place-items:center}
+  .bi .pillbox .d{background:#fff;width:11px;height:11px}
+  .fab{width:26px;height:26px;border-radius:50%;background:var(--saffron);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;margin-top:-14px;box-shadow:0 4px 10px rgba(232,113,26,.5)}
+  /* desktop top nav */
+  .topnav{height:20px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 8px}
+  .tn{font-size:7.5px;font-weight:700;color:var(--muted)}
+  .tn.act{color:var(--saffron)}
+  .tn.actu{color:var(--ink);border-bottom:2px solid var(--saffron);padding-bottom:2px}
+  .seg{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+  .seg .s{font-size:7px;font-weight:700;color:var(--muted);padding:2px 6px;border-radius:999px}
+  .seg .s.act{background:#fff;color:var(--saffron);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .floatbar{position:absolute;left:10px;right:10px;bottom:8px;height:30px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 20px -6px rgba(80,50,20,.25);display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+  .rail{width:34px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+  .rail .r{width:16px;height:16px;border-radius:7px;background:#efe7dd}
+  .rail .r.act{background:var(--saffron)}
+  .glass{background:linear-gradient(180deg,#201A14,#120E0A);color:#fff}
+  .gitem{color:#cdbfae}.gitem.act{color:var(--saffron)}
+  .launch{position:absolute;inset:0;background:var(--cream);padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:5.5px;color:var(--muted);font-weight:700}
+  .tile .t{width:16px;height:16px;border-radius:7px}
+  .t1{background:#EEF4FD}.t2{background:#FDF3E8}.t3{background:#ECF7F1}.t4{background:#FDEEF3}.t5{background:#F5EEFC}.t6{background:#E8F6F7}
+</style>
+</head>
+<body>
+<h1>Akshar One — 10 Navigation Designs</h1>
+<p class="sub">Each option shows the desktop nav (left) and the mobile nav (right). Pick a number for desktop and mobile — they can be mixed.</p>
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="cap"><span class="num">1</span><b>Classic Sidebar + Filled Pill Bar</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="logo" style="margin-left:4px">Akshar</span></div>
+        <div class="body"><div class="side">
+          <div class="sitem act"><span class="d"></span>Home</div><div class="sitem"><span class="d"></span>Vato</div><div class="sitem"><span class="d"></span>Feed</div><div class="sitem"><span class="d"></span>Devotees</div><div class="sitem"><span class="d"></span>Ghari</div>
+        </div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div><div class="ph-card" style="width:85%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div></div>
+        <div class="bb"><div class="bi act"><div class="pillbox"><div class="d"></div></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="bi"><div class="d"></div>Ghari</div><div class="bi"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Current direction · solid saffron active</div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="cap"><span class="num">2</span><b>Horizontal Top Nav</b></div>
+    <div class="row">
+      <div class="dt"><div class="topnav"><span class="logo">Akshar</span><span class="tn act">Home</span><span class="tn">Vato</span><span class="tn">Feed</span><span class="tn">Devotees</span><span class="tn">Ghari</span></div>
+        <div class="body"><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:60%"></div><div class="ph-card" style="width:80%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div></div>
+        <div class="bb"><div class="bi act"><div class="d"></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="bi"><div class="d"></div>Ghari</div><div class="bi"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">No sidebar · more screen width</div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="cap"><span class="num">3</span><b>Floating Pill Bottom Bar</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="logo" style="margin-left:4px">Akshar</span></div>
+        <div class="body"><div class="side">
+          <div class="sitem act"><span class="d"></span>Home</div><div class="sitem"><span class="d"></span>Vato</div><div class="sitem"><span class="d"></span>Feed</div><div class="sitem"><span class="d"></span>Devotees</div>
+        </div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:75%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div></div>
+        <div class="floatbar"><div class="bi act"><div class="d"></div></div><div class="bi"><div class="d"></div></div><div class="bi"><div class="d"></div></div><div class="bi"><div class="d"></div></div></div>
+      </div></div>
+    </div><div class="lbl">Detached rounded bar · premium feel</div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="cap"><span class="num">4</span><b>Slim Icon Rail (expand on hover)</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span></div>
+        <div class="body"><div class="rail"><div class="r act"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div></div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:65%"></div><div class="ph-card" style="width:85%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div class="bb"><div class="bi act"><div class="pillbox"><div class="d"></div></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="fab">+</div><div class="bi"><div class="d"></div>Ghari</div><div class="bi"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Minimal rail · mobile has center +</div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="cap"><span class="num">5</span><b>Segmented Control Tabs</b></div>
+    <div class="row">
+      <div class="dt"><div class="topnav" style="justify-content:space-between"><span class="logo">Akshar</span><div class="seg"><span class="s act">Home</span><span class="s">Vato</span><span class="s">Feed</span><span class="s">More</span></div></div>
+        <div class="body"><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div style="position:absolute;left:7px;right:7px;bottom:7px"><div class="seg" style="justify-content:space-around"><span class="s act">Home</span><span class="s">People</span><span class="s">Ghari</span><span class="s">Menu</span></div></div>
+      </div></div>
+    </div><div class="lbl">Pill segmented · compact & modern</div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <div class="cap"><span class="num">6</span><b>Center FAB Bottom Bar</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="logo" style="margin-left:4px">Akshar</span></div>
+        <div class="body"><div class="side">
+          <div class="sitem actfill"><span class="d"></span>Home</div><div class="sitem"><span class="d"></span>Vato</div><div class="sitem"><span class="d"></span>Feed</div><div class="sitem"><span class="d"></span>Devotees</div>
+        </div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:75%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div class="bb"><div class="bi act"><div class="d"></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="fab">+</div><div class="bi"><div class="d"></div>Ghari</div><div class="bi"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Raised + quick-add · app-like</div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card">
+    <div class="cap"><span class="num">7</span><b>Grid Launcher Menu</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="logo" style="margin-left:4px">Akshar</span></div>
+        <div class="body"><div class="side"><div class="sitem act"><span class="d"></span>Home</div><div class="sitem"><span class="d"></span>Vato</div><div class="sitem"><span class="d"></span>Feed</div></div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:70%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Menu</span></div><div class="scr"><div class="launch"><div class="tile"><div class="t t1"></div>Vato</div><div class="tile"><div class="t t2"></div>Feed</div><div class="tile"><div class="t t3"></div>Ghari</div><div class="tile"><div class="t t4"></div>Bus</div><div class="tile"><div class="t t5"></div>Bal</div><div class="tile"><div class="t t6"></div>Docs</div></div>
+        <div class="bb"><div class="bi"><div class="d"></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="bi act"><div class="pillbox"><div class="d"></div></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Colorful app-grid sheet (current)</div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card">
+    <div class="cap"><span class="num">8</span><b>Minimal Underline</b></div>
+    <div class="row">
+      <div class="dt"><div class="topnav"><span class="logo">Akshar</span><span class="tn actu">Home</span><span class="tn">Vato</span><span class="tn">Feed</span><span class="tn">Devotees</span></div>
+        <div class="body"><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:60%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div class="bb" style="align-items:flex-start;padding-top:0"><div class="bi act" style="padding-top:4px;border-top:2px solid var(--saffron)"><div class="d"></div>Home</div><div class="bi" style="padding-top:6px"><div class="d"></div>People</div><div class="bi" style="padding-top:6px"><div class="d"></div>Ghari</div><div class="bi" style="padding-top:6px"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Understated · top-line indicator</div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card">
+    <div class="cap"><span class="num">9</span><b>Grouped Card Sidebar</b></div>
+    <div class="row">
+      <div class="dt"><div class="bar"><span class="dot"></span><span class="dot"></span></div>
+        <div class="body"><div class="side" style="width:68px;background:var(--cream);gap:3px">
+          <div style="font-size:6px;color:var(--muted);font-weight:800;padding:2px 4px">MAIN</div>
+          <div class="sitem act" style="background:#fff"><span class="d"></span>Home</div><div class="sitem" style="background:#fff"><span class="d"></span>Vato</div>
+          <div style="font-size:6px;color:var(--muted);font-weight:800;padding:2px 4px">PEOPLE</div>
+          <div class="sitem" style="background:#fff"><span class="d"></span>Devotees</div>
+        </div><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:75%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div class="bb"><div class="bi act"><div class="pillbox"><div class="d"></div></div>Home</div><div class="bi"><div class="d"></div>People</div><div class="bi"><div class="d"></div>Ghari</div><div class="bi"><div class="d"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Sectioned groups · organised</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card">
+    <div class="cap"><span class="num">10</span><b>Dark Glass Nav</b></div>
+    <div class="row">
+      <div class="dt"><div class="topnav glass"><span class="logo">Akshar</span><span class="gitem act tn">Home</span><span class="gitem tn">Vato</span><span class="gitem tn">Feed</span><span class="gitem tn">Ghari</span></div>
+        <div class="body"><div class="content"><div class="ph-card"></div><div class="ph-card" style="width:65%"></div></div></div>
+      </div>
+      <div class="ph"><div class="top glass"><span class="logo">Akshar</span></div><div class="scr"><div style="padding:7px"><div class="ph-card"></div></div>
+        <div class="bb glass"><div class="bi act gitem"><div class="d" style="background:var(--saffron)"></div>Home</div><div class="bi gitem"><div class="d" style="background:#4a4038"></div>People</div><div class="bi gitem"><div class="d" style="background:#4a4038"></div>Ghari</div><div class="bi gitem"><div class="d" style="background:#4a4038"></div>Menu</div></div>
+      </div></div>
+    </div><div class="lbl">Premium dark · frosted bars</div>
+  </div>
+
+</div>
+</body>
+</html>

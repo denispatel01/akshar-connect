@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>My Satsang Year 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",sans-serif;background:#d9dce1;-webkit-font-smoothing:antialiased;display:flex;gap:22px;padding:22px 26px}
+.ph{width:310px;height:640px;border-radius:26px;border:7px solid #111;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cap{font-size:11.5px;font-weight:600;color:#3b4048;margin-bottom:6px}
+.prog{display:flex;gap:4px;padding:14px 16px 0}.prog i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.15)}.prog i.on{background:#3b2a1a}
+.k{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#B75B12;padding:18px 18px 0}
+h1{font-size:21px;font-weight:600;padding:6px 18px 0;color:#2b2b2b}
+.big{font-size:52px;font-weight:700;color:#C2620F;padding:0 18px;line-height:1.1}
+.sub{font-size:12.5px;color:#555;padding:2px 18px 0}
+.share{margin:auto auto 16px;border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:6px 16px;font-size:12px;color:#333}
+.sun{margin:18px auto 0;width:200px;height:200px;position:relative}
+</style></head><body>
+<script>
+const rays=(c)=>Array.from({length:48},(_,i)=>`<path d="M100 100 m0 -58 q3 -10 0 -20 q-3 -10 0 -20" transform="rotate(${i*7.5} 100 100)" stroke="${c}" stroke-width="1.6" fill="none"/>`).join('');
+const card=(i,body,bg='#FFF7EF')=>`<div><div class="cap">Story ${i}</div><div class="ph" style="background:${bg}"><div class="prog">${Array.from({length:6},(_,j)=>`<i class="${j<i?'on':''}"></i>`).join('')}</div>${body}<div class="share">Share ↗</div></div></div>`;
+document.body.innerHTML=
+card(1,`<div style="margin:auto;text-align:center;color:#E9C987"><div style="font-size:13px;letter-spacing:.2em;opacity:.8">AKSHAR CONNECT</div><div style="font-size:40px;font-weight:700;line-height:1.1;margin-top:10px;background:linear-gradient(#F4D99A,#C9973F);-webkit-background-clip:text;color:transparent">My Satsang<br>Year 2026</div><div style="font-size:11px;margin-top:14px;opacity:.7">Rajeshbhai Patel · Adajan Satsang Mandal</div></div>`,'#14110D')+
+card(2,`<div class="k">MY SATSANG YEAR 2026</div><h1>Sabhas attended</h1><div class="big">38 of 48</div><div class="sub">Fridays you came to sabha this year. 🙏</div><svg class="sun" viewBox="0 0 200 200">${rays('#E8892E')}<circle cx="100" cy="100" r="34" fill="#FFF7EF"/><text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="#333">79%</text><text x="100" y="114" text-anchor="middle" font-size="10" fill="#666">attendance</text></svg>`)+
+card(3,`<div class="k">MY SATSANG YEAR 2026</div><h1>Seva done</h1><div class="big">12</div><div class="sub">Seva days — Annakut, Ghari, Shibir and more.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:20px 18px 0">${[['🪔','Annakut','4'],['🍬','Ghari','3'],['⛺','Shibir','2'],['🚌','Bus seva','3']].map(([e,t,n])=>`<div style="background:#fff;border-radius:12px;padding:10px"><div style="font-size:20px">${e}</div><div style="font-size:18px;font-weight:700;color:#C2620F">${n}</div><div style="font-size:11px;color:#666">${t}</div></div>`).join('')}</div>`)+
+card(4,`<div class="k">MY SATSANG YEAR 2026</div><h1>Swadhyay streak</h1><div class="big">64 days</div><div class="sub">Your longest daily swadhyay streak.</div><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding:24px 18px 0">${Array.from({length:84},(_,j)=>`<i style="display:block;aspect-ratio:1;border-radius:3px;background:${[0.15,0.35,0.6,0.9][(j*7+j%5)%4]>0.3?'rgba(194,98,15,'+[0.15,0.35,0.6,0.9][(j*7+j%5)%4]+')':'#eee'}"></i>`).join('')}</div>`);
+</script></body></html>

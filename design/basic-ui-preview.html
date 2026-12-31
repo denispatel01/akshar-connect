@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akshar Connect – Basic UI preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#F26B1D;--brand-50:#FFF3EB;--brand-100:#FFE2CF;--ink:#14213D;--ink-2:#44506A;--muted:#8A93A6;--line:#ECEEF3;--bg:#F6F7FB;--card:#fff;--green:#00B386;--green-50:#E6F8F3;--red:#EB5B3C;--red-50:#FDEEEA;--amber:#F5A623;--amber-50:#FEF5E6;--blue:#3D7BFA;--blue-50:#ECF2FF;--violet:#7B61FF;--violet-50:#F1EEFF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#E9ECF3;color:var(--ink);padding:40px 32px 60px}
+h1.page{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--ink-2);margin:6px 0 28px;font-size:15px}
+.label{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);margin-bottom:12px}
+.stage{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.g{background:var(--green-50);color:#00805F}.r{background:var(--red-50);color:#B8381D}.a{background:var(--amber-50);color:#A0670A}.b{background:var(--blue-50);color:#2456C4}.v{background:var(--violet-50);color:#5A3FD6}.o{background:var(--brand-50);color:#C2500F}
+.toggle{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;font-size:12px;font-weight:600}
+.toggle span{padding:6px 12px;border-radius:999px;color:var(--muted)}
+.toggle .on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,33,61,.12)}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.btn-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;border:1px solid var(--line);background:#fff}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.big{font-size:28px;font-weight:800;letter-spacing:-.8px}
+.tiny{font-size:12px;color:var(--muted)}
+/* phone */
+.phone{width:390px;background:#111;border-radius:48px;padding:12px;flex:none}
+.screen{background:var(--bg);border-radius:38px;overflow:hidden;height:844px;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:14px 26px 6px;font-size:13px;font-weight:700;background:#fff}
+.mhead{background:#fff;padding:8px 18px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.mbody{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabbar{background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px 22px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.tab b{font-size:20px;font-weight:400}
+.tab.on{color:var(--brand)}
+.row{display:flex;align-items:center;gap:12px}
+.dev{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dev:last-child{border-bottom:0}
+.chips{display:flex;gap:8px;overflow:hidden}
+.chip{font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* desktop */
+.desk{width:1240px;flex:none;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #d9dde6}
+.chrome{background:#F1F3F7;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%}
+.url{flex:1;background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;color:var(--muted);margin-left:12px}
+.dtop{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--line)}
+.nav{display:flex;gap:4px}
+.nav a{font-size:14px;font-weight:600;color:var(--ink-2);padding:9px 14px;border-radius:10px;text-decoration:none}
+.nav a.on{background:var(--brand-50);color:var(--brand)}
+.dmain{background:var(--bg);padding:24px 28px 30px;display:grid;grid-template-columns:1fr 360px;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{padding:16px 18px}
+.kpi .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.sec{padding:18px 20px}
+.sec h3{font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec h3 a{font-size:13px;color:var(--brand);font-weight:600;text-decoration:none}
+.ring{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--green) 0 78%,var(--amber) 78% 100%);display:flex;align-items:center;justify-content:center}
+.ring>div{width:90px;height:90px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spark{display:flex;align-items:flex-end;gap:6px;height:70px}
+.spark i{flex:1;border-radius:6px 6px 2px 2px;background:var(--brand-100)}
+.spark i.hi{background:var(--brand)}
+.pill,.nav a,.toggle span,.tiny,.dtop *{white-space:nowrap}
+.nav a{padding:9px 11px}
+.mhead .toggle span{padding:6px 8px}.mhead{padding:8px 14px 14px}
+.note{margin-top:28px;font-size:13px;color:var(--ink-2);max-width:1240px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1 class="page">✨ Akshar Connect — new Basic UI (preview)</h1>
+<p class="sub">Logged in as <b>Ravibhai Papoliwala · Sevak</b>. Basic mode shows only his own devotees. Admins open in Advanced mode. Sample numbers.</p>
+
+<div class="stage">
+
+<!-- ================= MOBILE ================= -->
+<div>
+<div class="label">📱 Mobile · Basic</div>
+<div class="phone"><div class="screen">
+  <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+  <div class="mhead">
+    <div class="row" style="gap:10px">
+      <div class="av o" style="background:var(--brand);color:#fff">R</div>
+      <div><div class="tiny">Jay Swaminarayan 🙏</div><div style="font-weight:700;font-size:16px">Ravibhai</div></div>
+    </div>
+    <div class="row" style="gap:8px">
+      <div class="toggle"><span class="on">Basic</span><span>Advanced</span></div>
+      <div class="btn-ic" style="position:relative">🔔<span style="position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red)"></span></div>
+    </div>
+  </div>
+  <div class="mbody">
+    <!-- hero -->
+    <div class="card" style="padding:16px">
+      <div class="tiny" style="font-weight:600">👥 My devotees</div>
+      <div class="row" style="justify-content:space-between;margin-top:4px">
+        <div class="big">119</div>
+        <span class="pill g">▲ 6 this month</span>
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <span class="pill o">🎂 2 birthdays today</span>
+        <span class="pill b">🪔 3 new</span>
+      </div>
+    </div>
+    <!-- active drive -->
+    <div class="card" style="padding:16px">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:700;font-size:15px">🚌 HPYM-2027 Samaiyo</div>
+        <span class="pill a">⏳ 5 to call</span>
+      </div>
+      <div class="bar" style="margin:12px 0 8px"><i style="width:78%;background:var(--green)"></i><i style="width:22%;background:var(--amber)"></i></div>
+      <div class="row" style="justify-content:space-between" >
+        <span class="tiny">✅ <b style="color:var(--ink)">18</b> registered</span>
+        <span class="tiny">⏳ <b style="color:var(--ink)">5</b> pending</span>
+        <span style="font-size:13px;font-weight:700;color:var(--brand)">Open ›</span>
+      </div>
+    </div>
+    <!-- quick actions -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center">
+      <div><div class="card" style="height:54px;display:flex;align-items:center;justify-content:center;font-size:22px">📞</div><div class="tiny" style="margin-top:6px;font-weight:600;color:var(--ink-2)">Follow-up</div></div>
+      <div><div class="card" style="height:54px;display:flex;align-items:center;justify-content:center;font-size:22px">✅</div><div class="tiny" style="margin-top:6px;font-weight:600;color:var(--ink-2)">Attendance</div></div>
+      <div><div class="card" style="height:54px;display:flex;align-items:center;justify-content:center;font-size:22px">🎂</div><div class="tiny" style="margin-top:6px;font-weight:600;color:var(--ink-2)">Birthdays</div></div>
+      <div><div class="card" style="height:54px;display:flex;align-items:center;justify-content:center;font-size:22px">➕</div><div class="tiny" style="margin-top:6px;font-weight:600;color:var(--ink-2)">Add</div></div>
+    </div>
+    <!-- list -->
+    <div class="card" style="padding:12px 14px 4px">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div style="font-weight:700;font-size:15px">📋 Call today</div>
+        <span class="tiny">See all ›</span>
+      </div>
+      <div class="chips"><span class="chip on">All 5</span><span class="chip">⏳ Pending</span><span class="chip">✅ Registered</span></div>
+      <div class="dev"><div class="av a">HC</div><div style="flex:1"><div style="font-weight:600;font-size:14px">Hasmukh Chandegara</div><div class="tiny">⏳ Invite to Samaiyo</div></div><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div>
+      <div class="dev"><div class="av v">KO</div><div style="flex:1"><div style="font-weight:600;font-size:14px">Kamleshbhai Oza</div><div class="tiny">⏳ Invite to Samaiyo</div></div><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div>
+      <div class="dev"><div class="av b">KK</div><div style="flex:1"><div style="font-weight:600;font-size:14px">Karanbhai Kawa</div><div class="tiny">⏳ Invite to Samaiyo</div></div><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab on"><b>🏠</b>Home</div>
+    <div class="tab"><b>👥</b>Devotees</div>
+    <div class="tab"><b>📞</b>Follow-up</div>
+    <div class="tab"><b>✅</b>Attendance</div>
+    <div class="tab"><b>☰</b>More</div>
+  </div>
+</div></div>
+</div>
+
+<!-- ================= DESKTOP ================= -->
+<div>
+<div class="label">💻 Desktop · Basic</div>
+<div class="desk">
+  <div class="chrome"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><span class="url">🔒 denispatel01.github.io/akshar-connect</span></div>
+  <div class="dtop">
+    <div class="row" style="gap:28px">
+      <div style="font-weight:800;font-size:20px;letter-spacing:-.4px">🛕 Akshar <span style="color:var(--brand)">Connect</span></div>
+      <nav class="nav"><a class="on">🏠 Home</a><a>👥 My devotees</a><a>📞 Follow-up</a><a>✅ Attendance</a><a>🎂 Birthdays</a></nav>
+    </div>
+    <div class="row" style="gap:12px">
+      <div class="toggle"><span class="on">✨ Basic</span><span>⚙️ Advanced</span></div>
+      <div class="btn-ic">🌙</div>
+      <div class="btn-ic" style="position:relative">🔔<span style="position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red)"></span></div>
+      <div class="row" style="gap:10px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px">
+        <div class="av" style="width:32px;height:32px;background:var(--brand);color:#fff">R</div>
+        <div><div style="font-size:13px;font-weight:700">Ravibhai</div><div class="tiny">Sevak</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dmain">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-.4px">Jay Swaminarayan, Ravibhai 🙏</div>
+        <div class="tiny" style="font-size:14px;margin-top:4px">Here's your seva for today. 5 calls are waiting.</div>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><div class="ic o">👥</div><div class="tiny">My devotees</div><div class="row" style="justify-content:space-between"><div class="big">119</div><span class="pill g">▲ 6</span></div></div>
+        <div class="card kpi"><div class="ic a">⏳</div><div class="tiny">Pending follow-ups</div><div class="row" style="justify-content:space-between"><div class="big">5</div><span class="pill a">Today</span></div></div>
+        <div class="card kpi"><div class="ic g">📈</div><div class="tiny">Sabha attendance</div><div class="row" style="justify-content:space-between"><div class="big">64%</div><span class="pill g">▲ 8%</span></div></div>
+        <div class="card kpi"><div class="ic v">🎂</div><div class="tiny">Birthdays this week</div><div class="row" style="justify-content:space-between"><div class="big">4</div><span class="pill v">2 today</span></div></div>
+      </div>
+
+      <div class="card sec">
+        <h3><span>📋 My devotees</span><a>View all 119 ›</a></h3>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="chips"><span class="chip on">All</span><span class="chip">⏳ Pending call</span><span class="chip">✅ Registered</span><span class="chip">🎂 Birthday</span><span class="chip">🆕 New</span></div>
+          <div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--muted);width:220px">🔍 Search name or mobile</div>
+        </div>
+        <table>
+          <tr><th>Devotee</th><th>Area</th><th>Samaiyo</th><th>Attendance</th><th style="text-align:right">Contact</th></tr>
+          <tr><td><div class="row"><div class="av a">HC</div><div><b>Hasmukh Chandegara</b><div class="tiny">Head · 4 members</div></div></div></td><td>Palanpur</td><td><span class="pill a">⏳ Call to invite</span></td><td><div class="bar" style="width:110px"><i style="width:40%;background:var(--amber)"></i></div></td><td><div class="row" style="justify-content:flex-end;gap:8px"><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div></td></tr>
+          <tr><td><div class="row"><div class="av v">KO</div><div><b>Kamleshbhai Oza</b><div class="tiny">Head · 3 members</div></div></div></td><td>Adajan</td><td><span class="pill a">⏳ Call to invite</span></td><td><div class="bar" style="width:110px"><i style="width:55%;background:var(--amber)"></i></div></td><td><div class="row" style="justify-content:flex-end;gap:8px"><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div></td></tr>
+          <tr><td><div class="row"><div class="av g">LR</div><div><b>Lataben S Rathod</b><div class="tiny">Head · 2 members</div></div></div></td><td>Jahangirpura</td><td><span class="pill g">✅ Registered · 🚌 Bus</span></td><td><div class="bar" style="width:110px"><i style="width:85%;background:var(--green)"></i></div></td><td><div class="row" style="justify-content:flex-end;gap:8px"><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div></td></tr>
+          <tr><td><div class="row"><div class="av b">MB</div><div><b>Milanbhai Rasiklal Bhatt</b><div class="tiny">Head · 3 members</div></div></div></td><td>Adajan</td><td><span class="pill g">✅ Registered · 🚶 Self</span></td><td><div class="bar" style="width:110px"><i style="width:92%;background:var(--green)"></i></div></td><td><div class="row" style="justify-content:flex-end;gap:8px"><div class="btn-ic">📞</div><div class="btn-ic">💬</div></div></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card sec">
+        <h3><span>🚌 HPYM-2027 Samaiyo</span><span class="pill o">Live</span></h3>
+        <div class="row" style="gap:18px">
+          <div class="ring"><div><div class="big" style="font-size:24px">78%</div><div class="tiny">done</div></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+            <div class="row" style="gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:var(--green)"></span>✅ Registered <b style="margin-left:auto;padding-left:16px">18</b></div>
+            <div class="row" style="gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:var(--amber)"></span>⏳ Pending <b style="margin-left:auto;padding-left:16px">5</b></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;background:var(--brand);color:#fff;text-align:center;border-radius:12px;padding:11px;font-weight:700;font-size:14px">📞 Start calling (5)</div>
+      </div>
+
+      <div class="card sec">
+        <h3><span>📈 Friday sabha attendance</span><span class="tiny">Last 8 weeks</span></h3>
+        <div class="spark"><i style="height:45%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:60%"></i><i style="height:55%"></i><i style="height:66%"></i><i style="height:58%"></i><i class="hi" style="height:72%"></i></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span class="tiny">Oct</span><span class="tiny">Nov</span><span class="tiny">Dec</span></div>
+      </div>
+
+      <div class="card sec">
+        <h3><span>🎂 Birthdays</span><a>Wish all ›</a></h3>
+        <div class="dev"><div class="av o">PM</div><div style="flex:1"><b style="font-size:14px">Premal Mistry</b><div class="tiny">Today · turns 14</div></div><div class="btn-ic">💬</div></div>
+        <div class="dev"><div class="av v">DR</div><div style="flex:1"><b style="font-size:14px">Dhyey Rathod</b><div class="tiny">Today · turns 20</div></div><div class="btn-ic">💬</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="note">💡 <b>How it works:</b> Sevak login → opens in <b>Basic</b> with only their own devotees (matched by follow-up karyakarta). Admin login → opens in <b>Advanced</b> (today's full app). A Basic ⇄ Advanced switch sits next to the dark/light toggle and is remembered per user.</p>
+</body>
+</html>

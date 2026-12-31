@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile design — 10 options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#E97A2E; --primary2:#F2994A; --cream:#FBF6EF; --surface:#FFFFFF;
+    --text:#1E2430; --muted:#8A909B; --border:#EFE7DC;
+    --green:#16A34A; --greenbg:#E8F6EE; --violet:#7C3AED; --violetbg:#F1EBFC;
+    --sky:#2563EB; --skybg:#E8F0FE; --pink:#DB2777; --pinkbg:#FCE9F1; --amber:#D97706; --amberbg:#FDF1E3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#ECE7DF;color:var(--text);padding:22px 0 60px}
+  .wrap{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;max-width:1300px;margin:0 auto}
+  .col{width:390px}
+  .cap{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;margin:0 4px 10px}
+  .cap b{color:var(--primary)}
+  .screen{background:var(--cream);border-radius:30px;padding:14px;box-shadow:0 18px 50px -18px rgba(40,30,15,.4);border:1px solid #e4ddd2}
+  /* shared bits */
+  .mono{display:grid;place-items:center;border-radius:999px;background:linear-gradient(135deg,var(--primary),#F0A24E);color:#fff;font-weight:800;letter-spacing:.02em;box-shadow:0 8px 18px -6px rgba(233,122,46,.6)}
+  .name{font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-weight:500;line-height:1.35}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+  .c-green{background:var(--greenbg);color:var(--green)} .c-sky{background:var(--skybg);color:var(--sky)}
+  .c-violet{background:var(--violetbg);color:var(--violet)} .c-amber{background:var(--amberbg);color:var(--amber)}
+  .c-glass{background:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(4px)}
+  .acts{display:flex;gap:8px}
+  .act{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--text)}
+  .ai{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+  .ai svg{width:19px;height:19px}
+  .stat{border-radius:14px;padding:9px 10px}
+  .stat .l{font-size:10px;font-weight:700;display:flex;align-items:center;gap:4px;opacity:.9}
+  .stat .v{font-size:13px;font-weight:800;margin-top:2px}
+  .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  svg{stroke-width:2.2}
+  /* tabs */
+  .tabs{display:flex;gap:20px;padding:12px 6px 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .tabs .on{color:var(--primary);position:relative}
+  .tabs .on:after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:3px;border-radius:3px;background:var(--primary)}
+  /* inline icons scale with their text; action tiles override to 19px */
+  svg{width:1em;height:1em;flex-shrink:0}
+  .stat .l svg{width:13px;height:13px}
+  .act .ai svg{width:19px;height:19px}
+  .ai svg{width:19px;height:19px}
+  .dk .act{color:#c7ccd4}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+// ---- shared icons (inline, stroke=currentColor) ----
+const I = {
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2Z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.4 8.4 0 0 1-4-.9L3 21l1.9-5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  cake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-8H4v8"/><path d="M4 16h16"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4.5V5M12 4.5V5M17 4.5V5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.4 3.4 0 0 1 0 6.6M21.5 21a6.5 6.5 0 0 0-4-6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+};
+const NAME='Ravi Ashwinbhai Papoliwala';
+const SUB='Ambrish · Robotics Academy (STEAMzy) · 34 yrs · Male';
+const RP='RP';
+
+// action block (tone sets the icon-tile style function)
+const actBtn=(ic,label,bg,fg)=>`<div class="act"><span class="ai" style="background:${bg};color:${fg}">${I[ic]}</span>${label}</div>`;
+const tabs='<div class="tabs"><span class="on">Overview</span><span>Family &amp; Work</span><span>Satsang</span><span>History</span></div>';
+
+// ---- 10 designs ----
+const D = [];
+
+// 1 — Gradient hero, centered
+D.push({t:'Gradient hero · centered',h:`
+<div class="screen" style="padding:0;overflow:hidden">
+  <div style="background:linear-gradient(135deg,#E97A2E,#F4A24C);padding:26px 18px 54px;text-align:center;position:relative">
+    <div style="position:absolute;right:-20px;top:-26px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)"></div>
+    <div class="mono" style="width:92px;height:92px;font-size:30px;margin:0 auto;border:4px solid rgba(255,255,255,.85);box-shadow:0 10px 24px -8px rgba(0,0,0,.35)">${RP}</div>
+    <div class="name" style="color:#fff;font-size:21px;margin-top:12px">${NAME}</div>
+    <div style="color:rgba(255,255,255,.9);font-size:12px;font-weight:600;margin-top:4px">${SUB}</div>
+    <div class="chips" style="justify-content:center;margin-top:12px">
+      <span class="chip c-glass">Regular</span><span class="chip c-glass">Head of family</span><span class="chip c-glass">HPP-536</span>
+    </div>
+  </div>
+  <div style="background:var(--surface);margin:-34px 14px 0;border-radius:20px;padding:16px;box-shadow:0 10px 30px -14px rgba(40,30,15,.25)">
+    <div class="acts">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+    </div>
+  </div>
+  <div style="padding:14px 14px 16px"><div class="statrow">
+    <div class="stat" style="background:var(--pinkbg)"><div class="l" style="color:var(--pink)">${I.cake}110d</div><div class="v" style="color:var(--pink)">18 Apr</div></div>
+    <div class="stat" style="background:var(--greenbg)"><div class="l" style="color:var(--green)">Age</div><div class="v" style="color:var(--green)">34 yrs</div></div>
+    <div class="stat" style="background:var(--violetbg)"><div class="l" style="color:var(--violet)">${I.users}Family</div><div class="v" style="color:var(--violet)">5</div></div>
+    <div class="stat" style="background:var(--skybg)"><div class="l" style="color:var(--sky)">${I.pin}Area</div><div class="v" style="color:var(--sky)">Shubham</div></div>
+  </div>${tabs}</div>
+</div>`});
+
+// 2 — Cover banner + overlapping avatar (LinkedIn style)
+D.push({t:'Cover banner · overlap avatar',h:`
+<div class="screen" style="padding:0;overflow:hidden">
+  <div style="height:86px;background:linear-gradient(120deg,#F3A24C,#E97A2E 60%,#D9641B);position:relative">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 80% -10%,rgba(255,255,255,.3),transparent 55%)"></div>
+  </div>
+  <div style="padding:0 18px 16px;background:var(--surface)">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-38px">
+      <div class="mono" style="width:78px;height:78px;font-size:26px;border:4px solid #fff">${RP}</div>
+      <span class="chip c-green" style="margin-bottom:8px">● Regular</span>
+    </div>
+    <div class="name" style="font-size:20px;margin-top:10px">${NAME}</div>
+    <div class="sub" style="font-size:12px;margin-top:3px">${SUB}</div>
+    <div class="chips" style="margin-top:10px"><span class="chip c-sky">Head of family</span><span class="chip c-amber">HPP-536</span></div>
+    <div class="acts" style="margin-top:14px">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+    </div>
+  </div>
+  <div style="padding:12px 16px"><div class="statrow">
+    <div class="stat" style="background:#F6F1E9"><div class="l">${I.cake}Bday</div><div class="v">110d</div></div>
+    <div class="stat" style="background:#F6F1E9"><div class="l">Age</div><div class="v">34</div></div>
+    <div class="stat" style="background:#F6F1E9"><div class="l">${I.users}Family</div><div class="v">5</div></div>
+    <div class="stat" style="background:#F6F1E9"><div class="l">${I.pin}Area</div><div class="v">Shubham</div></div>
+  </div>${tabs}</div>
+</div>`});
+
+// 3 — Side avatar · clean white executive
+D.push({t:'Executive · side avatar',h:`
+<div class="screen">
+  <div style="background:var(--surface);border-radius:20px;padding:18px;box-shadow:0 6px 20px -12px rgba(40,30,15,.25)">
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="mono" style="width:66px;height:66px;font-size:22px;border-radius:20px">${RP}</div>
+      <div style="min-width:0">
+        <div class="name" style="font-size:18px">${NAME}</div>
+        <div class="sub" style="font-size:11.5px;margin-top:2px">${SUB}</div>
+      </div>
+    </div>
+    <div class="chips" style="margin-top:12px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head of family</span><span class="chip c-amber">HPP-536</span></div>
+    <div style="height:1px;background:var(--border);margin:14px 0"></div>
+    <div class="acts">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+    </div>
+  </div>
+  <div style="background:var(--surface);border-radius:20px;padding:12px;margin-top:10px;box-shadow:0 6px 20px -12px rgba(40,30,15,.25)"><div class="statrow">
+    <div class="stat" style="background:var(--pinkbg)"><div class="l" style="color:var(--pink)">${I.cake}110d</div><div class="v" style="color:var(--pink)">18 Apr</div></div>
+    <div class="stat" style="background:var(--greenbg)"><div class="l" style="color:var(--green)">Age</div><div class="v" style="color:var(--green)">34</div></div>
+    <div class="stat" style="background:var(--violetbg)"><div class="l" style="color:var(--violet)">${I.users}Fam</div><div class="v" style="color:var(--violet)">5</div></div>
+    <div class="stat" style="background:var(--skybg)"><div class="l" style="color:var(--sky)">${I.pin}Area</div><div class="v" style="color:var(--sky)">Shub…</div></div>
+  </div>${tabs}</div>
+</div>`});
+
+// 4 — Dark premium
+D.push({t:'Dark premium',h:`
+<div class="screen" style="background:#15171C;border-color:#262a31">
+  <div style="background:linear-gradient(160deg,#20242C,#15171C);border-radius:20px;padding:20px;border:1px solid #2b303a">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="mono" style="width:70px;height:70px;font-size:24px;border-radius:18px">${RP}</div>
+      <span class="chip" style="background:rgba(22,163,74,.18);color:#4ADE80">● Regular</span>
+    </div>
+    <div class="name" style="color:#F3F4F6;font-size:19px;margin-top:12px">${NAME}</div>
+    <div style="color:#9aa0ab;font-size:11.5px;font-weight:500;margin-top:3px">${SUB}</div>
+    <div class="chips" style="margin-top:10px"><span class="chip" style="background:#262b34;color:#c3c9d4">Head of family</span><span class="chip" style="background:#262b34;color:#c3c9d4">HPP-536</span></div>
+    <div class="acts dk" style="margin-top:16px">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','rgba(22,163,74,.18)','#4ADE80')}${actBtn('shield','Invite','rgba(124,58,237,.2)','#A684F5')}${actBtn('edit','Edit','rgba(37,99,235,.2)','#7CA2F5')}
+    </div>
+    <div class="statrow" style="margin-top:16px">
+      <div class="stat" style="background:#20242c"><div class="l" style="color:#F3B2C8">${I.cake}</div><div class="v" style="color:#F3B2C8">110d</div></div>
+      <div class="stat" style="background:#20242c"><div class="l" style="color:#9aa0ab">Age</div><div class="v" style="color:#7EE6A8">34</div></div>
+      <div class="stat" style="background:#20242c"><div class="l" style="color:#9aa0ab">${I.users}</div><div class="v" style="color:#B79BF5">5</div></div>
+      <div class="stat" style="background:#20242c"><div class="l" style="color:#9aa0ab">${I.pin}</div><div class="v" style="color:#8FB0F5">Shub…</div></div>
+    </div>
+  </div>
+</div>`});
+
+// 5 — ID card / passport style
+D.push({t:'Devotee ID card',h:`
+<div class="screen">
+  <div style="background:var(--surface);border-radius:18px;overflow:hidden;border:1px solid var(--border);box-shadow:0 8px 24px -14px rgba(40,30,15,.3)">
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--primary);color:#fff;padding:9px 14px;font-size:11px;font-weight:800;letter-spacing:.1em">AKSHAR CONNECT · DEVOTEE<span style="opacity:.85">HPP-536</span></div>
+    <div style="display:flex;gap:14px;padding:16px">
+      <div class="mono" style="width:76px;height:88px;border-radius:12px;font-size:24px;align-self:flex-start">${RP}</div>
+      <div style="min-width:0;flex:1">
+        <div class="name" style="font-size:17px">${NAME}</div>
+        <div class="sub" style="font-size:11px;margin-top:3px">${SUB}</div>
+        <div style="margin-top:9px;font-size:11px;line-height:1.7;color:var(--muted)">
+          <div><b style="color:var(--text)">Area</b> · Shubham</div>
+          <div><b style="color:var(--text)">Family</b> · 5 members</div>
+          <div><b style="color:var(--text)">Karyakarta</b> · Ravi Papoliwala</div>
+        </div>
+        <div class="chips" style="margin-top:9px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head of family</span></div>
+      </div>
+    </div>
+    <div style="border-top:1px dashed var(--border);padding:12px 14px;display:flex;gap:8px">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+    </div>
+  </div>
+</div>`});
+
+// 6 — Soft pastel · big rounded
+D.push({t:'Soft pastel · airy',h:`
+<div class="screen" style="background:#FFF9F2">
+  <div style="text-align:center;padding:8px 10px 0">
+    <div class="mono" style="width:84px;height:84px;font-size:28px;margin:0 auto;border-radius:28px">${RP}</div>
+    <div class="name" style="font-size:19px;margin-top:12px">${NAME}</div>
+    <div class="sub" style="font-size:11.5px;margin-top:4px">${SUB}</div>
+    <div class="chips" style="justify-content:center;margin-top:10px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head of family</span><span class="chip c-amber">HPP-536</span></div>
+  </div>
+  <div style="display:flex;gap:9px;margin-top:16px">
+    <div style="flex:1;background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div style="color:var(--primary);display:flex;justify-content:center">${I.phone}</div><div style="font-size:11px;font-weight:700;margin-top:6px">Call</div></div>
+    <div style="flex:1;background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div style="color:var(--green);display:flex;justify-content:center">${I.chat}</div><div style="font-size:11px;font-weight:700;margin-top:6px">WhatsApp</div></div>
+    <div style="flex:1;background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div style="color:var(--violet);display:flex;justify-content:center">${I.shield}</div><div style="font-size:11px;font-weight:700;margin-top:6px">Invite</div></div>
+    <div style="flex:1;background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div style="color:var(--sky);display:flex;justify-content:center">${I.edit}</div><div style="font-size:11px;font-weight:700;margin-top:6px">Edit</div></div>
+  </div>
+  <div class="statrow" style="margin-top:12px">
+    <div class="stat" style="background:#fff"><div class="l" style="color:var(--pink)">${I.cake}110d</div><div class="v">18 Apr</div></div>
+    <div class="stat" style="background:#fff"><div class="l" style="color:var(--green)">Age</div><div class="v">34</div></div>
+    <div class="stat" style="background:#fff"><div class="l" style="color:var(--violet)">${I.users}Fam</div><div class="v">5</div></div>
+    <div class="stat" style="background:#fff"><div class="l" style="color:var(--sky)">${I.pin}Area</div><div class="v">Shub…</div></div>
+  </div>
+</div>`});
+
+// 7 — Left accent bar + stacked
+D.push({t:'Accent bar · bold',h:`
+<div class="screen">
+  <div style="background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:0 8px 22px -14px rgba(40,30,15,.3);display:flex">
+    <div style="width:7px;background:linear-gradient(var(--primary),#F2994A)"></div>
+    <div style="flex:1;padding:16px">
+      <div style="display:flex;gap:13px;align-items:center">
+        <div class="mono" style="width:60px;height:60px;font-size:21px;border-radius:16px">${RP}</div>
+        <div style="min-width:0"><div class="name" style="font-size:17px">Ravi Papoliwala</div><div class="sub" style="font-size:11px;margin-top:2px">Ambrish · Robotics Academy · 34 · Male</div></div>
+      </div>
+      <div class="chips" style="margin-top:11px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head of family</span><span class="chip c-amber">HPP-536</span></div>
+      <div class="acts" style="margin-top:14px">
+        ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <div class="stat" style="flex:1;background:var(--surface);box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div class="l" style="color:var(--pink)">${I.cake}Birthday</div><div class="v">in 110 days</div></div>
+    <div class="stat" style="flex:1;background:var(--surface);box-shadow:0 6px 16px -12px rgba(0,0,0,.3)"><div class="l" style="color:var(--violet)">${I.users}Family</div><div class="v">5 members · Shubham</div></div>
+  </div>${tabs}
+</div>`});
+
+// 8 — Stat-forward dashboard profile
+D.push({t:'Stat-forward',h:`
+<div class="screen">
+  <div style="background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 8px 22px -14px rgba(40,30,15,.3)">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="mono" style="width:56px;height:56px;font-size:19px;border-radius:50%">${RP}</div>
+      <div style="flex:1;min-width:0"><div class="name" style="font-size:17px">${NAME}</div><div class="sub" style="font-size:11px;margin-top:2px">Ambrish · 34 yrs · Male</div></div>
+      <span class="chip c-green">Regular</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px">
+      <div style="background:var(--pinkbg);border-radius:14px;padding:12px;text-align:center"><div style="font-size:19px;font-weight:800;color:var(--pink)">110</div><div style="font-size:10px;font-weight:700;color:var(--pink)">days to bday</div></div>
+      <div style="background:var(--greenbg);border-radius:14px;padding:12px;text-align:center"><div style="font-size:19px;font-weight:800;color:var(--green)">34</div><div style="font-size:10px;font-weight:700;color:var(--green)">years</div></div>
+      <div style="background:var(--violetbg);border-radius:14px;padding:12px;text-align:center"><div style="font-size:19px;font-weight:800;color:var(--violet)">5</div><div style="font-size:10px;font-weight:700;color:var(--violet)">family</div></div>
+    </div>
+    <div class="acts" style="margin-top:14px">
+      ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+    </div>
+  </div>${tabs}
+</div>`});
+
+// 9 — Split two-tone header
+D.push({t:'Split two-tone',h:`
+<div class="screen" style="padding:0;overflow:hidden">
+  <div style="display:flex">
+    <div style="width:132px;background:linear-gradient(160deg,#E97A2E,#D9641B);padding:20px 10px;text-align:center;color:#fff">
+      <div class="mono" style="width:74px;height:74px;font-size:24px;margin:0 auto;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5)">${RP}</div>
+      <div style="font-size:11px;font-weight:800;margin-top:10px;opacity:.95">HPP-536</div>
+    </div>
+    <div style="flex:1;padding:16px;background:var(--surface)">
+      <div class="name" style="font-size:17px">${NAME}</div>
+      <div class="sub" style="font-size:11px;margin-top:3px">${SUB}</div>
+      <div class="chips" style="margin-top:9px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head</span></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:9px;line-height:1.7"><div>${I.pin} Shubham · 5 in family</div></div>
+    </div>
+  </div>
+  <div style="padding:14px;background:var(--surface);border-top:1px solid var(--border)"><div class="acts">
+    ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','var(--greenbg)','var(--green)')}${actBtn('shield','Invite','var(--violetbg)','var(--violet)')}${actBtn('edit','Edit','var(--skybg)','var(--sky)')}
+  </div>${tabs}</div>
+</div>`});
+
+// 10 — Glass over gradient blobs
+D.push({t:'Glass over gradient',h:`
+<div class="screen" style="padding:0;overflow:hidden;position:relative;background:#fff">
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 15% 10%,#F8C58C,transparent 40%),radial-gradient(circle at 90% 20%,#F19A52,transparent 42%),radial-gradient(circle at 50% 95%,#F6B37A,transparent 45%);opacity:.9"></div>
+  <div style="position:relative;padding:16px">
+    <div style="background:rgba(255,255,255,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:18px;box-shadow:0 12px 30px -16px rgba(120,70,20,.4)">
+      <div style="display:flex;gap:13px;align-items:center">
+        <div class="mono" style="width:64px;height:64px;font-size:22px;border-radius:20px">${RP}</div>
+        <div style="min-width:0"><div class="name" style="font-size:18px">${NAME}</div><div class="sub" style="font-size:11px;margin-top:2px;color:#6b5d4a">${SUB}</div></div>
+      </div>
+      <div class="chips" style="margin-top:11px"><span class="chip c-green">Regular</span><span class="chip c-sky">Head of family</span><span class="chip c-amber">HPP-536</span></div>
+      <div class="acts" style="margin-top:14px">
+        ${actBtn('phone','Call','var(--primary)','#fff')}${actBtn('chat','WhatsApp','rgba(255,255,255,.75)','var(--green)')}${actBtn('shield','Invite','rgba(255,255,255,.75)','var(--violet)')}${actBtn('edit','Edit','rgba(255,255,255,.75)','var(--sky)')}
+      </div>
+      <div class="statrow" style="margin-top:14px">
+        <div class="stat" style="background:rgba(255,255,255,.7)"><div class="l" style="color:var(--pink)">${I.cake}110d</div><div class="v">18 Apr</div></div>
+        <div class="stat" style="background:rgba(255,255,255,.7)"><div class="l" style="color:var(--green)">Age</div><div class="v">34</div></div>
+        <div class="stat" style="background:rgba(255,255,255,.7)"><div class="l" style="color:var(--violet)">${I.users}Fam</div><div class="v">5</div></div>
+        <div class="stat" style="background:rgba(255,255,255,.7)"><div class="l" style="color:var(--sky)">${I.pin}Area</div><div class="v">Shub…</div></div>
+      </div>
+    </div>
+  </div>
+</div>`});
+
+const wrap=document.getElementById('wrap');
+D.forEach((d,i)=>{
+  const col=document.createElement('div');col.className='col';
+  col.innerHTML=`<div class="cap">Option <b>${i+1}</b> · ${d.t}</div>${d.h}`;
+  wrap.appendChild(col);
+});
+</script>
+</body>
+</html>

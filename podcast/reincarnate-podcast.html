@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><title>RE:INCARNATE – પોડકાસ્ટ સ્ક્રિપ્ટ</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1c2340;--blue:#1f3a8a;--or:#c2570c;--soft:#eaf0ff;--warm:#fff1de;--line:#dcd6c8}
+body{font-family:"Nirmala UI","Shruti",sans-serif;color:var(--ink);font-size:15pt;line-height:1.68;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;padding:15mm 17mm 19mm;background:#fffdf8;position:relative;overflow:hidden;break-after:page}
+.page:last-child{break-after:auto}
+.foot{position:absolute;left:17mm;right:17mm;bottom:8mm;border-top:.3mm solid var(--line);padding-top:2mm;display:flex;justify-content:space-between;font-size:9pt;color:#5b6178}
+.head{display:flex;align-items:center;gap:6mm;margin-bottom:5mm}
+.num{width:19mm;height:19mm;border-radius:50%;background:var(--blue);color:#fff;font-size:27pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;line-height:1}
+.who{font-size:17pt;font-weight:700;color:var(--blue);line-height:1.3}
+.time{margin-left:auto;border:.5mm solid var(--or);color:var(--or);border-radius:20mm;padding:1mm 5mm;font-weight:700;font-size:12pt}
+.small{font-size:10.5pt;color:#5b6178;line-height:1.4}
+.q{background:var(--soft);border-left:2.2mm solid var(--blue);border-radius:0 4mm 4mm 0;padding:4.5mm 6mm;font-size:17pt;font-weight:700;line-height:1.55;margin-bottom:5mm}
+.lab{display:inline-block;background:var(--blue);color:#fff;font-size:10.5pt;font-weight:700;border-radius:1.5mm;padding:.4mm 3.5mm;margin:1mm 0 1.5mm}
+.lab.o{background:var(--or)}
+p{margin-bottom:2.6mm}
+.card{background:var(--warm);border-left:1.6mm solid var(--or);border-radius:0 3mm 3mm 0;padding:3.5mm 5.5mm;margin:2mm 0 4mm}
+.card p:last-child{margin-bottom:0}
+.pan{font-weight:700;color:var(--or)}
+.big{font-size:18pt;font-weight:700;color:var(--or);text-align:center;margin:1mm 0 4mm}
+.cue{border:.4mm dashed var(--blue);border-radius:3mm;padding:2.5mm 5mm;font-size:11.5pt;margin-bottom:4.5mm;background:#fff}
+.cue b{color:var(--blue)}
+.note{margin-top:5mm;font-size:11pt;color:var(--blue);font-weight:700}
+.note i{display:block;border-bottom:.3mm solid #aab3cc;height:8.5mm}
+h2{font-size:21pt;color:var(--blue);margin-bottom:4mm;line-height:1.35}
+h3{font-size:14pt;color:var(--or);margin:5mm 0 2mm}
+table{width:100%;border-collapse:collapse;font-size:13pt;line-height:1.45}
+th{background:var(--blue);color:#fff;text-align:left;padding:2mm 3mm}
+td{padding:2.1mm 3mm;border-bottom:.3mm solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;color:var(--blue)}td:nth-child(3){white-space:nowrap;font-weight:700}td:nth-child(4){white-space:nowrap}
+.tot td{background:var(--warm);font-weight:700;border:0}
+ol{list-style:none;counter-reset:s}
+ol li{counter-increment:s;position:relative;padding-left:11mm;margin-bottom:3mm}
+ol li:before{content:counter(s,gujarati);position:absolute;left:0;top:.4mm;width:7mm;height:7mm;border-radius:50%;background:var(--or);color:#fff;font-weight:700;font-size:11pt;display:flex;align-items:center;justify-content:center;line-height:1}
+.cover{background:#fff8ea;text-align:center;padding:0}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .t{position:absolute;left:0;right:0;top:112mm}
+.cover h1{font-size:50pt;letter-spacing:.5mm;color:var(--blue);line-height:1.1}
+.cover h1 span{color:var(--or)}
+.cover .s{font-size:21pt;font-weight:700;margin-top:8mm;line-height:1.5}
+.cover .b{display:inline-block;margin-top:13mm;background:var(--blue);color:#fff;border-radius:20mm;padding:3mm 10mm;font-size:14pt;font-weight:700}
+.cover img{position:absolute}.cover .bg{left:-12mm;top:-12mm;width:234mm;height:321mm;filter:blur(7mm)}.cover .fg{height:297mm;width:auto;left:50%;top:0;transform:translateX(-50%)}
+</style></head><body>
+
+<section class="page cover"><img class="bg" src="cover.jpg"><img class="fg" src="cover.jpg"></section>
+
+<section class="page">
+<h2>પોડકાસ્ટની રૂપરેખા</h2>
+<table><tr><th></th><th>પ્રશ્ન</th><th>જવાબ આપનાર</th><th>સમય</th></tr>
+<tr><td>૧</td><td>સમૈયામાં આવવું છે, પણ દૂર બહુ છે</td><td>દિગેશભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૨</td><td>બસમાં કેમ આવવું જોઈએ?</td><td>દિગેશભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૩</td><td>હું તો આમની સાથે જ બેસીશ</td><td>ઉમેશભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૪</td><td>સમૈયામાં કઈ ભાવના સાથે જવું?</td><td>ઉમેશભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૫</td><td>સમૈયો રૂટિન થઈ ગયો છે, ઉમંગ નથી</td><td>તેજસભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૬</td><td>દર્શન કેવી રીતે કરવાં?</td><td>તેજસભાઈ</td><td>૫ મિનિટ</td></tr>
+<tr><td>૭</td><td>સમૈયાને પોતાનો કેવી રીતે બનાવવો?</td><td>આશિષભાઈ</td><td>૧૦ મિનિટ</td></tr>
+<tr class="tot"><td></td><td>કુલ સમય</td><td></td><td>૪૦ મિનિટ</td></tr></table>
+<h3>પ્રશ્નોત્તરી કેવી રીતે ચાલશે?</h3>
+<ol><li>શરૂઆતમાં અમીરસભાઈ બોલશે, પછી દિગેશભાઈને પ્રશ્ન પૂછશે.</li>
+<li>જવાબ મળે પછી “ઓહ, અચ્છા...” એમ બોલીને ટેકઅવે નોંધ બોલી જશે.</li>
+<li>પછી બીજો પ્રશ્ન એમની સામે જોઈને જ પૂછશે.</li>
+<li>જેનો એ પ્રશ્ન હશે એમણે વચ્ચે જોડાઈ જવાનું: “અમીરસભાઈ, આનો જવાબ હું તમને આપું...” અથવા એવું કંઈક.</li></ol>
+<div class="card"><b>માઇક:</b> કદાચ ૧-૨ જ માઇક હશે, એટલે એ રીતે મેનેજ કરવું પડશે. બધાને એકીસાથે માઇક નહીં મળે.</div>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૧</div><div><div class="small">જવાબ આપનાર</div><div class="who">દિગેશભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="q">સમૈયામાં તો આવવું છે, પણ દૂર બહુ છે. તકલીફ પડે. બીજે દિવસે જોબ જવાનું હોય. અમે તો દર વખતે આવીએ જ છીએ સમૈયામાં, અને પ્રબોધસ્વામીજી સુરત પધારે ત્યારે દર્શન કરવા માટે.</div>
+<span class="lab">જવાબ</span>
+<p>દૂર બહુ છે. તકલીફ પડે. લૌકિક રીતે જોઈએ તો કંઈ ખોટું નથી. સાચી વાત છે. <span class="pan">પણ...</span></p>
+<p>યો. મહારાજ કહેતા કે ૨૫,૦૦૦/- નો નફો છોડીને એક સભા ભરવી. વીકલી સભાનું આટલું ઇમ્પોર્ટન્સ... વીકલી સભા તો વર્ષમાં ૫૨ આવે. આ તો સમૈયો છે. વર્ષમાં એક જ વાર આવે. આટલા બધા ભક્તોનાં એકસાથે દર્શન થાય. આવો વર્ષમાં એક જ વાર ચાન્સ મળે.</p>
+<div class="card"><span class="lab o">પ્રસંગ</span><p>ગઢડીના શેઠ સમૈયામાં ના આવ્યા તો મહારાજે ૬૦ ગામના હરિભક્તોનું લિસ્ટ બનાવી આપ્યું.</p></div>
+<p>આ તો થઈ આધ્યાત્મિક વાત. <span class="pan">પણ...</span></p>
+<p>લૌકિક રીતે પણ જો કોઈ મેડિકલ ઇમરજન્સી હોય તો આપણે તકલીફ સહન કરીએ જ છીએ.</p>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i><i></i></div>
+<div class="foot"></div></section>
+
+<section class="page" style="font-size:13.2pt;line-height:1.58"><div class="head"><div class="num">૨</div><div><div class="small">જવાબ આપનાર</div><div class="who">દિગેશભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="q">બસમાં નથી આવવું. બહુ વાર લાગે. વેઇટ કરવી પડે. સીટ બરાબર મળે ના મળે. કારમાં આવીશું. બસમાં કેમ આવવું જોઈએ? શું ફાયદો? (આધ્યાત્મિક)</div>
+<span class="lab">લૌકિક રીતે જોઈએ તો</span>
+<p>કારમાં જઈએ તો વધારે સાનુકૂળતા પડે. <span class="pan">પણ...</span></p>
+<span class="lab">આધ્યાત્મિક રીતે જોઈએ તો</span>
+<p>સ્વામીજીને બધા ભક્તો ભેગા મળીને આનંદ કરે એ બહુ ગમે.</p>
+<div class="card"><span class="lab o">પ્રસંગ</span><p>પ્રબોધસ્વામીજી અને બીજા ૪ સંતો જૂના મંદિરે રહેતા ત્યારે ભેગા મળીને ચાલતાં ચાલતાં ખેતરે ગયા, ગામમાં, અને એક કૂવા પર બેસીને પારલે-જી બિસ્કિટ જમ્યા. અને એ રિપોર્ટ સ્વામીજીને આપ્યો ત્યારે સ્વામીજી એટલું બધું રાજી થયા કે જાણે આત્મીયતા સિદ્ધ કરી લીધી હોય.</p>
+<p>સ્વામીજી એટલા માટે રાજી થયા કે ધારત તો ૫ સંતો પોતપોતાની રીતે કોઈ પણ એક્ટિવિટી કરી શક્યા હોત, પણ બધાએ ભેગા થઈને આનંદ કર્યો એ સ્વામીજીને ખૂબ ગમ્યું.</p></div>
+<p>સ્વામીજી એમની પરાવાણીમાં બોલ્યા હતા કે <b>“મૂર્તિના સુખ કરતાં ભેગા મળીને જીવવાનો આનંદ કોટિ ગણો છે.”</b></p>
+<span class="lab">બીજો શું ફાયદો?</span>
+<p>થોડી તકલીફ પડે તો દેહભાવ ઘસાય. બધાના સ્વભાવો અલગ હોય. ભેગા થઈએ એટલે એકબીજાના સ્વભાવ ગમાડવા પડે. કોઈ મોડું આવે. કોઈ ના આવે. કોઈ ના પાડીને પછી લાસ્ટ મોમેન્ટ પર કહે કે આવવું છે. એવી બધી પરિસ્થિતિમાં એક ભગવાનનું બળ લઈએ અને આત્મીયતાથી ઉઠાવ લઈએ, ભક્તોને પોતાના માનીએ અને આનંદમાં રહીએ તો સ્વામીજી રાજી થાય.</p><div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i></div>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૩</div><div><div class="small">જવાબ આપનાર</div><div class="who">ઉમેશભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="cue"><b>જોડાણ:</b> અમીરસભાઈ દિગેશભાઈ સામે જોઈને પ્રશ્ન પૂછે, અને ઉમેશભાઈ વચ્ચે જોડાય: “અમીરસભાઈ, આનો જવાબ હું તમને આપું...”</div>
+<div class="q">બસમાં તો આવીશ, પણ હું તો આમની સાથે જ બેસીશ.</div>
+<span class="lab">જવાબ</span>
+<p>બેસવા મળે તો સારું. પણ જો એવી ગાંઠ મારી દઈએ કે આમની સાથે જ બેસીશ, તો મહારાજ પ્રસંગ મૂકે. છેલ્લે સુધી ફાઇનલ હોય અને પછી એવું થાય કે “ભગત, તમે આમની સાથે નહીં બેસો અને આગળ/પાછળ બેસો તો ચાલે?” અથવા “તમે બીજી બસમાં જાવ તો ચાલે?” એવા પ્રશ્નો આવે.</p>
+<p>આપણે સમૈયામાં જઈએ છીએ એનું એક રીઝન... બધા ભક્તોનાં દર્શન થાય, ગુણો જોઈ શકીએ, ગાઈ શકીએ. પણ જો સમૈયામાં જતાં પહેલાં જ, બસમાં આપણા મિત્ર સાથે બેસવા નહીં મળે અને આપણે કોઈ ભગતનો અભાવ લઈ લઈએ, તો સમૈયામાં જઈએ ત્યારે આનંદ રહે? સમૈયો માણી શકીએ? સ્વામીજીને ગમે?</p>
+<p>અને એવું નથી કે મિત્ર સાથે નહીં બેસવું જોઈએ. પણ ઇન કેસ કદાચ નહીં બેસવા મળે તો પણ કોઈનો અભાવ નથી લેવો. આ તો એક એક્ઝામ્પલ છે. પણ એવી બીજી ઘણી વસ્તુઓ હોઈ શકે કે જે આપણી રીતે ના થાય... પણ આપણે કોઈનો પણ અભાવ લેવો નથી.</p>
+<div class="card"><p><b>સમૈયામાંથી આવીએ ત્યારે એટલીસ્ટ ૧૦ ભક્તોના ૧૦ ગુણો લઈને આવવું છે.</b></p></div>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i></div>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૪</div><div><div class="small">જવાબ આપનાર</div><div class="who">ઉમેશભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="q">સમૈયામાં કઈ ભાવના સાથે જવું?</div>
+<span class="lab">જવાબ</span>
+<div class="big">બસ, એક તું રાજી થા.</div>
+<p>આ આખો સમૈયો સ્વામીજી કેવળ મારા માટે કરે છે.</p>
+<span class="lab">લૌકિક રીતે વિચારીએ</span>
+<p>લાખો રૂપિયાનો ખર્ચો થાય સમૈયામાં. ૩-૪ કલાકનો સમૈયો હોય. એક એક મિનિટ પણ કેટલા રૂપિયાની થાય! એક મિનિટ પણ બગાડવી નથી. ફુલ ફોકસથી સમૈયો માણવો છે.</p>
+<span class="lab">આધ્યાત્મિક રીતે વિચારીએ</span>
+<p>દરેક સમૈયાના આશીર્વાદ અલગ હોય. સ્વામીજી કંઈક ને કંઈક લેસન આપે. જો આપણે એ લેસન પકડીને મંડી પડીએ તો સ્વામીજી આપણને એ ગુણ બક્ષિસમાં આપી દે.</p>
+<p><b>સમૈયો એક તક છે, સ્વામીજીને રાજી કરવા માટેની.</b></p>
+<p>સમૈયામાં આખા સમાજના ભક્તો આવે. દર્શન, સ્પર્શ, સેવા, સમાગમનો લાભ મળે.</p>
+<div class="card"><p>તો સમૈયામાં એવું નક્કી કરીને જવું જોઈએ કે સમૈયાની એક સેકન્ડ પણ બગાડવી નથી. આ લ્હાવો લઈ લેવો છે.</p></div>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i></div>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૫</div><div><div class="small">જવાબ આપનાર</div><div class="who">તેજસભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="cue"><b>જોડાણ:</b> અમીરસભાઈ ઉમેશભાઈ સામે જોઈને પ્રશ્ન પૂછે, અને તેજસભાઈ વચ્ચે જોડાય: “અમીરસભાઈ, આનો જવાબ હું તમને આપું...”</div>
+<div class="q">સમૈયામાં જઈએ તો છીએ દર વખતે, પણ રૂટિન થઈ ગયું છે. એવો કોઈ ઉમંગ નથી સમૈયામાં જવાનો.</div>
+<span class="lab">જવાબ</span>
+<p>જાગ્રત સાધક કહેવાય. આવો વિચાર આવવો એ જ મોટી વાત છે. <span class="pan">પણ...</span></p>
+<p>ઉમંગ નથી એનો મતલબ સમૈયાનું ઇમ્પોર્ટન્સ જાણ્યું નથી. સમજ્યા નથી. અથવા વિશ્વાસ નથી.</p>
+<p>જો જાતે ના સમજ પડે તો ભગવદી પાસે જઈને સમજવું. ભગવદી આપણને મહિમા સમજાવે.</p>
+<div class="card"><span class="lab o">સ્વામીની વાત</span><p>સ્વામીની વાતમાં લખ્યું છે કે એવો મહિમા સમજવાનું કારણ તો એવા ભગવદીનો પ્રસંગ છે.</p></div>
+<div class="big" style="margin-top:7mm">મહિમા હોય તો ઉમંગ પ્રગટે.</div>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i><i></i></div>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૬</div><div><div class="small">જવાબ આપનાર</div><div class="who">તેજસભાઈ</div></div><div class="time">૫ મિનિટ</div></div>
+<div class="q">દર્શન કેવી રીતે કરવાં?</div>
+<div class="big">મહિમાથી...</div>
+<p><b>કોનાં દર્શન?</b> ભગવાન અને ભક્તો. બંનેનાં.</p>
+<p>મધ્ય ૧૩ પ્રમાણે અક્ષરધામની સભા છે.</p>
+<div class="card"><span class="lab o">સ્વામીની વાતો</span><p>મેરુ (એક લાખ જોજન મોટો પર્વત) જેટલાં પાપ કર્યાં હોય તો પણ આ સાધુના દર્શને બળી જાય છે.</p></div>
+<p>એના કિંચિત – ૧ સેકન્ડ પૂરતા દર્શન – અનંત જન્મના પાપના પાપના પાપના પાપના ઓઘના અઘના ઓઘ ખતમ થઈ જાય એવું એનું દર્શન.</p>
+<p>એના કિંચિત – ૧ સેકન્ડ પૂરતા દર્શન – હૈયાના વિશેનો સંસારનો બળવાળ કાઢી નાંખે. હૈયાના જગતને કાઢી નાંખે.</p>
+<p>“જે દિવસથી તમારા ચરણારવિંદનો સ્પર્શ કર્યો ત્યારથી જગત ખારું ઝેર થઈ ગયું.” ગોપીઓ બોલી.</p>
+<p>અનંત બ્રહ્માંડોની સમૃદ્ધિ નહિવત્ થઈ જાય, અનંત બ્રહ્માંડના વિષયો નરક જેવા લાગે.</p>
+<p>જગતની વિસ્મૃતિ થઈ જાય. એનું દર્શન જ એવું છે કે એ સિવાય બીજું કાંઈ ન રહે. એ સિવાય કોઈ સુખ ન મનાય, એ સિવાય કોઈ શાંતિ ન મનાય, એ સિવાય કાંઈ ન રહે.</p>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૬</div><div><div class="small">આગળ ચાલુ</div><div class="who">તેજસભાઈ</div></div></div>
+<div class="card" style="padding:6mm 8mm;font-size:16pt;line-height:1.8"><span class="lab o">વચનામૃત સારંગપુર ૧</span>
+<p>અને તે ભગવાનનું જે એક નિમેષમાત્રનું દર્શન તે ઉપર અનંત કોટિ બ્રહ્માંડનાં જે વિષયસુખ છે તે સર્વેને વારીફેરીને નાંખી દેઈએ અને ભગવાનના એક રોમમાં જેટલું સુખ રહ્યું છે તેટલું સુખ જો અનંત કોટિ બ્રહ્માંડનાં વિષયસુખ ભેળાં કરીએ તો પણ તેના કોટિમા ભાગની બરોબર પણ થાય નહીં.</p>
+<p>અને જે ભગવાનનું અક્ષરધામ છે તેની આગળ બીજા જે દેવતાના લોક છે, તેને મોક્ષધર્મને વિષે નરક તુલ્ય કહ્યા છે. એવા જે ભગવાન તે મને પ્રકટ મળ્યા છે. તેને મૂકીને નરકના કુંડ જેવાં જે વિષયનાં સુખ તેને હું શું ઇચ્છું? અને વિષયસુખ તો કેવળ દુઃખરૂપ જ છે.</p>
+<p>એવી રીતે ભગવાનનું માહાત્મ્ય જાણવે કરીને વિષયની નિવૃત્તિ થાય છે. અને એવી રીતે જે આત્મજ્ઞાન અને પરમાત્માનું જ્ઞાન તેમાંથી જે વૈરાગ્ય પ્રકટે તે વૈરાગ્યે કરીને સર્વ વિષયસુખની વાસનાની નિવૃત્તિ થઈ જાય છે.</p></div>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i><i></i></div>
+<div class="foot"></div></section>
+
+<section class="page"><h2>આશિષભાઈને આમંત્રણ</h2>
+<p class="small" style="font-size:12pt;margin-bottom:5mm">છેલ્લા પ્રશ્ન વખતે આ રીતે કરીશું</p>
+<div class="q">છેલ્લો પ્રશ્ન: સમૈયાને માણવો કેવી રીતે? પોતાનો કેવી રીતે બનાવવો?</div>
+<ol style="margin-top:7mm"><li>આપણે બધા એકબીજાને જોઈશું... જાણે આપણને ખબર નથી.</li>
+<li>પછી આશિષભાઈને ઇન્વાઇટ કરીશું:
+<div class="card">“તમારો પ્રશ્ન ખૂબ હાઇટવાળો છે. આના માટે તો કોઈ વડીલ જવાબ આપે તો વધારે સારું. વધારે સારી રીતે ન્યાય આપી શકે. તો આપણે કોને બોલાવીએ?”</div></li>
+<li><b>તેજસભાઈ</b> કહેશે:
+<div class="card">“૨ દિવસ પહેલાં આશિષભાઈએ મને ‘સમૈયો પોતાનો કેવી રીતે બનાવવો’ એના ઉપર વાત કરી હતી. તો આપણે એમને બોલાવીએ.”</div></li>
+<li>આમંત્રણ:
+<div class="card">“આશિષભાઈને પ્રાર્થના... આ પ્રશ્નનો જવાબ આપવા માટે આગળ પધારે.”</div></li>
+<li>એક જણ ચેર પરથી ઊભા થઈને બીજી ચેર લઈ આવશે.</li></ol>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૭</div><div><div class="small">જવાબ આપનાર</div><div class="who">આશિષભાઈ</div></div><div class="time">૧૦ મિનિટ</div></div>
+<div class="q">સમૈયાને માણવો કેવી રીતે? પોતાનો કેવી રીતે બનાવવો?</div>
+<span class="lab">જવાબ</span>
+<p>આખું જગત ન્યૂ યર (જાન્યુઆરી)માં રિઝોલ્યુશન્સ લે. આપણા માટે સમૈયો એ રિઝોલ્યુશન્સ લેવાનો સમય છે. <b>કંઈક નક્કી કરીને આવીએ.</b></p>
+<div class="card"><span class="lab o">સ્વામીની વાત ૧૦/(૨૬૮)</span><p>તીર્થે આવવું ત્યારે કાંઈક સ્વભાવ મૂકી જવો, પછી જેના ભેળા રહેતા હોઈએ તેને કહી દેવું જે, આટલો સ્વભાવ મને હતો તે આજથી મૂક્યો.</p></div>
+<div class="card"><span class="lab o">સ્વામીજી</span><p>પ્રગટના સંબંધવાળું કોઈ પણ તીર્થ કરોડો જન્મોના કુસંસ્કારોને ખતમ કરી નાખે.</p></div>
+<p>હરિભગત એ જંગમ તીર્થ છે. એકીસાથે આટલાં બધાં જંગમ તીર્થોનાં દર્શન થાય. અને આવા અક્ષરધામના સમાજના સર્જનહાર સ્વામીજીનાં દર્શન થાય.</p>
+<p>લાખ મણ લોઢાનો ગોળો અક્ષરધામથી પૃથ્વી પર આવતાં આવતાં રજ ભેળો રજ થઈ જાય. એટલું છેટું અક્ષરધામ છે, અને એ અક્ષરધામનાં દર્શન આપણને છતી દેહે થાય. આપણે કેટલા ભાગ્યશાળી!!!</p>
+<p>સ્વામીજી બોલ્યા હતા કે <b>“હું તો તમ કારણે રે, આવ્યો ધામ થકી ધરી દેહ.”</b> હું કેવળ તમારા માટે આવ્યો છું. બીજા કોઈના માટે આવ્યો નથી.</p>
+<div class="foot"></div></section>
+
+<section class="page"><div class="head"><div class="num">૭</div><div><div class="small">આગળ ચાલુ</div><div class="who">આશિષભાઈ</div></div></div>
+<p style="font-size:15pt;font-weight:700;margin-bottom:5mm">સમૈયો પોતાનો કરવો હોય તો... ત્યાં થોડીક સાધના માગે.</p>
+<div class="card"><span class="lab o">પ્રસંગ</span><p>એક બહુ મોટા સંત. સમૈયાના સ્થાને સ્વામીજીને બધું સમજાવતા હતા. ૩ દિવસના સમૈયાનું બધું જ સમજાવ્યું.</p>
+<p>છેલ્લે પ્રાર્થના કરી, “આ સમૈયાને અમે સુહૃદભાવથી ઊજવીએ.”</p>
+<p>સ્વામીજી ગુસ્સે થઈ ગયા. “સુહૃદભાવ તો રાખવાનો જ ને. સુહૃદભાવ વગર સમૈયો જ કેવી રીતે થાય? યો. મહારાજે સુહૃદભાવ તો શીખવાડ્યો છે અને એ જ નહીં રાખીએ તો આપણે કર્યું શું?”</p></div>
+<div class="q" style="margin-top:8mm;padding:7mm 8mm;font-size:17pt"><span class="lab">યો. મહારાજ કહેતા કે</span><br>સુહૃદભાવ એટલે... ગમે એવી પરિસ્થિતિમાં ભગવાનના ભક્તોનો સ્વીકાર અને ગુણ લીધા કરવો...</div>
+<div class="note">ટેકઅવે નોંધ (અમીરસભાઈ માટે)<i></i><i></i><i></i></div>
+<div class="foot"></div></section>
+<script>
+const g=n=>String(n).replace(/\d/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]);
+document.querySelectorAll('.page').forEach((p,i)=>{const f=p.querySelector('.foot');if(!f)return;f.innerHTML='<span>RE:INCARNATE · A Hariprabodham Yuva Podcast</span><span>પાનું '+g(i+1)+'</span>';
+let m=0;[...p.children].forEach(c=>{if(c!==f)m=Math.max(m,c.getBoundingClientRect().bottom)});p.dataset.room=Math.round(f.getBoundingClientRect().top-m)});
+</script></body></html>

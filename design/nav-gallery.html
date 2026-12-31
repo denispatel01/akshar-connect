@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Akshar One — Navigation Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+<style>
+  :root{
+    --saffron:#E8711A; --saffron-d:#D2610F; --cream:#F6F3EE; --surface:#fff;
+    --ink:#1C1A17; --muted:#8A8178; --line:#ECE6DE; --tint:#FBEFE4;
+    --green:#16A34A; --red:#EF4444; --amber:#F59E0B; --rose:#FB7185;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+  /* top toolbar */
+  .top{position:sticky;top:0;z-index:50;background:rgba(246,243,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 22px 12px}
+  .top h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .top p{font-size:12px;color:var(--muted);font-weight:600;margin:2px 0 11px}
+  .tabs{display:flex;flex-wrap:wrap;gap:7px}
+  .tab{border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+  .tab:hover{border-color:var(--saffron)}
+  .tab.on{background:var(--saffron);border-color:var(--saffron);color:#fff;box-shadow:0 4px 12px -3px rgba(232,113,26,.5)}
+  .tab .n{font-weight:800}
+  .wrap{padding:22px}
+  /* option card */
+  .opt{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 auto 18px;box-shadow:0 6px 20px -10px rgba(80,50,20,.14);max-width:1240px}
+  .opt.solo{max-width:1120px;padding:22px}
+  .cap{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .num{width:27px;height:27px;border-radius:9px;background:var(--saffron);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .cap b{font-size:15px;font-weight:800}
+  .cap em{font-size:11.5px;color:var(--muted);font-weight:600;font-style:normal}
+  .opt.solo .cap b{font-size:18px}
+  .pair{display:flex;gap:18px;align-items:flex-start}
+  .opt.solo .pair{gap:26px}
+  svg.i{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .dt{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--cream);box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .browserbar{height:26px;background:#ece7df;display:flex;align-items:center;gap:5px;padding:0 10px}
+  .browserbar i{width:7px;height:7px;border-radius:50%;background:#c9c0b4;display:block}
+  .dtmain{display:flex;min-height:300px}
+  .opt.solo .dtmain{min-height:420px}
+  .side{width:148px;flex:none;background:#fff;border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:3px}
+  .brand{display:flex;align-items:center;gap:6px;padding:4px 6px 10px;font-weight:800;font-size:13px}
+  .brand .logo{width:20px;height:20px;border-radius:6px;background:var(--saffron);color:#fff;display:grid;place-items:center;font-size:12px}
+  .grp{font-size:8.5px;font-weight:800;color:var(--muted);letter-spacing:.08em;padding:7px 7px 3px}
+  .nav{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .nav.act{background:var(--tint);color:var(--saffron)}
+  .nav.actfill{background:var(--saffron);color:#fff}.nav.actfill svg{color:#fff}
+  .rail{width:50px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0}
+  .rail .rlogo{width:26px;height:26px;border-radius:8px;background:var(--saffron);color:#fff;display:grid;place-items:center;margin-bottom:6px}
+  .rail .rb{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+  .rail .rb.act{background:var(--saffron);color:#fff}
+  .work{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:44px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px}
+  .topbar.glass{background:linear-gradient(180deg,#201A14,#17120d);border-color:#2c251d}
+  .search{flex:1;min-width:0;height:28px;border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 10px;color:var(--muted);font-size:11px}
+  .tbtn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+  .modepill{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:2px;font-size:10px;font-weight:700}
+  .modepill span{padding:3px 9px;border-radius:999px;color:var(--muted)}
+  .modepill span.on{background:#fff;color:var(--saffron);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .ava{width:27px;height:27px;border-radius:50%;background:var(--saffron);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+  .scroll{flex:1;padding:14px;overflow:hidden;background:var(--cream)}
+  .tnav{height:44px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:0 12px}
+  .tnav.glass{background:linear-gradient(180deg,#201A14,#17120d);border-color:#2c251d}
+  .tn{font-size:11.5px;font-weight:700;color:var(--muted);padding:6px 9px;border-radius:8px}
+  .tn.act{background:var(--tint);color:var(--saffron)}
+  .tn.actu{color:var(--ink);border-bottom:2px solid var(--saffron);border-radius:0;padding-bottom:4px}
+  .tn.gl{color:#c9bcac}.tn.gl.act{background:rgba(232,113,26,.18);color:var(--saffron)}
+  .seg{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+  .seg .s{font-size:10.5px;font-weight:700;color:var(--muted);padding:4px 11px;border-radius:999px}
+  .seg .s.act{background:#fff;color:var(--saffron);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .greet{font-size:15px;font-weight:800;letter-spacing:-.01em}.greet .o{color:var(--saffron)}
+  .gsub{font-size:10.5px;font-weight:600;color:var(--muted);margin:2px 0 11px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px}
+  .kpi .chip{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;margin-bottom:8px}
+  .c-saf{background:var(--tint);color:var(--saffron)}.c-grn{background:#E7F6EE;color:var(--green)}.c-red{background:#FDECEC;color:var(--red)}.c-amb{background:#FEF2E0;color:var(--amber)}
+  .kpi .big{font-size:19px;font-weight:800;letter-spacing:-.02em}.kpi .lab{font-size:9.5px;font-weight:600;color:var(--muted);margin-top:2px}
+  .reach{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px}
+  .reach h4{font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:10px}.reach h4 svg{color:var(--saffron)}
+  .reachrow{display:flex;align-items:center;gap:16px}
+  .donut{width:84px;height:84px;flex:none;position:relative}
+  .donut .cen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut .cen b{font-size:17px;font-weight:800}.donut .cen span{font-size:8px;font-weight:700;color:var(--muted)}
+  .bars{flex:1;display:flex;flex-direction:column;gap:9px}
+  .bar .t{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:3px}
+  .bar .track{height:7px;border-radius:999px;background:var(--cream);overflow:hidden}
+  .bar .fill{height:100%;border-radius:999px}
+  .ph{width:252px;flex:none;border:7px solid #1b1714;border-radius:30px;overflow:hidden;background:var(--cream);box-shadow:0 10px 30px -8px rgba(0,0,0,.3)}
+  .pscreen{height:470px;position:relative;display:flex;flex-direction:column}
+  .ptop{height:40px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px}
+  .ptop.glass{background:linear-gradient(180deg,#201A14,#17120d);border-color:#2c251d}
+  .pbrand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px}
+  .pbrand .logo{width:19px;height:19px;border-radius:6px;background:var(--saffron);color:#fff;display:grid;place-items:center;font-size:11px}
+  .pbody{flex:1;overflow:hidden;padding:11px;background:var(--cream)}
+  .psearch{height:32px;background:#fff;border:1px solid var(--line);border-radius:999px;display:flex;align-items:center;gap:7px;padding:0 11px;color:var(--muted);font-size:10.5px;margin-bottom:11px}
+  .pgreet{font-size:14px;font-weight:800}.pgsub{font-size:9.5px;font-weight:600;color:var(--muted);margin:2px 0 10px}
+  .pkpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pkpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px}
+  .pkpi .chip{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;margin-bottom:6px}
+  .pkpi .big{font-size:16px;font-weight:800}.pkpi .lab{font-size:8.5px;font-weight:600;color:var(--muted)}
+  .pbar{position:absolute;left:0;right:0;bottom:0;height:52px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+  .pbar.glass{background:#17120d;border-color:#2c251d}
+  .tab2{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8.5px;font-weight:700;color:var(--muted)}
+  .tab2.act{color:var(--saffron)}.tab2.gl{color:#9c8f7f}.tab2.gl.act{color:var(--saffron)}
+  .tab2 .pill{width:40px;height:26px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+  .tab2.act .pill{background:var(--saffron);color:#fff;box-shadow:0 3px 8px rgba(232,113,26,.4)}
+  .tab2.topi{padding-top:7px;border-top:2px solid transparent}.tab2.topi.act{border-top-color:var(--saffron)}
+  .fab{width:46px;height:46px;border-radius:50%;background:var(--saffron);color:#fff;display:grid;place-items:center;margin-top:-20px;box-shadow:0 6px 14px rgba(232,113,26,.5)}.fab svg{width:22px;height:22px}
+  .pfloat{position:absolute;left:12px;right:12px;bottom:12px;height:52px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 26px -6px rgba(80,50,20,.3);display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+  .pseg{position:absolute;left:12px;right:12px;bottom:12px}
+  .launch{position:absolute;inset:0;background:var(--cream);padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;align-content:start}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:8px;font-weight:700;color:var(--ink)}
+  .tile .t{width:34px;height:34px;border-radius:11px;display:grid;place-items:center}
+  .t1{background:#EEF4FD;color:#2A63B0}.t2{background:#FDF3E8;color:#B75B12}.t3{background:#ECF7F1;color:#16794C}.t4{background:#FDEEF3;color:#B8325A}.t5{background:#F5EEFC;color:#7A3FB0}.t6{background:#E8F6F7;color:#167680}
+  @media(max-width:720px){.pair{flex-direction:column;align-items:stretch}.ph{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Akshar One — Navigation Gallery</h1>
+  <p>Real Home screen inside each nav. Click <b>All</b> to compare, or a number to view one on its own.</p>
+  <div class="tabs" id="tabs"></div>
+</div>
+<div class="wrap" id="app"></div>
+
+<svg style="display:none">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="scroll" viewBox="0 0 24 24"><path d="M4 6h12v12a2 2 0 0 1-2 2H6"/><path d="M8 3h12v13a2 2 0 0 1-2 2"/></symbol>
+  <symbol id="rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 5v14"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5M17 20a6 6 0 0 0-3-5"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.5L8 10a11 11 0 0 0 6 6l1.5-2.3L20 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6L21 9.3l-4.5 4.3 1.1 6.1L12 17l-5.6 2.7 1.1-6.1L3 9.3l6.4-.7z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.3 2.3 4.7-4.6"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<script>
+const ic = (n) => `<svg class="i"><use href="#${n}"/></svg>`;
+const MAIN=[['home','Home'],['scroll','Vato'],['rss','Feed'],['book','Swadhyay'],['cal','Calendar']];
+const PEOPLE=[['users','Divine Devotees'],['phone','Follow-up'],['check','Attendance']];
+const TOOLS=[['chart','Reports'],['box','Ghari Seva']];
+function bar(l,n,c,pct){return `<div class="bar"><div class="t"><span>${l}</span><b>${n}</b></div><div class="track"><div class="fill" style="width:${pct}%;background:${c}"></div></div></div>`;}
+function homeDesktop(){const kpi=(c,i,b,l)=>`<div class="kpi"><span class="chip ${c}">${ic(i)}</span><div class="big">${b}</div><div class="lab">${l}</div></div>`;
+  return `<div class="greet">Jai Swaminarayan, <span class="o">Digesh</span> 🙏</div><div class="gsub">Monday 28 December · 571 devotees · 103 families</div>
+   <div class="kpis">${kpi('c-saf','users','571','Total devotees')}${kpi('c-grn','check','48%','Sadbhav families')}${kpi('c-red','star','12','Priority follow-up')}${kpi('c-amb','home','103','Families')}</div>
+   <div class="reach"><h4>${ic('check')} Reach &amp; Sadbhav</h4><div class="reachrow">
+     <div class="donut"><svg viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#ECE6DE" stroke-width="13"/><circle cx="60" cy="60" r="50" fill="none" stroke="#E8711A" stroke-width="13" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="163"/></svg><div class="cen"><b>48%</b><span>Sadbhav</span></div></div>
+     <div class="bars">${bar('Regular',50,'#16A34A',32)}${bar('Sadbhav',53,'#F59E0B',34)}${bar('Darshan only',110,'#FB7185',70)}</div></div></div>`;}
+function homeMobile(){const pk=(c,i,b,l)=>`<div class="pkpi"><span class="chip ${c}">${ic(i)}</span><div class="big">${b}</div><div class="lab">${l}</div></div>`;
+  return `<div class="psearch">${ic('search')} Search devotees, vato…</div><div class="pgreet">Jai Swaminarayan, <span style="color:var(--saffron)">Digesh</span> 🙏</div><div class="pgsub">571 devotees · 103 families</div>
+   <div class="pkpis">${pk('c-saf','users','571','Devotees')}${pk('c-grn','check','48%','Sadbhav')}${pk('c-red','star','12','Priority')}${pk('c-amb','home','103','Families')}</div>`;}
+function sideNav(fill){const item=(i,l,a)=>`<div class="nav ${a?(fill?'actfill':'act'):''}">${ic(i)}${l}</div>`;
+  return `<div class="side"><div class="brand"><span class="logo">ૐ</span>Akshar Connect</div><div class="grp">MAIN</div>${MAIN.map(([i,l],x)=>item(i,l,x===0)).join('')}<div class="grp">PEOPLE</div>${PEOPLE.map(([i,l])=>item(i,l,0)).join('')}<div class="grp">TOOLS</div>${TOOLS.map(([i,l])=>item(i,l,0)).join('')}</div>`;}
+function groupedSide(){const item=(i,l,a)=>`<div class="nav ${a?'act':''}" style="background:${a?'var(--tint)':'#fff'};border:1px solid var(--line);margin-bottom:3px">${ic(i)}${l}</div>`;
+  return `<div class="side" style="background:var(--cream)"><div class="brand"><span class="logo">ૐ</span>Akshar</div><div class="grp">MAIN</div>${MAIN.slice(0,3).map(([i,l],x)=>item(i,l,x===0)).join('')}<div class="grp">PEOPLE</div>${PEOPLE.slice(0,2).map(([i,l])=>item(i,l,0)).join('')}</div>`;}
+function iconRail(){const rb=(i,a)=>`<div class="rb ${a?'act':''}">${ic(i)}</div>`;return `<div class="rail"><div class="rlogo">ૐ</div>${[...MAIN,...PEOPLE].map(([i],x)=>rb(i,x===0)).join('')}</div>`;}
+function topbar(glass){return `<div class="topbar ${glass?'glass':''}"><div class="search" ${glass?'style="background:rgba(255,255,255,.08);border-color:#3a3127;color:#b7aa9a"':''}>${ic('search')} Search devotees, vato, events…</div><div class="tbtn" ${glass?'style="color:#cbbfae"':''}>${ic('bell')}</div><div class="modepill"><span>Basic</span><span class="on">Advanced</span></div><div style="display:flex;align-items:center;gap:6px"><div class="ava">D</div><div style="font-size:10px;font-weight:700;line-height:1.1;${glass?'color:#eee':''}">Digesh<br><span style="color:var(--red);font-size:8.5px">Admin</span></div></div></div>`;}
+function topHoriz(kind,glass){const items=[['Home',1],['Vato'],['Feed'],['Devotees'],['Ghari']];const cls=kind==='underline'?'actu':kind==='glass'?'gl':'';const nav=items.map(([l,a])=>`<span class="tn ${cls} ${a?'act':''}">${l}</span>`).join('');
+  if(kind==='seg')return `<div class="tnav"><span style="font-weight:800;color:var(--saffron);font-size:12px;margin-right:auto">ૐ Akshar</span><div class="seg"><span class="s act">Home</span><span class="s">Vato</span><span class="s">Feed</span><span class="s">Devotees</span><span class="s">More</span></div></div>`;
+  return `<div class="tnav ${glass?'glass':''}"><span style="font-weight:800;color:var(--saffron);font-size:12px;margin-right:6px">ૐ Akshar</span>${nav}</div>`;}
+function desktop(kind){let c;
+  if(kind==='sidebar')c=`<div class="dtmain">${sideNav(0)}<div class="work">${topbar(0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='sidebarfill')c=`<div class="dtmain">${sideNav(1)}<div class="work">${topbar(0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='grouped')c=`<div class="dtmain">${groupedSide()}<div class="work">${topbar(0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='rail')c=`<div class="dtmain">${iconRail()}<div class="work">${topbar(0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='top')c=`<div class="dtmain" style="flex-direction:column"><div class="work">${topHoriz('plain',0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='underline')c=`<div class="dtmain" style="flex-direction:column"><div class="work">${topHoriz('underline',0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='seg')c=`<div class="dtmain" style="flex-direction:column"><div class="work">${topHoriz('seg',0)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  else if(kind==='glass')c=`<div class="dtmain" style="flex-direction:column"><div class="work">${topHoriz('glass',1)}<div class="scroll">${homeDesktop()}</div></div></div>`;
+  return `<div class="dt"><div class="browserbar"><i></i><i></i><i></i></div>${c}</div>`;}
+function tab(i,l,a,pill,gl){const inner=pill?`<span class="pill">${ic(i)}</span>`:ic(i);return `<div class="tab2 ${a?'act':''} ${gl?'gl':''}">${inner}<span>${l}</span></div>`;}
+function tabTop(i,l,a){return `<div class="tab2 topi ${a?'act':''}">${ic(i)}<span>${l}</span></div>`;}
+function phone(kind){let body=homeMobile(),bottom='';const T=(i,l,a,p)=>tab(i,l,a,p,kind==='glass');
+  if(kind==='pill')bottom=`<div class="pbar">${T('home','Home',1,1)}${T('users','People',0,1)}${T('box','Ghari',0,1)}${T('menu','Menu',0,1)}</div>`;
+  else if(kind==='plain')bottom=`<div class="pbar">${T('home','Home',1)}${T('users','People')}${T('box','Ghari')}${T('menu','Menu')}</div>`;
+  else if(kind==='float')bottom=`<div class="pfloat">${T('home','Home',1,1)}${T('users','People',0,1)}${T('box','Ghari',0,1)}${T('menu','Menu',0,1)}</div>`;
+  else if(kind==='fab')bottom=`<div class="pbar">${T('home','Home',1)}${T('users','People')}<div class="fab">${ic('plus')}</div>${T('box','Ghari')}${T('menu','Menu')}</div>`;
+  else if(kind==='top')bottom=`<div class="pbar">${tabTop('home','Home',1)}${tabTop('users','People')}${tabTop('box','Ghari')}${tabTop('menu','Menu')}</div>`;
+  else if(kind==='seg')bottom=`<div class="pseg"><div class="seg" style="justify-content:space-around"><span class="s act">Home</span><span class="s">People</span><span class="s">Ghari</span><span class="s">Menu</span></div></div>`;
+  else if(kind==='glass')bottom=`<div class="pbar glass">${T('home','Home',1)}${T('users','People')}${T('box','Ghari')}${T('menu','Menu')}</div>`;
+  else if(kind==='launcher'){const names=[['scroll','Vato','t1'],['rss','Feed','t2'],['box','Ghari','t3'],['cal','Calendar','t4'],['chart','Reports','t5'],['book','Swadhyay','t6'],['check','Attend','t1'],['users','Devotees','t2']];
+    body=`<div class="launch">${names.map(([i,l,t])=>`<div class="tile"><span class="t ${t}">${ic(i)}</span>${l}</div>`).join('')}</div>`;
+    bottom=`<div class="pbar">${T('home','Home')}${T('users','People')}${T('menu','Menu',1,1)}</div>`;
+    return `<div class="ph"><div class="pscreen"><div class="ptop"><div class="pbrand"><span class="logo">ૐ</span>Menu</div></div>${body}${bottom}</div></div>`;}
+  const gl=kind==='glass';
+  const ptop=`<div class="ptop ${gl?'glass':''}"><div class="pbrand" ${gl?'style="color:#fff"':''}><span class="logo">ૐ</span>Akshar Connect</div><div class="tbtn" style="margin-left:auto;${gl?'color:#cbb':''}">${ic('bell')}</div></div>`;
+  return `<div class="ph"><div class="pscreen">${ptop}<div class="pbody">${body}</div>${bottom}</div></div>`;}
+
+const OPTS=[
+ [1,'Classic Sidebar + Filled Pill Bar','Current direction · solid saffron active','sidebarfill','pill'],
+ [2,'Horizontal Top Nav','No sidebar · more screen width','top','plain'],
+ [3,'Floating Pill Bottom Bar','Detached rounded bar · premium feel','sidebar','float'],
+ [4,'Slim Icon Rail + Center FAB','Minimal rail · mobile quick-add','rail','fab'],
+ [5,'Segmented Control Tabs','Pill segmented · compact & modern','seg','seg'],
+ [6,'Center FAB Bottom Bar','Raised + quick-add · app-like','sidebarfill','fab'],
+ [7,'Grid Launcher Menu','Colourful app-grid sheet (current)','sidebar','launcher'],
+ [8,'Minimal Underline','Understated · top-line indicator','underline','top'],
+ [9,'Grouped Card Sidebar','Sectioned groups · organised','grouped','pill'],
+ [10,'Dark Glass Nav','Premium dark · frosted bars','glass','glass'],
+];
+function card([n,title,note,dk,mk],solo){return `<div class="opt ${solo?'solo':''}"><div class="cap"><span class="num">${n}</span><b>${title}</b><em>· ${note}</em></div><div class="pair">${desktop(dk)}${phone(mk)}</div></div>`;}
+
+let sel='all';
+function render(){
+  document.getElementById('app').innerHTML = sel==='all' ? OPTS.map(o=>card(o,false)).join('') : card(OPTS[sel-1],true);
+  [...document.querySelectorAll('.tab')].forEach(t=>t.classList.toggle('on',t.dataset.v===String(sel)));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildTabs(){
+  const mk=(v,label)=>`<button class="tab" data-v="${v}">${label}</button>`;
+  document.getElementById('tabs').innerHTML = mk('all','▦ All') + OPTS.map(([n,t])=>`<button class="tab" data-v="${n}" title="${t}"><span class="n">${n}</span></button>`).join('');
+  document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;sel=b.dataset.v==='all'?'all':+b.dataset.v;render();});
+}
+buildTabs();render();
+</script>
+</body>
+</html>

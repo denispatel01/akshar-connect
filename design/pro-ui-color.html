@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Professional small-font UI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",-apple-system,Roboto,sans-serif;background:#eceef1;color:#1f2328;-webkit-font-smoothing:antialiased;font-size:12px}
+.wrap{display:flex;gap:28px;padding:22px 28px;align-items:flex-start}
+.cap{font-size:11px;font-weight:600;color:#8a8f98;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.phone{width:340px;height:760px;background:#fff;border-radius:30px;border:9px solid #16181c;overflow:hidden;position:relative}
+.desk{width:780px;height:760px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.bar{height:30px;background:#f3f4f6;display:flex;gap:5px;align-items:center;padding:0 10px}.bar i{width:8px;height:8px;border-radius:50%;background:#d1d5db}
+/* tokens */
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2px solid #f7c79c;background:#fff}
+.brand{font-size:13px;font-weight:600}.brand b{color:#e8711a}
+.sec{padding:14px 16px;border-bottom:6px solid #faf6f2}
+.h{font-size:13px;font-weight:600;color:#1f2328;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.h a{font-size:11px;font-weight:500;color:#e8711a;text-decoration:none}
+.lbl{font-size:11px;color:#8a8f98}
+.val{font-size:12px;font-weight:500;color:#1f2328}
+.num{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.muted{color:#8a8f98}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6}
+.row:last-child{border-bottom:0}
+.av{width:30px;height:30px;border-radius:50%;background:#f4f5f7;color:#5b616b;font-size:10.5px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+.pill{white-space:nowrap;font-size:10px;font-weight:500;padding:2px 6px;border-radius:4px}
+.g{background:#ecf7f1;color:#16794c}.o{background:#fdf3e8;color:#b75b12}.s{background:#f1f3f5;color:#5b616b}.b{background:#eef4fc;color:#2a63b0}
+.search{margin:12px 16px 4px;height:36px;border:1px solid #e6e8eb;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:#9aa0a8}
+.btn{height:32px;border-radius:7px;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.bp{background:#e8711a;color:#fff}.bo{border:1px solid #e1e4e8;color:#1f2328}
+.ico{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid #f0f1f3}
+.tabs span{font-size:12px;padding:10px 0;color:#8a8f98}.tabs span.on{color:#e8711a;font-weight:600;border-bottom:2px solid #e8711a}
+.nav{position:absolute;bottom:0;left:0;right:0;height:52px;border-top:1px solid #f0f1f3;background:#fff;display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#8a8f98}
+.nav .on{color:#e8711a;font-weight:600}
+.chips{display:flex;gap:6px;padding:10px 16px}.chip{font-size:11px;padding:5px 10px;border:1px solid #e6e8eb;border-radius:999px;color:#5b616b}.chip.on{background:#e8711a;border-color:#e8711a;color:#fff;font-weight:600}
+</style></head><body>
+<script>
+const I={
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+ msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ chev:'<path d="m9 18 6-6-6-6"/>', bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ back:'<path d="m15 18-6-6 6-6"/>', home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+const ic=(n,s='')=>`<svg class="ico" style="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const people=[['Rajeshbhai Patel','Shubham','Sadbhav 75%','o','98250 12345'],['Hetalben Shah','Rama','Regular','g','—'],['Mukeshbhai Desai','Kingswood','Sadbhav 50%','o','99099 22110'],['Kiranbhai Joshi','Shubham','Regular','g','98980 45021'],['Nileshbhai Rana','Rama','Sadbhav 50%','o','97250 66012'],['Amitbhai Mehta','Suman Vaani','Regular','g','99250 18833']];
+const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
+const PAL=[['#fdeee2','#b75b12'],['#e7f5ee','#16794c'],['#ecf1fd','#2a63b0'],['#f5edfb','#7a3fb0'],['#fdecef','#b8325a'],['#e8f6f7','#167680']];
+const avc=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%PAL.length;const [b,c]=PAL[h];return `background:${b};color:${c}`;};
+const prow=([n,a,r,c,m])=>`<div class="row"><div style="display:flex;gap:10px;align-items:center;min-width:0"><div class="av" style="${avc(n)}">${ini(n)}</div><div style="min-width:0"><div class="val">${n}</div><div class="lbl" style="margin-top:1px">${a} · <span style="color:${c==='g'?'#16794c':'#b75b12'}">${r}</span></div></div></div><div style="display:flex;gap:6px;color:#5b616b"><span style="width:28px;height:28px;border:1px solid #eceef1;border-radius:7px;display:grid;place-items:center">${ic('phone','width:12px;height:12px')}</span><span style="width:28px;height:28px;border:1px solid #eceef1;border-radius:7px;display:grid;place-items:center;color:#16794c">${ic('msg','width:12px;height:12px')}</span></div></div>`;
+
+/* HOME */
+const home=`
+<div class="top"><div class="brand">Akshar <b>Connect</b></div><div style="color:#5b616b">${ic('bell','width:16px;height:16px')}</div></div>
+<div class="search">${ic('search')} Search devotees, mobile, area</div>
+<div class="sec" style="padding-top:12px">
+ <div style="background:linear-gradient(135deg,#fff3e8,#fde7d3);border:1px solid #f9dcc2;border-radius:12px;padding:12px 14px">
+ <div class="lbl" style="color:#a2612a">Good morning, Ravi 🙏</div>
+ <div style="display:flex;gap:26px;margin-top:6px;color:#7c3d0c">
+  <div><div class="num">45</div><div class="lbl">Devotees</div></div>
+  <div><div class="num">23</div><div class="lbl">Families</div></div>
+  <div><div class="num">7</div><div class="lbl">Ambrish</div></div>
+ </div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+  <div style="background:#eef8f2;border:1px solid #d3ecdd;border-radius:10px;padding:10px"><div class="lbl" style="color:#3d8a63">● Regular</div><div style="display:flex;align-items:baseline;gap:4px;margin-top:2px"><span class="num" style="font-size:16px;color:#16794c">10</span><span class="lbl">families</span></div><div style="height:3px;background:#d3ecdd;border-radius:2px;margin-top:8px"><div style="width:43%;height:100%;background:#16794c;border-radius:2px"></div></div></div>
+  <div style="background:#fff5eb;border:1px solid #f8e0c8;border-radius:10px;padding:10px"><div class="lbl" style="color:#b7702e">● Sadbhav</div><div style="display:flex;align-items:baseline;gap:4px;margin-top:2px"><span class="num" style="font-size:16px;color:#b75b12">13</span><span class="lbl">families</span></div><div class="lbl" style="margin-top:6px">3 at 75% · 10 at 50%</div></div>
+ </div>
+</div>
+<div class="sec" style="background:#faf7fe">
+ <div class="h"><span><span style="display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#ede4fb;margin-right:6px;font-size:11px">⭐</span>Priority follow-up</span> <a style="color:#7a3fb0">View all</a></div>
+ <div class="lbl" style="margin:-4px 0 4px">Referred by Rakeshbhai / Ashishbhai</div>
+ ${prow(people[2])}${prow(people[4])}
+</div>
+<div class="chips"><span class="chip on">All 45</span><span class="chip">Regular 24</span><span class="chip">Sadbhav 21</span></div>
+<div style="padding:0 16px">${people.slice(0,4).map(prow).join('')}</div>
+<div class="nav"><div class="on" style="text-align:center">${ic('home','width:17px;height:17px')}<div>Home</div></div><div style="text-align:center">${ic('menu','width:17px;height:17px')}<div>Menu</div></div></div>`;
+
+/* PROFILE */
+const kv=(k,v)=>`<div class="row"><span class="lbl" style="font-size:11.5px">${k}</span><span class="val" style="text-align:right">${v}</span></div>`;
+const profHead=(desk)=>`
+<div style="padding:${desk?'18px 22px':'14px 16px'};display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#fff4ea,#fff)">
+ <div class="av" style="width:${desk?48:42}px;height:${desk?48:42}px;font-size:${desk?14:13}px;background:#e8711a;color:#fff">RP</div>
+ <div style="flex:1;min-width:0"><div style="font-size:${desk?17:15}px;font-weight:600;letter-spacing:-.01em">Rajeshbhai Mukeshbhai Patel</div>
+ <div class="lbl" style="margin-top:2px">HPP-208 · Yuvak · 34 yrs · Shubham</div>
+ <div style="display:flex;gap:5px;margin-top:6px"><span class="pill o">Sadbhav 75%</span><span class="pill s">Head of family</span><span class="pill b">Swayam Sevak</span></div></div>
+ ${desk?`<div style="display:flex;gap:8px;width:300px"><div class="btn bp">${ic('phone')}Call</div><div class="btn bo">${ic('msg')}WhatsApp</div><div class="btn bo">${ic('edit')}Edit</div></div>`:''}
+</div>
+${desk?'':`<div style="display:flex;gap:8px;padding:0 16px 12px"><div class="btn bp">${ic('phone')}Call</div><div class="btn bo">${ic('msg')}WhatsApp</div><div class="btn bo">${ic('edit')}Edit</div></div>`}
+<div style="display:grid;grid-template-columns:repeat(${desk?5:4},1fr);border-top:1px solid #f0f1f3;border-bottom:1px solid #f0f1f3">
+ ${[['Birthday','58 days','#fdecf3','#b8325a'],['Sabhas','7 / 10','#eef8f2','#16794c'],['Last seen','11 Dec','#ecf1fd','#2a63b0'],['Family','4','#f5edfb','#7a3fb0'],...(desk?[['Karyakarta','Ravi','#fff5eb','#b75b12']]:[])].map(([k,v,b,c],i)=>`<div style="padding:10px ${desk?22:12}px;background:${b};${i?'border-left:1px solid #fff':''}"><div class="lbl" style="color:${c};opacity:.8">${k}</div><div class="val" style="font-weight:600;margin-top:2px;color:${c}">${v}</div></div>`).join('')}
+</div>`;
+const contact=kv('Mobile','98250 12345')+kv('Karyakarta','Ravi Papoliwala')+kv('Reference','Rakeshbhai')+kv('Address','B-12, Shubham Heights, Adajan');
+const satsang=kv('Yuvak type','Yuvak')+kv('Sabhas','Friday Sabha, Yuva Sabha')+kv('Attendance','7 of last 10')+kv('Last seen','11-Dec-2026');
+const personal=kv('Birthday','14-Feb-1992 · turns 35')+kv('Blood group','B+')+kv('Marital','Married')+kv('Profession','Software Engineer');
+const fam=[['Rajeshbhai Patel','Self · 34'],['Hetalben Patel','Wife · 31'],['Mukeshbhai Patel','Father · 63'],['Aarav Patel','Son · 6']].map(([n,r])=>`<div class="row"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="width:26px;height:26px;font-size:9.5px;${avc(n)}">${ini(n)}</div><span class="val">${n}</span></div><span class="lbl">${r}</span></div>`).join('');
+const profile=`
+<div class="top" style="justify-content:flex-start;gap:10px">${ic('back','width:16px;height:16px')}<span style="font-size:13px;font-weight:600">Devotee</span></div>
+${profHead(false)}
+<div class="tabs"><span class="on">Overview</span><span>Satsang</span><span>Family</span><span>History</span></div>
+<div class="sec" style="border-bottom:6px solid #f6f7f9"><div class="h"><span><span style="display:inline-block;width:6px;height:14px;border-radius:3px;background:#2a63b0;margin-right:7px;vertical-align:-2px"></span>Contact</span></div>${contact}</div>
+<div class="sec" style="border-bottom:0"><div class="h"><span><span style="display:inline-block;width:6px;height:14px;border-radius:3px;background:#b8325a;margin-right:7px;vertical-align:-2px"></span>Personal</span></div>${personal}</div>
+<div class="nav"><div class="on" style="text-align:center">${ic('home','width:17px;height:17px')}<div>Home</div></div><div style="text-align:center">${ic('menu','width:17px;height:17px')}<div>Menu</div></div></div>`;
+const CC={Contact:['#2a63b0','#f7faff'],Satsang:['#16794c','#f6fcf8'],Personal:['#b8325a','#fff8fa'],'Family · 4':['#7a3fb0','#fbf8fe']};
+const card=(t,b)=>{const [c,bg]=CC[t];return `<div style="border:1px solid #eceef1;border-top:3px solid ${c};background:${bg};border-radius:10px;padding:12px 14px"><div class="h" style="margin-bottom:4px;color:${c}">${t}</div>${b}</div>`;};
+const deskProfile=`<div class="bar"><i></i><i></i><i></i></div>
+<div class="top"><div class="brand">Akshar <b>Connect</b></div><div class="search" style="margin:0;width:300px;height:30px">${ic('search')} Search devotees</div></div>
+<div style="padding:12px 22px 0" class="lbl">Devotees › Shubham › HPP-208</div>
+${profHead(true)}
+<div style="padding:16px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px">${card('Contact',contact)}${card('Satsang',satsang)}${card('Personal',personal)}${card('Family · 4',fam)}</div>`;
+
+document.body.innerHTML=`<div class="wrap">
+<div><div class="cap">Home · phone</div><div class="phone">${home}</div></div>
+<div><div class="cap">Profile · phone</div><div class="phone">${profile}</div></div>
+<div><div class="cap">Profile · desktop</div><div class="desk">${deskProfile}</div></div></div>`;
+</script></body></html>
