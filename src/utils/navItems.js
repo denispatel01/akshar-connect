@@ -26,6 +26,7 @@ import {
   Baby,
   Stethoscope,
   BarChart3,
+  PartyPopper,
   Activity as ActivityIcon,
 } from 'lucide-react';
 
@@ -67,6 +68,7 @@ export function getNavGroups(user, mode = 'advanced') {
   // Admins get full access; all Sevaks see Ghari read-only (GhariPage gates
   // add/edit/delete to Admins). `ghari` module grant still works for any other role.
   const canGhari = isAdmin || isSevak || hasModule(user, 'ghari');
+  const canSamaiyo = isAdmin || isSevak || hasModule(user, 'samaiyo');
   // Bus Seva is visible to EVERYONE (read-only for non-staff; BusPage gates
   // add/edit/delete to Admins/Sevaks/`bus`-module users).
   const canBus = true;
@@ -141,6 +143,7 @@ export function getNavGroups(user, mode = 'advanced') {
         { id: 'doctors', label: 'Doctors', icon: Stethoscope },
         // New modules go at the END of the menu, never inserted between existing items.
         ...(isAdmin || isSevak ? [{ id: 'kk-stats', label: 'Karyakarta Stats', icon: BarChart3 }] : []),
+        ...(canSamaiyo ? [{ id: 'samaiyo', label: 'Samaiyo', icon: PartyPopper }] : []),
       ],
     },
     {

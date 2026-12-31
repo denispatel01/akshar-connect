@@ -135,6 +135,12 @@ var HEADERS = {
   // and { rows, flip } for 'config' (JSON, so Sheets never turns "1-2" into a date).
   // reserved ∈ yes|''.
   BusSeats: ['id','eventId','seatKey','seatType','passengersJson','passengerCount','reserved','configJson','updatedBy','updatedOn'],
+  // ── Samaiyo / event registration (incoming RSVPs for a mahotsav/samaiyo) ─────
+  // One RegEvents row per occasion; one RegPeople row per registered person. People
+  // are grouped by groupId (the family/registration they came in under). memberType
+  // ∈ self|family (self = the group head), travel ∈ bus|self. status ∈ active|void.
+  RegEvents: ['id','title','date','venue','remarks','status','createdBy','createdOn','updatedBy','updatedOn'],
+  RegPeople: ['id','eventId','groupId','name','age','mobile','karyakarta','karyakartaId','memberType','travel','registeredBy','registeredOn','remarks','status','createdBy','createdOn','updatedBy','updatedOn'],
   // ── Vato (daily Gujarati/English teachings, maintained by hand in the sheet) ─
   Vato: ['SN','Gujarati','English'],
   // ── Devotee edit audit (old↔new on every add/edit/delete, revertible) ───────
@@ -177,7 +183,7 @@ var HEADERS = {
   Doctors: ['id','name','specialty','address','mobilesJson','reference','area','mapsUrl','notes','featured','createdBy','createdOn','updatedBy','updatedOn']
 };
 // Bump when HEADERS change so ensureSheets_ re-runs the schema migration once.
-var SCHEMA_VERSION = '2026-12-18-followup-external';
+var SCHEMA_VERSION = '2027-01-01-reg-module';
 
 // Default email templates — seeded once when the EmailTemplates tab is empty.
 var SEED_EMAIL_TEMPLATES = [
@@ -1740,7 +1746,7 @@ function ensureSheets_(){
   var props = PropertiesService.getScriptProperties();
   if(props.getProperty('ensuredSchema') === SCHEMA_VERSION) return;
   var first = ss_().getSheets()[0];
-  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','BusSeats','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas','Doctors'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
+  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','BusSeats','RegEvents','RegPeople','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas','Doctors'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
   // remove default empty "Sheet1" if it isn't one of ours
   if(first && ['Sheet1','Sheet 1'].indexOf(first.getName())>=0 && HEADERS[first.getName()]===undefined){
     try{ ss_().deleteSheet(first); }catch(e){}
@@ -2857,6 +2863,17 @@ function handle_(p){
     if(action==='busUpsertTally')   return busUpsert_('BusTally', p.row || {});
     if(action==='busDeleteTally')   return busDelete_('BusTally', p.id);
     if(action==='busUpsertSeat')    return busUpsert_('BusSeats', p.row || {});
+    // ── Samaiyo / event registration ─────────────────────────────────────────
+    // Same offline-safe idempotent upsert pattern as Bus Seva; reads are open,
+    // writes gated to Admins / Sevaks / users granted the `samaiyo` module.
+    if(REG_WRITE_ACTIONS_[action] && !regCanWrite_(p))
+      return json_({ ok:false, error:'Not allowed — Registration is view-only for your account.' });
+    if(action==='regBootstrap')
+      return json_({ ok:true, events: readAll_('RegEvents'), people: readAll_('RegPeople') });
+    if(action==='regUpsertEvent')  return busUpsert_('RegEvents', p.row || {});
+    if(action==='regDeleteEvent')  return busDelete_('RegEvents', p.id);
+    if(action==='regUpsertPerson') return busUpsert_('RegPeople', p.row || {});
+    if(action==='regDeletePerson') return busDelete_('RegPeople', p.id);
     if(action==='getVato') return cachedJson_('vato', 1800, function(){ return JSON.parse(doGetVato_().getContent()); });
     if(action==='backupNow') return json_({ ok:true, result: backupSpreadsheet_(Number(p.keep)||90) });
     if(action==='getGroupAttendance') return cachedJson_('groupAtt2', 600, function(){ return JSON.parse(doGetGroupAttendance_().getContent()); });
@@ -3491,6 +3508,24 @@ var BUS_WRITE_ACTIONS_ = {
   busUpsertEvent: 1, busDeleteEvent: 1, busUpsertBooking: 1, busDeleteBooking: 1,
   busUpsertTally: 1, busDeleteTally: 1, busUpsertSeat: 1,
 };
+// Samaiyo / registration write actions — gated to Admins / Sevaks / `samaiyo` module.
+var REG_WRITE_ACTIONS_ = {
+  regUpsertEvent: 1, regDeleteEvent: 1, regUpsertPerson: 1, regDeletePerson: 1,
+};
+function regCanWrite_(p){
+  var mob = normMob_(p && p.actorMobile || '');
+  if(!mob) return false;
+  var users = readAll_('Users');
+  for(var i=0;i<users.length;i++){
+    if(normMob_(users[i].mobile) !== mob) continue;
+    var role = String(users[i].role||'').trim().toLowerCase();
+    if(role === 'admin' || role === 'sevak') return true;
+    var mods = String(users[i].modules||'').toLowerCase().split(/[,|]/);
+    for(var j=0;j<mods.length;j++) if(mods[j].trim() === 'samaiyo') return true;
+    return false;
+  }
+  return false;
+}
 function busCanWrite_(p){
   var mob = normMob_(p && p.actorMobile || '');
   if(!mob) return false;

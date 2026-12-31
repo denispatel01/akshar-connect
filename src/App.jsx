@@ -20,6 +20,7 @@ const GhariPage = lazy(() => import('./pages/GhariPage'));
 const GhariLeadersPage = lazy(() => import('./pages/GhariLeadersPage'));
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
 const BusPage = lazy(() => import('./pages/BusPage'));
+const RegistrationPage = lazy(() => import('./pages/RegistrationPage'));
 const SevaRoutePage = lazy(() => import('./pages/SevaRoutePage'));
 const BalSabhaPlanPage = lazy(() => import('./pages/BalSabhaPlanPage'));
 const DoctorsPage = lazy(() => import('./pages/DoctorsPage'));
@@ -415,6 +416,7 @@ export default function App() {
         {activePage === 'mandal-leaders' && <GhariLeadersPage user={effectiveUser} refreshing={refreshing} />}
         {activePage === 'leaderboard' && <LeaderboardPage user={effectiveUser} />}
         {activePage === 'bus' && <BusPage user={effectiveUser} />}
+        {activePage === 'samaiyo' && <RegistrationPage user={effectiveUser} />}
         {activePage === 'seva-route' && <SevaRoutePage user={effectiveUser} />}
         {activePage === 'bal-sabha' && <BalSabhaPlanPage user={effectiveUser} />}
         {activePage === 'doctors' && <DoctorsPage user={effectiveUser} />}
