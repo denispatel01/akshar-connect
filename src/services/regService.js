@@ -105,25 +105,34 @@ function enqueueDelete_(action, upsertAction, id) {
 async function flush() {
   if (flushing) return;
   if (!backendOnline() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-  const box = outbox_();
-  if (!box.length) return;
+  if (!outbox_().length) return;
   flushing = true;
   try {
-    const succeeded = new Set();
-    const meta = {};
-    for (const op of box) {
-      try { await backendApi(op.action, op.payload); succeeded.add(op.opId); }
-      catch (e) {
-        const msg = String((e && e.message) || e);
-        lastFlushError = msg;
-        if (/not allowed/i.test(msg)) { succeeded.add(op.opId); emit_('ac-reg-error', { message: msg, action: op.action }); }
-        else meta[op.opId] = { tries: (op.tries || 0) + 1, lastError: msg };
+    // Drain in passes, re-reading the outbox each pass. A bulk import enqueues many
+    // ops WHILE the first flush is already awaiting the network, so the initial
+    // snapshot misses them; looping until a pass makes no progress picks them all up
+    // without leaving writes stranded (and without spinning on a persistent error).
+    for (;;) {
+      const box = outbox_();
+      if (!box.length) break;
+      const succeeded = new Set();
+      const meta = {};
+      for (const op of box) {
+        try { await backendApi(op.action, op.payload); succeeded.add(op.opId); }
+        catch (e) {
+          const msg = String((e && e.message) || e);
+          lastFlushError = msg;
+          if (/not allowed/i.test(msg)) { succeeded.add(op.opId); emit_('ac-reg-error', { message: msg, action: op.action }); }
+          else meta[op.opId] = { tries: (op.tries || 0) + 1, lastError: msg };
+        }
+        emit_('ac-reg-synced', { pending: outbox_().filter(o => !succeeded.has(o.opId)).length });
       }
-      emit_('ac-reg-synced', { pending: outbox_().filter(o => !succeeded.has(o.opId)).length });
+      const now = outbox_().filter(o => !succeeded.has(o.opId)).map(o => meta[o.opId] ? { ...o, ...meta[o.opId] } : o);
+      setOutbox_(now);
+      // Nothing cleared this pass → only un-retryable failures remain; stop looping.
+      if (!succeeded.size) break;
     }
-    const now = outbox_().filter(o => !succeeded.has(o.opId)).map(o => meta[o.opId] ? { ...o, ...meta[o.opId] } : o);
-    setOutbox_(now);
-    if (!now.length) lastFlushError = '';
+    if (!outbox_().length) lastFlushError = '';
   } finally {
     flushing = false;
     emit_('ac-reg-synced', { pending: outbox_().length });
