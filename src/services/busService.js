@@ -28,6 +28,7 @@ export const DEFAULT_SEAT_TYPE = 'single_sofo';
 const EVENTS_KEY   = 'ac_bus_events_v1';
 const BOOKINGS_KEY = 'ac_bus_bookings_v1';
 const TALLY_KEY    = 'ac_bus_tally_v1';
+const SEATS_KEY    = 'ac_bus_seats_v1';
 const OUTBOX_KEY   = 'ac_bus_outbox_v1';
 
 // ── Small persistence helpers (every read/write is try/caught) ───────────────
@@ -39,7 +40,10 @@ function writeJSON_(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; }
 }
 
-let MEM = { events: null, bookings: null, tallies: null };
+let MEM = { events: null, bookings: null, tallies: null, seats: null };
+// seat row id -> when it was last edited here, so a pull that began BEFORE the edit
+// can't put the old sofa back on screen.
+const seatTouched = new Map();
 let flushing = false;
 let inited = false;
 // The last error that blocked a sync (e.g. the backend action isn't deployed yet,
@@ -104,6 +108,33 @@ function normalizeTally_(t) {
   };
 }
 
+// One sofa on the bus chart (or the chart's settings, when seatKey is 'config').
+// seatKey = deck-side-row, e.g. 'L-S-1': Lower deck, Single side, row 1. The side is
+// only the position; seatType says what the sofa really is.
+function defaultSeatType_(seatKey) { return seatKey[2] === 'S' ? 'single_sofo' : 'double_sofo'; }
+function normalizeSeat_(s) {
+  const parse = (v, fb) => { try { return JSON.parse(v || '') || fb; } catch { return fb; } };
+  const seatKey = String(s.seatKey || '');
+  const cfg = s.config || parse(s.configJson, {});
+  return {
+    id: String(s.id || ''), eventId: String(s.eventId || ''), seatKey,
+    seatType: BUS_SEAT_TYPES[s.seatType] ? s.seatType : defaultSeatType_(seatKey),
+    passengers: (s.passengers || parse(s.passengersJson, []))
+      .map(p => ({ name: String(p.name || '').trim(), devoteeId: String(p.devoteeId || '') })).filter(p => p.name),
+    reserved: s.reserved === true || /^(yes|true)$/i.test(String(s.reserved || '')),
+    config: cfg,
+    updatedBy: String(s.updatedBy || ''), updatedOn: String(s.updatedOn || ''),
+  };
+}
+function toBackendSeat_(s) {
+  return {
+    id: s.id, eventId: s.eventId, seatKey: s.seatKey, seatType: s.seatType,
+    passengersJson: JSON.stringify(s.passengers), passengerCount: s.passengers.length,
+    reserved: s.reserved ? 'yes' : '', configJson: JSON.stringify(s.config),
+    updatedBy: s.updatedBy, updatedOn: s.updatedOn,
+  };
+}
+
 // Flatten a typed booking → the backend row (keeps the Sheet readable).
 function toBackendBooking_(b) {
   return {
@@ -130,6 +161,11 @@ function tallies_() {
   if (!MEM.tallies) MEM.tallies = (readJSON_(TALLY_KEY, []) || []).map(normalizeTally_);
   return MEM.tallies;
 }
+function seats_() {
+  if (!MEM.seats) MEM.seats = (readJSON_(SEATS_KEY, []) || []).map(normalizeSeat_);
+  return MEM.seats;
+}
+function saveSeatsLocal_() { writeJSON_(SEATS_KEY, MEM.seats); }
 function saveEventsLocal_() { writeJSON_(EVENTS_KEY, MEM.events); }
 function saveBookingsLocal_() { writeJSON_(BOOKINGS_KEY, MEM.bookings); }
 function saveTalliesLocal_() { writeJSON_(TALLY_KEY, MEM.tallies); }
@@ -184,6 +220,7 @@ async function flush() {
 // ── Pull the latest from the backend, keeping un-synced local work ───────────
 async function syncDown() {
   if (!backendOnline() || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { ok: false, offline: true };
+  const startedAt = Date.now();
   let res;
   try { res = await backendApi('busBootstrap', {}); } catch (e) { return { ok: false, error: e.message }; }
   const serverEvents = (res.events || []).map(normalizeEvent_);
@@ -208,6 +245,15 @@ async function syncDown() {
   tallies_().forEach(t => { if (pendingTallyIds.has(t.id)) mergedTallies.push(t); });
   MEM.tallies = mergedTallies.map(normalizeTally_); saveTalliesLocal_();
 
+  // `seats` is missing until the backend that knows about the bus chart is deployed;
+  // leave the chart on this device alone in that case.
+  if (Array.isArray(res.seats)) {
+    const pendingSeatIds = new Set(box.filter(o => o.action === 'busUpsertSeat').map(o => o.payload?.row?.id));
+    const keepLocal = (id) => pendingSeatIds.has(id) || (seatTouched.get(id) || 0) >= startedAt;
+    MEM.seats = [...res.seats.map(normalizeSeat_).filter(s => !keepLocal(s.id)), ...seats_().filter(s => keepLocal(s.id))];
+    saveSeatsLocal_();
+  }
+
   emit_('ac-bus-synced', { pending: outbox_().length, refreshed: true });
   return { ok: true };
 }
@@ -216,7 +262,7 @@ async function syncDown() {
 function init() {
   if (inited) return;
   inited = true;
-  events_(); bookings_(); tallies_();
+  events_(); bookings_(); tallies_(); seats_();
   try {
     window.addEventListener('online', () => { flush().then(() => syncDown()); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
@@ -418,6 +464,32 @@ export const busService = {
     flush();
     return tally;
   },
+  // ---- Bus chart (who sits on which sofa) ----
+  // { [seatKey]: seat } for an event; sofas never touched are simply absent.
+  getSeats: (eventId) => Object.fromEntries(seats_().filter(s => s.eventId === eventId && s.seatKey !== 'config').map(s => [s.seatKey, s])),
+  getChartConfig: (eventId) => {
+    const c = seats_().find(s => s.eventId === eventId && s.seatKey === 'config')?.config || {};
+    return { rows: Math.min(10, Math.max(3, Number(c.rows) || 6)), flip: !!c.flip };
+  },
+  // Save several sofas together (a move touches two). changes = { seatKey: patch }.
+  saveSeats: (eventId, changes) => {
+    const actor = dataService.currentActor();
+    const now = nowISO_();
+    Object.entries(changes).forEach(([seatKey, patch]) => {
+      const id = `${eventId}|${seatKey}`;
+      const idx = seats_().findIndex(s => s.id === id);
+      const prev = idx >= 0 ? MEM.seats[idx] : {};
+      const seat = normalizeSeat_({ ...prev, ...patch, id, eventId, seatKey, updatedBy: actor, updatedOn: now });
+      if (idx >= 0) MEM.seats[idx] = seat; else MEM.seats.push(seat);
+      seatTouched.set(id, Date.now());
+      enqueueUpsert_('busUpsertSeat', toBackendSeat_(seat));
+    });
+    saveSeatsLocal_();
+    emit_('ac-bus-changed');
+    flush();
+  },
+  saveChartConfig: (eventId, patch) => busService.saveSeats(eventId, { config: { config: { ...busService.getChartConfig(eventId), ...patch } } }),
+
   voidTally: (id) => {
     const t = busService.getTallyById(id); if (!t) return null;
     return busService.saveTally({ ...t, status: 'void' });

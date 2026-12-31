@@ -129,6 +129,12 @@ var HEADERS = {
   // sheet, independent of the detailed per-passenger bookings above). One row per
   // karyakarta per event. status ∈ active|void.
   BusTally: ['id','eventId','karyakarta','karyakartaId','single','double','bhakto','remarks','status','createdBy','createdOn','updatedBy','updatedOn'],
+  // Bus chart (which person sits on which sofa). One row per sofa per event, id =
+  // eventId|seatKey. seatKey = deck-side-row, e.g. L-S-1 (L|U deck, S|D side), or
+  // 'config' for the chart's own settings. `configJson` holds { label } for a sofa
+  // and { rows, flip } for 'config' (JSON, so Sheets never turns "1-2" into a date).
+  // reserved ∈ yes|''.
+  BusSeats: ['id','eventId','seatKey','seatType','passengersJson','passengerCount','reserved','configJson','updatedBy','updatedOn'],
   // ── Vato (daily Gujarati/English teachings, maintained by hand in the sheet) ─
   Vato: ['SN','Gujarati','English'],
   // ── Devotee edit audit (old↔new on every add/edit/delete, revertible) ───────
@@ -1734,7 +1740,7 @@ function ensureSheets_(){
   var props = PropertiesService.getScriptProperties();
   if(props.getProperty('ensuredSchema') === SCHEMA_VERSION) return;
   var first = ss_().getSheets()[0];
-  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas','Doctors'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
+  ['Users','Devotees','Sabhas','Attendance','Followups','Thoughts','Areas','Activity','Changes','GhariProducts','GhariOrders','GhariPurchases','GhariStock','GhariMandalPayments','GhariBuyers','GhariLeaderTargets','MandalLeaders','LeaderBoards','LeaderEntries','LeaderLogs','PushTokens','Announcements','PushStatus','Swadhyay','Seva','CalPlan','FeedPosts','FeedLikes','FeedComments','EmailCampaigns','EmailTemplates','GhariLog','BusEvents','BusBookings','BusTally','BusSeats','Vato','DevoteeLog','NotifReads','AreaLocations','HomeLocations','SevaVisits','SevaDrives','SevaTeams','BalSabhaPlan','BalSnackIdeas','Doctors'].forEach(function(n){ tab_(n); migrateHeaders_(n); });
   // remove default empty "Sheet1" if it isn't one of ours
   if(first && ['Sheet1','Sheet 1'].indexOf(first.getName())>=0 && HEADERS[first.getName()]===undefined){
     try{ ss_().deleteSheet(first); }catch(e){}
@@ -2843,13 +2849,14 @@ function handle_(p){
     if(BUS_WRITE_ACTIONS_[action] && !busCanWrite_(p))
       return json_({ ok:false, error:'Not allowed — Bus Seva is view-only for your account.' });
     if(action==='busBootstrap')
-      return json_({ ok:true, events: readAll_('BusEvents'), bookings: readAll_('BusBookings'), tallies: readAll_('BusTally') });
+      return json_({ ok:true, events: readAll_('BusEvents'), bookings: readAll_('BusBookings'), tallies: readAll_('BusTally'), seats: readAll_('BusSeats') });
     if(action==='busUpsertEvent')   return busUpsert_('BusEvents', p.row || {});
     if(action==='busDeleteEvent')   return busDelete_('BusEvents', p.id);
     if(action==='busUpsertBooking') return busUpsert_('BusBookings', p.row || {});
     if(action==='busDeleteBooking') return busDelete_('BusBookings', p.id);
     if(action==='busUpsertTally')   return busUpsert_('BusTally', p.row || {});
     if(action==='busDeleteTally')   return busDelete_('BusTally', p.id);
+    if(action==='busUpsertSeat')    return busUpsert_('BusSeats', p.row || {});
     if(action==='getVato') return cachedJson_('vato', 1800, function(){ return JSON.parse(doGetVato_().getContent()); });
     if(action==='backupNow') return json_({ ok:true, result: backupSpreadsheet_(Number(p.keep)||90) });
     if(action==='getGroupAttendance') return cachedJson_('groupAtt2', 600, function(){ return JSON.parse(doGetGroupAttendance_().getContent()); });
@@ -3482,7 +3489,7 @@ function sendGhariDeliveryMail_(row, when){
 // `bus`; reads (busBootstrap) are open. Mirrors the client nav gate in navItems.js.
 var BUS_WRITE_ACTIONS_ = {
   busUpsertEvent: 1, busDeleteEvent: 1, busUpsertBooking: 1, busDeleteBooking: 1,
-  busUpsertTally: 1, busDeleteTally: 1,
+  busUpsertTally: 1, busDeleteTally: 1, busUpsertSeat: 1,
 };
 function busCanWrite_(p){
   var mob = normMob_(p && p.actorMobile || '');

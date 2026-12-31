@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { shortName } from '../utils/names';
 import PageTitle from '../components/PageTitle';
 import { createPortal } from 'react-dom';
 import {
@@ -12,10 +11,11 @@ import { busService, BUS_SEAT_TYPES, DEFAULT_SEAT_TYPE } from '../services/busSe
 import { alertError, alertSuccess, confirmDialog } from '../utils/sweetAlert';
 import { isAdminRole, isSevakRole } from '../utils/navItems';
 import AutoTextarea from '../components/AutoTextarea';
+import DevoteePicker from '../components/BusDevoteePicker';
+import BusChart from '../components/BusChart';
 
 // Proper-case a NAME however it was typed ("RAVI"/"ravi" → "Ravi").
 const properName = (s) => String(s || '').trim().toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-const toProperCase = (s) => String(s || '').replace(/\b\w/g, (c) => c.toUpperCase());
 const fmtDate = (d) => { if (!d) return ''; try { return new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return d; } };
 
 // ───────────────────────── Sync / connectivity strip ────────────────────────
@@ -60,50 +60,6 @@ function SyncStrip() {
       {!online ? <CloudOff className="h-3.5 w-3.5" /> : synced ? <Cloud className="h-3.5 w-3.5" /> : <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />}
       {!online ? 'Offline — saved on device' : synced ? 'All saved' : `${pending} to sync`}
     </button>
-  );
-}
-
-// ───────────────────────── Devotee autocomplete picker ──────────────────────
-function DevoteePicker({ value, onPick, onText, placeholder, icon: Icon = User, inputRef, onCommit }) {
-  const [q, setQ] = useState(value || '');
-  const [open, setOpen] = useState(false);
-  const [results, setResults] = useState([]);
-  const boxRef = useRef(null);
-  useEffect(() => { setQ(value || ''); }, [value]);
-  useEffect(() => {
-    const onDoc = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('mousedown', onDoc); return () => document.removeEventListener('mousedown', onDoc);
-  }, []);
-  const change = (raw) => { const text = toProperCase(raw); setQ(text); onText?.(text); setResults(busService.searchDevotees(text)); setOpen(true); };
-  const pick = (d) => { setQ(d.name); onPick?.(d); setOpen(false); onCommit?.(); };
-  const onKeyDown = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); if (open && results.length) pick(results[0]); else { setOpen(false); onCommit?.(); } }
-    else if (e.key === 'Escape') setOpen(false);
-  };
-  return (
-    <div ref={boxRef} className="relative">
-      <div className="flex items-center gap-2 rounded-xl border border-border-light bg-surface px-3 py-2.5 focus-within:border-primary transition-colors">
-        <Icon className="h-4 w-4 shrink-0 text-text-muted" />
-        <input ref={inputRef} value={q} onChange={(e) => change(e.target.value)} onKeyDown={onKeyDown}
-          onFocus={() => { if (q) { setResults(busService.searchDevotees(q)); setOpen(true); } }}
-          placeholder={placeholder} className="w-full bg-transparent text-[13px] font-medium text-text-main outline-none placeholder:font-medium placeholder:text-text-muted" />
-        {q && <button type="button" onClick={() => { change(''); onPick?.(null); }} className="text-text-muted hover:text-text-main"><X className="h-4 w-4" /></button>}
-      </div>
-      {open && results.length > 0 && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-border-light bg-surface shadow-xl">
-          {results.map((d) => (
-            <button key={d.id || `h:${d.name}`} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(d)}
-              className="flex w-full items-center gap-3 border-b border-border-light px-3 py-2.5 text-left last:border-0 hover:bg-bg-base">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-bold text-white">{d.name?.[0] || '?'}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-semibold text-text-main">{shortName(d)}</span>
-                <span className="block truncate text-[11px] text-text-muted">{[d.area, d.mobile].filter(Boolean).join(' · ')}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -439,7 +395,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null); // booking being edited
   const [editEvent, setEditEvent] = useState(false);
-  const [view, setView] = useState('bookings'); // 'bookings' | 'tally'
+  const [view, setView] = useState('bookings'); // 'bookings' | 'chart' | 'tally'
 
   if (!event) return (
     <div className="p-4"><button onClick={onBack} className="flex items-center gap-1 text-[12.5px] font-semibold text-text-muted"><ArrowLeft className="h-3.5 w-3.5" /> Back</button><p className="mt-6 text-center text-[12.5px] text-text-muted">This event is no longer available.</p></div>
@@ -460,7 +416,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl p-3 sm:p-4">
+    <div className={`mx-auto p-3 sm:p-4 ${view === 'chart' ? 'max-w-5xl' : 'max-w-2xl'}`}>
       <div className="mb-3 flex items-center gap-2">
         <button onClick={onBack} className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-light bg-surface text-text-muted hover:text-text-main"><ArrowLeft className="h-4 w-4" /></button>
         <div className="min-w-0 flex-1">
@@ -472,7 +428,7 @@ function EventDetail({ eventId, canEdit, onBack }) {
 
       {/* View toggle: detailed bookings (existing) vs quick tally (new) */}
       <div className="mb-3 flex gap-1 rounded-xl border border-border-light bg-surface p-1">
-        {[['bookings', 'Bookings', LayoutList], ['tally', 'Quick tally', Table2]].map(([id, label, Icon]) => (
+        {[['bookings', 'Bookings', LayoutList], ['chart', 'Bus chart', Armchair], ['tally', 'Quick tally', Table2]].map(([id, label, Icon]) => (
           <button key={id} onClick={() => setView(id)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-semibold transition-all ${view === id ? 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow' : 'text-text-muted hover:bg-bg-base'}`}>
             <Icon className="h-3.5 w-3.5" /> {label}
@@ -480,7 +436,9 @@ function EventDetail({ eventId, canEdit, onBack }) {
         ))}
       </div>
 
-      {view === 'tally' ? (
+      {view === 'chart' ? (
+        <BusChart event={event} canEdit={canEdit} />
+      ) : view === 'tally' ? (
         <TallyGrid eventId={eventId} canEdit={canEdit} />
       ) : (<>
       {/* Stat row */}
